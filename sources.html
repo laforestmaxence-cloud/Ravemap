@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RaveMap Sources</title>
+<title>RaveMap Sources V2</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -29,7 +29,7 @@ h1 {
 h2 { color: #d4a5ff; }
 
 main {
-  max-width: 800px;
+  max-width: 850px;
   margin: auto;
   padding: 15px;
 }
@@ -53,9 +53,11 @@ button {
   margin-top: 10px;
 }
 
-button:disabled { opacity: 0.5; }
+button:disabled {
+  opacity: 0.5;
+}
 
-input, select, textarea {
+input, textarea {
   width: 100%;
   background: #100d16;
   color: white;
@@ -81,10 +83,37 @@ a { color: #c084fc; }
   margin-top: 10px;
 }
 
-#status {
-  color: #d4a5ff;
-  white-space: pre-wrap;
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
 }
+
+.stat {
+  background: #100d16;
+  border-radius: 10px;
+  padding: 12px 5px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  color: #c084fc;
+  font-size: 28px;
+}
+
+.stat small {
+  color: #bbb;
+}
+
+#status, #errors {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#status { color: #d4a5ff; }
+
+#errors { color: #fca5a5; }
 
 .secondary { background: #49345e; }
 
@@ -96,7 +125,7 @@ a { color: #c084fc; }
 
 <header>
   <h1>RaveMap Sources</h1>
-  <p>Centre de récupération des événements</p>
+  <p>Moteur de synchronisation V2</p>
   <a href="admin.html">Administration</a>
   ·
   <a href="import.html">Importateur</a>
@@ -106,199 +135,224 @@ a { color: #c084fc; }
 
 <main>
 
-<div class="panel">
+<p id="status">Vérification de la connexion...</p>
 
-  <h2>Goabase</h2>
+<section id="login" class="panel" hidden>
 
-  <p>Événements psytrance, Goa et festivals.</p>
+  <h2>Connexion administrateur</h2>
 
-  <label>Pays</label>
+  <form id="loginForm">
 
-  <select id="country">
-    <option value="FR">France</option>
-    <option value="ES">Espagne</option>
-    <option value="BE">Belgique</option>
-    <option value="DE">Allemagne</option>
-    <option value="PT">Portugal</option>
-    <option value="IT">Italie</option>
-    <option value="CH">Suisse</option>
-  </select>
+    <input id="email" type="email"
+      placeholder="Adresse mail" required>
 
-  <label>Nombre maximum d'événements</label>
+    <input id="password" type="password"
+      placeholder="Mot de passe" required>
 
-  <select id="limit">
-    <option value="10">10 événements</option>
-    <option value="25">25 événements</option>
-    <option value="50" selected>50 événements</option>
-    <option value="100">100 événements</option>
-  </select>
+    <button type="submit">
+      Se connecter
+    </button>
 
-  <button id="load" onclick="loadGoabase()">
-    Récupérer les événements
-  </button>
+  </form>
 
-  <button class="secondary" onclick="openAPI()">
-    Ouvrir les données originales
-  </button>
+</section>
 
-  <p id="status">Prêt à récupérer les données.</p>
+<div id="dashboard" hidden>
 
-</div>
+  <section class="panel">
 
-<div class="panel">
+    <h2>Goabase — France</h2>
 
-  <h2>Importation de secours</h2>
+    <p>
+      Festivals psytrance, Goa et musique
+      électronique.
+    </p>
 
-  <p>
-    Si la récupération directe est bloquée,
-    ouvre les données originales et colle-les ici.
-  </p>
+    <p>
+      Récupération serveur et géolocalisation
+      automatique.
+    </p>
 
-  <textarea id="raw"
-    placeholder="Données JSON originales..."></textarea>
+    <button id="syncButton" onclick="syncGoabase()">
+      Synchroniser Goabase
+    </button>
 
-  <button class="secondary" onclick="manualConvert()">
-    Convertir les données
-  </button>
+  </section>
 
-</div>
+  <section id="results" class="panel" hidden>
 
-<div id="results" class="panel" hidden>
+    <h2>Rapport de synchronisation</h2>
 
-  <h2>Événements récupérés</h2>
+    <div class="stats">
 
-  <p id="count"></p>
+      <div class="stat">
+        <strong id="detected">0</strong>
+        <small>Détectés</small>
+      </div>
 
-  <div id="eventList"></div>
+      <div class="stat">
+        <strong id="converted">0</strong>
+        <small>Convertis</small>
+      </div>
 
-</div>
+      <div class="stat">
+        <strong id="errorCount">0</strong>
+        <small>Erreurs</small>
+      </div>
 
-<div id="exportPanel" class="panel" hidden>
+    </div>
 
-  <h2>Exporter vers RaveMap</h2>
+    <div id="errors"></div>
 
-  <textarea id="output" readonly></textarea>
+    <div id="eventList"></div>
 
-  <button onclick="copyEvents()">
-    Copier les événements
-  </button>
+  </section>
 
-  <button class="secondary"
-    onclick="location.href='import.html'">
-    Ouvrir l'importateur
+  <section id="exportPanel" class="panel" hidden>
+
+    <h2>Exporter vers RaveMap</h2>
+
+    <textarea id="output" readonly></textarea>
+
+    <button onclick="copyEvents()">
+      Copier les événements
+    </button>
+
+    <button class="secondary"
+      onclick="location.href='import.html'">
+      Ouvrir l'importateur
+    </button>
+
+  </section>
+
+  <button class="secondary" onclick="logout()">
+    Déconnexion
   </button>
 
 </div>
 
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
+const db = window.supabase.createClient(
+  'https://wobyvmkmqxbrgarmatpg.supabase.co',
+  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j'
+);
 
 const $ = id => document.getElementById(id);
 
-let converted = [];
+let authorized = false;
+let running = false;
+let events = [];
 
-function apiURL() {
-
-  return 'https://www.goabase.net/api/party/jsonld/' +
-    '?country=' + encodeURIComponent($('country').value) +
-    '&limit=' + encodeURIComponent($('limit').value);
-
+function status(message) {
+  $('status').textContent = message;
 }
 
-function openAPI() {
-  window.open(apiURL(), '_blank', 'noopener');
-}
+async function verifyAdmin() {
 
-function status(text) {
-  $('status').textContent = text;
-}
+  authorized = false;
 
-async function loadGoabase() {
-
-  $('load').disabled = true;
-
-  status('Récupération des événements...');
+  $('dashboard').hidden = true;
+  $('login').hidden = false;
 
   try {
 
-    const response = await fetch(apiURL(), {
-      credentials: 'omit'
+    const {data,error} = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      status('Connecte-toi pour continuer.');
+      return;
+    }
+
+    const result = await db.rpc('is_ravemap_admin');
+
+    if (result.error) throw result.error;
+
+    if (result.data !== true) {
+
+      await db.auth.signOut();
+
+      throw new Error('Accès administrateur refusé.');
+
+    }
+
+    authorized = true;
+
+    $('login').hidden = true;
+    $('dashboard').hidden = false;
+
+    status('Administrateur connecté.');
+
+  } catch(error) {
+
+    status(error.message);
+
+  }
+
+}
+
+$('loginForm').addEventListener('submit', async e => {
+
+  e.preventDefault();
+
+  try {
+
+    const {error} = await db.auth.signInWithPassword({
+
+      email: $('email').value.trim(),
+
+      password: $('password').value
+
     });
 
-    if (!response.ok) {
-      throw new Error('HTTP ' + response.status);
-    }
+    if (error) throw error;
 
-    const data = await response.json();
+    $('password').value = '';
 
-    $('raw').value = JSON.stringify(data, null, 2);
-
-    processData(data);
+    await verifyAdmin();
 
   } catch(error) {
 
-    status(
-      'Récupération directe impossible.\n' +
-      'Utilise le bouton Ouvrir les données originales.\n' +
-      error.message
-    );
-
-  } finally {
-
-    $('load').disabled = false;
+    status(error.message);
 
   }
 
-}
+});
 
-function manualConvert() {
+async function logout() {
 
-  try {
-    processData(JSON.parse($('raw').value));
-  } catch(error) {
-    status('Erreur JSON : ' + error.message);
+  if (running) return;
+
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    status(error.message);
+    return;
   }
 
-}
+  events = [];
 
-function extractEvents(data) {
+  $('output').value = '';
+  $('eventList').replaceChildren();
+  $('errors').textContent = '';
+  $('results').hidden = true;
+  $('exportPanel').hidden = true;
 
-  const found = [];
-
-  function walk(node) {
-
-    if (!node || typeof node !== 'object') return;
-
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-
-    if (node.name && node.startDate) {
-      found.push(node);
-      return;
-    }
-
-    Object.values(node).forEach(walk);
-
-  }
-
-  walk(data);
-
-  return found;
+  await verifyAdmin();
 
 }
 
 function safeURL(value) {
 
-  if (typeof value !== 'string') return null;
-
   try {
 
-    const url = new URL(
-      value, 'https://www.goabase.net'
-    );
+    const url = new URL(value);
 
     if (!['https:', 'http:'].includes(url.protocol)) {
       return null;
@@ -306,228 +360,172 @@ function safeURL(value) {
 
     return url.href;
 
-  } catch(error) {
+  } catch {
+
     return null;
+
   }
 
 }
 
-function convertEvent(event) {
+async function syncGoabase() {
 
-  const state = String(event.eventStatus || '');
+  if (!authorized || running) return;
 
-  if (
-    /EventCancelled|EventPostponed|EventRescheduled/i
-      .test(state)
-  ) return null;
+  running = true;
 
-  const location = Array.isArray(event.location)
-    ? event.location[0]
-    : event.location;
+  events = [];
 
-  if (!location || typeof location !== 'object') {
-    return null;
-  }
-
-  const geo = location.geo || {};
-  const address = location.address || {};
-
-  const lat = geo.latitude;
-  const lng = geo.longitude;
-
-  const rawStart = event.startDate;
-
-  if (
-    typeof rawStart !== 'string' ||
-    !/(Z|[+-]\d{2}:\d{2})$/.test(rawStart)
-  ) return null;
-
-  const start = new Date(rawStart);
-
-  if (
-    !Number.isFinite(start.getTime()) ||
-    start.getTime() < Date.now()
-  ) return null;
-
-  if (
-    lat == null || lng == null ||
-    lat === '' || lng === ''
-  ) return null;
-
-  const latitude = Number(lat);
-  const longitude = Number(lng);
-
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    Math.abs(latitude) > 90 ||
-    Math.abs(longitude) > 180 ||
-    (latitude === 0 && longitude === 0)
-  ) return null;
-
-  const city = address.addressLocality;
-
-  if (typeof city !== 'string' || !city.trim()) {
-    return null;
-  }
-
-  const source = safeURL(event.url || event['@id']);
-
-  if (!source) return null;
-
-  const hostname = new URL(source).hostname;
-
-  if (
-    hostname !== 'goabase.net' &&
-    !hostname.endsWith('.goabase.net')
-  ) return null;
-
-  const title = String(event.name || '').trim();
-
-  if (!title) return null;
-
-  let end = null;
-
-  if (
-    typeof event.endDate === 'string' &&
-    /(Z|[+-]\d{2}:\d{2})$/.test(event.endDate)
-  ) {
-
-    const date = new Date(event.endDate);
-
-    if (
-      Number.isFinite(date.getTime()) &&
-      date >= start
-    ) {
-      end = date.toISOString();
-    }
-
-  }
-
-  const type = String(event['@type'] || '');
-
-  const duration = end
-    ? (new Date(end) - start) / 3600000
-    : 0;
-
-  const category = /festival/i.test(type) ||
-    duration >= 36
-      ? 'festival'
-      : 'party';
-
-  return {
-
-    title: title,
-
-    description:
-      'Événement référencé sur Goabase. ' +
-      'Consulter la source pour les informations officielles.',
-
-    category: category,
-
-    city: city.trim(),
-
-    venue: String(location.name || city),
-
-    address: address.streetAddress || '',
-
-    latitude: latitude,
-
-    longitude: longitude,
-
-    start_at: start.toISOString(),
-
-    end_at: end,
-
-    price: null,
-
-    source_url: source,
-
-    ticket_url: source
-
-  };
-
-}
-
-function processData(data) {
-
-  const original = extractEvents(data);
-
-  converted = [];
-
-  const seen = new Set();
-
-  original.forEach(event => {
-
-    const result = convertEvent(event);
-
-    if (!result) return;
-
-    const key = result.source_url + '|' + result.start_at;
-
-    if (seen.has(key)) return;
-
-    seen.add(key);
-
-    converted.push(result);
-
-  });
-
-  converted = converted.slice(0,100);
-
-  $('results').hidden = false;
-
-  $('exportPanel').hidden = converted.length === 0;
-
-  $('count').textContent =
-    converted.length + ' événements convertis sur ' +
-    original.length + ' détectés.';
-
-  $('eventList').replaceChildren();
-
-  converted.forEach(event => {
-
-    const card = document.createElement('div');
-
-    card.className = 'event';
-
-    const title = document.createElement('h3');
-    title.textContent = event.title;
-
-    const place = document.createElement('p');
-    place.textContent = '📍 ' + event.city;
-
-    const date = document.createElement('p');
-    date.textContent =
-      new Date(event.start_at).toLocaleString('fr-FR', {
-        timeZone: 'Europe/Paris'
-      });
-
-    const link = document.createElement('a');
-    link.href = event.source_url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'Voir sur Goabase';
-
-    card.append(title, place, date, link);
-
-    $('eventList').appendChild(card);
-
-  });
-
-  $('output').value =
-    JSON.stringify(converted, null, 2);
+  $('syncButton').disabled = true;
+  $('results').hidden = true;
+  $('exportPanel').hidden = true;
+  $('output').value = '';
 
   status(
-    'Conversion terminée.\n' +
-    'Événements prêts : ' + converted.length
+    'Synchronisation en cours...\n' +
+    'Récupération des fiches et coordonnées GPS.'
   );
+
+  try {
+
+    const {data,error} = await db.functions.invoke(
+      'goabase-sync',
+      {
+        body: {
+          country: 'FR'
+        }
+      }
+    );
+
+    if (error) {
+
+      let message = error.message;
+
+      try {
+
+        if (error.context instanceof Response) {
+
+          const detail = await error.context.text();
+
+          if (detail) message += '\n' + detail;
+
+        }
+
+      } catch {}
+
+      throw new Error(message);
+
+    }
+
+    if (!data || data.success !== true) {
+
+      throw new Error(
+        data?.error || 'Réponse serveur invalide'
+      );
+
+    }
+
+    events = Array.isArray(data.events)
+      ? data.events
+      : [];
+
+    const errors = Array.isArray(data.errors)
+      ? data.errors
+      : [];
+
+    $('detected').textContent = data.detected ?? 0;
+
+    $('converted').textContent = events.length;
+
+    $('errorCount').textContent = errors.length;
+
+    $('errors').textContent = errors.map(item =>
+      item.title + ' : ' + item.reason
+    ).join('\n');
+
+    $('eventList').replaceChildren();
+
+    events.forEach(event => {
+
+      const card = document.createElement('div');
+      card.className = 'event';
+
+      const title = document.createElement('h3');
+      title.textContent = event.title;
+
+      const city = document.createElement('p');
+      city.textContent = '📍 ' + event.venue;
+
+      const date = document.createElement('p');
+
+      date.textContent =
+        new Date(event.start_at).toLocaleString(
+          'fr-FR',
+          {timeZone: 'Europe/Paris'}
+        );
+
+      const price = document.createElement('p');
+
+      price.textContent = event.price == null
+        ? 'Tarif non renseigné'
+        : event.price + ' €';
+
+      const description = document.createElement('p');
+
+      description.textContent = event.description;
+
+      card.append(
+        title, city, date, price, description
+      );
+
+      const source = safeURL(event.source_url);
+
+      if (source) {
+
+        const link = document.createElement('a');
+
+        link.href = source;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Voir sur Goabase';
+
+        card.appendChild(link);
+
+      }
+
+      $('eventList').appendChild(card);
+
+    });
+
+    $('results').hidden = false;
+
+    $('output').value =
+      JSON.stringify(events, null, 2);
+
+    $('exportPanel').hidden = events.length === 0;
+
+    status(
+      'Synchronisation terminée : ' +
+      events.length + ' événements prêts.'
+    );
+
+  } catch(error) {
+
+    status('Erreur : ' + error.message);
+
+  } finally {
+
+    running = false;
+
+    $('syncButton').disabled = false;
+
+  }
 
 }
 
 async function copyEvents() {
 
-  if (!converted.length) return;
+  if (!events.length) return;
 
   try {
 
@@ -537,18 +535,22 @@ async function copyEvents() {
 
     alert('Événements copiés !');
 
-  } catch(error) {
+  } catch {
 
     $('output').focus();
     $('output').select();
 
-    alert('Sélectionne et copie le texte manuellement.');
+    alert('Copie manuellement le texte sélectionné.');
 
   }
 
 }
 
+verifyAdmin();
+
 </script>
 
 </body>
 </html>
+
+
