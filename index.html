@@ -1,1 +1,591 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d16">
+<title>RaveMap</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #100d16;
+  color: white;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 16px;
+  background: #191322;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+  color: #b66aff;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 4px;
+}
+
+.search {
+  padding: 10px;
+}
+
+input {
+  width: 100%;
+  background: #251c32;
+  color: white;
+  border: 1px solid #443453;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 16px;
+}
+
+.filters {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+
+button {
+  border: none;
+  border-radius: 20px;
+  padding: 11px 15px;
+  background: #292033;
+  color: white;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button.active {
+  background: #9333ea;
+}
+
+#status {
+  color: #c8a5e8;
+  font-size: 12px;
+  padding: 0 12px 10px;
+}
+
+#map-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
+
+#location {
+  position: absolute;
+  bottom: 30px;
+  right: 12px;
+  z-index: 1000;
+  background: #9333ea;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 22px;
+}
+
+#agenda {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.event-card {
+  background: #21182d;
+  border: 1px solid #392849;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 15px;
+}
+
+.event-card h3 {
+  margin: 0 0 10px;
+  color: #d4a5ff;
+}
+
+.event-card p {
+  font-size: 14px;
+  color: #ddd;
+}
+
+nav {
+  display: flex;
+  justify-content: space-around;
+  background: #191322;
+  padding: 12px 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+nav button {
+  background: transparent;
+  padding: 5px;
+  font-size: 11px;
+}
+
+nav span {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 5px;
+}
+
+.event-pin {
+  background: #a855f7;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #9333ea;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #21182d;
+  color: white;
+}
+
+a, .leaflet-popup-content a {
+  color: #c084fc;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>RaveMap</h1>
+  <div class="subtitle">
+    Tous les événements. Une seule carte.
+  </div>
+</header>
+
+<div class="search">
+  <input
+    id="search"
+    placeholder="Rechercher une ville, un événement..."
+    oninput="displayEvents()">
+</div>
+
+<div class="filters">
+
+  <button class="active"
+    onclick="setCategory('all',this)">Tous</button>
+
+  <button onclick="setCategory('music',this)">
+    🎵 Musique
+  </button>
+
+  <button onclick="setCategory('festival',this)">
+    🎪 Festivals
+  </button>
+
+  <button onclick="setCategory('culture',this)">
+    🎭 Culture
+  </button>
+
+  <button onclick="setCategory('associative',this)">
+    🤝 Associatif
+  </button>
+
+  <button onclick="setCategory('party',this)">
+    🎉 Soirées
+  </button>
+
+  <button onclick="setCategory('other',this)">
+    Autres
+  </button>
+
+</div>
+
+<div id="status">Connexion à RaveMap...</div>
+
+<div id="map-container">
+  <div id="map"></div>
+  <button id="location" onclick="locateMe()">📍</button>
+</div>
+
+<div id="agenda" hidden></div>
+
+<nav>
+
+  <button onclick="showMap()">
+    <span>🗺️</span>Carte
+  </button>
+
+  <button onclick="showAgenda()">
+    <span>📅</span>Agenda
+  </button>
+
+  <button onclick="alert('Ajout : bientôt disponible')">
+    <span>➕</span>Ajouter
+  </button>
+
+  <button onclick="alert('Communauté : bientôt disponible')">
+    <span>👥</span>Communauté
+  </button>
+
+  <button onclick="alert('Profil : bientôt disponible')">
+    <span>👤</span>Profil
+  </button>
+
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL =
+  'https://wobyvmkmqxbrgarmatpg.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const map = L.map('map').setView([46.6, 2.4], 6);
+
+L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+).addTo(map);
+
+const markers = L.layerGroup().addTo(map);
+
+let events = [];
+let selectedCategory = 'all';
+let userMarker = null;
+let loaded = false;
+
+const categories = {
+  music: 'Musique',
+  festival: 'Festival',
+  culture: 'Culture',
+  associative: 'Associatif',
+  party: 'Soirée',
+  other: 'Autre'
+};
+
+async function loadEvents() {
+
+  try {
+
+    const {data, error} = await db
+      .from('events')
+      .select(`
+        id,
+        title,
+        description,
+        category_id,
+        start_at,
+        end_at,
+        ticket_url,
+        price_min,
+        price_max,
+        venues (
+          name,
+          city,
+          latitude,
+          longitude
+        )
+      `)
+      .eq('publication_status', 'published')
+      .eq('visibility', 'public')
+      .eq('event_status', 'scheduled')
+      .order('start_at', {ascending: true});
+
+    if (error) throw error;
+
+    events = data || [];
+    loaded = true;
+    displayEvents();
+
+  } catch(error) {
+
+    document.getElementById('status').textContent =
+      'Erreur de connexion : ' + error.message;
+
+    console.error(error);
+
+  }
+
+}
+
+function normalize(value) {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function formatDate(date) {
+
+  return new Date(date).toLocaleString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+}
+
+function addText(parent, tag, value) {
+
+  const element = document.createElement(tag);
+  element.textContent = value;
+  parent.appendChild(element);
+
+  return element;
+
+}
+
+function createEventContent(event) {
+
+  const content = document.createElement('div');
+
+  addText(content, 'h3', event.title);
+
+  addText(
+    content,
+    'p',
+    '📍 ' + (event.venues?.city || 'Lieu non précisé')
+  );
+
+  addText(
+    content,
+    'p',
+    '📅 ' + formatDate(event.start_at)
+  );
+
+  addText(
+    content,
+    'p',
+    categories[event.category_id] || 'Autre'
+  );
+
+  if (event.description) {
+    addText(content, 'p', event.description);
+  }
+
+  if (event.price_min !== null) {
+
+    const price = event.price_min === 0
+      ? 'Gratuit ou à partir de 0 €'
+      : 'À partir de ' + event.price_min + ' €';
+
+    addText(content, 'p', price);
+
+  }
+
+  if (event.ticket_url) {
+
+    try {
+
+      const url = new URL(event.ticket_url);
+
+      if (['http:', 'https:'].includes(url.protocol)) {
+
+        const link = document.createElement('a');
+
+        link.href = url.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Informations / Billetterie';
+
+        content.appendChild(link);
+
+      }
+
+    } catch(error) {}
+
+  }
+
+  return content;
+
+}
+
+function displayEvents() {
+
+  if (!loaded) return;
+
+  markers.clearLayers();
+
+  const agenda = document.getElementById('agenda');
+  agenda.replaceChildren();
+
+  const search = normalize(
+    document.getElementById('search').value
+  );
+
+  const filtered = events.filter(event => {
+
+    const matchCategory =
+      selectedCategory === 'all' ||
+      event.category_id === selectedCategory;
+
+    const matchSearch = normalize(
+      event.title + ' ' +
+      (event.venues?.city || '') + ' ' +
+      (event.description || '')
+    ).includes(search);
+
+    return matchCategory && matchSearch;
+
+  });
+
+  document.getElementById('status').textContent =
+    filtered.length + ' événement(s) trouvé(s)';
+
+  filtered.forEach(event => {
+
+    const venue = event.venues;
+
+    if (
+      venue &&
+      Number.isFinite(venue.latitude) &&
+      Number.isFinite(venue.longitude)
+    ) {
+
+      const icon = L.divIcon({
+        className: 'event-pin',
+        iconSize: [20,20]
+      });
+
+      L.marker(
+        [venue.latitude, venue.longitude],
+        {icon}
+      )
+      .bindPopup(createEventContent(event))
+      .addTo(markers);
+
+    }
+
+    const card = createEventContent(event);
+    card.className = 'event-card';
+
+    agenda.appendChild(card);
+
+  });
+
+  if (filtered.length === 0) {
+    addText(agenda, 'p', 'Aucun événement trouvé.');
+  }
+
+}
+
+function setCategory(category, button) {
+
+  selectedCategory = category;
+
+  document.querySelectorAll('.filters button')
+    .forEach(b => b.classList.remove('active'));
+
+  button.classList.add('active');
+
+  displayEvents();
+
+}
+
+function showMap() {
+
+  document.getElementById('agenda').hidden = true;
+  document.getElementById('map-container').hidden = false;
+
+  map.invalidateSize();
+
+}
+
+function showAgenda() {
+
+  document.getElementById('map-container').hidden = true;
+  document.getElementById('agenda').hidden = false;
+
+}
+
+function locateMe() {
+
+  if (!navigator.geolocation) {
+    alert('Géolocalisation indisponible');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+
+    position => {
+
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      showMap();
+
+      if (userMarker) {
+        map.removeLayer(userMarker);
+      }
+
+      userMarker = L.circleMarker([lat,lng], {
+        radius: 9,
+        color: 'white',
+        fillColor: '#3399ff',
+        fillOpacity: 1
+      }).addTo(map);
+
+      userMarker.bindPopup('Vous êtes ici');
+
+      map.setView([lat,lng], 11);
+
+    },
+
+    () => {
+      alert('Autorise la localisation dans Safari.');
+    },
+
+    {
+      enableHighAccuracy: false,
+      timeout: 15000
+    }
+
+  );
+
+}
+
+loadEvents();
+
+</script>
+
+</body>
+</html>
+
