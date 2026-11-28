@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RaveMap Import</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #100d16;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #191322;
+  padding: 20px;
+}
+
+h1, h2 {
+  color: #b66aff;
+}
+
+h1 { margin: 0; }
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 15px;
+}
+
+.panel {
+  background: #21182d;
+  border: 1px solid #49345e;
+  border-radius: 15px;
+  padding: 16px;
+  margin-bottom: 15px;
+}
+
+textarea, input {
+  width: 100%;
+  background: #100d16;
+  color: white;
+  border: 1px solid #49345e;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+textarea {
+  min-height: 250px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+button {
+  background: #9333ea;
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 5px 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.full { width: 100%; }
+
+.secondary { background: #49345e; }
+
+a { color: #c084fc; }
+
+.event {
+  background: #100d16;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+}
+
+.success { color: #86efac; }
+.error { color: #fca5a5; }
+
+#log {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+[hidden] { display: none !important; }
+
+progress {
+  width: 100%;
+  accent-color: #9333ea;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>RaveMap Import</h1>
+  <p>Centre d'importation des événements</p>
+  <a href="admin.html">Administration</a>
+  ·
+  <a href="index.html">Carte</a>
+</header>
+
+<main>
+
+<div id="status">Vérification de la connexion...</div>
+
+<section id="login" class="panel" hidden>
+
+  <h2>Connexion administrateur</h2>
+
+  <form id="loginForm">
+    <input id="email" type="email"
+      placeholder="Adresse mail" required>
+
+    <input id="password" type="password"
+      placeholder="Mot de passe" required>
+
+    <button class="full" type="submit">
+      Se connecter
+    </button>
+  </form>
+
+</section>
+
+<div id="dashboard" hidden>
+
+  <section class="panel">
+
+    <h2>Importer des événements</h2>
+
+    <p>Colle ici une liste d'événements au format JSON.</p>
+
+    <textarea id="json"
+      placeholder="Colle ta liste ici..."></textarea>
+
+    <button class="secondary full"
+      onclick="loadExample()">
+      Charger un exemple
+    </button>
+
+    <button class="full" onclick="preview()">
+      Analyser les événements
+    </button>
+
+  </section>
+
+  <section id="previewPanel" class="panel" hidden>
+
+    <h2>Aperçu avant importation</h2>
+
+    <div id="summary"></div>
+
+    <div id="previewList"></div>
+
+    <button id="importButton" class="full"
+      onclick="importEvents()">
+      Importer pour vérification
+    </button>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>Rapport d'importation</h2>
+
+    <progress id="progress" value="0" max="100"></progress>
+
+    <div id="log"></div>
+
+  </section>
+
+  <button class="secondary" onclick="logout()">
+    Déconnexion
+  </button>
+
+</div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const db = window.supabase.createClient(
+  'https://wobyvmkmqxbrgarmatpg.supabase.co',
+  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j'
+);
+
+const $ = id => document.getElementById(id);
+
+let authorized = false;
+let prepared = [];
+let running = false;
+
+const categories = [
+  'music',
+  'festival',
+  'culture',
+  'associative',
+  'party',
+  'other'
+];
+
+function check(result) {
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+function log(text) {
+  $('log').textContent += text + '\n';
+}
+
+function normalize(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function fingerprint(event) {
+
+  return [
+    normalize(event.title),
+    normalize(event.city),
+    new Date(event.start_at).toISOString()
+  ].join('|');
+
+}
+
+async function verifyAdmin() {
+
+  authorized = false;
+  $('dashboard').hidden = true;
+  $('login').hidden = false;
+
+  try {
+
+    const data = check(await db.auth.getSession());
+
+    if (!data.session) {
+      $('status').textContent = 'Connecte-toi.';
+      return;
+    }
+
+    const admin = check(
+      await db.rpc('is_ravemap_admin')
+    );
+
+    if (admin !== true) {
+      await db.auth.signOut();
+      throw new Error('Accès administrateur refusé.');
+    }
+
+    authorized = true;
+
+    $('dashboard').hidden = false;
+    $('login').hidden = true;
+
+    $('status').textContent =
+      'Administrateur connecté';
+
+  } catch(error) {
+
+    $('status').textContent = error.message;
+
+  }
+
+}
+
+$('loginForm').addEventListener('submit', async e => {
+
+  e.preventDefault();
+
+  try {
+
+    check(await db.auth.signInWithPassword({
+      email: $('email').value.trim(),
+      password: $('password').value
+    }));
+
+    $('password').value = '';
+
+    await verifyAdmin();
+
+  } catch(error) {
+
+    $('status').textContent = error.message;
+
+  }
+
+});
+
+async function logout() {
+
+  if (running) return;
+
+  try {
+    check(await db.auth.signOut());
+    prepared = [];
+    $('json').value = '';
+    $('previewPanel').hidden = true;
+    await verifyAdmin();
+  } catch(error) {
+    $('status').textContent = error.message;
+  }
+
+}
+
+function loadExample() {
+
+  if (running) return;
+
+  const example = [
+
+    {
+      title: "TEST - Concert reggae",
+      description: "Événement fictif de démonstration",
+      category: "music",
+      city: "Bordeaux",
+      venue: "Lieu de test",
+      latitude: 44.8378,
+      longitude: -0.5792,
+      start_at: "2027-03-13T20:00:00+01:00",
+      price: 15,
+      source_url: ""
+    },
+
+    {
+      title: "TEST - Soirée techno",
+      description: "Événement fictif de démonstration",
+      category: "party",
+      city: "Lyon",
+      venue: "Lieu de test",
+      latitude: 45.7640,
+      longitude: 4.8357,
+      start_at: "2027-03-20T22:00:00+01:00",
+      price: 20,
+      source_url: ""
+    }
+
+  ];
+
+  $('json').value = JSON.stringify(example, null, 2);
+
+  $('previewPanel').hidden = true;
+  prepared = [];
+
+}
+
+function validURL(value) {
+
+  if (!value) return null;
+
+  const url = new URL(value);
+
+  if (!['http:', 'https:'].includes(url.protocol)) {
+    throw new Error('Lien invalide');
+  }
+
+  return url.href;
+
+}
+
+function validateEvent(event) {
+
+  if (!event || typeof event !== 'object') {
+    throw new Error('Événement invalide');
+  }
+
+  for (const field of ['title','city','venue']) {
+
+    if (
+      typeof event[field] !== 'string' ||
+      !event[field].trim()
+    ) {
+      throw new Error('Champ manquant : ' + field);
+    }
+
+  }
+
+  if (!categories.includes(event.category)) {
+    throw new Error('Catégorie invalide');
+  }
+
+  if (
+    typeof event.start_at !== 'string' ||
+    !/(Z|[+-]\d{2}:\d{2})$/.test(event.start_at) ||
+    !Number.isFinite(Date.parse(event.start_at))
+  ) {
+    throw new Error('Date ou fuseau horaire invalide');
+  }
+
+  if (event.end_at) {
+
+    if (
+      !/(Z|[+-]\d{2}:\d{2})$/.test(event.end_at) ||
+      !Number.isFinite(Date.parse(event.end_at)) ||
+      Date.parse(event.end_at) < Date.parse(event.start_at)
+    ) {
+      throw new Error('Date de fin invalide');
+    }
+
+  }
+
+  if (
+    typeof event.latitude !== 'number' ||
+    !Number.isFinite(event.latitude) ||
+    event.latitude < -90 ||
+    event.latitude > 90 ||
+    typeof event.longitude !== 'number' ||
+    !Number.isFinite(event.longitude) ||
+    event.longitude < -180 ||
+    event.longitude > 180
+  ) {
+    throw new Error('Coordonnées GPS invalides');
+  }
+
+  if (
+    event.price != null &&
+    (
+      typeof event.price !== 'number' ||
+      !Number.isFinite(event.price) ||
+      event.price < 0
+    )
+  ) {
+    throw new Error('Prix invalide');
+  }
+
+  validURL(event.source_url);
+  validURL(event.ticket_url);
+
+  if (
+    !event.title.startsWith('TEST -') &&
+    !event.source_url
+  ) {
+    throw new Error('Lien source obligatoire');
+  }
+
+  return event;
+
+}
+
+function preview() {
+
+  if (!authorized || running) return;
+
+  prepared = [];
+  $('previewPanel').hidden = true;
+  $('previewList').replaceChildren();
+  $('log').textContent = '';
+
+  try {
+
+    const data = JSON.parse($('json').value);
+
+    if (!Array.isArray(data)) {
+      throw new Error('Une liste JSON est attendue.');
+    }
+
+    if (data.length > 100) {
+      throw new Error('Maximum 100 événements par lot.');
+    }
+
+    const seen = new Set();
+    let rejected = 0;
+
+    data.forEach((event, index) => {
+
+      const card = document.createElement('div');
+      card.className = 'event';
+
+      try {
+
+        validateEvent(event);
+
+        const key = fingerprint(event);
+
+        if (seen.has(key)) {
+          throw new Error('Doublon dans cette liste');
+        }
+
+        seen.add(key);
+        prepared.push(event);
+
+        card.textContent =
+          '✓ ' + event.title + ' — ' +
+          event.city + ' — ' +
+          new Date(event.start_at)
+            .toLocaleString('fr-FR', {
+              timeZone: 'Europe/Paris'
+            });
+
+        card.classList.add('success');
+
+      } catch(error) {
+
+        rejected++;
+
+        card.textContent =
+          'Ligne ' + (index + 1) +
+          ' : ' + error.message;
+
+        card.classList.add('error');
+
+      }
+
+      $('previewList').appendChild(card);
+
+    });
+
+    $('summary').textContent =
+      prepared.length + ' valides / ' +
+      rejected + ' rejetés';
+
+    $('previewPanel').hidden = false;
+
+    $('importButton').disabled =
+      prepared.length === 0;
+
+  } catch(error) {
+
+    log('Erreur : ' + error.message);
+
+  }
+
+}
+
+$('json').addEventListener('input', () => {
+  prepared = [];
+  $('previewPanel').hidden = true;
+});
+
+async function existingEvents() {
+
+  const keys = new Set();
+  let offset = 0;
+
+  while (true) {
+
+    const rows = check(await db
+      .from('events')
+      .select('title,start_at,venues(city)')
+      .order('id')
+      .range(offset, offset + 499)
+    );
+
+    rows.forEach(event => {
+
+      keys.add(fingerprint({
+        title: event.title,
+        city: event.venues?.city || '',
+        start_at: event.start_at
+      }));
+
+    });
+
+    if (rows.length < 500) break;
+
+    offset += 500;
+
+  }
+
+  return keys;
+
+}
+
+async function importEvents() {
+
+  if (!authorized || running || !prepared.length) return;
+
+  if (!confirm(
+    'Importer ces événements en mode privé, à vérifier ?'
+  )) return;
+
+  running = true;
+
+  $('importButton').disabled = true;
+  $('json').disabled = true;
+  $('log').textContent = '';
+
+  const batch = prepared.slice();
+
+  let imported = 0;
+  let duplicates = 0;
+  let errors = 0;
+
+  $('progress').max = batch.length;
+  $('progress').value = 0;
+
+  try {
+
+    const existing = await existingEvents();
+
+    for (let i = 0; i < batch.length; i++) {
+
+      const event = batch[i];
+      const key = fingerprint(event);
+
+      let venueId = null;
+      let eventId = null;
+
+      try {
+
+        if (existing.has(key)) {
+
+          duplicates++;
+          log('DOUBLON : ' + event.title);
+          continue;
+
+        }
+
+        const venue = check(await db
+          .from('venues')
+          .insert({
+            name: event.venue.trim(),
+            city: event.city.trim(),
+            address: event.address || null,
+            latitude: event.latitude,
+            longitude: event.longitude
+          })
+          .select('id')
+          .single()
+        );
+
+        venueId = venue.id;
+
+        const saved = check(await db
+          .from('events')
+          .insert({
+            title: event.title.trim(),
+            description: event.description || '',
+            category_id: event.category,
+            venue_id: venueId,
+            start_at: event.start_at,
+            end_at: event.end_at || null,
+            price_min: event.price ?? null,
+            ticket_url: validURL(
+              event.ticket_url || event.source_url
+            ),
+            publication_status: 'review',
+            visibility: 'private',
+            event_status: 'scheduled'
+          })
+          .select('id')
+          .single()
+        );
+
+        eventId = saved.id;
+
+        if (event.source_url) {
+
+          const sourceURL = validURL(event.source_url);
+          const hostname = new URL(sourceURL).hostname;
+
+          let source = check(await db
+            .from('sources')
+            .select('id')
+            .eq('name', hostname)
+            .limit(1)
+          );
+
+          let sourceId = source[0]?.id;
+
+          if (!sourceId) {
+
+            const created = check(await db
+              .from('sources')
+              .insert({
+                name: hostname,
+                kind: 'manual',
+                website: new URL(sourceURL).origin
+              })
+              .select('id')
+              .single()
+            );
+
+            sourceId = created.id;
+
+          }
+
+          check(await db
+            .from('event_sources')
+            .insert({
+              event_id: eventId,
+              source_id: sourceId,
+              source_url: sourceURL
+            })
+          );
+
+        }
+
+        existing.add(key);
+        imported++;
+
+        log('OK : ' + event.title);
+
+      } catch(error) {
+
+        errors++;
+
+        let cleanupOK = true;
+
+        if (eventId) {
+
+          const result = await db
+            .from('events')
+            .delete()
+            .eq('id', eventId);
+
+          if (result.error) {
+            cleanupOK = false;
+            log('Nettoyage événement à vérifier.');
+          }
+
+        }
+
+        if (venueId && cleanupOK) {
+
+          const result = await db
+            .from('venues')
+            .delete()
+            .eq('id', venueId);
+
+          if (result.error) {
+            log('Nettoyage lieu à vérifier.');
+          }
+
+        }
+
+        log(
+          'ERREUR : ' + event.title +
+          ' — ' + error.message
+        );
+
+      } finally {
+
+        $('progress').value = i + 1;
+
+      }
+
+    }
+
+    log('\nIMPORTATION TERMINÉE');
+    log('Importés : ' + imported);
+    log('Doublons ignorés : ' + duplicates);
+    log('Erreurs : ' + errors);
+    log('Les événements importés restent privés.');
+
+  } catch(error) {
+
+    log('Erreur générale : ' + error.message);
+
+  } finally {
+
+    running = false;
+    prepared = [];
+    $('json').disabled = false;
+    $('importButton').disabled = true;
+
+  }
+
+}
+
+verifyAdmin();
+
+</script>
+
+</body>
+</html>
