@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#110e19">
+<title>RaveMap</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #110e19;
+  color: white;
+  font-family: Arial, sans-serif;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 16px;
+  background: #171321;
+}
+
+h1 {
+  margin: 0;
+  font-size: 27px;
+  color: #a855f7;
+}
+
+.subtitle {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.filters {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 10px;
+}
+
+button {
+  background: #282033;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.active {
+  background: #9333ea;
+}
+
+#map {
+  flex: 1;
+  min-height: 200px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-around;
+  background: #171321;
+  padding: 12px 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+nav button {
+  background: transparent;
+  padding: 5px;
+  font-size: 12px;
+}
+
+nav span {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #21182f;
+  color: white;
+}
+
+.event-pin {
+  background: #9333ea;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #9333ea;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>RaveMap</h1>
+  <div class="subtitle">
+    Tous les événements. Une seule carte.
+  </div>
+</header>
+
+<div class="filters">
+  <button class="active" onclick="filterEvents('all',this)">Tous</button>
+  <button onclick="filterEvents('music',this)">🎵 Musique</button>
+  <button onclick="filterEvents('festival',this)">🎪 Festivals</button>
+  <button onclick="filterEvents('culture',this)">🎭 Culture</button>
+  <button onclick="filterEvents('associative',this)">🤝 Associatif</button>
+  <button onclick="filterEvents('party',this)">🎉 Soirées</button>
+  <button onclick="filterEvents('other',this)">Autres</button>
+</div>
+
+<div id="map"></div>
+
+<nav>
+  <button onclick="map.setView([46.6,2.4],6)">
+    <span>🗺️</span>Carte
+  </button>
+  <button onclick="alert('Agenda : prochaine étape')">
+    <span>📅</span>Agenda
+  </button>
+  <button onclick="alert('Ajout : prochaine étape')">
+    <span>➕</span>Ajouter
+  </button>
+  <button onclick="alert('Communauté : prochaine étape')">
+    <span>👥</span>Communauté
+  </button>
+  <button onclick="alert('Profil : prochaine étape')">
+    <span>👤</span>Profil
+  </button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([46.6, 2.4], 6);
+
+L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+).addTo(map);
+
+const events = [
+  {
+    title: "RaveMap - Soirée test",
+    city: "Montpellier",
+    category: "party",
+    lat: 43.6108,
+    lng: 3.8767
+  },
+  {
+    title: "Festival fictif",
+    city: "Toulouse",
+    category: "festival",
+    lat: 43.6047,
+    lng: 1.4442
+  },
+  {
+    title: "Concert fictif",
+    city: "Rennes",
+    category: "music",
+    lat: 48.1173,
+    lng: -1.6778
+  }
+];
+
+const markers = L.layerGroup().addTo(map);
+
+function displayEvents(category) {
+
+  markers.clearLayers();
+
+  events.forEach(event => {
+
+    if (
+      category === 'all' ||
+      event.category === category
+    ) {
+
+      const icon = L.divIcon({
+        className: 'event-pin',
+        iconSize: [18,18]
+      });
+
+      L.marker(
+        [event.lat,event.lng],
+        {icon:icon}
+      )
+      .bindPopup(
+        '<b>' + event.title + '</b><br>' +
+        event.city + '<br>Événement de démonstration'
+      )
+      .addTo(markers);
+
+    }
+
+  });
+
+}
+
+function filterEvents(category,button) {
+
+  document.querySelectorAll('.filters button')
+  .forEach(b => b.classList.remove('active'));
+
+  button.classList.add('active');
+
+  displayEvents(category);
+
+}
+
+displayEvents('all');
+
+</script>
+
+</body>
+</html>
