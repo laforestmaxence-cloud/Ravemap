@@ -1,0 +1,21 @@
+alter table public.ravemap_v273_feeds drop constraint ravemap_v273_feeds_format_check;
+alter table public.ravemap_v273_feeds add constraint ravemap_v273_feeds_format_check check(format in ('csv','json','rss','ics','datatourisme'));
+alter table public.ravemap_v273_feeds add column next_page integer not null default 1 check(next_page>=1),add column snapshot_version text;
+create table public.ravemap_v274_runs(id bigint generated always as identity primary key,feed_id text not null references public.ravemap_v273_feeds(id),created_at timestamptz default now(),diagnostic jsonb not null);
+alter table public.ravemap_v274_runs enable row level security;
+create policy runs_admin_read on public.ravemap_v274_runs for select to authenticated using(public.is_ravemap_admin());
+grant select on public.ravemap_v274_runs to authenticated;
+grant select,insert on public.ravemap_v274_runs to service_role;
+insert into public.ravemap_v273_feeds(id,format,endpoint,license,license_url,attribution,enabled,checked_at,notes) values('datatourisme-public','csv','https://tabular-api.data.gouv.fr/api/resources/2c6023f2-ffce-4c1a-9728-bdc020e463b5/data/','etalab-2.0','https://www.data.gouv.fr/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques','DATAtourisme / ADN Tourisme',true,now(),'Only explicit single-day periods; no inferred hours; source producer and update date required');
+create table public.ravemap_v274_date_precision(event_id uuid not null references public.events(id) on delete cascade,source_uri text not null,local_date date not null,precision text not null check(precision='day'),primary key(event_id,source_uri,local_date));
+alter table public.ravemap_v274_date_precision enable row level security;
+create policy precision_admin_read on public.ravemap_v274_date_precision for select to authenticated using(public.is_ravemap_admin());
+grant select on public.ravemap_v274_date_precision to authenticated;
+grant select,insert on public.ravemap_v274_date_precision to service_role;
+create function public.ravemap_v274_import_day(p_event jsonb,p_day date) returns jsonb language plpgsql security invoker set search_path='' as $$
+declare r jsonb;begin if current_user<>'service_role' then raise exception 'Service only' using errcode='42501';end if;
+if p_day is null or p_event->>'source_url' !~ '^https://data\.datatourisme\.fr/[0-9]+/[a-f0-9-]+$' then raise exception 'Invalid date or source';end if;
+r:=public.ravemap_v273_import('datatourisme-public',p_event);
+insert into public.ravemap_v274_date_precision(event_id,source_uri,local_date,precision) values((r->>'event_id')::uuid,p_event->>'source_url',p_day,'day') on conflict do nothing;return r;end $$;
+revoke execute on function public.ravemap_v274_import_day(jsonb,date) from public,anon,authenticated;
+grant execute on function public.ravemap_v274_import_day(jsonb,date) to service_role;
