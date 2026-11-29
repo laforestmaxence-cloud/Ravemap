@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RaveMap - Sources</title>
+
 <style>
 body {
   background: #100d16;
@@ -14,7 +15,11 @@ body {
   max-width: 700px;
   margin: auto;
 }
-h1 {color: #c084fc;}
+
+h1 {
+  color: #c084fc;
+}
+
 button, input, textarea {
   box-sizing: border-box;
   width: 100%;
@@ -23,82 +28,128 @@ button, input, textarea {
   border-radius: 10px;
   font-size: 16px;
 }
+
 button {
   background: #9333ea;
   color: white;
   border: none;
 }
-button:disabled {opacity: 0.5;}
+
+button:disabled {
+  opacity: 0.5;
+}
+
 input, textarea {
   background: #21182d;
   color: white;
   border: 1px solid #514060;
 }
+
 .panel {
   background: #21182d;
   padding: 16px;
   border-radius: 12px;
   margin: 15px 0;
 }
+
 #status {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-a {color: #c084fc;}
+
+a {
+  color: #c084fc;
+}
+
+[hidden] {
+  display: none !important;
+}
 </style>
 </head>
+
 <body>
 
 <h1>RaveMap</h1>
-<p>Synchronisation des sources</p>
+<p>Synchronisation des sources - V13</p>
 
 <div id="status" class="panel">
 Initialisation...
 </div>
 
-<div id="login" class="panel">
-<h2>Connexion</h2>
-<input id="email" type="email" placeholder="Adresse mail">
-<input id="password" type="password" placeholder="Mot de passe">
-<button onclick="login()">Se connecter</button>
+<div id="loginPanel" class="panel" hidden>
+<h2>Connexion administrateur</h2>
+
+<input id="email" type="email"
+placeholder="Adresse mail">
+
+<input id="password" type="password"
+placeholder="Mot de passe">
+
+<button id="loginButton">
+Se connecter
+</button>
 </div>
 
 <div id="dashboard" hidden>
 
 <div class="panel">
 <h2>Goabase</h2>
-<p>Événements psytrance et festivals.</p>
-<button id="sync" onclick="sync()">Synchroniser Goabase</button>
+<p>Evenements psytrance et festivals.</p>
+
+<button id="testButton">
+Tester la connexion serveur
+</button>
+
+<button id="syncButton">
+Synchroniser Goabase
+</button>
 </div>
 
 <div id="results"></div>
 
-<div id="export" class="panel" hidden>
-<h2>Exporter les événements</h2>
+<div id="exportPanel" class="panel" hidden>
+
+<h2>Exporter les evenements</h2>
+
 <textarea id="json" rows="10" readonly></textarea>
-<button onclick="copyEvents()">Copier les événements</button>
-<button onclick="location.href='import.html'">
+
+<button id="copyButton">
+Copier les evenements
+</button>
+
+<button id="importButton">
 Ouvrir la page Import
 </button>
-</div>
-
-<button onclick="logout()">Déconnexion</button>
 
 </div>
 
-<p><a href="admin.html">Retour administration</a></p>
+<button id="logoutButton">
+Deconnexion
+</button>
+
+</div>
+
+<p>
+<a href="admin.html">
+Retour administration
+</a>
+</p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
-const URL = 'https://wobyvmkmqxbrgarmatpg.supabase.co';
+const SUPABASE_URL =
+  'https://wobyvmkmqxbrgarmatpg.supabase.co';
 
-const KEY = 'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+const SUPABASE_KEY =
+  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+
+const FUNCTION_NAME = 'clever-function';
 
 const $ = id => document.getElementById(id);
 
-let db;
+let db = null;
 let authorized = false;
 
 function status(message) {
@@ -106,13 +157,19 @@ function status(message) {
 }
 
 function timeout(promise, ms = 15000) {
+
   let timer;
+
   return Promise.race([
     promise,
     new Promise((_, reject) => {
+
       timer = setTimeout(() => {
-        reject(new Error('Délai de connexion dépassé'));
+        reject(new Error(
+          'Delai de connexion depasse'
+        ));
       }, ms);
+
     })
   ]).finally(() => clearTimeout(timer));
 }
@@ -120,12 +177,13 @@ function timeout(promise, ms = 15000) {
 async function verify() {
 
   authorized = false;
-  $('login').hidden = false;
+
+  $('loginPanel').hidden = true;
   $('dashboard').hidden = true;
 
   try {
 
-    status('Vérification de la connexion...');
+    status('Verification de la connexion...');
 
     const {data, error} = await timeout(
       db.auth.getSession()
@@ -134,8 +192,11 @@ async function verify() {
     if (error) throw error;
 
     if (!data.session) {
+
+      $('loginPanel').hidden = false;
       status('Connecte-toi pour continuer.');
       return;
+
     }
 
     const admin = await timeout(
@@ -145,25 +206,39 @@ async function verify() {
     if (admin.error) throw admin.error;
 
     if (admin.data !== true) {
-      status('Accès administrateur refusé.');
+
+      $('loginPanel').hidden = false;
+      status('Acces administrateur refuse.');
       return;
+
     }
 
     authorized = true;
 
-    $('login').hidden = true;
+    $('loginPanel').hidden = true;
     $('dashboard').hidden = false;
 
-    status('Administrateur connecté.');
+    status('Administrateur connecte.');
 
   } catch(e) {
 
-    status('Erreur de connexion : ' + e.message);
+    $('loginPanel').hidden = false;
+
+    status(
+      'Erreur de connexion : ' + e.message
+    );
 
   }
 }
 
 async function login() {
+
+  if (!db) {
+    status('Supabase non initialise.');
+    return;
+  }
+
+  $('loginButton').disabled = true;
 
   try {
 
@@ -186,22 +261,33 @@ async function login() {
 
     status('Erreur : ' + e.message);
 
+  } finally {
+
+    $('loginButton').disabled = false;
+
   }
 }
 
 async function logout() {
 
   authorized = false;
+
   $('dashboard').hidden = true;
-  $('login').hidden = false;
+  $('loginPanel').hidden = false;
+
+  $('results').textContent = '';
+  $('json').value = '';
+  $('exportPanel').hidden = true;
 
   try {
 
-    await timeout(db.auth.signOut());
-    $('results').textContent = '';
-    $('json').value = '';
-    $('export').hidden = true;
-    status('Déconnecté.');
+    const {error} = await timeout(
+      db.auth.signOut()
+    );
+
+    if (error) throw error;
+
+    status('Deconnecte.');
 
   } catch(e) {
 
@@ -210,87 +296,135 @@ async function logout() {
   }
 }
 
+async function callFunction(body) {
+
+  if (!authorized) {
+    throw new Error('Acces non autorise');
+  }
+
+  const {data, error} = await timeout(
+    db.auth.getSession()
+  );
+
+  if (error) throw error;
+
+  if (!data.session) {
+    throw new Error('Session absente');
+  }
+
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+    () => controller.abort(),
+    120000
+  );
+
+  try {
+
+    const response = await fetch(
+      SUPABASE_URL +
+      '/functions/v1/' +
+      FUNCTION_NAME,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization':
+            'Bearer ' + data.session.access_token,
+          'apikey': SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      }
+    );
+
+    const raw = await response.text();
+
+    if (!response.ok) {
+
+      throw new Error(
+        'HTTP ' + response.status + ' : ' + raw
+      );
+
+    }
+
+    return JSON.parse(raw);
+
+  } finally {
+
+    clearTimeout(timer);
+
+  }
+}
+
+async function testServer() {
+
+  $('testButton').disabled = true;
+  $('syncButton').disabled = true;
+
+  try {
+
+    status('Test de clever-function...');
+
+    const result = await callFunction({
+      test: true
+    });
+
+    status(
+      'Reponse du serveur :\n' +
+      JSON.stringify(result, null, 2)
+    );
+
+  } catch(e) {
+
+    status('Erreur serveur : ' + e.message);
+
+  } finally {
+
+    $('testButton').disabled = false;
+    $('syncButton').disabled = false;
+
+  }
+}
+
 async function sync() {
 
   if (!authorized) return;
 
-  $('sync').disabled = true;
+  $('syncButton').disabled = true;
+  $('testButton').disabled = true;
+
   $('results').textContent = '';
-  $('export').hidden = true;
+  $('exportPanel').hidden = true;
   $('json').value = '';
 
   try {
 
-    status('Récupération de la session...');
+    status('Recuperation des evenements Goabase...');
 
-    const {data, error} = await timeout(
-      db.auth.getSession()
-    );
+    const result = await callFunction({
+      country: 'FR'
+    });
 
-    if (error) throw error;
+    if (result.success !== true) {
 
-    if (!data.session) {
-      throw new Error('Session absente');
-    }
-
-    status('Connexion à Goabase via clever-function...');
-
-    const controller = new AbortController();
-
-    const timer = setTimeout(
-      () => controller.abort(), 120000
-    );
-
-    let response;
-    let raw;
-
-    try {
-
-      response = await fetch(
-        URL + '/functions/v1/clever-function',
-        {
-          method: 'POST',
-          headers: {
-            'Authorization':
-              'Bearer ' + data.session.access_token,
-            'apikey': KEY,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({country: 'FR'}),
-          signal: controller.signal
-        }
-      );
-
-      raw = await response.text();
-
-    } finally {
-
-      clearTimeout(timer);
-
-    }
-
-    if (!response.ok) {
       throw new Error(
-        'HTTP ' + response.status + ' : ' + raw
+        result.error || 'Reponse invalide'
       );
-    }
 
-    const result = JSON.parse(raw);
-
-    if (!result.success) {
-      throw new Error(
-        result.error || 'Réponse invalide'
-      );
     }
 
     const events = Array.isArray(result.events)
       ? result.events : [];
 
+    const errors = Array.isArray(result.errors)
+      ? result.errors : [];
+
     status(
-      'Synchronisation terminée\n' +
-      'Détectés : ' + (result.detected || 0) + '\n' +
-      'Récupérés : ' + events.length + '\n' +
-      'Erreurs : ' + (result.errors || []).length
+      'Synchronisation terminee\n' +
+      'Detectes : ' + (result.detected || 0) + '\n' +
+      'Recuperes : ' + events.length + '\n' +
+      'Erreurs : ' + errors.length
     );
 
     for (const event of events) {
@@ -301,18 +435,29 @@ async function sync() {
       const title = document.createElement('h3');
       title.textContent = event.title;
 
-      const info = document.createElement('p');
-      info.textContent =
-        event.city + ' - ' +
-        new Date(event.start_at).toLocaleString('fr-FR');
+      const city = document.createElement('p');
+      city.textContent = event.city;
 
-      card.append(title, info);
+      const date = document.createElement('p');
+
+      date.textContent = new Date(
+        event.start_at
+      ).toLocaleString('fr-FR');
+
+      const price = document.createElement('p');
+
+      price.textContent =
+        event.price == null
+        ? 'Prix non renseigne'
+        : 'Prix : ' + event.price + ' EUR';
+
+      card.append(title, city, date, price);
 
       $('results').appendChild(card);
 
     }
 
-    for (const error of result.errors || []) {
+    for (const error of errors) {
 
       const p = document.createElement('p');
 
@@ -323,17 +468,24 @@ async function sync() {
 
     }
 
-    $('json').value = JSON.stringify(events, null, 2);
+    $('json').value = JSON.stringify(
+      events, null, 2
+    );
 
-    $('export').hidden = events.length === 0;
+    $('exportPanel').hidden =
+      events.length === 0;
 
   } catch(e) {
 
-    status('Erreur de synchronisation : ' + e.message);
+    status(
+      'Erreur de synchronisation : ' +
+      e.message
+    );
 
   } finally {
 
-    $('sync').disabled = false;
+    $('syncButton').disabled = false;
+    $('testButton').disabled = false;
 
   }
 }
@@ -346,29 +498,54 @@ async function copyEvents() {
       $('json').value
     );
 
-    status('Événements copiés.');
+    status('Evenements copies.');
 
   } catch(e) {
 
     $('json').focus();
     $('json').select();
-    status('Copie manuellement le texte sélectionné.');
+
+    status('Copie manuellement le texte.');
 
   }
 }
 
+$('loginButton').onclick = login;
+$('logoutButton').onclick = logout;
+$('testButton').onclick = testServer;
+$('syncButton').onclick = sync;
+$('copyButton').onclick = copyEvents;
+
+$('importButton').onclick = () => {
+  location.href = 'import.html';
+};
+
 try {
 
-  db = window.supabase.createClient(URL, KEY);
+  if (!window.supabase) {
+
+    throw new Error(
+      'Bibliotheque Supabase non chargee'
+    );
+
+  }
+
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
   verify();
 
 } catch(e) {
 
-  status('Erreur initialisation : ' + e.message);
+  status(
+    'Erreur initialisation : ' + e.message
+  );
 
 }
 
 </script>
+
 </body>
 </html>
