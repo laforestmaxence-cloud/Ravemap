@@ -134,7 +134,7 @@ button { min-height:44px; }
 <main>
 
 <h1>🤖 RaveMap Control Center</h1>
-<p class="muted">V26.2 — Pilotage automatique et découverte</p>
+<p class="muted">V26.3 — Pilotage automatique et découverte</p>
 
 <nav>
   <a href="index.html">Carte</a>
@@ -280,9 +280,9 @@ button { min-height:44px; }
 
   <section class="panel">
 
-    <h2>Découverte des sources V26.2</h2><p class="muted">Recherche quotidienne à 04h UTC, avec pagination et réexamen des candidates. L’activation exige une validation administrateur et un échantillon compatible. Le score est indicatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><p id="alternativeStats" class="muted"></p><div id="candidateList" role="status"></div>
+    <h2>Découverte des sources V26.3</h2><p class="muted">Recherche quotidienne à 04h UTC, avec pagination et réexamen des candidates. L’activation exige une validation administrateur et un échantillon compatible. Le score est indicatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><p id="alternativeStats" class="muted"></p><div id="candidateList" role="status"></div>
   </section><section class="panel">
-    <h2>📊 Historique des traitements</h2>
+<h2>Événements prioritaires V26.3</h2><p class="muted">Score indicatif, sans attribution de genre.</p><div id="rankedEvents"></div></section><section class="panel"><h2>Annulations et reports</h2><p class="muted">Contrôle chaque heure. Aucune modification sans approbation.</p><div id="lifecycle"></div></section><section class="panel"><h2>Veille des festivals</h2><div id="festivalWatch"></div></section><section class="panel">    <h2>📊 Historique des traitements</h2>
 
     <div class="grid">
 
@@ -457,6 +457,7 @@ async function refreshData() {
   renderHistory();
   await loadClassification();
   await loadCandidates();
+  await loadQuality();
 }
 
 async function loadClassification() {
@@ -948,6 +949,11 @@ async function loadCandidates(){try{candidates=check(await db.from("ravemap_sour
 function renderCandidates(){const filter=el("candidateFilter").value;el("candidateList").innerHTML=candidates.filter(c=>filter==="all"||c.status===filter).map(c=>{const valid=c.status==="pending"&&c.score>=40&&c.eligible>0&&c.relevant>0&&Date.now()-new Date(c.checked_at).getTime()<7*86400000;return '<article class="source"><strong>'+escapeHtml(c.title)+'</strong><p>Score : '+Number(c.score)+'/100 · '+escapeHtml(c.status)+'</p><progress max="100" value="'+Number(c.score)+'"></progress><p>'+Number(c.eligible)+'/'+Number(c.sampled)+' admissibles · '+Number(c.relevant)+' pertinents · '+Number(c.total??0)+' annoncés</p><small>Contrôle : '+escapeHtml(date(c.checked_at))+' · Réexamen : '+escapeHtml(date(c.next_check_at))+'</small><p>Motifs de rejet : '+escapeHtml(Object.entries(c.rejection_reasons||{}).map(([k,v])=>k+': '+v).join(' · ')||'Aucun renseigné')+'</p><p>Titulaires de droits : '+escapeHtml((c.organizers||[]).map(o=>o.name+' ('+o.count+')').join(' · ')||'Non renseignés')+'</p><p><a href="https://openagenda.com/agendas/'+encodeURIComponent(c.uid)+'" target="_blank" rel="noopener noreferrer">Consulter l’agenda</a></p>'+(c.status==="pending"?'<button class="full" data-uid="'+escapeHtml(c.uid)+'" data-decision="approve" '+(valid?'':'disabled')+'>Approuver et activer</button><button class="full secondary" data-uid="'+escapeHtml(c.uid)+'" data-decision="reject">Refuser</button>':'')+'</article>'}).join("")||"Aucune candidate dans ce filtre."}
 el("candidateFilter").onchange=renderCandidates;
 el("candidateList").onclick=e=>{const b=e.target.closest("button[data-decision]");if(!b||busy||b.disabled)return;const approve=b.dataset.decision==="approve";if(!confirm(approve?"Activer cette source automatique ?":"Refuser cette candidate ?"))return;action(async()=>{check(await db.rpc("ravemap_v261_decide",{p_uid:b.dataset.uid,p_approve:approve}))})};
+async function loadQuality(){
+try{const rows=check(await db.rpc("ravemap_v263_ranked",{p_limit:30}));el("rankedEvents").innerHTML=rows.filter(x=>x.relevance.score>0).map(x=>'<article class="source"><strong>'+escapeHtml(x.title)+'</strong><p>'+Number(x.relevance.score)+'/100 · '+escapeHtml(x.relevance.evidence.join(" · "))+'</p><small>'+escapeHtml(date(x.start_at))+' · '+escapeHtml(x.event_status)+'</small></article>').join("")||"Aucun résultat."}catch(e){el("rankedEvents").textContent=e.message}
+try{const rows=check(await db.from("ravemap_v263_observations").select("*,events(title,start_at,event_status,classification_locked)").eq("decision","pending").order("observed_at",{ascending:false}).limit(50));el("lifecycle").innerHTML=rows.map(x=>'<article class="source"><strong>'+escapeHtml(x.events?.title||x.external_id)+'</strong><p>État proposé : '+escapeHtml(x.provider_status)+'</p><p>Date proposée : '+escapeHtml(x.proposed_start?date(x.proposed_start):"Non renseignée")+'</p><small>'+escapeHtml(date(x.observed_at))+'</small><p><a href="'+escapeHtml(x.source_url)+'" target="_blank" rel="noopener noreferrer">Source originale</a></p><button class="full" data-observation="'+Number(x.id)+'" data-decision="approve" '+(x.events?.classification_locked?'disabled':'')+'>Approuver</button><button class="full secondary" data-observation="'+Number(x.id)+'" data-decision="reject">Refuser</button></article>').join("")||"Aucune modification en attente."}catch(e){el("lifecycle").textContent=e.message}
+try{const rows=check(await db.from("ravemap_v263_festival_watch").select("*").order("next_check_at").limit(100));el("festivalWatch").innerHTML=rows.map(x=>'<article class="source"><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(x.available==null?"Non vérifié":x.available+" événements annoncés")+'</p><small>Prochain contrôle : '+escapeHtml(date(x.next_check_at))+'</small></article>').join("")||"Aucun festival surveillé."}catch(e){el("festivalWatch").textContent=e.message}}
+el("lifecycle").onclick=e=>{const b=e.target.closest("button[data-observation]");if(!b||busy||b.disabled)return;const approve=b.dataset.decision==="approve";if(!confirm(approve?"Appliquer le changement de statut ou de date ?":"Refuser ce changement ?"))return;action(async()=>{check(await db.rpc("ravemap_v263_decide",{p_id:Number(b.dataset.observation),p_approve:approve}))})};
 verifyAdmin().catch(error => {
   notify(error.message, true);
 });
