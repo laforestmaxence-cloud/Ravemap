@@ -134,7 +134,7 @@ button { min-height:44px; }
 <main>
 
 <h1>🤖 RaveMap Control Center</h1>
-<p class="muted">V27.2 — Pilotage automatique et découverte</p>
+<p class="muted">V27.4 — Pilotage automatique et découverte</p>
 
 <nav>
   <a href="index.html">Carte</a>
@@ -280,9 +280,9 @@ button { min-height:44px; }
 
   <section class="panel">
 
-    <h2>Découverte des sources V27.2</h2><p class="muted">Recherche quotidienne à 04h UTC, avec pagination et réexamen des candidates. Toutes catégories. L’activation exige une validation administrateur et un échantillon compatible, sans seuil alternatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><p id="alternativeStats" class="muted"></p><div id="candidateList" role="status"></div>
+    <h2>Découverte des sources V27.4</h2><p class="muted">Recherche quotidienne à 04h UTC, avec pagination et réexamen des candidates. Toutes catégories. L’activation exige une validation administrateur et un échantillon compatible, sans seuil alternatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><p id="alternativeStats" class="muted"></p><div id="candidateList" role="status"></div>
   </section><section class="panel">
-<h2>Affinité alternative — indicateur facultatif</h2><p class="muted">Indicateur facultatif pour les futures recommandations personnalisées. Ne filtre pas le catalogue.</p><div id="rankedEvents"></div></section><section class="panel"><h2>Annulations et reports</h2><p class="muted">Contrôle chaque heure. Aucune modification sans approbation.</p><div id="lifecycle"></div></section><section class="panel"><h2>Couverture nationale</h2><p id="nationalCoverage" class="muted"></p><div id="nationalCities"></div><h3>Départements et régions</h3><p id="geoCoverage"></p><div id="geoTerritories"></div></section><section class="panel"><h2>Veille des festivals</h2><div id="festivalWatch"></div></section><section class="panel">    <h2>📊 Historique des traitements</h2>
+<h2>Affinité alternative — indicateur facultatif</h2><p class="muted">Indicateur facultatif pour les futures recommandations personnalisées. Ne filtre pas le catalogue.</p><div id="rankedEvents"></div></section><section class="panel"><h2>Annulations et reports</h2><p class="muted">Contrôle chaque heure. Aucune modification sans approbation.</p><div id="lifecycle"></div></section><section class="panel"><h2>Couverture nationale</h2><p id="nationalCoverage" class="muted"></p><div id="nationalCities"></div><h3>Départements et régions</h3><p id="geoCoverage"></p><div id="geoTerritories"></div></section><section class="panel"><h2>Fournisseurs externes V27.4</h2><p class="muted">Licences, activation et progression des imports.</p><div id="externalFeeds"></div><h3>Derniers imports externes</h3><div id="externalRuns"></div></section><section class="panel"><h2>Veille des festivals</h2><div id="festivalWatch"></div></section><section class="panel">    <h2>📊 Historique des traitements</h2>
 
     <div class="grid">
 
@@ -458,7 +458,7 @@ async function refreshData() {
   await loadClassification();
   await loadCandidates();
   await loadQuality();
-  await loadNational(); await loadGeoCoverage();
+  await loadNational(); await loadGeoCoverage(); await loadExternalFeeds();
 }
 
 async function loadClassification() {
@@ -957,6 +957,7 @@ try{const rows=check(await db.from("ravemap_v263_festival_watch").select("*").or
 el("lifecycle").onclick=e=>{const b=e.target.closest("button[data-observation]");if(!b||busy||b.disabled)return;const approve=b.dataset.decision==="approve";if(!confirm(approve?"Appliquer le changement de statut ou de date ?":"Refuser ce changement ?"))return;action(async()=>{check(await db.rpc("ravemap_v263_decide",{p_id:Number(b.dataset.observation),p_approve:approve}))})};
 async function loadNational(){try{const x=check(await db.rpc("ravemap_v271_city_coverage"));el("nationalCoverage").textContent=x.cities+" villes · "+x.total+" événements programmés non terminés";el("nationalCities").innerHTML=x.distribution.slice(0,30).map(c=>'<p>'+escapeHtml(c.city)+' : '+Number(c.n)+'</p>').join("")}catch(e){el("nationalCoverage").textContent=e.message}}
 async function loadGeoCoverage(){try{const x=check(await db.rpc("ravemap_v272_coverage"));el("geoCoverage").textContent=x.matched+" / "+x.total+" événements rattachés. Les territoires à zéro sont provisoires tant que le rattachement est incomplet.";el("geoTerritories").innerHTML=["region","department"].map(k=>'<details><summary>'+ (k==="region"?"Régions":"Départements")+'</summary>'+x.territories.filter(t=>t.kind===k).map(t=>'<p>'+escapeHtml(t.code+" "+t.name)+' : '+Number(t.n)+'</p>').join("")+'</details>').join("")}catch(e){el("geoCoverage").textContent=e.message}}
+async function loadExternalFeeds(){try{const rows=check(await db.from("ravemap_v273_feeds").select("id,format,license,enabled,next_page,checked_at,notes").order("id"));el("externalFeeds").innerHTML=rows.map(f=>'<article class="source"><strong>'+escapeHtml(f.id)+'</strong><p>'+escapeHtml(f.format)+' · '+escapeHtml(f.license)+' · '+(f.enabled?'Actif':'Désactivé')+'</p><p>Page suivante : '+Number(f.next_page)+'</p><small>'+escapeHtml(f.notes||"")+'</small></article>').join("");const runs=check(await db.from("ravemap_v274_runs").select("feed_id,created_at,diagnostic").order("created_at",{ascending:false}).limit(20));el("externalRuns").innerHTML=runs.map(r=>'<article class="source"><strong>'+escapeHtml(r.feed_id)+'</strong><p>Page '+Number(r.diagnostic.page)+' · '+Number(r.diagnostic.imported)+' importés · '+Number(r.diagnostic.duplicates)+' doublons · '+Number(r.diagnostic.rejected)+' écartés · '+Number(r.diagnostic.errors)+' erreurs</p><small>'+escapeHtml(date(r.created_at))+'</small></article>').join("")||"Aucun import."}catch(e){el("externalFeeds").textContent=e.message}}
 verifyAdmin().catch(error => {
   notify(error.message, true);
 });
