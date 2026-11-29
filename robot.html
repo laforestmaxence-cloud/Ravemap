@@ -134,7 +134,7 @@ button { min-height:44px; }
 <main>
 
 <h1>🤖 RaveMap Control Center</h1>
-<p class="muted">V27.1 — Pilotage automatique et découverte</p>
+<p class="muted">V27.2 — Pilotage automatique et découverte</p>
 
 <nav>
   <a href="index.html">Carte</a>
@@ -280,9 +280,9 @@ button { min-height:44px; }
 
   <section class="panel">
 
-    <h2>Découverte des sources V27.1</h2><p class="muted">Recherche quotidienne à 04h UTC, avec pagination et réexamen des candidates. Toutes catégories. L’activation exige une validation administrateur et un échantillon compatible, sans seuil alternatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><p id="alternativeStats" class="muted"></p><div id="candidateList" role="status"></div>
+    <h2>Découverte des sources V27.2</h2><p class="muted">Recherche quotidienne à 04h UTC, avec pagination et réexamen des candidates. Toutes catégories. L’activation exige une validation administrateur et un échantillon compatible, sans seuil alternatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><p id="alternativeStats" class="muted"></p><div id="candidateList" role="status"></div>
   </section><section class="panel">
-<h2>Affinité alternative — indicateur facultatif</h2><p class="muted">Indicateur facultatif pour les futures recommandations personnalisées. Ne filtre pas le catalogue.</p><div id="rankedEvents"></div></section><section class="panel"><h2>Annulations et reports</h2><p class="muted">Contrôle chaque heure. Aucune modification sans approbation.</p><div id="lifecycle"></div></section><section class="panel"><h2>Couverture nationale</h2><p id="nationalCoverage" class="muted"></p><div id="nationalCities"></div></section><section class="panel"><h2>Veille des festivals</h2><div id="festivalWatch"></div></section><section class="panel">    <h2>📊 Historique des traitements</h2>
+<h2>Affinité alternative — indicateur facultatif</h2><p class="muted">Indicateur facultatif pour les futures recommandations personnalisées. Ne filtre pas le catalogue.</p><div id="rankedEvents"></div></section><section class="panel"><h2>Annulations et reports</h2><p class="muted">Contrôle chaque heure. Aucune modification sans approbation.</p><div id="lifecycle"></div></section><section class="panel"><h2>Couverture nationale</h2><p id="nationalCoverage" class="muted"></p><div id="nationalCities"></div><h3>Départements et régions</h3><p id="geoCoverage"></p><div id="geoTerritories"></div></section><section class="panel"><h2>Veille des festivals</h2><div id="festivalWatch"></div></section><section class="panel">    <h2>📊 Historique des traitements</h2>
 
     <div class="grid">
 
@@ -458,7 +458,7 @@ async function refreshData() {
   await loadClassification();
   await loadCandidates();
   await loadQuality();
-  await loadNational();
+  await loadNational(); await loadGeoCoverage();
 }
 
 async function loadClassification() {
@@ -956,6 +956,7 @@ try{const rows=check(await db.from("ravemap_v263_observations").select("*,events
 try{const rows=check(await db.from("ravemap_v263_festival_watch").select("*").order("next_check_at").limit(100));el("festivalWatch").innerHTML=rows.map(x=>'<article class="source"><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(x.available==null?"Non vérifié":x.available+" événements annoncés")+'</p><small>Prochain contrôle : '+escapeHtml(date(x.next_check_at))+'</small></article>').join("")||"Aucun festival surveillé."}catch(e){el("festivalWatch").textContent=e.message}}
 el("lifecycle").onclick=e=>{const b=e.target.closest("button[data-observation]");if(!b||busy||b.disabled)return;const approve=b.dataset.decision==="approve";if(!confirm(approve?"Appliquer le changement de statut ou de date ?":"Refuser ce changement ?"))return;action(async()=>{check(await db.rpc("ravemap_v263_decide",{p_id:Number(b.dataset.observation),p_approve:approve}))})};
 async function loadNational(){try{const x=check(await db.rpc("ravemap_v271_city_coverage"));el("nationalCoverage").textContent=x.cities+" villes · "+x.total+" événements programmés non terminés";el("nationalCities").innerHTML=x.distribution.slice(0,30).map(c=>'<p>'+escapeHtml(c.city)+' : '+Number(c.n)+'</p>').join("")}catch(e){el("nationalCoverage").textContent=e.message}}
+async function loadGeoCoverage(){try{const x=check(await db.rpc("ravemap_v272_coverage"));el("geoCoverage").textContent=x.matched+" / "+x.total+" événements rattachés. Les territoires à zéro sont provisoires tant que le rattachement est incomplet.";el("geoTerritories").innerHTML=["region","department"].map(k=>'<details><summary>'+ (k==="region"?"Régions":"Départements")+'</summary>'+x.territories.filter(t=>t.kind===k).map(t=>'<p>'+escapeHtml(t.code+" "+t.name)+' : '+Number(t.n)+'</p>').join("")+'</details>').join("")}catch(e){el("geoCoverage").textContent=e.message}}
 verifyAdmin().catch(error => {
   notify(error.message, true);
 });
