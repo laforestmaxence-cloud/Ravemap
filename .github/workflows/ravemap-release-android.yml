@@ -1,0 +1,60 @@
+name: RaveMap Android signed candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: android-release
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install
+      - run: npm run add:android
+      - run: python3 -m venv .asset-venv && .asset-venv/bin/pip install Pillow==11.3.0
+      - run: .asset-venv/bin/python scripts/prepare-assets.py && python3 scripts/configure-platforms.py android
+      - run: npx capacitor-assets generate --android && npx cap sync android
+      - run: python3 scripts/android-release.py
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+      - name: Build and sign Android App Bundle
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          : "${ANDROID_KEYSTORE_B64:?Missing upload keystore}"
+          : "${ANDROID_STORE_PASSWORD:?Missing store password}"
+          : "${ANDROID_KEY_ALIAS:?Missing key alias}"
+          : "${ANDROID_KEY_PASSWORD:?Missing key password}"
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$key"
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -keystore "$key" -storepass:env ANDROID_STORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD "$bundle" "$ANDROID_KEY_ALIAS"
+          jarsigner -verify "$bundle"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: RaveMap-32.4-signed-AAB
+          path: native/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
