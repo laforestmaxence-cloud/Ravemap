@@ -461,7 +461,7 @@ grid-template-columns:repeat(5,1fr);
 
 <header>
 
-<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V36.7</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
+<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V37.0</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="destinationBox">
 
@@ -1157,6 +1157,15 @@ function openEventDetail(event){
   const source=safeLink(nd.dataset);if(source&&source.startsWith('https://data.nantesmetropole.fr/')){const link=node('a','detailLink','Consulter les données officielles',section);link.href=source;link.target='_blank';link.rel='noopener noreferrer';}
  }
 
+
+ for(const [key,method,provider,host] of [['bordeaux_details','bordeaux_v369','Bordeaux Métropole','https://opendata.bordeaux-metropole.fr/'],['toulouse_details','toulouse_v370','Toulouse Métropole','https://data.toulouse-metropole.fr/']]){
+  const d=event.attribute_provenance?.[key];if(d?.method!==method||!d.values||typeof d.values!=='object')continue;
+  const info=d.values,section=node('section','nantesDetails367');node('h3','','Informations pratiques · '+provider,section);
+  const add=(label,value)=>{const v=Array.isArray(value)?value.filter(x=>typeof x==='string').join(' · '):typeof value==='string'||typeof value==='number'?String(value):'';if(!v.trim())return;const row=node('div','nantesFact367',null,section);node('strong','',label,row);node('div','',v,row);};
+  add('Conditions tarifaires',info.tariff_text);add('Tarif normal',info.normal_price);add('Tarif enfant',info.child_price);add('Tranche d’âge enfant',info.child_age);add('Âge minimum déclaré',info.age_min);add('Âge maximum déclaré',info.age_max);add('Accessibilité déclarée',info.accessibility_labels);add('Mots-clés',info.keywords);add('Thématiques',info.themes);add('Catégorie',info.category);
+  node('small','','Source : '+provider+' · '+(key==='bordeaux_details'?'Licence ouverte':'Licence ouverte 2.0')+' · Informations déclarées, à vérifier avant le déplacement.',section);
+  const source=safeLink(d.dataset);if(source&&source.startsWith(host)){const link=node('a','detailLink','Consulter les données officielles',section);link.href=source;link.target='_blank';link.rel='noopener noreferrer';}
+ }
  const band=Array.isArray(event.ravemap_v346_popularity)?event.ravemap_v346_popularity[0]?.interest_band:event.ravemap_v346_popularity?.interest_band;
  fact('Intérêt sur RaveMap',['5-9','10-24','25-49','50+'].includes(band)?band+' utilisateurs distincts (favoris ou participation déclarée)':'Données insuffisantes');
  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(event.id))&&new Date(event.start_at)<=new Date()){const b=node('button','tasteButton','J’ai participé · Ajouter au carnet');b.type='button';b.style.marginTop='12px';b.onclick=()=>recordExploration(event);}
