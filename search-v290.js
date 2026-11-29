@@ -215,6 +215,7 @@ panel.append(button);
 }
 
 function convertResult(result){
+const full=events.find(e=>e.id===result.id);if(full)return {...result,...full};
 
 return {
 
@@ -358,7 +359,8 @@ heading('ÉVÉNEMENTS TROUVÉS');
 
 const results = lastResults.filter(event=>
 
-matchesDate(event)
+matchesExplore34(event)
+&& matchesDate(event)
 
 && matchesArea(event)
 
