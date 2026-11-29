@@ -3,173 +3,369 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100d16">
-<title>RaveMap</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>RaveMap — Toutes tes sorties</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 
-* {
-  box-sizing: border-box;
+*{
+box-sizing:border-box;
 }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #100d16;
-  color: white;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
+:root{
+--bg:#100d16;
+--panel:#21182d;
+--purple:#9333ea;
+--light:#c084fc;
+--muted:#aaa3b5;
+--border:#382b48;
 }
 
-header {
-  padding: 16px;
-  background: #191322;
+body{
+margin:0;
+background:var(--bg);
+color:white;
+font-family:Arial,sans-serif;
+padding-bottom:85px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 30px;
-  color: #b66aff;
+header{
+padding:15px;
+background:var(--bg);
 }
 
-.subtitle {
-  font-size: 12px;
-  color: #aaa;
-  margin-top: 4px;
+h1{
+font-size:30px;
+margin:0;
+color:var(--light);
+letter-spacing:-1px;
 }
 
-.search {
-  padding: 10px;
+h2{
+font-size:19px;
 }
 
-input {
-  width: 100%;
-  background: #251c32;
-  color: white;
-  border: 1px solid #443453;
-  border-radius: 12px;
-  padding: 13px;
-  font-size: 16px;
+.subtitle{
+font-size:12px;
+color:var(--muted);
+margin-top:4px;
 }
 
-.filters {
-  display: flex;
-  overflow-x: auto;
-  gap: 8px;
-  padding: 0 10px 10px;
+button,input,select{
+font-family:inherit;
+font-size:16px;
 }
 
-button {
-  border: none;
-  border-radius: 20px;
-  padding: 11px 15px;
-  background: #292033;
-  color: white;
-  cursor: pointer;
-  white-space: nowrap;
+button{
+cursor:pointer;
+color:white;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:10px;
+padding:12px;
 }
 
-button.active {
-  background: #9333ea;
+button.active{
+background:var(--purple);
+border-color:var(--purple);
 }
 
-#status {
-  color: #c8a5e8;
-  font-size: 12px;
-  padding: 0 12px 10px;
+button:disabled{
+opacity:.5;
 }
 
-#map-container {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+.search{
+width:100%;
+background:var(--panel);
+color:white;
+border:1px solid var(--border);
+border-radius:12px;
+padding:14px;
+outline:none;
+margin-top:14px;
 }
 
-#map {
-  height: 100%;
-  width: 100%;
+.toolbar{
+display:flex;
+gap:8px;
+overflow-x:auto;
+padding:0 15px 12px;
+scrollbar-width:none;
 }
 
-#location {
-  position: absolute;
-  bottom: 30px;
-  right: 12px;
-  z-index: 1000;
-  background: #9333ea;
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  font-size: 22px;
+.toolbar button{
+white-space:nowrap;
+font-size:13px;
+flex-shrink:0;
 }
 
-#agenda {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
+.controls{
+display:flex;
+gap:8px;
+padding:0 15px 12px;
 }
 
-[hidden] {
-  display: none !important;
+.controls button{
+flex:1;
+font-size:13px;
 }
 
-.event-card {
-  background: #21182d;
-  border: 1px solid #392849;
-  padding: 16px;
-  margin-bottom: 12px;
-  border-radius: 15px;
+.primary{
+background:var(--purple);
+border-color:var(--purple);
 }
 
-.event-card h3 {
-  margin: 0 0 10px;
-  color: #d4a5ff;
+#map{
+height:58vh;
+min-height:320px;
+width:100%;
+background:#24212b;
+z-index:1;
 }
 
-.event-card p {
-  font-size: 14px;
-  color: #ddd;
+#status{
+padding:12px 15px;
+font-size:13px;
+color:var(--light);
+background:var(--bg);
 }
 
-nav {
-  display: flex;
-  justify-content: space-around;
-  background: #191322;
-  padding: 12px 0;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+#filterPanel{
+background:var(--panel);
+padding:15px;
+border-bottom:1px solid var(--border);
 }
 
-nav button {
-  background: transparent;
-  padding: 5px;
-  font-size: 11px;
+.sectionTitle{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
 }
 
-nav span {
-  display: block;
-  font-size: 23px;
-  margin-bottom: 5px;
+.sectionTitle button{
+font-size:12px;
+padding:8px;
 }
 
-.event-pin {
-  background: #a855f7;
-  border: 3px solid white;
-  border-radius: 50%;
-  box-shadow: 0 0 12px #9333ea;
+.categoryGrid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
 }
 
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-  background: #21182d;
-  color: white;
+.categoryButton{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:5px;
+min-height:80px;
+padding:9px 4px;
+border:2px solid transparent;
+background:#17111f;
+font-size:11px;
+text-align:center;
+opacity:.55;
 }
 
-a, .leaflet-popup-content a {
-  color: #c084fc;
+.categoryButton.selected{
+opacity:1;
+}
+
+.categoryIcon{
+font-size:24px;
+}
+
+.categoryCount{
+font-size:10px;
+opacity:.85;
+}
+
+select{
+width:100%;
+padding:12px;
+border:1px solid var(--border);
+border-radius:10px;
+background:var(--bg);
+color:white;
+}
+
+.eventList{
+padding:12px 15px;
+}
+
+.eventCard{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:13px;
+padding:14px;
+margin-bottom:10px;
+}
+
+.eventTitle{
+font-size:17px;
+font-weight:bold;
+margin:10px 0;
+line-height:1.3;
+}
+
+.eventInfo{
+color:var(--muted);
+font-size:13px;
+line-height:1.6;
+}
+
+.categoryBadge{
+display:inline-block;
+padding:5px 9px;
+border-radius:20px;
+font-size:11px;
+color:white;
+}
+
+.eventActions{
+display:flex;
+gap:8px;
+margin-top:12px;
+}
+
+.eventActions button,
+.eventActions a{
+flex:1;
+font-size:13px;
+padding:10px;
+border-radius:8px;
+text-align:center;
+color:white;
+background:#453354;
+text-decoration:none;
+border:0;
+}
+
+.eventActions a{
+background:var(--purple);
+}
+
+.markerIcon{
+display:flex;
+align-items:center;
+justify-content:center;
+width:36px;
+height:36px;
+border:2px solid white;
+border-radius:50%;
+font-size:18px;
+box-shadow:0 2px 8px #0008;
+}
+
+.clusterIcon{
+display:flex;
+align-items:center;
+justify-content:center;
+width:42px;
+height:42px;
+border:3px solid #d8b4fe;
+background:#7e22ce;
+color:white;
+border-radius:50%;
+font-size:15px;
+font-weight:bold;
+box-shadow:0 2px 8px #0007;
+}
+
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+background:#17111f;
+border-top:1px solid var(--border);
+padding:8px 4px;
+padding-bottom:calc(8px + env(safe-area-inset-bottom));
+z-index:1000;
+}
+
+nav button{
+flex:1;
+border:0;
+background:none;
+font-size:10px;
+padding:5px 0;
+color:var(--muted);
+}
+
+nav button.active{
+background:none;
+color:var(--light);
+}
+
+nav span{
+display:block;
+font-size:22px;
+margin-bottom:4px;
+}
+
+.popupTitle{
+font-weight:bold;
+font-size:16px;
+margin-bottom:7px;
+}
+
+.popupInfo{
+font-size:12px;
+line-height:1.5;
+}
+
+.popupLink{
+display:block;
+margin-top:10px;
+background:#9333ea;
+color:white!important;
+padding:9px;
+border-radius:8px;
+text-align:center;
+text-decoration:none;
+}
+
+.empty{
+padding:25px;
+text-align:center;
+color:var(--muted);
+}
+
+[hidden]{
+display:none!important;
+}
+
+@media(min-width:700px){
+
+.categoryGrid{
+grid-template-columns:repeat(5,1fr);
+}
+
+#map{
+height:65vh;
+}
+
 }
 
 </style>
@@ -178,414 +374,1426 @@ a, .leaflet-popup-content a {
 <body>
 
 <header>
-  <h1>RaveMap</h1>
-  <div class="subtitle">
-    Tous les événements. Une seule carte.
-  </div>
+
+<h1>RaveMap</h1>
+
+<div class="subtitle">
+Toutes tes sorties. Une seule carte.
+</div>
+
+<input
+id="search"
+class="search"
+type="search"
+placeholder="🔎 Ville, événement, activité..."
+autocomplete="off">
+
 </header>
 
-<div class="search">
-  <input
-    id="search"
-    placeholder="Rechercher une ville, un événement..."
-    oninput="displayEvents()">
-</div>
+<div class="toolbar" id="dateFilters">
 
-<div class="filters">
+<button data-period="all" class="active">
+Toutes les dates
+</button>
 
-  <button class="active"
-    onclick="setCategory('all',this)">Tous</button>
+<button data-period="today">
+Aujourd'hui
+</button>
 
-  <button onclick="setCategory('music',this)">
-    🎵 Musique
-  </button>
+<button data-period="tomorrow">
+Demain
+</button>
 
-  <button onclick="setCategory('festival',this)">
-    🎪 Festivals
-  </button>
+<button data-period="weekend">
+Ce week-end
+</button>
 
-  <button onclick="setCategory('culture',this)">
-    🎭 Culture
-  </button>
+<button data-period="week">
+7 jours
+</button>
 
-  <button onclick="setCategory('associative',this)">
-    🤝 Associatif
-  </button>
-
-  <button onclick="setCategory('party',this)">
-    🎉 Soirées
-  </button>
-
-  <button onclick="setCategory('other',this)">
-    Autres
-  </button>
+<button data-period="month">
+30 jours
+</button>
 
 </div>
 
-<div id="status">Connexion à RaveMap...</div>
+<div class="controls">
 
-<div id="map-container">
-  <div id="map"></div>
-  <button id="location" onclick="locateMe()">📍</button>
+<button id="filterButton" class="primary">
+☷ Catégories
+</button>
+
+<button id="locationButton">
+📍 Autour de moi
+</button>
+
+<button id="resetButton">
+↻ Réinitialiser
+</button>
+
 </div>
 
-<div id="agenda" hidden></div>
+<section id="filterPanel" hidden>
+
+<div class="sectionTitle">
+
+<h2>Catégories</h2>
+
+<button id="selectAll">
+Tout sélectionner
+</button>
+
+<button id="clearAll">
+Tout décocher
+</button>
+
+</div>
+
+<div id="categoryGrid"
+class="categoryGrid"></div>
+
+<h2>Tarifs</h2>
+
+<select id="priceFilter">
+
+<option value="all">
+Tous les tarifs
+</option>
+
+<option value="free">
+Gratuits
+</option>
+
+<option value="paid">
+Payants
+</option>
+
+<option value="unknown">
+Tarif inconnu
+</option>
+
+</select>
+
+<button
+id="closeFilters"
+class="primary"
+style="width:100%;margin-top:15px">
+
+Afficher les résultats
+
+</button>
+
+</section>
+
+<div id="status">
+Chargement des événements...
+</div>
+
+<section id="mapSection">
+
+<div id="map"></div>
+
+</section>
+
+<section id="agendaSection" hidden>
+
+<div class="eventList"
+id="eventList"></div>
+
+</section>
 
 <nav>
 
-  <button onclick="showMap()">
-    <span>🗺️</span>Carte
-  </button>
+<button id="navMap" class="active">
+<span>🗺️</span>
+Carte
+</button>
 
-  <button onclick="showAgenda()">
-    <span>📅</span>Agenda
-  </button>
+<button id="navAgenda">
+<span>📅</span>
+Agenda
+</button>
 
-  <button onclick="alert('Ajout : bientôt disponible')">
-    <span>➕</span>Ajouter
-  </button>
+<button id="navAdd">
+<span>➕</span>
+Ajouter
+</button>
 
-  <button onclick="alert('Communauté : bientôt disponible')">
-    <span>👥</span>Communauté
-  </button>
+<button id="navCommunity">
+<span>👥</span>
+Communauté
+</button>
 
-  <button onclick="alert('Profil : bientôt disponible')">
-    <span>👤</span>Profil
-  </button>
+<button id="navProfile">
+<span>👤</span>
+Profil
+</button>
 
 </nav>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
 const SUPABASE_URL =
-  'https://wobyvmkmqxbrgarmatpg.supabase.co';
+'https://wobyvmkmqxbrgarmatpg.supabase.co';
 
 const SUPABASE_KEY =
-  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-const map = L.map('map').setView([46.6, 2.4], 6);
+const $ = id =>
+document.getElementById(id);
 
-L.tileLayer(
-  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
-  }
-).addTo(map);
+const CATEGORIES = {
 
-const markers = L.layerGroup().addTo(map);
+music:{
+label:'Musique et concerts',
+short:'Musique',
+icon:'🎵',
+color:'#9333ea'
+},
 
-let events = [];
-let selectedCategory = 'all';
-let userMarker = null;
-let loaded = false;
+festival:{
+label:'Festivals',
+short:'Festivals',
+icon:'🎪',
+color:'#ec4899'
+},
 
-const categories = {
-  music: 'Musique',
-  festival: 'Festival',
-  culture: 'Culture',
-  associative: 'Associatif',
-  party: 'Soirée',
-  other: 'Autre'
+party:{
+label:'Fêtes et soirées',
+short:'Fêtes',
+icon:'🎉',
+color:'#ea580c'
+},
+
+culture:{
+label:'Culture et spectacles',
+short:'Culture',
+icon:'🎭',
+color:'#2563eb'
+},
+
+art:{
+label:'Art et expositions',
+short:'Art',
+icon:'🎨',
+color:'#be185d'
+},
+
+market:{
+label:'Marchés et brocantes',
+short:'Marchés',
+icon:'🛍️',
+color:'#ca8a04'
+},
+
+nature:{
+label:'Nature et découvertes',
+short:'Nature',
+icon:'🌳',
+color:'#16a34a'
+},
+
+associative:{
+label:'Vie associative',
+short:'Associations',
+icon:'🤝',
+color:'#0891b2'
+},
+
+workshop:{
+label:'Ateliers et stages',
+short:'Ateliers',
+icon:'🛠️',
+color:'#a16207'
+},
+
+wellness:{
+label:'Bien-être et spiritualité',
+short:'Bien-être',
+icon:'🧘',
+color:'#0d9488'
+},
+
+food:{
+label:'Gastronomie',
+short:'Gastronomie',
+icon:'🍴',
+color:'#dc2626'
+},
+
+sport:{
+label:'Sport et loisirs',
+short:'Sport',
+icon:'⚽',
+color:'#65a30d'
+},
+
+family:{
+label:'Famille et enfants',
+short:'Famille',
+icon:'👪',
+color:'#0284c7'
+},
+
+heritage:{
+label:'Patrimoine',
+short:'Patrimoine',
+icon:'🏰',
+color:'#78716c'
+},
+
+other:{
+label:'Autres',
+short:'Autres',
+icon:'📍',
+color:'#64748b'
+}
+
 };
 
-async function loadEvents() {
+const categoryIds =
+Object.keys(CATEGORIES);
 
-  try {
+let events = [];
+let visibleEvents = [];
+let selectedCategories =
+new Set(categoryIds);
 
-    const {data, error} = await db
-      .from('events')
-      .select(`
-        id,
-        title,
-        description,
-        category_id,
-        start_at,
-        end_at,
-        ticket_url,
-        price_min,
-        price_max,
-        venues (
-          name,
-          city,
-          latitude,
-          longitude
-        )
-      `)
-      .eq('publication_status', 'published')
-      .eq('visibility', 'public')
-      .eq('event_status', 'scheduled')
-      .order('start_at', {ascending: true});
+let selectedPeriod = 'all';
+let selectedPrice = 'all';
+let userMarker = null;
+let currentView = 'map';
+let loading = true;
+let loadError = '';
+let capped = false;
 
-    if (error) throw error;
+function normalize(value){
 
-    events = data || [];
-    loaded = true;
-    displayEvents();
-
-  } catch(error) {
-
-    document.getElementById('status').textContent =
-      'Erreur de connexion : ' + error.message;
-
-    console.error(error);
-
-  }
+return String(value || '')
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.toLowerCase()
+.replace(/[^a-z0-9]+/g,' ')
+.trim();
 
 }
 
-function normalize(value) {
-  return String(value || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
+function getCategory(event){
 
-function formatDate(date) {
-
-  return new Date(date).toLocaleString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+return CATEGORIES[event.category_id]
+|| CATEGORIES.other;
 
 }
 
-function addText(parent, tag, value) {
+function loadPreferences(){
 
-  const element = document.createElement(tag);
-  element.textContent = value;
-  parent.appendChild(element);
+try{
 
-  return element;
+const prefs = JSON.parse(
+localStorage.getItem(
+'ravemap_preferences_v18'
+) || '{}'
+);
 
-}
+if(Array.isArray(prefs.categories)){
 
-function createEventContent(event) {
-
-  const content = document.createElement('div');
-
-  addText(content, 'h3', event.title);
-
-  addText(
-    content,
-    'p',
-    '📍 ' + (event.venues?.city || 'Lieu non précisé')
-  );
-
-  addText(
-    content,
-    'p',
-    '📅 ' + formatDate(event.start_at)
-  );
-
-  addText(
-    content,
-    'p',
-    categories[event.category_id] || 'Autre'
-  );
-
-  if (event.description) {
-    addText(content, 'p', event.description);
-  }
-
-  if (event.price_min !== null) {
-
-    const price = event.price_min === 0
-      ? 'Gratuit ou à partir de 0 €'
-      : 'À partir de ' + event.price_min + ' €';
-
-    addText(content, 'p', price);
-
-  }
-
-  if (event.ticket_url) {
-
-    try {
-
-      const url = new URL(event.ticket_url);
-
-      if (['http:', 'https:'].includes(url.protocol)) {
-
-        const link = document.createElement('a');
-
-        link.href = url.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'Informations / Billetterie';
-
-        content.appendChild(link);
-
-      }
-
-    } catch(error) {}
-
-  }
-
-  return content;
+selectedCategories = new Set(
+prefs.categories.filter(
+id => categoryIds.includes(id)
+)
+);
 
 }
 
-function displayEvents() {
+if([
+'all','today','tomorrow',
+'weekend','week','month'
+].includes(prefs.period)){
 
-  if (!loaded) return;
-
-  markers.clearLayers();
-
-  const agenda = document.getElementById('agenda');
-  agenda.replaceChildren();
-
-  const search = normalize(
-    document.getElementById('search').value
-  );
-
-  const filtered = events.filter(event => {
-
-    const matchCategory =
-      selectedCategory === 'all' ||
-      event.category_id === selectedCategory;
-
-    const matchSearch = normalize(
-      event.title + ' ' +
-      (event.venues?.city || '') + ' ' +
-      (event.description || '')
-    ).includes(search);
-
-    return matchCategory && matchSearch;
-
-  });
-
-  document.getElementById('status').textContent =
-    filtered.length + ' événement(s) trouvé(s)';
-
-  filtered.forEach(event => {
-
-    const venue = event.venues;
-
-    if (
-      venue &&
-      Number.isFinite(venue.latitude) &&
-      Number.isFinite(venue.longitude)
-    ) {
-
-      const icon = L.divIcon({
-        className: 'event-pin',
-        iconSize: [20,20]
-      });
-
-      L.marker(
-        [venue.latitude, venue.longitude],
-        {icon}
-      )
-      .bindPopup(createEventContent(event))
-      .addTo(markers);
-
-    }
-
-    const card = createEventContent(event);
-    card.className = 'event-card';
-
-    agenda.appendChild(card);
-
-  });
-
-  if (filtered.length === 0) {
-    addText(agenda, 'p', 'Aucun événement trouvé.');
-  }
+selectedPeriod = prefs.period;
 
 }
 
-function setCategory(category, button) {
+if([
+'all','free','paid','unknown'
+].includes(prefs.price)){
 
-  selectedCategory = category;
-
-  document.querySelectorAll('.filters button')
-    .forEach(b => b.classList.remove('active'));
-
-  button.classList.add('active');
-
-  displayEvents();
+selectedPrice = prefs.price;
 
 }
 
-function showMap() {
+}catch(error){
 
-  document.getElementById('agenda').hidden = true;
-  document.getElementById('map-container').hidden = false;
-
-  map.invalidateSize();
+console.warn(error);
 
 }
 
-function showAgenda() {
+}
 
-  document.getElementById('map-container').hidden = true;
-  document.getElementById('agenda').hidden = false;
+function savePreferences(){
+
+try{
+
+localStorage.setItem(
+'ravemap_preferences_v18',
+JSON.stringify({
+
+categories:[...selectedCategories],
+period:selectedPeriod,
+price:selectedPrice
+
+})
+);
+
+}catch(error){
+
+console.warn(error);
 
 }
 
-function locateMe() {
+}
 
-  if (!navigator.geolocation) {
-    alert('Géolocalisation indisponible');
-    return;
-  }
+loadPreferences();
 
-  navigator.geolocation.getCurrentPosition(
+const map = L.map('map').setView(
+[46.6,2.4],
+6
+);
 
-    position => {
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19,
+attribution:
+'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}
+).addTo(map);
 
-      const lat = position.coords.latitude;
-      const lng = position.coords.longitude;
+const markers = L.markerClusterGroup({
 
-      showMap();
+showCoverageOnHover:false,
+maxClusterRadius:45,
+spiderfyOnMaxZoom:true,
+chunkedLoading:true,
 
-      if (userMarker) {
-        map.removeLayer(userMarker);
-      }
+iconCreateFunction:function(cluster){
 
-      userMarker = L.circleMarker([lat,lng], {
-        radius: 9,
-        color: 'white',
-        fillColor: '#3399ff',
-        fillOpacity: 1
-      }).addTo(map);
+return L.divIcon({
 
-      userMarker.bindPopup('Vous êtes ici');
+html:
+'<div class="clusterIcon">'+
+cluster.getChildCount()+
+'</div>',
 
-      map.setView([lat,lng], 11);
+className:'',
+iconSize:[42,42]
 
-    },
-
-    () => {
-      alert('Autorise la localisation dans Safari.');
-    },
-
-    {
-      enableHighAccuracy: false,
-      timeout: 15000
-    }
-
-  );
+});
 
 }
 
+});
+
+map.addLayer(markers);
+
+function formatDate(value){
+
+if(!value)return '';
+
+const date = new Date(value);
+
+if(!Number.isFinite(date.getTime())){
+return 'Date inconnue';
+}
+
+return date.toLocaleString('fr-FR',{
+
+weekday:'short',
+day:'numeric',
+month:'long',
+hour:'2-digit',
+minute:'2-digit'
+
+});
+
+}
+
+function getPrice(event){
+
+if(event.price_min == null){
+
+return {
+type:'unknown',
+label:'Tarif inconnu'
+};
+
+}
+
+const price = Number(event.price_min);
+
+if(price===0){
+
+if(Number(event.price_max)>0){
+
+return {
+type:'paid',
+label:'De 0 à '+event.price_max+' €'
+};
+
+}
+
+return {
+type:'free',
+label:'Gratuit'
+};
+
+}
+
+return {
+type:'paid',
+label:'À partir de '+price+' €'
+};
+
+}
+
+function dateRange(){
+
+const now = new Date();
+
+const start = new Date(now);
+start.setHours(0,0,0,0);
+
+const end = new Date(start);
+
+switch(selectedPeriod){
+
+case 'today':
+
+end.setDate(end.getDate()+1);
+break;
+
+case 'tomorrow':
+
+start.setDate(start.getDate()+1);
+end.setDate(end.getDate()+2);
+break;
+
+case 'week':
+
+end.setDate(end.getDate()+7);
+break;
+
+case 'month':
+
+end.setDate(end.getDate()+30);
+break;
+
+case 'weekend':{
+
+const day = start.getDay();
+
+const offset =
+day===0 ? -1 :
+(6-day+7)%7;
+
+start.setDate(
+start.getDate()+offset
+);
+
+end.setTime(start.getTime());
+
+end.setDate(end.getDate()+2);
+
+break;
+
+}
+
+default:
+
+return null;
+
+}
+
+return {
+start:start.getTime(),
+end:end.getTime()
+};
+
+}
+
+function matchesDate(event){
+
+const start =
+new Date(event.start_at).getTime();
+
+const end =
+event.end_at
+? new Date(event.end_at).getTime()
+: start;
+
+if(!Number.isFinite(start)){
+return false;
+}
+
+if(end<Date.now()){
+return false;
+}
+
+const range = dateRange();
+
+if(!range)return true;
+
+return start<range.end &&
+end>=range.start;
+
+}
+
+function matchesOtherFilters(event){
+
+if(!matchesDate(event)){
+return false;
+}
+
+if(
+selectedPrice!=='all' &&
+getPrice(event).type!==selectedPrice
+){
+return false;
+}
+
+const search =
+normalize($('search').value);
+
+if(search){
+
+const text = normalize([
+
+event.title,
+event.description,
+event.venues?.city,
+event.venues?.name,
+getCategory(event).label
+
+].join(' '));
+
+if(!search.split(' ').every(
+word=>text.includes(word)
+)){
+return false;
+}
+
+}
+
+return true;
+
+}
+
+function renderCategories(){
+
+const grid = $('categoryGrid');
+
+grid.textContent = '';
+
+const counts = {};
+
+for(const event of events){
+
+if(!matchesOtherFilters(event)){
+continue;
+}
+
+const id = CATEGORIES[event.category_id]
+? event.category_id
+: 'other';
+
+counts[id] = (counts[id]||0)+1;
+
+}
+
+for(const [id,cat] of
+Object.entries(CATEGORIES)){
+
+const button =
+document.createElement('button');
+
+button.className = 'categoryButton';
+
+const selected =
+selectedCategories.has(id);
+
+if(selected){
+
+button.classList.add('selected');
+
+button.style.borderColor = cat.color;
+
+button.style.background =
+cat.color+'33';
+
+}
+
+button.setAttribute(
+'aria-pressed',
+String(selected)
+);
+
+const icon =
+document.createElement('span');
+
+icon.className = 'categoryIcon';
+icon.textContent = cat.icon;
+
+const label =
+document.createElement('span');
+
+label.textContent = cat.short;
+
+const count =
+document.createElement('span');
+
+count.className = 'categoryCount';
+
+count.textContent =
+(counts[id]||0)+' sortie(s)';
+
+button.append(icon,label,count);
+
+button.onclick = ()=>{
+
+if(selectedCategories.has(id)){
+
+selectedCategories.delete(id);
+
+}else{
+
+selectedCategories.add(id);
+
+}
+
+applyFilters();
+
+};
+
+grid.append(button);
+
+}
+
+$('filterButton').textContent =
+'☷ Catégories ('+
+selectedCategories.size+
+'/15)';
+
+}
+
+function safeLink(value){
+
+try{
+
+const url = new URL(value);
+
+if(!['http:','https:'].includes(
+url.protocol
+)){
+return null;
+}
+
+return url.href;
+
+}catch{
+
+return null;
+
+}
+
+}
+
+function coordinates(event){
+
+const venue = event.venues;
+
+if(
+!venue ||
+venue.latitude==null ||
+venue.longitude==null
+){
+return null;
+}
+
+const lat = Number(venue.latitude);
+const lng = Number(venue.longitude);
+
+if(
+!Number.isFinite(lat) ||
+!Number.isFinite(lng) ||
+Math.abs(lat)>90 ||
+Math.abs(lng)>180
+){
+return null;
+}
+
+return [lat,lng];
+
+}
+
+function makePopup(event){
+
+const cat = getCategory(event);
+
+const container =
+document.createElement('div');
+
+const title =
+document.createElement('div');
+
+title.className = 'popupTitle';
+
+title.textContent =
+cat.icon+' '+event.title;
+
+const info =
+document.createElement('div');
+
+info.className = 'popupInfo';
+
+info.textContent = [
+
+cat.label,
+formatDate(event.start_at),
+event.venues?.city || '',
+getPrice(event).label
+
+].filter(Boolean).join(' • ');
+
+container.append(title,info);
+
+const description =
+document.createElement('p');
+
+description.textContent =
+String(event.description||'')
+.slice(0,500);
+
+container.append(description);
+
+const url = safeLink(event.ticket_url);
+
+if(url){
+
+const link =
+document.createElement('a');
+
+link.className = 'popupLink';
+link.href = url;
+link.target = '_blank';
+link.rel = 'noopener noreferrer';
+
+link.textContent =
+'Informations et réservation';
+
+container.append(link);
+
+}
+
+return container;
+
+}
+
+function renderMarkers(){
+
+markers.clearLayers();
+
+const layers = [];
+
+for(const event of visibleEvents){
+
+const coords = coordinates(event);
+
+if(!coords)continue;
+
+const cat = getCategory(event);
+
+const icon = L.divIcon({
+
+className:'',
+
+html:
+'<div class="markerIcon" style="background:'+
+cat.color+
+'">'+cat.icon+'</div>',
+
+iconSize:[36,36],
+iconAnchor:[18,18],
+popupAnchor:[0,-20]
+
+});
+
+const marker = L.marker(
+coords,
+{icon}
+);
+
+marker.bindPopup(
+()=>makePopup(event)
+);
+
+layers.push(marker);
+
+}
+
+markers.addLayers(layers);
+
+}
+
+function renderAgenda(){
+
+const list = $('eventList');
+
+list.textContent = '';
+
+if(!visibleEvents.length){
+
+const empty =
+document.createElement('div');
+
+empty.className = 'empty';
+
+empty.textContent = loading
+? 'Chargement...'
+: 'Aucune sortie ne correspond à tes filtres.';
+
+list.append(empty);
+
+return;
+
+}
+
+const sorted = [...visibleEvents]
+.sort((a,b)=>
+new Date(a.start_at)-
+new Date(b.start_at)
+);
+
+let limit = 50;
+
+function draw(){
+
+list.textContent = '';
+
+for(const event of sorted.slice(0,limit)){
+
+const cat = getCategory(event);
+
+const card =
+document.createElement('article');
+
+card.className = 'eventCard';
+
+const badge =
+document.createElement('span');
+
+badge.className = 'categoryBadge';
+
+badge.style.background = cat.color;
+
+badge.textContent =
+cat.icon+' '+cat.label;
+
+const title =
+document.createElement('div');
+
+title.className = 'eventTitle';
+title.textContent = event.title;
+
+const info =
+document.createElement('div');
+
+info.className = 'eventInfo';
+
+info.textContent = [
+
+'📅 '+formatDate(event.start_at),
+'📍 '+(event.venues?.city||'Lieu inconnu'),
+'💶 '+getPrice(event).label
+
+].join(' — ');
+
+const actions =
+document.createElement('div');
+
+actions.className = 'eventActions';
+
+const coords = coordinates(event);
+
+if(coords){
+
+const button =
+document.createElement('button');
+
+button.textContent = 'Voir sur la carte';
+
+button.onclick = ()=>{
+
+showView('map');
+
+setTimeout(()=>{
+
+map.setView(coords,15);
+
+L.popup()
+.setLatLng(coords)
+.setContent(makePopup(event))
+.openOn(map);
+
+},150);
+
+};
+
+actions.append(button);
+
+}
+
+const url = safeLink(event.ticket_url);
+
+if(url){
+
+const link =
+document.createElement('a');
+
+link.href = url;
+link.target = '_blank';
+link.rel = 'noopener noreferrer';
+link.textContent = 'En savoir plus';
+
+actions.append(link);
+
+}
+
+card.append(
+badge,title,info,actions
+);
+
+list.append(card);
+
+}
+
+if(sorted.length>limit){
+
+const more =
+document.createElement('button');
+
+more.textContent =
+'Afficher plus de sorties';
+
+more.style.width = '100%';
+
+more.onclick = ()=>{
+
+limit+=50;
+draw();
+
+};
+
+list.append(more);
+
+}
+
+}
+
+draw();
+
+}
+
+function updateDateButtons(){
+
+document.querySelectorAll(
+'[data-period]'
+).forEach(button=>{
+
+const active =
+button.dataset.period===selectedPeriod;
+
+button.classList.toggle(
+'active',
+active
+);
+
+button.setAttribute(
+'aria-pressed',
+String(active)
+);
+
+});
+
+$('priceFilter').value = selectedPrice;
+
+}
+
+function applyFilters(){
+
+visibleEvents = events.filter(event=>{
+
+const id = CATEGORIES[event.category_id]
+? event.category_id
+: 'other';
+
+return selectedCategories.has(id)
+&& matchesOtherFilters(event);
+
+});
+
+renderCategories();
+updateDateButtons();
+renderMarkers();
+
+if(currentView==='agenda'){
+renderAgenda();
+}
+
+const mapped = visibleEvents.filter(
+event=>coordinates(event)!==null
+).length;
+
+$('status').textContent = loading
+
+? 'Chargement des événements...'
+
+: loadError
+
+? loadError
+
+: visibleEvents.length+
+' sortie(s) • '+mapped+
+' sur la carte'+
+(capped?' • Limite de chargement atteinte':'');
+
+savePreferences();
+
+}
+
+async function loadEvents(){
+
+loading = true;
+loadError = '';
+capped = false;
+
+$('status').textContent =
+'Chargement des événements...';
+
+try{
+
+const all = [];
+const pageSize = 500;
+const maxEvents = 10000;
+
+const now = new Date().toISOString();
+
+for(let offset=0;
+offset<maxEvents;
+offset+=pageSize){
+
+const {data,error} =
+await db.from('events')
+
+.select(`
+id,
+title,
+description,
+category_id,
+start_at,
+end_at,
+ticket_url,
+price_min,
+price_max,
+venues(
+name,
+city,
+address,
+latitude,
+longitude
+)
+`)
+
+.eq('publication_status','published')
+
+.eq('visibility','public')
+
+.eq('event_status','scheduled')
+
+.or(
+'start_at.gte.'+now+
+',end_at.gte.'+now
+)
+
+.order('start_at',{ascending:true})
+
+.order('id',{ascending:true})
+
+.range(offset,offset+pageSize-1);
+
+if(error)throw error;
+
+const batch = data||[];
+
+all.push(...batch);
+
+if(batch.length<pageSize){
+break;
+}
+
+if(offset+pageSize>=maxEvents){
+capped = true;
+}
+
+}
+
+events = all;
+
+}catch(error){
+
+loadError =
+'Erreur de chargement : '+error.message;
+
+}finally{
+
+loading = false;
+applyFilters();
+
+}
+
+}
+
+function showView(view){
+
+currentView = view;
+
+$('mapSection').hidden =
+view!=='map';
+
+$('agendaSection').hidden =
+view!=='agenda';
+
+$('navMap').classList.toggle(
+'active',
+view==='map'
+);
+
+$('navAgenda').classList.toggle(
+'active',
+view==='agenda'
+);
+
+if(view==='map'){
+
+setTimeout(
+()=>map.invalidateSize(),
+100
+);
+
+}else{
+
+renderAgenda();
+
+}
+
+}
+
+$('filterButton').onclick = ()=>{
+
+$('filterPanel').hidden =
+!$('filterPanel').hidden;
+
+};
+
+$('closeFilters').onclick = ()=>{
+
+$('filterPanel').hidden = true;
+
+map.invalidateSize();
+
+};
+
+$('selectAll').onclick = ()=>{
+
+selectedCategories =
+new Set(categoryIds);
+
+applyFilters();
+
+};
+
+$('clearAll').onclick = ()=>{
+
+selectedCategories.clear();
+
+applyFilters();
+
+};
+
+$('priceFilter').onchange = ()=>{
+
+selectedPrice =
+$('priceFilter').value;
+
+applyFilters();
+
+};
+
+document.querySelectorAll(
+'[data-period]'
+).forEach(button=>{
+
+button.onclick = ()=>{
+
+selectedPeriod =
+button.dataset.period;
+
+applyFilters();
+
+};
+
+});
+
+let searchTimer;
+
+$('search').oninput = ()=>{
+
+clearTimeout(searchTimer);
+
+searchTimer = setTimeout(
+applyFilters,
+250
+);
+
+};
+
+$('resetButton').onclick = ()=>{
+
+selectedCategories =
+new Set(categoryIds);
+
+selectedPeriod = 'all';
+selectedPrice = 'all';
+
+$('search').value = '';
+
+map.setView([46.6,2.4],6);
+
+applyFilters();
+
+};
+
+$('locationButton').onclick = ()=>{
+
+if(!navigator.geolocation){
+
+alert('Géolocalisation indisponible.');
+
+return;
+
+}
+
+$('locationButton').disabled = true;
+
+navigator.geolocation.getCurrentPosition(
+
+position=>{
+
+const coords = [
+
+position.coords.latitude,
+position.coords.longitude
+
+];
+
+showView('map');
+
+if(userMarker){
+
+userMarker.remove();
+
+}
+
+userMarker = L.circleMarker(
+coords,
+{
+radius:9,
+color:'#ffffff',
+weight:3,
+fillColor:'#2563eb',
+fillOpacity:1
+}
+).addTo(map);
+
+userMarker.bindPopup(
+'Tu es ici'
+);
+
+map.setView(coords,11);
+
+$('locationButton').disabled = false;
+
+},
+
+error=>{
+
+$('locationButton').disabled = false;
+
+alert(
+'Position indisponible. Vérifie les autorisations de localisation de Safari.'
+);
+
+},
+
+{
+enableHighAccuracy:false,
+timeout:12000,
+maximumAge:60000
+}
+
+);
+
+};
+
+$('navMap').onclick =
+()=>showView('map');
+
+$('navAgenda').onclick =
+()=>showView('agenda');
+
+$('navAdd').onclick = ()=>{
+
+alert(
+'L’ajout communautaire sera disponible prochainement.'
+);
+
+};
+
+$('navCommunity').onclick = ()=>{
+
+alert(
+'La communauté sera disponible prochainement.'
+);
+
+};
+
+$('navProfile').onclick = ()=>{
+
+alert(
+'Les profils utilisateurs seront disponibles prochainement.'
+);
+
+};
+
+applyFilters();
 loadEvents();
 
 </script>
 
 </body>
 </html>
-
