@@ -19,3 +19,6 @@ V32.5 sécurité et conformité; V33 architecture européenne; V34 carte intelli
 RaveMap HQ privé : état des versions, qualité des données, disponibilité, acquisition, fidélisation, partenaires, satisfaction, délai de modération, budget, couverture par pays, assistance. Ne jamais inventer des métriques; afficher indisponible si non mesuré. Aucun secret côté navigateur; autorisation serveur et RLS.
 ## Jalons de validation
 Tests réels, revue sécurité, identité légale et assistance, suppression de compte testée de bout en bout, modération opérationnelle, bêta appareils, signature et validation boutiques. Pas de lancement commercial avant validation. Les choix de fonctionnalités détaillées restent soumis au fondateur.
+
+## Cahier des charges Produit et Innovation
+Voir [les 30 exigences validées](product-requirements.md). Explore, Travel et Connect constituent les trois piliers requis au lancement. Navigation organisée autour de ces univers. L'IA est facultative ; personnalisation par préférences déclarées ; hors connexion à définir. Les fonctionnalités complémentaires sont échelonnées selon les dépendances, sans modifier les décisions du fondateur.
