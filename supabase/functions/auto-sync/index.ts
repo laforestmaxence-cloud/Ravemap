@@ -1,7 +1,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const VERSION = "23.7";
+const VERSION = "23.8";
 
 const SUPABASE_URL =
   Deno.env.get("SUPABASE_URL") || "";
@@ -1088,7 +1088,7 @@ Deno.serve(async request => {
 
           p_run_id: runId,
 
-          p_stats: stats,
+          p_stats: { ...stats, rejection_reasons: rejectionReasons, total_available: totalAvailable, cursor_saved: validCursor(cursor) },
 
           p_status: state,
 
