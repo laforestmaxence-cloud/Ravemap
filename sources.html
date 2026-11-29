@@ -3,265 +3,133 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RaveMap Sources V2</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaveMap - Sources</title>
 <style>
-* { box-sizing: border-box; }
-
 body {
-  margin: 0;
   background: #100d16;
   color: white;
   font-family: Arial, sans-serif;
-}
-
-header {
   padding: 20px;
-  background: #191322;
-}
-
-h1 {
-  color: #b66aff;
-  margin: 0;
-}
-
-h2 { color: #d4a5ff; }
-
-main {
-  max-width: 850px;
+  max-width: 700px;
   margin: auto;
-  padding: 15px;
 }
-
-.panel {
-  background: #21182d;
-  border: 1px solid #49345e;
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 15px;
-}
-
-button {
+h1 {color: #c084fc;}
+button, input, textarea {
+  box-sizing: border-box;
   width: 100%;
   padding: 14px;
-  border: none;
+  margin: 8px 0;
   border-radius: 10px;
+  font-size: 16px;
+}
+button {
   background: #9333ea;
   color: white;
-  font-size: 15px;
-  margin-top: 10px;
+  border: none;
 }
-
-button:disabled {
-  opacity: 0.5;
-}
-
+button:disabled {opacity: 0.5;}
 input, textarea {
-  width: 100%;
-  background: #100d16;
+  background: #21182d;
   color: white;
-  border: 1px solid #49345e;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 16px;
-  margin: 8px 0;
+  border: 1px solid #514060;
 }
-
-textarea {
-  min-height: 180px;
-  font-family: monospace;
-  font-size: 12px;
+.panel {
+  background: #21182d;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 15px 0;
 }
-
-a { color: #c084fc; }
-
-.event {
-  background: #100d16;
-  border-radius: 10px;
-  padding: 14px;
-  margin-top: 10px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 8px;
-}
-
-.stat {
-  background: #100d16;
-  border-radius: 10px;
-  padding: 12px 5px;
-  text-align: center;
-}
-
-.stat strong {
-  display: block;
-  color: #c084fc;
-  font-size: 28px;
-}
-
-.stat small {
-  color: #bbb;
-}
-
-#status, #errors {
+#status {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
-#status { color: #d4a5ff; }
-
-#errors { color: #fca5a5; }
-
-.secondary { background: #49345e; }
-
-[hidden] { display: none !important; }
+a {color: #c084fc;}
 </style>
 </head>
-
 <body>
 
-<header>
-  <h1>RaveMap Sources</h1>
-  <p>Moteur de synchronisation V2</p>
-  <a href="admin.html">Administration</a>
-  ·
-  <a href="import.html">Importateur</a>
-  ·
-  <a href="index.html">Carte</a>
-</header>
+<h1>RaveMap</h1>
+<p>Synchronisation des sources</p>
 
-<main>
+<div id="status" class="panel">
+Initialisation...
+</div>
 
-<p id="status">Vérification de la connexion...</p>
-
-<section id="login" class="panel" hidden>
-
-  <h2>Connexion administrateur</h2>
-
-  <form id="loginForm">
-
-    <input id="email" type="email"
-      placeholder="Adresse mail" required>
-
-    <input id="password" type="password"
-      placeholder="Mot de passe" required>
-
-    <button type="submit">
-      Se connecter
-    </button>
-
-  </form>
-
-</section>
+<div id="login" class="panel">
+<h2>Connexion</h2>
+<input id="email" type="email" placeholder="Adresse mail">
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="login()">Se connecter</button>
+</div>
 
 <div id="dashboard" hidden>
 
-  <section class="panel">
+<div class="panel">
+<h2>Goabase</h2>
+<p>Événements psytrance et festivals.</p>
+<button id="sync" onclick="sync()">Synchroniser Goabase</button>
+</div>
 
-    <h2>Goabase — France</h2>
+<div id="results"></div>
 
-    <p>
-      Festivals psytrance, Goa et musique
-      électronique.
-    </p>
+<div id="export" class="panel" hidden>
+<h2>Exporter les événements</h2>
+<textarea id="json" rows="10" readonly></textarea>
+<button onclick="copyEvents()">Copier les événements</button>
+<button onclick="location.href='import.html'">
+Ouvrir la page Import
+</button>
+</div>
 
-    <p>
-      Récupération serveur et géolocalisation
-      automatique.
-    </p>
-
-    <button id="syncButton" onclick="syncGoabase()">
-      Synchroniser Goabase
-    </button>
-
-  </section>
-
-  <section id="results" class="panel" hidden>
-
-    <h2>Rapport de synchronisation</h2>
-
-    <div class="stats">
-
-      <div class="stat">
-        <strong id="detected">0</strong>
-        <small>Détectés</small>
-      </div>
-
-      <div class="stat">
-        <strong id="converted">0</strong>
-        <small>Convertis</small>
-      </div>
-
-      <div class="stat">
-        <strong id="errorCount">0</strong>
-        <small>Erreurs</small>
-      </div>
-
-    </div>
-
-    <div id="errors"></div>
-
-    <div id="eventList"></div>
-
-  </section>
-
-  <section id="exportPanel" class="panel" hidden>
-
-    <h2>Exporter vers RaveMap</h2>
-
-    <textarea id="output" readonly></textarea>
-
-    <button onclick="copyEvents()">
-      Copier les événements
-    </button>
-
-    <button class="secondary"
-      onclick="location.href='import.html'">
-      Ouvrir l'importateur
-    </button>
-
-  </section>
-
-  <button class="secondary" onclick="logout()">
-    Déconnexion
-  </button>
+<button onclick="logout()">Déconnexion</button>
 
 </div>
 
-</main>
+<p><a href="admin.html">Retour administration</a></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
-const db = window.supabase.createClient(
-  'https://wobyvmkmqxbrgarmatpg.supabase.co',
-  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j'
-);
+const URL = 'https://wobyvmkmqxbrgarmatpg.supabase.co';
+
+const KEY = 'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
 
 const $ = id => document.getElementById(id);
 
+let db;
 let authorized = false;
-let running = false;
-let events = [];
 
 function status(message) {
   $('status').textContent = message;
 }
 
-async function verifyAdmin() {
+function timeout(promise, ms = 15000) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Délai de connexion dépassé'));
+      }, ms);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function verify() {
 
   authorized = false;
-
-  $('dashboard').hidden = true;
   $('login').hidden = false;
+  $('dashboard').hidden = true;
 
   try {
 
-    const {data,error} = await db.auth.getSession();
+    status('Vérification de la connexion...');
+
+    const {data, error} = await timeout(
+      db.auth.getSession()
+    );
 
     if (error) throw error;
 
@@ -270,16 +138,15 @@ async function verifyAdmin() {
       return;
     }
 
-    const result = await db.rpc('is_ravemap_admin');
+    const admin = await timeout(
+      db.rpc('is_ravemap_admin')
+    );
 
-    if (result.error) throw result.error;
+    if (admin.error) throw admin.error;
 
-    if (result.data !== true) {
-
-      await db.auth.signOut();
-
-      throw new Error('Accès administrateur refusé.');
-
+    if (admin.data !== true) {
+      status('Accès administrateur refusé.');
+      return;
     }
 
     authorized = true;
@@ -289,265 +156,219 @@ async function verifyAdmin() {
 
     status('Administrateur connecté.');
 
-  } catch(error) {
+  } catch(e) {
 
-    status(error.message);
+    status('Erreur de connexion : ' + e.message);
 
   }
-
 }
 
-$('loginForm').addEventListener('submit', async e => {
-
-  e.preventDefault();
+async function login() {
 
   try {
 
-    const {error} = await db.auth.signInWithPassword({
+    status('Connexion en cours...');
 
-      email: $('email').value.trim(),
-
-      password: $('password').value
-
-    });
+    const {error} = await timeout(
+      db.auth.signInWithPassword({
+        email: $('email').value.trim(),
+        password: $('password').value
+      })
+    );
 
     if (error) throw error;
 
     $('password').value = '';
 
-    await verifyAdmin();
+    await verify();
 
-  } catch(error) {
+  } catch(e) {
 
-    status(error.message);
+    status('Erreur : ' + e.message);
 
   }
-
-});
+}
 
 async function logout() {
 
-  if (running) return;
-
-  const {error} = await db.auth.signOut();
-
-  if (error) {
-    status(error.message);
-    return;
-  }
-
-  events = [];
-
-  $('output').value = '';
-  $('eventList').replaceChildren();
-  $('errors').textContent = '';
-  $('results').hidden = true;
-  $('exportPanel').hidden = true;
-
-  await verifyAdmin();
-
-}
-
-function safeURL(value) {
+  authorized = false;
+  $('dashboard').hidden = true;
+  $('login').hidden = false;
 
   try {
 
-    const url = new URL(value);
+    await timeout(db.auth.signOut());
+    $('results').textContent = '';
+    $('json').value = '';
+    $('export').hidden = true;
+    status('Déconnecté.');
 
-    if (!['https:', 'http:'].includes(url.protocol)) {
-      return null;
-    }
+  } catch(e) {
 
-    return url.href;
-
-  } catch {
-
-    return null;
+    status('Erreur : ' + e.message);
 
   }
-
 }
 
-async function syncGoabase() {
+async function sync() {
 
-  if (!authorized || running) return;
+  if (!authorized) return;
 
-  running = true;
-
-  events = [];
-
-  $('syncButton').disabled = true;
-  $('results').hidden = true;
-  $('exportPanel').hidden = true;
-  $('output').value = '';
-
-  status(
-    'Synchronisation en cours...\n' +
-    'Récupération des fiches et coordonnées GPS.'
-  );
+  $('sync').disabled = true;
+  $('results').textContent = '';
+  $('export').hidden = true;
+  $('json').value = '';
 
   try {
 
-  const {data,error}=await db.functions.invoke('clever-function',{body:{country:'FR'}});
-      {
-        body: {
-          country: 'FR'
-        }
-      }
+    status('Récupération de la session...');
+
+    const {data, error} = await timeout(
+      db.auth.getSession()
     );
 
-    if (error) {
+    if (error) throw error;
 
-      let message = error.message;
-
-      try {
-
-        if (error.context instanceof Response) {
-
-          const detail = await error.context.text();
-
-          if (detail) message += '\n' + detail;
-
-        }
-
-      } catch {}
-
-      throw new Error(message);
-
+    if (!data.session) {
+      throw new Error('Session absente');
     }
 
-    if (!data || data.success !== true) {
+    status('Connexion à Goabase via clever-function...');
 
-      throw new Error(
-        data?.error || 'Réponse serveur invalide'
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+      () => controller.abort(), 120000
+    );
+
+    let response;
+    let raw;
+
+    try {
+
+      response = await fetch(
+        URL + '/functions/v1/clever-function',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization':
+              'Bearer ' + data.session.access_token,
+            'apikey': KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({country: 'FR'}),
+          signal: controller.signal
+        }
       );
 
+      raw = await response.text();
+
+    } finally {
+
+      clearTimeout(timer);
+
     }
 
-    events = Array.isArray(data.events)
-      ? data.events
-      : [];
+    if (!response.ok) {
+      throw new Error(
+        'HTTP ' + response.status + ' : ' + raw
+      );
+    }
 
-    const errors = Array.isArray(data.errors)
-      ? data.errors
-      : [];
+    const result = JSON.parse(raw);
 
-    $('detected').textContent = data.detected ?? 0;
+    if (!result.success) {
+      throw new Error(
+        result.error || 'Réponse invalide'
+      );
+    }
 
-    $('converted').textContent = events.length;
+    const events = Array.isArray(result.events)
+      ? result.events : [];
 
-    $('errorCount').textContent = errors.length;
+    status(
+      'Synchronisation terminée\n' +
+      'Détectés : ' + (result.detected || 0) + '\n' +
+      'Récupérés : ' + events.length + '\n' +
+      'Erreurs : ' + (result.errors || []).length
+    );
 
-    $('errors').textContent = errors.map(item =>
-      item.title + ' : ' + item.reason
-    ).join('\n');
-
-    $('eventList').replaceChildren();
-
-    events.forEach(event => {
+    for (const event of events) {
 
       const card = document.createElement('div');
-      card.className = 'event';
+      card.className = 'panel';
 
       const title = document.createElement('h3');
       title.textContent = event.title;
 
-      const city = document.createElement('p');
-      city.textContent = '📍 ' + event.venue;
+      const info = document.createElement('p');
+      info.textContent =
+        event.city + ' - ' +
+        new Date(event.start_at).toLocaleString('fr-FR');
 
-      const date = document.createElement('p');
+      card.append(title, info);
 
-      date.textContent =
-        new Date(event.start_at).toLocaleString(
-          'fr-FR',
-          {timeZone: 'Europe/Paris'}
-        );
+      $('results').appendChild(card);
 
-      const price = document.createElement('p');
+    }
 
-      price.textContent = event.price == null
-        ? 'Tarif non renseigné'
-        : event.price + ' €';
+    for (const error of result.errors || []) {
 
-      const description = document.createElement('p');
+      const p = document.createElement('p');
 
-      description.textContent = event.description;
+      p.textContent =
+        error.title + ' : ' + error.reason;
 
-      card.append(
-        title, city, date, price, description
-      );
+      $('results').appendChild(p);
 
-      const source = safeURL(event.source_url);
+    }
 
-      if (source) {
+    $('json').value = JSON.stringify(events, null, 2);
 
-        const link = document.createElement('a');
+    $('export').hidden = events.length === 0;
 
-        link.href = source;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'Voir sur Goabase';
+  } catch(e) {
 
-        card.appendChild(link);
-
-      }
-
-      $('eventList').appendChild(card);
-
-    });
-
-    $('results').hidden = false;
-
-    $('output').value =
-      JSON.stringify(events, null, 2);
-
-    $('exportPanel').hidden = events.length === 0;
-
-    status(
-      'Synchronisation terminée : ' +
-      events.length + ' événements prêts.'
-    );
-
-  } catch(error) {
-
-    status('Erreur : ' + error.message);
+    status('Erreur de synchronisation : ' + e.message);
 
   } finally {
 
-    running = false;
-
-    $('syncButton').disabled = false;
+    $('sync').disabled = false;
 
   }
-
 }
 
 async function copyEvents() {
 
-  if (!events.length) return;
-
   try {
 
     await navigator.clipboard.writeText(
-      $('output').value
+      $('json').value
     );
 
-    alert('Événements copiés !');
+    status('Événements copiés.');
 
-  } catch {
+  } catch(e) {
 
-    $('output').focus();
-    $('output').select();
-
-    alert('Copie manuellement le texte sélectionné.');
+    $('json').focus();
+    $('json').select();
+    status('Copie manuellement le texte sélectionné.');
 
   }
+}
+
+try {
+
+  db = window.supabase.createClient(URL, KEY);
+
+  verify();
+
+} catch(e) {
+
+  status('Erreur initialisation : ' + e.message);
 
 }
 
-verifyAdmin();
-
 </script>
-
 </body>
 </html>
