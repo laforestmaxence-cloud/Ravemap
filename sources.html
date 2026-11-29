@@ -7,12 +7,16 @@
 <title>RaveMap - Sources</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   background: #100d16;
   color: white;
   font-family: Arial, sans-serif;
   padding: 20px;
-  max-width: 700px;
+  max-width: 750px;
   margin: auto;
 }
 
@@ -20,11 +24,10 @@ h1 {
   color: #c084fc;
 }
 
-button, input, textarea {
-  box-sizing: border-box;
+button, input {
   width: 100%;
-  padding: 14px;
-  margin: 8px 0;
+  padding: 15px;
+  margin: 7px 0;
   border-radius: 10px;
   font-size: 16px;
 }
@@ -39,7 +42,7 @@ button:disabled {
   opacity: 0.5;
 }
 
-input, textarea {
+input {
   background: #21182d;
   color: white;
   border: 1px solid #514060;
@@ -47,9 +50,40 @@ input, textarea {
 
 .panel {
   background: #21182d;
-  padding: 16px;
+  padding: 18px;
   border-radius: 12px;
   margin: 15px 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat {
+  background: #30243e;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.number {
+  display: block;
+  font-size: 30px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.green {
+  color: #4ade80;
+}
+
+.orange {
+  color: #fbbf24;
+}
+
+.red {
+  color: #f87171;
 }
 
 #status {
@@ -70,13 +104,14 @@ a {
 <body>
 
 <h1>RaveMap</h1>
-<p>Synchronisation des sources - V13</p>
+<p>Centre de synchronisation - V14</p>
 
 <div id="status" class="panel">
 Initialisation...
 </div>
 
 <div id="loginPanel" class="panel" hidden>
+
 <h2>Connexion administrateur</h2>
 
 <input id="email" type="email"
@@ -88,40 +123,67 @@ placeholder="Mot de passe">
 <button id="loginButton">
 Se connecter
 </button>
+
 </div>
 
 <div id="dashboard" hidden>
 
 <div class="panel">
+
 <h2>Goabase</h2>
-<p>Evenements psytrance et festivals.</p>
+
+<p>Festivals et evenements psytrance.</p>
 
 <button id="testButton">
 Tester la connexion serveur
 </button>
 
 <button id="syncButton">
-Synchroniser Goabase
+Synchroniser et importer
 </button>
+
+<p>
+Les nouveaux evenements restent prives
+jusqu'a leur validation.
+</p>
+
+</div>
+
+<div id="statsPanel" class="panel" hidden>
+
+<h2>Rapport de synchronisation</h2>
+
+<div class="stats">
+
+<div class="stat">
+Detectes
+<span id="detected" class="number">0</span>
+</div>
+
+<div class="stat">
+Importes
+<span id="imported" class="number green">0</span>
+</div>
+
+<div class="stat">
+Doublons
+<span id="duplicates" class="number orange">0</span>
+</div>
+
+<div class="stat">
+Erreurs
+<span id="errors" class="number red">0</span>
+</div>
+
+</div>
+
 </div>
 
 <div id="results"></div>
 
-<div id="exportPanel" class="panel" hidden>
-
-<h2>Exporter les evenements</h2>
-
-<textarea id="json" rows="10" readonly></textarea>
-
-<button id="copyButton">
-Copier les evenements
+<button id="adminButton">
+Gerer les evenements
 </button>
-
-<button id="importButton">
-Ouvrir la page Import
-</button>
-
-</div>
 
 <button id="logoutButton">
 Deconnexion
@@ -130,9 +192,7 @@ Deconnexion
 </div>
 
 <p>
-<a href="admin.html">
-Retour administration
-</a>
+<a href="index.html">Carte publique</a>
 </p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -151,6 +211,7 @@ const $ = id => document.getElementById(id);
 
 let db = null;
 let authorized = false;
+let busy = false;
 
 function status(message) {
   $('status').textContent = message;
@@ -163,15 +224,24 @@ function timeout(promise, ms = 15000) {
   return Promise.race([
     promise,
     new Promise((_, reject) => {
-
       timer = setTimeout(() => {
         reject(new Error(
           'Delai de connexion depasse'
         ));
       }, ms);
-
     })
   ]).finally(() => clearTimeout(timer));
+
+}
+
+function setBusy(value) {
+
+  busy = value;
+
+  $('syncButton').disabled = value;
+  $('testButton').disabled = value;
+  $('logoutButton').disabled = value;
+
 }
 
 async function verify() {
@@ -194,7 +264,9 @@ async function verify() {
     if (!data.session) {
 
       $('loginPanel').hidden = false;
+
       status('Connecte-toi pour continuer.');
+
       return;
 
     }
@@ -208,7 +280,9 @@ async function verify() {
     if (admin.data !== true) {
 
       $('loginPanel').hidden = false;
+
       status('Acces administrateur refuse.');
+
       return;
 
     }
@@ -224,18 +298,20 @@ async function verify() {
 
     $('loginPanel').hidden = false;
 
-    status(
-      'Erreur de connexion : ' + e.message
-    );
+    status('Erreur de connexion : ' + e.message);
 
   }
+
 }
 
 async function login() {
 
   if (!db) {
+
     status('Supabase non initialise.');
+
     return;
+
   }
 
   $('loginButton').disabled = true;
@@ -266,9 +342,12 @@ async function login() {
     $('loginButton').disabled = false;
 
   }
+
 }
 
 async function logout() {
+
+  if (busy) return;
 
   authorized = false;
 
@@ -276,8 +355,7 @@ async function logout() {
   $('loginPanel').hidden = false;
 
   $('results').textContent = '';
-  $('json').value = '';
-  $('exportPanel').hidden = true;
+  $('statsPanel').hidden = true;
 
   try {
 
@@ -294,12 +372,15 @@ async function logout() {
     status('Erreur : ' + e.message);
 
   }
+
 }
 
 async function callFunction(body) {
 
   if (!authorized) {
+
     throw new Error('Acces non autorise');
+
   }
 
   const {data, error} = await timeout(
@@ -309,7 +390,9 @@ async function callFunction(body) {
   if (error) throw error;
 
   if (!data.session) {
+
     throw new Error('Session absente');
+
   }
 
   const controller = new AbortController();
@@ -355,16 +438,18 @@ async function callFunction(body) {
     clearTimeout(timer);
 
   }
+
 }
 
 async function testServer() {
 
-  $('testButton').disabled = true;
-  $('syncButton').disabled = true;
+  if (busy) return;
+
+  setBusy(true);
 
   try {
 
-    status('Test de clever-function...');
+    status('Test de connexion serveur...');
 
     const result = await callFunction({
       test: true
@@ -381,22 +466,49 @@ async function testServer() {
 
   } finally {
 
-    $('testButton').disabled = false;
-    $('syncButton').disabled = false;
+    setBusy(false);
 
   }
+
 }
 
-async function sync() {
+function addResult(title, message, color) {
 
-  if (!authorized) return;
+  const card = document.createElement('div');
+  card.className = 'panel';
 
-  $('syncButton').disabled = true;
-  $('testButton').disabled = true;
+  const h = document.createElement('h3');
+  h.textContent = title;
+
+  const p = document.createElement('p');
+  p.textContent = message;
+  p.className = color;
+
+  card.append(h, p);
+
+  $('results').appendChild(card);
+
+}
+
+async function synchronize() {
+
+  if (!authorized || busy) return;
+
+  setBusy(true);
+
+  let imported = 0;
+  let duplicates = 0;
+  let errors = 0;
+  let detected = 0;
 
   $('results').textContent = '';
-  $('exportPanel').hidden = true;
-  $('json').value = '';
+
+  $('detected').textContent = '0';
+  $('imported').textContent = '0';
+  $('duplicates').textContent = '0';
+  $('errors').textContent = '0';
+
+  $('statsPanel').hidden = false;
 
   try {
 
@@ -417,63 +529,107 @@ async function sync() {
     const events = Array.isArray(result.events)
       ? result.events : [];
 
-    const errors = Array.isArray(result.errors)
+    const sourceErrors = Array.isArray(result.errors)
       ? result.errors : [];
 
+    detected = result.detected ?? events.length;
+
+    $('detected').textContent = detected;
+
+    for (const item of sourceErrors) {
+
+      errors++;
+
+      addResult(
+        item.title || 'Evenement inconnu',
+        item.reason || 'Erreur de recuperation',
+        'red'
+      );
+
+    }
+
+    $('errors').textContent = errors;
+
+    for (let i = 0; i < events.length; i++) {
+
+      const event = events[i];
+
+      status(
+        'Importation ' +
+        (i + 1) +
+        ' / ' +
+        events.length +
+        '\n' +
+        event.title
+      );
+
+      try {
+
+        const response = await db.rpc(
+          'import_source_event',
+          {
+            p: event
+          }
+        );
+
+        if (response.error) {
+
+          throw response.error;
+
+        }
+
+        const data = response.data;
+
+        if (data.status === 'imported') {
+
+          imported++;
+
+          addResult(
+            event.title,
+            'Importe - En attente de validation',
+            'green'
+          );
+
+        } else if (data.status === 'duplicate') {
+
+          duplicates++;
+
+          addResult(
+            event.title,
+            'Deja present - Doublon ignore',
+            'orange'
+          );
+
+        } else {
+
+          throw new Error('Statut inconnu');
+
+        }
+
+      } catch(e) {
+
+        errors++;
+
+        addResult(
+          event.title,
+          e.message || 'Erreur importation',
+          'red'
+        );
+
+      }
+
+      $('imported').textContent = imported;
+      $('duplicates').textContent = duplicates;
+      $('errors').textContent = errors;
+
+    }
+
     status(
-      'Synchronisation terminee\n' +
-      'Detectes : ' + (result.detected || 0) + '\n' +
-      'Recuperes : ' + events.length + '\n' +
-      'Erreurs : ' + errors.length
+      'Synchronisation terminee !\n\n' +
+      imported + ' nouveaux evenements\n' +
+      duplicates + ' doublons ignores\n' +
+      errors + ' erreurs'
     );
-
-    for (const event of events) {
-
-      const card = document.createElement('div');
-      card.className = 'panel';
-
-      const title = document.createElement('h3');
-      title.textContent = event.title;
-
-      const city = document.createElement('p');
-      city.textContent = event.city;
-
-      const date = document.createElement('p');
-
-      date.textContent = new Date(
-        event.start_at
-      ).toLocaleString('fr-FR');
-
-      const price = document.createElement('p');
-
-      price.textContent =
-        event.price == null
-        ? 'Prix non renseigne'
-        : 'Prix : ' + event.price + ' EUR';
-
-      card.append(title, city, date, price);
-
-      $('results').appendChild(card);
-
-    }
-
-    for (const error of errors) {
-
-      const p = document.createElement('p');
-
-      p.textContent =
-        error.title + ' : ' + error.reason;
-
-      $('results').appendChild(p);
-
-    }
-
-    $('json').value = JSON.stringify(
-      events, null, 2
-    );
-
-    $('exportPanel').hidden =
-      events.length === 0;
 
   } catch(e) {
 
@@ -484,40 +640,19 @@ async function sync() {
 
   } finally {
 
-    $('syncButton').disabled = false;
-    $('testButton').disabled = false;
+    setBusy(false);
 
   }
-}
 
-async function copyEvents() {
-
-  try {
-
-    await navigator.clipboard.writeText(
-      $('json').value
-    );
-
-    status('Evenements copies.');
-
-  } catch(e) {
-
-    $('json').focus();
-    $('json').select();
-
-    status('Copie manuellement le texte.');
-
-  }
 }
 
 $('loginButton').onclick = login;
 $('logoutButton').onclick = logout;
 $('testButton').onclick = testServer;
-$('syncButton').onclick = sync;
-$('copyButton').onclick = copyEvents;
+$('syncButton').onclick = synchronize;
 
-$('importButton').onclick = () => {
-  location.href = 'import.html';
+$('adminButton').onclick = () => {
+  location.href = 'admin.html';
 };
 
 try {
