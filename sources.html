@@ -388,8 +388,7 @@ async function syncGoabase() {
 
   try {
 
-    const {data,error} = await db.functions.invoke(
-      'goabase-sync',
+  const {data,error}=await db.functions.invoke('clever-function',{body:{country:'FR'}});
       {
         body: {
           country: 'FR'
