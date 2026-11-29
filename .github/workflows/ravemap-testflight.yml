@@ -1,0 +1,71 @@
+name: RaveMap TestFlight candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    environment: ios-release
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm install
+      - run: npm run add:ios
+      - run: python3 -m venv .asset-venv && .asset-venv/bin/pip install Pillow==11.3.0
+      - run: .asset-venv/bin/python scripts/prepare-assets.py && python3 scripts/configure-platforms.py ios
+      - run: npx capacitor-assets generate --ios && npx cap sync ios
+      - name: Sign and export device IPA
+        env:
+          APPLE_CERT_B64: ${{ secrets.APPLE_CERT_B64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_PROFILE_B64: ${{ secrets.APPLE_PROFILE_B64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -eu
+          : "${APPLE_CERT_B64:?Missing distribution certificate}"
+          : "${APPLE_CERT_PASSWORD:?Missing certificate password}"
+          : "${APPLE_PROFILE_B64:?Missing provisioning profile}"
+          : "${APPLE_TEAM_ID:?Missing team ID}"
+          umask 077
+          temp="$(mktemp -d)"
+          keychain="$temp/signing.keychain-db"
+          profile_path=""
+          cleanup() {
+            if [ -n "$profile_path" ]; then rm -f "$profile_path"; fi
+            security delete-keychain "$keychain" || true
+            rm -rf "$temp"
+          }
+          trap cleanup EXIT
+          password="$(openssl rand -hex 32)"
+          printf '%s' "$APPLE_CERT_B64" | base64 -D > "$temp/cert.p12"
+          printf '%s' "$APPLE_PROFILE_B64" | base64 -D > "$temp/profile.mobileprovision"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$temp/cert.p12" -k "$keychain" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain"
+          security cms -D -i "$temp/profile.mobileprovision" > "$temp/profile.plist"
+          uuid="$(/usr/libexec/PlistBuddy -c 'Print UUID' "$temp/profile.plist")"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          profile_path="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$uuid.mobileprovision"
+          cp "$temp/profile.mobileprovision" "$profile_path"
+          python3 -c 'import plistlib,os,sys; p=plistlib.load(open(sys.argv[1],"rb")); assert p["Entitlements"]["application-identifier"]==os.environ["APPLE_TEAM_ID"]+".app.ravemap.mobile"; assert not p["Entitlements"].get("get-task-allow",False); plistlib.dump({"method":"app-store-connect","teamID":os.environ["APPLE_TEAM_ID"],"signingStyle":"manual","signingCertificate":"Apple Distribution","provisioningProfiles":{"app.ravemap.mobile":p["UUID"]},"destination":"export"},open(sys.argv[2],"wb"))' "$temp/profile.plist" "$temp/export.plist"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$temp/RaveMap.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER="$uuid" MARKETING_VERSION=32.4.0 CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
+          xcodebuild -exportArchive -archivePath "$temp/RaveMap.xcarchive" -exportPath "$PWD/release-ios" -exportOptionsPlist "$temp/export.plist"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: RaveMap-32.4-iOS-signed
+          path: native/release-ios/*.ipa
+          if-no-files-found: error
