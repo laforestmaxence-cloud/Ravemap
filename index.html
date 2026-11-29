@@ -1497,7 +1497,7 @@ savePreferences();
 }
 
 let catalogInFlight=false,catalogComplete=false,catalogRetry=null;
-async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,500*i));const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);try{const result=await factory(ctl.signal);if(!result.error)return result;last=result.error;if(result.status>=400&&result.status<500&&![408,429].includes(result.status))break;}catch(e){last=e;}finally{clearTimeout(timer);}}throw last||Error('Connexion indisponible');}
+async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,500*i));const ctl=new AbortController();let timer;try{const result=await Promise.race([Promise.resolve().then(()=>factory(ctl.signal)),new Promise((_,reject)=>{timer=setTimeout(()=>{ctl.abort();reject(Error('Délai réseau dépassé'));},15000);})]);if(!result.error)return result;last=result.error;if(result.status>=400&&result.status<500&&![408,429].includes(result.status))break;}catch(e){last=e;}finally{clearTimeout(timer);}}throw last||Error('Connexion indisponible');}
 async function loadEvents(){
 if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events.slice(),wasComplete=catalogComplete;
 
@@ -2360,7 +2360,16 @@ async function loadAccount(user){
  outingStyle=validStyle(pr.data?.outing_style)?pr.data.outing_style:null;$('accountPseudo').value=pr.data?.pseudo||'';tasteIds=new Set((pr.data?.interests||[]).filter(x=>categoryIds.includes(x)));favoriteIds=new Set((fr.data||[]).map(x=>x.event_key));accountReady=true;accountMessage('Ton espace privé est synchronisé.');refreshAccountViews();
  }catch(e){if(epoch===accountEpoch)accountMessage('Synchronisation interrompue. Utilise Actualiser mes favoris ou reconnecte-toi.');}
 }
-async function saveAccountProfile(values){if(!authKnown||!accountUser||!accountReady)throw Error('Profil non chargé.');if(accountBusy)throw Error('Une opération est déjà en cours.');const user=accountUser,epoch=accountEpoch;accountBusy=true;try{const r=await db.from('ravemap_profiles').upsert({...values,user_id:user.id,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(epoch!==accountEpoch||accountUser?.id!==user.id)throw Error('Le compte a changé.');if(r.error)throw Error('Enregistrement impossible.');}finally{accountBusy=false;}}
+let profileWriteBusy=false;
+async function saveAccountProfile(values){
+ if(!accountUser||!accountReady)throw Error('Profil non chargé.');
+ if(profileWriteBusy)throw Error('Un enregistrement est déjà en cours.');
+ const user=accountUser,epoch=accountEpoch;profileWriteBusy=true;
+ try{const r=await db.from('ravemap_profiles').upsert({user_id:user.id,...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(epoch!==accountEpoch||accountUser?.id!==user.id)throw Error('Le compte a changé. Vérifie ton espace personnel.');
+ if(r.error)throw Error('Enregistrement impossible.');
+ }finally{profileWriteBusy=false;}
+}
 async function accountFavorite(event){if(accountBusy||!accountReady||!accountUser)return;accountBusy=true;const user=accountUser,epoch=accountEpoch,id=String(event.id||'');try{if(!id||id.length>300)return;const remove=favoriteIds.has(id);if(!remove&&favoriteIds.size>=1000){alert('Limite de 1000 favoris atteinte.');return;}const r=remove?await db.from('ravemap_user_favorites').delete().eq('user_id',user.id).eq('event_key',id):await db.from('ravemap_user_favorites').insert({user_id:user.id,event_key:id});if(epoch!==accountEpoch)return;if(r.error)throw Error('Impossible de modifier ce favori.');if(remove)favoriteIds.delete(id);else favoriteIds.add(id);refreshFavoriteButtons();if(currentView==='favorites')renderFavorites();}catch(e){alert(e.message);}finally{accountBusy=false;}}
 async function accountAuth(signup){if(accountBusy)return;const form=$('accountLogin');if(!form.reportValidity())return;accountBusy=true;accountMessage('Connexion…');try{const email=$('accountEmail').value.trim(),password=$('accountPassword').value;const r=signup?await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await db.auth.signInWithPassword({email,password});$('accountPassword').value='';if(r.error)throw Error(signup?'Inscription impossible. Vérifie les informations ou réessaie plus tard.':'Connexion impossible. Vérifie tes identifiants.');if(signup&&!r.data.session)accountMessage('Si ton inscription est acceptée, vérifie ta boîte e-mail pour confirmer ton adresse.');else accountMessage('Connexion réussie.');}catch(e){accountMessage(e.message);}finally{accountBusy=false;}}
 $('accountClose').onclick=()=>$('accountSheet').close();
@@ -2372,7 +2381,8 @@ $('accountTastes').onclick=()=>{$('accountSheet').close();openTaste();};
 $('accountSync').onclick=()=>{if(accountUser)loadAccount(accountUser);};
 $('accountLogout').onclick=async()=>{const r=await db.auth.signOut();if(r.error)accountMessage('Déconnexion impossible.');else accountMessage('Déconnecté.');};
 $('navProfile').onclick=()=>{$('accountSheet').showModal();};
-let authTransition=0;db.auth.onAuthStateChange((event,session)=>{const user=session?.user||null;if(event==='TOKEN_REFRESHED'&&authKnown&&accountUser?.id===user?.id)return;if(event==='SIGNED_IN'&&authKnown&&accountReady&&accountUser?.id===user?.id)return;const transition=++authTransition;authKnown=false;accountReady=false;accountEpoch++;setTimeout(()=>{if(transition===authTransition)loadAccount(user);},0);});
+let authTransition=0;let authNotification=0;
+db.auth.onAuthStateChange((event,session)=>{if(event==='TOKEN_REFRESHED')return;const user=session?.user||null;if(event==='SIGNED_IN'&&authKnown&&accountReady&&accountUser?.id===user?.id)return;const notice=++authNotification;accountEpoch++;accountReady=false;authKnown=false;setTimeout(()=>{if(notice===authNotification)loadAccount(user);},0);});
 
 
 let socialChoices=new Set(),socialEpoch=0,socialWorking=false;
