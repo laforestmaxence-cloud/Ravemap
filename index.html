@@ -1233,7 +1233,7 @@ const next=document.createElement('div');next.className='sectionHead';next.id='u
 let favoriteIds=new Set();
 try{const stored=JSON.parse(localStorage.getItem('ravemap_favorites_v292')||'[]');if(Array.isArray(stored))favoriteIds=new Set(stored.filter(x=>typeof x==='string').slice(0,5000));}catch{}
 function refreshFavoriteButtons(){for(const b of document.querySelectorAll('[data-favorite-id]')){const on=favoriteIds.has(b.dataset.favoriteId);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris');b.textContent=on?'♥':'♡';}const n=$('favoriteCount');if(n)n.textContent=String(favoriteIds.size);}
-function toggleFavorite(event){if(accountUser){accountFavorite(event);return;}const id=String(event.id||'');if(!id)return;const next=new Set(favoriteIds);if(next.has(id))next.delete(id);else{if(next.size>=5000){alert('Limite de favoris atteinte.');return;}next.add(id);}try{localStorage.setItem('ravemap_favorites_v292',JSON.stringify([...next]));}catch{alert('Impossible de sauvegarder les favoris sur cet appareil.');return;}favoriteIds=next;refreshFavoriteButtons();if(currentView==='favorites')renderFavorites();}
+function toggleFavorite(event){if(!authKnown){alert('Vérification du compte en cours.');return;}if(accountUser){accountFavorite(event);return;}const id=String(event.id||'');if(!id)return;const next=new Set(favoriteIds);if(next.has(id))next.delete(id);else{if(next.size>=5000){alert('Limite de favoris atteinte.');return;}next.add(id);}try{localStorage.setItem('ravemap_favorites_v292',JSON.stringify([...next]));}catch{alert('Impossible de sauvegarder les favoris sur cet appareil.');return;}favoriteIds=next;refreshFavoriteButtons();if(currentView==='favorites')renderFavorites();}
 function favoriteButton(event){const b=document.createElement('button');b.type='button';b.className='favoriteHeart';b.dataset.favoriteId=String(event.id);const on=favoriteIds.has(String(event.id));b.textContent=on?'♥':'♡';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Retirer des favoris':'Ajouter aux favoris');b.onclick=e=>{e.stopPropagation();toggleFavorite(event);};return b;}
 function renderFavorites(){const root=$('favoritesList');root.replaceChildren();const available=events.filter(e=>favoriteIds.has(String(e.id))&&Number(new Date(e.end_at||e.start_at))>=Date.now()).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));$('favoritesStatus').textContent=loading?'Chargement du catalogue…':available.length+' sortie(s) enregistrée(s) disponible(s)';if(!available.length){const p=document.createElement('p');p.className='empty';p.textContent=loading?'Chargement…':'Aucune sortie enregistrée disponible. Appuie sur un cœur pour retrouver tes sorties ici.';root.append(p);}for(const e of available){const cat=getCategory(e);const card=document.createElement('article');card.className='savedCard';const icon=document.createElement('div');icon.className='previewIcon';icon.style.setProperty('--category-accent',cat.color);icon.textContent=cat.icon;const copy=document.createElement('div');copy.className='previewCopy';const title=document.createElement('strong');title.textContent=e.title;const meta=document.createElement('small');meta.textContent=[formatEventDate(e),e.venues?.city,getPrice(e).label].filter(Boolean).join(' · ');copy.append(title,meta,detailButton(e));card.append(icon,copy,favoriteButton(e));root.append(card);}const unavailable=favoriteIds.size-available.length;$('favoritesUnavailable').textContent=!loading&&unavailable>0?unavailable+' favori(s) hors du catalogue chargé : passé(s), retiré(s) ou temporairement indisponible(s). Ils restent enregistrés.':'';refreshFavoriteButtons();}
 
@@ -1244,7 +1244,7 @@ function tasteArt(id){const color=tastePalette[id]||tastePalette.other;return '<
 let tasteIds=new Set(),tasteDraft=new Set();
 try{const saved=JSON.parse(localStorage.getItem('ravemap_interests_v293')||'[]');if(Array.isArray(saved))tasteIds=new Set(saved.filter(x=>categoryIds.includes(x)));}catch{}
 function drawTasteTiles(){const root=$('tasteGrid');root.replaceChildren();for(const [id,cat] of Object.entries(CATEGORIES)){const b=document.createElement('button');b.type='button';b.className='tasteTile';b.style.setProperty('--tone',tastePalette[id]);b.innerHTML=tasteArt(id);const name=document.createElement('strong');name.textContent=cat.short;const check=document.createElement('span');check.className='tasteCheck';check.textContent=tasteDraft.has(id)?'✓':'+';b.setAttribute('aria-pressed',String(tasteDraft.has(id)));b.append(name,check);b.onclick=()=>{if(tasteDraft.has(id))tasteDraft.delete(id);else tasteDraft.add(id);b.setAttribute('aria-pressed',String(tasteDraft.has(id)));check.textContent=tasteDraft.has(id)?'✓':'+';$('tasteCount').textContent=tasteDraft.size+' choisi(s)';};root.append(b);}$('tasteCount').textContent=tasteDraft.size+' choisi(s)';}
-function openTaste(){tasteDraft=new Set(tasteIds);drawTasteTiles();$('tasteSheet').showModal();}
+function openTaste(){if(!authKnown||(accountUser&&!accountReady)){alert('Vérification du compte en cours.');return;}tasteDraft=new Set(tasteIds);drawTasteTiles();$('tasteSheet').showModal();}
 function rankTaste(pool,interests,limit=10){const ids=new Set(),counts=new Map(),out=[];const ordered=[...pool].sort((a,b)=>styleWeight(b)-styleWeight(a)||new Date(a.start_at)-new Date(b.start_at)||String(a.id).localeCompare(String(b.id)));const take=(match,n,reason)=>{let added=0;for(const e of ordered){if(out.length>=limit||added>=n)break;const id=String(e.id),cat=categoryId(e);if(ids.has(id)||!match(cat)||((counts.get(cat)||0)>=2))continue;ids.add(id);counts.set(cat,(counts.get(cat)||0)+1);out.push({event:e,reason});added++;}};if(interests.size){take(c=>interests.has(c),Math.ceil(limit*.6),'Dans tes intérêts');take(c=>!interests.has(c),Math.floor(limit*.4),'Nouvelle découverte');}take(()=>true,limit,outingStyle?'Selon ton portrait de sorties':'À explorer');return out;}
 function renderTastePanel(sorted,list){const head=document.createElement('div');head.className='sectionHead';const title=document.createElement('h2');title.textContent='Pour toi ✨';const edit=document.createElement('button');edit.textContent=tasteIds.size?'Mes envies ›':'Choisir mes envies ›';edit.onclick=openTaste;head.append(title,edit);list.append(head);if(!tasteIds.size&&!outingStyle){const p=document.createElement('div');p.className='tastePanel';p.style.gridColumn='1/-1';const k=document.createElement('span');k.className='tasteKicker';k.textContent='Un monde à explorer';const t=document.createElement('h2');t.textContent='Des sorties qui te ressemblent';const desc=document.createElement('p');desc.textContent='Musique, nature, artisanat, culture… Compose ton univers en quelques gestes.';const b=document.createElement('button');b.className='tasteButton';b.textContent='Choisir mes centres d’intérêt →';b.onclick=openTaste;p.append(k,t,desc,b);list.append(p);return;}
 const rail=document.createElement('div');rail.className='recRail';for(const {event:e,reason} of rankTaste(sorted,tasteIds)){const cat=categoryId(e);const card=document.createElement('article');card.className='recCard';const art=document.createElement('div');art.className='recArt';art.innerHTML=tasteArt(cat);const body=document.createElement('div');body.className='recBody';const label=document.createElement('span');label.className='tasteKicker';label.textContent=reason;const name=document.createElement('h3');name.textContent=e.title;const info=document.createElement('small');info.textContent=[formatEventDate(e),e.venues?.city].filter(Boolean).join(' · ');body.append(label,name,info,detailButton(e));card.append(art,body,favoriteButton(e));rail.append(card);}list.append(rail);}
@@ -1274,7 +1274,7 @@ function journeyNode(tag,text,parent,cls){const e=document.createElement(tag);if
 function drawJourney(){const root=$('journeyBody');root.replaceChildren();const done=journeyStep===journeyQuestions.length;$('journeyProgress').style.width=(journeyStep/journeyQuestions.length*100)+'%';$('journeyBack').disabled=journeyStep===0||journeySaving;$('journeyNext').disabled=journeySaving||(!done&&journeyAnswers[journeyStep]==null);$('journeyNext').textContent=done?'Enregistrer mon portrait':'Continuer →';
 if(done){const scores=journeyScore(journeyAnswers);journeyNode('span','Ton portrait de sorties',root,'tasteKicker');journeyNode('h3',journeyName(scores),root);const card=journeyNode('div',null,root,'journeyResult');scores.forEach((n,i)=>{const row=journeyNode('div',null,card,'journeyScore');const label=journeyNode('label',journeyAxes[i]+' · '+n+'/4',row);const bar=journeyNode('progress',null,row);bar.max=4;bar.value=n;bar.setAttribute('aria-label',journeyAxes[i]);});journeyNode('p','Un portrait ludique de tes préférences de sorties, pas un test psychologique. Tes envies peuvent changer.',root);return;}
 const q=journeyQuestions[journeyStep];journeyNode('span','Question '+(journeyStep+1)+' / '+journeyQuestions.length,root,'tasteKicker');journeyNode('h3',q.q,root);const grid=journeyNode('div',null,root,'journeyChoices');q.a.forEach((a,i)=>{const b=journeyNode('button',null,grid,'journeyChoice');b.type='button';b.setAttribute('aria-pressed',String(journeyAnswers[journeyStep]===i));const art=journeyNode('div',null,b,'recArt');art.innerHTML=tasteArt(a[1]);journeyNode('strong',a[0],b);b.onclick=()=>{journeyAnswers[journeyStep]=i;drawJourney();};});}
-function openJourney(){if(accountUser&&!accountReady){alert('Ton profil est en cours de chargement.');return;}journeyScope=accountUser?.id||null;journeyAnswers=[];journeyStep=0;drawJourney();$('journeySheet').showModal();}
+function openJourney(){if(!authKnown){alert('Vérification du compte en cours.');return;}if(accountUser&&!accountReady){alert('Ton profil est en cours de chargement.');return;}journeyScope=accountUser?.id||null;journeyAnswers=[];journeyStep=0;drawJourney();$('journeySheet').showModal();}
 function renderJourneyBanner(list){const box=journeyNode('div',null,list,'journeyBanner');journeyNode('span','L’expérience RaveMap',box,'tasteKicker');journeyNode('h3',outingStyle?journeyName(outingStyle):'Quel explorateur es-tu ?',box);journeyNode('p',outingStyle?'Tes préférences enrichissent les suggestions, sans masquer les autres sorties.':'Huit choix illustrés pour découvrir ton univers de sorties.',box);const b=journeyNode('button',outingStyle?'Refaire mon portrait →':'Découvrir mon portrait →',box,'tasteButton');b.type='button';b.onclick=openJourney;if(outingStyle){const clear=journeyNode('button','Effacer mon portrait',box);clear.type='button';clear.onclick=async()=>{try{const scope=accountUser?.id||null;if(scope)await saveAccountProfile({outing_style:null});else localStorage.removeItem('ravemap_outing_style_v300');if(scope!==(accountUser?.id||null))return;outingStyle=null;if(currentView==='agenda')renderAgenda();}catch{alert('Impossible d’effacer le portrait.');}};}}
 const styleWeights={nature:[0,3],workshop:[1,3],art:[1,3],music:[2,4],party:[2,4],festival:[2,4],culture:[1,3],heritage:[3,1],market:[3,4],food:[4,3],sport:[2,0],family:[4,3],associative:[4,3],wellness:[0,1],other:[]};
 function styleWeight(event){return outingStyle?(styleWeights[categoryId(event)]||[]).reduce((s,i)=>s+outingStyle[i],0):0;}
@@ -1496,7 +1496,10 @@ savePreferences();
 
 }
 
+let catalogInFlight=false,catalogComplete=false,catalogRetry=null;
+async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,500*i));const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);try{const result=await factory(ctl.signal);if(!result.error)return result;last=result.error;if(result.status>=400&&result.status<500&&![408,429].includes(result.status))break;}catch(e){last=e;}finally{clearTimeout(timer);}}throw last||Error('Connexion indisponible');}
 async function loadEvents(){
+if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events.slice(),wasComplete=catalogComplete;
 
 loading = true;
 loadError = '';
@@ -1515,7 +1518,7 @@ for(let offset=0;
 offset<maxEvents;
 offset+=pageSize){
 
-const {data,error} = await db.from('events')
+const {data,error} = await retryRead(signal=>db.from('events')
 
 .select(`
 id,title,description,category_id,ravemap_v283_presentation,
@@ -1534,14 +1537,14 @@ venues(name,city,address,latitude,longitude)
 .order('start_at',{ascending:true})
 .order('id',{ascending:true})
 
-.range(offset,offset+pageSize-1);
+.range(offset,offset+pageSize-1).abortSignal(signal));
 
 if(error)throw error;
 
 const batch = data||[];
 
 for(const e of batch){if(!seenEventIds.has(e.id)){seenEventIds.add(e.id);all.push(e);}}
-if(offset===0&&batch.length){events=all.slice();applyFilters();await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));}
+if(offset===0&&batch.length&&!wasComplete){events=all.slice();applyFilters();await new Promise(resolve=>setTimeout(resolve,0));}
 
 if(batch.length<pageSize)break;
 
@@ -1553,20 +1556,20 @@ capped = true;
 
 const periods=[];
 for(let offset=0;offset<maxEvents;offset+=pageSize){
- const {data,error}=await db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1);
+ const {data,error}=await retryRead(signal=>db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1).abortSignal(signal));
  if(error)throw error;
  for(const p of data||[]){if(p.period_start===p.period_end)continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
  if((data||[]).length<pageSize)break;
 }
-events = [...all,...periods];
+events = [...all,...periods];catalogComplete=true;
 
 }catch(error){
 
-loadError = 'Erreur de chargement : '+error.message;
+if(wasComplete)events=previous;catalogComplete=wasComplete;loadError='Connexion interrompue. '+(events.length?'Dernières sorties disponibles affichées. ':'')+'Réessaie avec le bouton Actualiser.';if(navigator.onLine)catalogRetry=setTimeout(loadEvents,30000);
 
 }finally{
 
-loading = false;
+loading = false;catalogInFlight=false;
 applyFilters();
 
 }
@@ -2336,12 +2339,13 @@ alert('Les profils utilisateurs seront disponibles prochainement.');
 };
 
 
-let accountUser=null,accountEpoch=0,accountReady=false,accountBusy=false;
+let accountUser=null,accountEpoch=0,accountReady=false,accountBusy=false,authKnown=false;
 const guestFavoriteKey='ravemap_favorites_v292',guestTasteKey='ravemap_interests_v293';
 function accountMessage(t){$('accountMessage').textContent=t;}
 function readGuest(key,valid){try{const x=JSON.parse(localStorage.getItem(key)||'[]');return new Set(Array.isArray(x)?x.filter(valid):[]);}catch{return new Set();}}
 function refreshAccountViews(){refreshFavoriteButtons();if(currentView==='agenda')renderAgenda();if(currentView==='favorites')renderFavorites();}
 async function loadAccount(user){
+ if($('tasteSheet').open)$('tasteSheet').close();if($('journeySheet').open)$('journeySheet').close();authKnown=true;
  if($('socialSheet').open){$('socialSheet').close();socialEpoch++;$('socialMatches').replaceChildren();$('socialBlocks').replaceChildren();}
  if($('groupsSheet').open){$('groupsSheet').close();groupsEpoch++;$('groupsList').replaceChildren();}
  if($('proposalSheet').open){$('proposalSheet').close();proposalEpoch++;$('proposalHome').replaceChildren();}
@@ -2351,10 +2355,10 @@ async function loadAccount(user){
  if(!user){outingStyle=guestStyle();favoriteIds=readGuest(guestFavoriteKey,x=>typeof x==='string');tasteIds=readGuest(guestTasteKey,x=>categoryIds.includes(x));refreshAccountViews();return;}
  outingStyle=null;favoriteIds=new Set();tasteIds=new Set();refreshAccountViews();$('accountIdentity').textContent=user.email||'Compte personnel';$('accountPseudo').value='';accountMessage('Chargement du profil…');
  try{
- const [pr,fr]=await Promise.all([db.from('ravemap_profiles').select('pseudo,interests,outing_style').eq('user_id',user.id).maybeSingle(),db.from('ravemap_user_favorites').select('event_key').eq('user_id',user.id).limit(1000)]);
+ const [pr,fr]=await Promise.all([retryRead(signal=>db.from('ravemap_profiles').select('pseudo,interests,outing_style').eq('user_id',user.id).maybeSingle().abortSignal(signal)),retryRead(signal=>db.from('ravemap_user_favorites').select('event_key').eq('user_id',user.id).limit(1000).abortSignal(signal))]);
  if(epoch!==accountEpoch)return;if(pr.error||fr.error)throw Error('Lecture du profil indisponible.');
  outingStyle=validStyle(pr.data?.outing_style)?pr.data.outing_style:null;$('accountPseudo').value=pr.data?.pseudo||'';tasteIds=new Set((pr.data?.interests||[]).filter(x=>categoryIds.includes(x)));favoriteIds=new Set((fr.data||[]).map(x=>x.event_key));accountReady=true;accountMessage('Ton espace privé est synchronisé.');refreshAccountViews();
- }catch(e){if(epoch===accountEpoch)accountMessage(e.message);}
+ }catch(e){if(epoch===accountEpoch)accountMessage('Synchronisation interrompue. Utilise Actualiser mes favoris ou reconnecte-toi.');}
 }
 async function saveAccountProfile(values){if(!accountUser||!accountReady)throw Error('Profil non chargé.');const user=accountUser;const r=await db.from('ravemap_profiles').upsert({user_id:user.id,...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(r.error)throw Error('Enregistrement impossible.');}
 async function accountFavorite(event){if(accountBusy||!accountReady||!accountUser)return;accountBusy=true;const user=accountUser,epoch=accountEpoch,id=String(event.id||'');try{if(!id||id.length>300)return;const remove=favoriteIds.has(id);if(!remove&&favoriteIds.size>=1000){alert('Limite de 1000 favoris atteinte.');return;}const r=remove?await db.from('ravemap_user_favorites').delete().eq('user_id',user.id).eq('event_key',id):await db.from('ravemap_user_favorites').insert({user_id:user.id,event_key:id});if(epoch!==accountEpoch)return;if(r.error)throw Error('Impossible de modifier ce favori.');if(remove)favoriteIds.delete(id);else favoriteIds.add(id);refreshFavoriteButtons();if(currentView==='favorites')renderFavorites();}catch(e){alert(e.message);}finally{accountBusy=false;}}
@@ -2444,6 +2448,7 @@ async function recordExploration(event){if(!accountUser){$('eventDetail').close(
 $('exploreClose').onclick=()=>{$('exploreSheet').close();exploreEpoch++;$('exploreBody').replaceChildren();};
 $('accountExplore').onclick=openExplore;
 
+const refreshCatalog=document.createElement('button');refreshCatalog.type='button';refreshCatalog.textContent='Actualiser';refreshCatalog.onclick=()=>loadEvents();$('status').after(refreshCatalog);window.addEventListener('online',()=>{loadEvents();if(accountUser&&!accountReady&&!accountBusy)loadAccount(accountUser);});window.addEventListener('offline',()=>{clearTimeout(catalogRetry);});
 showView('agenda');
 refreshFavoriteButtons();
 applyFilters();
