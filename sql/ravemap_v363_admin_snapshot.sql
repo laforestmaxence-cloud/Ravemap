@@ -1,0 +1,11 @@
+create function ravemap_quality_private.admin_robot_snapshot_v363() returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if auth.uid() is null or not exists(select 1 from public.admins where user_id=auth.uid()) then raise exception 'Administrator required' using errcode='42501'; end if;
+ return jsonb_build_object('checked_at',now(),'providers',(select coalesce(jsonb_agg(to_jsonb(h)),'[]'::jsonb) from ravemap_quality_private.provider_observation_health_v356 h),'agendas',(select coalesce(jsonb_agg(to_jsonb(h) order by h.title),'[]'::jsonb) from ravemap_quality_private.agenda_health_v363 h),'incidents',(select coalesce(jsonb_agg(jsonb_build_object('agenda_id',i.agenda_id,'initial_run',i.initial_run,'opened_at',i.opened_at,'attempts',i.attempts,'status',i.status,'resolved_at',i.resolved_at) order by i.opened_at desc),'[]'::jsonb) from (select * from ravemap_quality_private.agenda_incidents_v363 order by opened_at desc limit 100) i),'recent_openagenda',(select coalesce(jsonb_agg(to_jsonb(r) order by r.started_at desc),'[]'::jsonb) from (select agenda_id,started_at,finished_at,status,detected,imported,errors from public.source_sync_runs order by started_at desc limit 20) r),'recent_datatourisme',(select coalesce(jsonb_agg(to_jsonb(r) order by r.created_at desc),'[]'::jsonb) from (select created_at,diagnostic->>'version' as version,diagnostic->>'detected' as detected,diagnostic->>'observations_saved' as saved,diagnostic->>'errors' as errors,diagnostic->>'cursor_saved' as cursor_saved from public.ravemap_v274_runs where feed_id='datatourisme-public' order by created_at desc limit 20) r));
+end $$;
+revoke all on function ravemap_quality_private.admin_robot_snapshot_v363() from public,anon,authenticated;
+grant usage on schema ravemap_quality_private to authenticated;
+grant execute on function ravemap_quality_private.admin_robot_snapshot_v363() to authenticated;
+create function public.ravemap_admin_robot_snapshot_v363() returns jsonb language sql stable security invoker set search_path='' as $$ select ravemap_quality_private.admin_robot_snapshot_v363() $$;
+revoke all on function public.ravemap_admin_robot_snapshot_v363() from public,anon,authenticated;
+grant execute on function public.ravemap_admin_robot_snapshot_v363() to authenticated;
