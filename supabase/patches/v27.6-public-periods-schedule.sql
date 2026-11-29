@@ -1,0 +1,6 @@
+alter table public.ravemap_v275_periods add column if not exists publication_status text not null default 'review' check(publication_status in ('review','published','archived'));
+create policy period_public_read on public.ravemap_v275_periods for select to anon,authenticated using(publication_status='published');
+grant select(source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status) on public.ravemap_v275_periods to anon;
+create policy period_admin_update on public.ravemap_v275_periods for update to authenticated using(public.is_ravemap_admin()) with check(public.is_ravemap_admin());
+grant update(publication_status) on public.ravemap_v275_periods to authenticated;
+select cron.schedule('ravemap-datatourisme','12,42 * * * *',$j$select net.http_post(url := 'https://wobyvmkmqxbrgarmatpg.supabase.co/functions/v1/datatourisme-import-v276',headers := jsonb_build_object('Content-Type','application/json','x-sync-secret',(select decrypted_secret from vault.decrypted_secrets where name='ravemap_auto_sync_secret' limit 1)),body := '{}'::jsonb,timeout_milliseconds := 90000);$j$);
