@@ -1,7 +1,7 @@
-/* RaveMap V32.0: public static fallback only */
-const CACHE='ravemap-public-v320';
+/* RaveMap V32.1: public static fallback only */
+const CACHE='ravemap-public-v321';
 const base=new URL('./',self.location.href);
-const paths=['offline.html','icons/ravemap.svg','icons/ravemap-mask.svg','manifest.webmanifest'];
+const paths=['offline.html','icons/ravemap.svg','icons/ravemap-mask.svg','manifest.webmanifest','icons/ravemap-180.png','icons/ravemap-192.png','icons/ravemap-512.png'];
 const allow=new Set(paths.map(p=>new URL(p,base).href));
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll([...allow])));});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith('ravemap-public-')&&k!==CACHE)await caches.delete(k);}await self.clients.claim();})()));
