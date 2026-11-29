@@ -785,6 +785,13 @@ return [lat,lng];
 
 }
 
+function formatEventDate(event){
+const day=(value)=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+if(event.period_start && event.period_end)return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
+const precise=(event.ravemap_v274_date_precision||[]).find(p=>p.local_date===String(event.start_at).slice(0,10));
+if(precise)return day(precise.local_date)+' · Horaire non communiqué';
+return formatDate(event.start_at);
+}
 function formatDate(value){
 
 if(!value)return '';
@@ -1070,7 +1077,7 @@ info.className = 'popupInfo';
 
 info.textContent = [
 cat.label,
-formatDate(event.start_at),
+formatEventDate(event),
 event.venues?.city||'',
 getPrice(event).label
 ].filter(Boolean).join(' • ');
@@ -1194,7 +1201,7 @@ info.className = 'eventInfo';
 const coords = coordinates(event);
 
 const details = [
-'📅 '+formatDate(event.start_at),
+'📅 '+formatEventDate(event),
 '📍 '+(event.venues?.city||'Lieu inconnu'),
 '💶 '+getPrice(event).label
 ];
@@ -1385,6 +1392,7 @@ const {data,error} = await db.from('events')
 id,title,description,category_id,
 start_at,end_at,ticket_url,
 price_min,price_max,
+ravemap_v274_date_precision(local_date),
 venues(name,city,address,latitude,longitude)
 `)
 
@@ -1413,7 +1421,14 @@ capped = true;
 
 }
 
-events = all;
+const periods=[];
+for(let offset=0;offset<maxEvents;offset+=pageSize){
+ const {data,error}=await db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gt('period_end',new Date().toISOString().slice(0,10)).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1);
+ if(error)throw error;
+ for(const p of data||[]){if(p.period_start===p.period_end)continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
+ if((data||[]).length<pageSize)break;
+}
+events = [...all,...periods];
 
 }catch(error){
 
