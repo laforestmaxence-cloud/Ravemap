@@ -134,13 +134,13 @@ button { min-height:44px; }
 <main>
 
 <h1>🤖 RaveMap Control Center</h1>
-<p class="muted">V23.9 — Pilotage automatique</p>
+<p class="muted">V26.1 — Pilotage automatique et découverte</p>
 
 <nav>
   <a href="index.html">Carte</a>
   <a href="admin.html">Administration</a>
   <a href="sources.html">Sources</a>
-  <a href="classification.html">Validation V23.9</a>
+  <a href="classification.html">Validation</a><a href="intelligence.html">Intelligence V25</a>
 </nav>
 
 <div id="message" role="status"></div>
@@ -280,6 +280,8 @@ button { min-height:44px; }
 
   <section class="panel">
 
+    <h2>Découverte des sources V26.1</h2><p class="muted">Recherche quotidienne à 04h UTC. L’activation exige une validation administrateur et un échantillon compatible. Le score est indicatif.</p><label>Filtrer les candidates<select id="candidateFilter"><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select></label><div id="candidateList" role="status"></div>
+  </section><section class="panel">
     <h2>📊 Historique des traitements</h2>
 
     <div class="grid">
@@ -454,6 +456,7 @@ async function refreshData() {
   renderSources();
   renderHistory();
   await loadClassification();
+  await loadCandidates();
 }
 
 async function loadClassification() {
@@ -940,6 +943,11 @@ el("sourceFilter").onchange = renderSources;
 
 el("refresh").onclick = () => action(async () => {});
 
+let candidates=[];
+async function loadCandidates(){try{candidates=check(await db.from("ravemap_source_candidates").select("*").order("score",{ascending:false}).limit(200));renderCandidates()}catch(e){el("candidateList").textContent="Découverte indisponible : "+e.message}}
+function renderCandidates(){const filter=el("candidateFilter").value;el("candidateList").innerHTML=candidates.filter(c=>filter==="all"||c.status===filter).map(c=>{const valid=c.status==="pending"&&c.score>=40&&c.eligible>0&&c.relevant>0&&Date.now()-new Date(c.checked_at).getTime()<7*86400000;return '<article class="source"><strong>'+escapeHtml(c.title)+'</strong><p>Score : '+Number(c.score)+'/100 · '+escapeHtml(c.status)+'</p><progress max="100" value="'+Number(c.score)+'"></progress><p>'+Number(c.eligible)+'/'+Number(c.sampled)+' admissibles · '+Number(c.relevant)+' pertinents · '+Number(c.total??0)+' annoncés</p><small>Contrôle : '+escapeHtml(date(c.checked_at))+'</small><p><a href="https://openagenda.com/agendas/'+encodeURIComponent(c.uid)+'" target="_blank" rel="noopener noreferrer">Consulter l’agenda</a></p>'+(c.status==="pending"?'<button class="full" data-uid="'+escapeHtml(c.uid)+'" data-decision="approve" '+(valid?'':'disabled')+'>Approuver et activer</button><button class="full secondary" data-uid="'+escapeHtml(c.uid)+'" data-decision="reject">Refuser</button>':'')+'</article>'}).join("")||"Aucune candidate dans ce filtre."}
+el("candidateFilter").onchange=renderCandidates;
+el("candidateList").onclick=e=>{const b=e.target.closest("button[data-decision]");if(!b||busy||b.disabled)return;const approve=b.dataset.decision==="approve";if(!confirm(approve?"Activer cette source automatique ?":"Refuser cette candidate ?"))return;action(async()=>{check(await db.rpc("ravemap_v261_decide",{p_uid:b.dataset.uid,p_approve:approve}))})};
 verifyAdmin().catch(error => {
   notify(error.message, true);
 });
