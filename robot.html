@@ -122,6 +122,11 @@ a {
   border-bottom: 1px solid var(--border);
 }
 [hidden] { display: none !important; }
+progress { width:100%; height:16px; accent-color:var(--green); }
+.metric { overflow-wrap:anywhere; }
+button { min-height:44px; }
+@media(max-width:420px){main{padding:10px}.panel{padding:12px}.metric{padding:10px}.metric strong{font-size:24px}}
+
 </style>
 </head>
 
@@ -129,7 +134,7 @@ a {
 <main>
 
 <h1>🤖 RaveMap Control Center</h1>
-<p class="muted">V22.4 — Pilotage automatique</p>
+<p class="muted">V23.8 — Pilotage automatique</p>
 
 <nav>
   <a href="index.html">Carte</a>
@@ -209,6 +214,20 @@ a {
 
   </section>
 
+  <section class="panel">
+    <h2>Classification des événements</h2>
+    <div class="grid">
+      <div class="metric"><small>Total en base</small><strong id="classTotal">—</strong></div>
+      <div class="metric"><small>Traités V23 ou plus</small><strong id="classDone">—</strong></div>
+      <div class="metric"><small>À vérifier</small><strong id="classReview">—</strong></div>
+      <div class="metric"><small>Verrouillés</small><strong id="classLocked">—</strong></div>
+    </div>
+    <p id="classStatus" class="muted" role="status"></p>
+    <progress id="classProgress" max="1" value="0" aria-label="Progression de classification"></progress>
+    <h3>Derniers événements à vérifier (30 maximum)</h3>
+    <div id="reviewList"></div>
+    <a href="admin.html">Ouvrir l’administration des événements</a>
+  </section>
   <section class="panel">
 
     <h2>⚙️ Paramètres généraux</h2>
@@ -433,8 +452,36 @@ async function refreshData() {
   renderDashboard();
   renderSources();
   renderHistory();
+  await loadClassification();
 }
 
+async function loadClassification() {
+  const base = () => db.from("events").select("id", {count:"exact",head:true});
+  try {
+    const results = await Promise.all([
+      base(), base().gte("classification_version",23),
+      base().eq("classification_review_required",true),
+      base().eq("classification_locked",true),
+      db.from("events").select("title,category_id,classification_details,classified_at,classification_locked")
+        .eq("classification_review_required",true).order("classified_at",{ascending:false}).limit(30)
+    ]);
+    for(const r of results) check(r);
+    const [total,done,review,locked] = results.map(r=>r.count);
+    el("classTotal").textContent=total;
+    el("classDone").textContent=done;
+    el("classReview").textContent=review;
+    el("classLocked").textContent=locked;
+    el("classProgress").max=Math.max(1,total);
+    el("classProgress").value=done;
+    el("classStatus").textContent=done+" / "+total+" traités · "+review+" à vérifier";
+    el("reviewList").innerHTML=results[4].data.map(e=>'<div class="history"><strong>'+escapeHtml(e.title)+'</strong><p class="muted">'+escapeHtml(e.category_id)+' · '+escapeHtml(e.classification_details?.reason || "Motif non renseigné")+(e.classification_locked?" · Verrouillé":"")+'</p></div>').join("") || "Aucun événement à vérifier.";
+  } catch(error) {
+    for(const id of ["classTotal","classDone","classReview","classLocked"]) el(id).textContent="—";
+    el("classProgress").value=0;
+    el("classStatus").textContent="Statistiques indisponibles : "+(error.message||String(error));
+    el("reviewList").textContent="";
+  }
+}
 function renderDashboard() {
 
   const enabled = settings.enabled;
@@ -609,6 +656,8 @@ function renderSources() {
           ${Number(a.total_imported || 0)}
         </p>
 
+        <p class="muted">Dernier lot : ${Number(a.last_detected||0)} détectés · ${Number(a.last_imported||0)} importés · ${Number(a.last_rejected||0)} rejetés · ${Number(a.last_errors||0)} erreurs</p>
+        <p class="muted">${a.sync_cursor ? "Curseur conservé : reprise au prochain passage" : "Aucun curseur de reprise"} · ${Number(a.consecutive_failures||0)} échec(s) consécutif(s)</p>
         ${a.last_error
           ? `<p class="error">
               ${escapeHtml(a.last_error)}
@@ -686,6 +735,9 @@ function renderHistory() {
           · Pages : ${Number(run.pages || 0)}
         </small>
 
+        <progress aria-label="Part des événements importés dans ce lot" max="${Math.max(1,Number(run.detected||0))}" value="${Number(run.imported||0)}"></progress>
+        <small>Part importée dans ce lot · ${run.total_available == null ? "Total fournisseur inconnu" : Number(run.total_available)+" annoncés par le fournisseur"} · ${run.cursor_saved == null ? "Reprise non renseignée" : run.cursor_saved ? "Reprise enregistrée" : "Pas de curseur"}</small>
+        <p class="muted">Motifs de rejet : ${run.rejection_reasons == null ? "Non enregistrés pour ce traitement" : Object.entries(run.rejection_reasons).map(([k,v])=>escapeHtml(k.replace(/_/g," "))+": "+escapeHtml(v)).join(" · ") || "Aucun"}</p>
         ${run.error_message
           ? `<p class="error">
               ${escapeHtml(run.error_message)}
