@@ -1,0 +1,1 @@
+select cron.schedule('ravemap-publication-v280','18,48 * * * *',$job$select public.ravemap_v280_publish(500,false);$job$);
