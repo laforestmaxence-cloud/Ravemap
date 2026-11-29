@@ -1,0 +1,2 @@
+alter table public.ravemap_profiles add column outing_style smallint[] check(outing_style is null or (array_ndims(outing_style)=1 and cardinality(outing_style)=5 and array_position(outing_style,null) is null and outing_style <@ array[0,1,2,3,4]::smallint[]));
+comment on column public.ravemap_profiles.outing_style is 'V30.0 recreational outing preferences: nature, creativity, energy, discovery, conviviality; not a psychological assessment.';
