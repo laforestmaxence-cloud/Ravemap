@@ -1189,43 +1189,37 @@ function showMapPreview(event){
  const copy=document.createElement('div');copy.className='previewCopy';const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;const title=document.createElement('strong');title.textContent=event.title;const meta=document.createElement('small');meta.textContent=[event.venues?.city,formatEventDate(event)].filter(Boolean).join(' · ');copy.append(badge,title,meta,detailButton(event));
  const close=document.createElement('button');close.type='button';close.className='previewClose';close.textContent='×';close.setAttribute('aria-label','Fermer cet aperçu');close.onclick=()=>{root.hidden=true;map.closePopup();};root.append(icon,copy,favoriteButton(event),close);
 }
+let markerDirty=true;
+const markerCache=new Map();
+const markerIcons=new Map();
 function renderMarkers(){
-$('mapPreview').hidden=true;
-
-markers.clearLayers();
-
-const layers = [];
-
-for(const event of visibleEvents){
-
-const coords = coordinates(event);
-
-if(!coords)continue;
-
-const cat = getCategory(event);
-
-const icon = L.divIcon({
-
-className:'',
-html:'<div class="markerIcon" style="background:'+
-cat.color+'"><span>'+cat.icon+'</span></div>',
-iconSize:[36,36],
-iconAnchor:[18,18],
-popupAnchor:[0,-20]
-
-});
-
-const marker = L.marker(coords,{icon});
-
-marker.bindPopup(()=>makePopup(event));
-marker.on('click',()=>showMapPreview(event));
-
-layers.push(marker);
-
+ markerDirty=true;
+ if(currentView!=='map')return;
+ flushMarkers();
 }
-
-markers.addLayers(layers);
-
+function flushMarkers(){
+ if(!markerDirty)return;
+ markerDirty=false;
+ $('mapPreview').hidden=true;
+ const wanted=new Map();
+ for(const event of visibleEvents){
+  const coords=coordinates(event);if(!coords)continue;
+  const id=String(event.id);if(wanted.has(id))continue;
+  const catId=categoryId(event),cat=getCategory(event);
+  const old=markerCache.get(id);
+  if(old&&old.event===event&&old.catId===catId&&old.coords[0]===coords[0]&&old.coords[1]===coords[1]){wanted.set(id,old);continue;}
+  if(!markerIcons.has(catId))markerIcons.set(catId,L.divIcon({className:'',html:'<div class="markerIcon" style="background:'+cat.color+'"><span>'+cat.icon+'</span></div>',iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-20]}));
+  const marker=L.marker(coords,{icon:markerIcons.get(catId)});
+  marker.bindPopup(()=>makePopup(event));
+  marker.on('click',()=>showMapPreview(event));
+  wanted.set(id,{marker,event,catId,coords});
+ }
+ const remove=[],add=[];
+ for(const [id,old] of markerCache)if(wanted.get(id)!==old)remove.push(old.marker);
+ for(const [id,next] of wanted)if(markerCache.get(id)!==next)add.push(next.marker);
+ if(remove.length)markers.removeLayers(remove);
+ if(add.length)markers.addLayers(add);
+ markerCache.clear();for(const [id,next] of wanted)markerCache.set(id,next);
 }
 
 function featuredSection(sorted,list){
@@ -1511,6 +1505,7 @@ capped = false;
 try{
 
 const all = [];
+const seenEventIds=new Set();
 const pageSize = 500;
 const maxEvents = 10000;
 
@@ -1545,7 +1540,8 @@ if(error)throw error;
 
 const batch = data||[];
 
-all.push(...batch);
+for(const e of batch){if(!seenEventIds.has(e.id)){seenEventIds.add(e.id);all.push(e);}}
+if(offset===0&&batch.length){events=all.slice();applyFilters();await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));}
 
 if(batch.length<pageSize)break;
 
@@ -1596,6 +1592,8 @@ $('viewHeading').textContent=view==='map'?'Explorer la carte':view==='favorites'
 
 if(view==='map'){
 
+map.invalidateSize();
+flushMarkers();
 setTimeout(()=>map.invalidateSize(),100);
 
 }else if(view==='favorites'){
