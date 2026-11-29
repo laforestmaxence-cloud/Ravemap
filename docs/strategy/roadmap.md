@@ -22,3 +22,6 @@ Tests réels, revue sécurité, identité légale et assistance, suppression de 
 
 ## Cahier des charges Produit et Innovation
 Voir [les 30 exigences validées](product-requirements.md). Explore, Travel et Connect constituent les trois piliers requis au lancement. Navigation organisée autour de ces univers. L'IA est facultative ; personnalisation par préférences déclarées ; hors connexion à définir. Les fonctionnalités complémentaires sont échelonnées selon les dépendances, sans modifier les décisions du fondateur.
+
+## Stratégie Marketing, Publicité et Acquisition
+Voir [les 30 décisions marketing](marketing-strategy.md). TikTok et Reddit pour la présence organique, vidéos courtes de fonctionnalités, presse et réseaux au lancement, acquisition payante après lancement avec budget de 10–50 EUR/mois, bannières internes discrètes à terme. Pays suivants selon opportunités. Les choix non arrêtés restent ouverts.
