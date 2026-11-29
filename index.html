@@ -461,7 +461,7 @@ grid-template-columns:repeat(5,1fr);
 
 <header>
 
-<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V37.3</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
+<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V37.4</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="destinationBox">
 
@@ -973,8 +973,9 @@ $('resetButton').addEventListener('click',()=>{for(const key of ['country','pets
 $('surprise341').onclick=()=>{if(loading){alert('Catalogue en cours de chargement.');return;}const pool=visibleEvents.filter(e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories));if(!pool.length){alert('Aucune sortie ne correspond aux filtres actuels.');return;}openEventDetail(pool[Math.floor(Math.random()*pool.length)]);};
 $('weekend341').onclick=()=>{selectedPeriod='weekend';applyFilters();};
 
+function subgenres374(e){const d=e.attribute_provenance?.subgenres_v374;if(d?.method!=='verified_subgenres_v374'||!d.genres||typeof d.genres!=='object')return [];return Object.entries(d.genres).filter(([k,g])=>g&&typeof g.label==='string'&&Object.prototype.hasOwnProperty.call(CATEGORIES,g.parent)&&Array.isArray(g.evidence)&&g.evidence.length>0).map(([slug,g])=>({slug,label:g.label,parent:g.parent}));}
 function secondaryThemes373(e){const d=e.attribute_provenance?.secondary_themes_v373;if(d?.method!=='verified_tags_v373'||!d.themes||typeof d.themes!=='object')return [];return Object.keys(d.themes).filter(k=>Object.prototype.hasOwnProperty.call(CATEGORIES,k)&&k!==categoryId(e)&&Array.isArray(d.themes[k])&&d.themes[k].length>0);}
-function allThemes373(e){return [categoryId(e),...secondaryThemes373(e)];}
+function allThemes373(e){return [...new Set([categoryId(e),...secondaryThemes373(e),...subgenres374(e).map(g=>g.parent)])];}
 function categoryMatches373(e,selected){return allThemes373(e).some(k=>selected.has(k));}
 function verifiedTags372(e){
  const p=e.attribute_provenance||{},out=[];
@@ -983,10 +984,10 @@ function verifiedTags372(e){
  take('nantes_details','nantes_v366',['themes','types']);
  take('bordeaux_details','bordeaux_v369',['keywords']);
  take('toulouse_details','toulouse_v370',['themes','category']);
- return [...new Set([...out,...secondaryThemes373(e).map(k=>CATEGORIES[k].label)])].slice(0,60);
+ return [...new Set([...out,...secondaryThemes373(e).map(k=>CATEGORIES[k].label),...subgenres374(e).flatMap(g=>[g.label,g.slug,CATEGORIES[g.parent].label])])].slice(0,100);
 }
 function verifiedInterest372(e,interests){
- if(secondaryThemes373(e).some(k=>interests.has(k)))return true;
+ if(allThemes373(e).some(k=>interests.has(k))||subgenres374(e).some(g=>interests.has(g.slug)))return true;
  const words=' '+normalize(verifiedTags372(e).join(' '))+' ';
  const terms={festival:['festival'],party:['dj','techno','electro','house','trance','soiree'],music:['concert','musique','jazz','rock','reggae','rap','soul','funk','hip hop'],culture:['culture','theatre','cinema','lecture'],art:['art','exposition','peinture','sculpture'],market:['marche','brocante'],nature:['nature','randonnee','balade'],associative:['association','benevolat'],workshop:['atelier','initiation'],wellness:['yoga','meditation'],food:['gastronomie','cuisine'],sport:['sport','course'],family:['famille','enfants'],heritage:['patrimoine','visite guidee']};
  return [...interests].some(c=>(terms[c]||[]).some(t=>words.includes(' '+t+' ')));
@@ -1157,6 +1158,7 @@ function openEventDetail(event){
  fact('Où',[...new Set(place)].join(' · '));
  fact('Tarif',getPrice(event).label);
  const themes373=secondaryThemes373(event);if(themes373.length)fact('Thèmes associés (déduits des mots-clés)',themes373.map(k=>CATEGORIES[k].label).join(' · '));
+ const genres374=subgenres374(event);if(genres374.length)fact('Sous-genres associés (déduits des mots-clés)',genres374.map(g=>g.label).join(' · '));
  const nd=event.attribute_provenance?.nantes_details;
  if(event.wheelchair_accessible===true)fact('Accessibilité PMR','Accessibilité déclarée par la source — vérifier les conditions');
  else if(event.wheelchair_accessible===false)fact('Accessibilité PMR','Non accessible selon les données disponibles');
