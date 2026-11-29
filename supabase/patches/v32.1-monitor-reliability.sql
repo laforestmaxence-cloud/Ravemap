@@ -1,0 +1,7 @@
+create or replace function public.ravemap_v282_monitor() returns jsonb language plpgsql set search_path='' as $$
+declare d jsonb;last_dt timestamptz;begin
+if current_user<>'postgres' then raise exception 'Scheduler only' using errcode='42501';end if;
+select max(created_at) into last_dt from public.ravemap_v274_runs where feed_id='datatourisme-public';
+d:=jsonb_build_object('imports_enabled',(select enabled from public.sync_settings where id=1),'dt_last_run',last_dt,'dt_stale',last_dt is null or last_dt<now()-interval '45 minutes','failed_sources',(select count(*) from public.source_agendas where enabled and automatic_sync and (consecutive_failures>0 or last_sync_status='error')),'recent_dt_errors',(select coalesce(sum(case when diagnostic->>'errors' ~ '^[0-9]{1,9}$' then (diagnostic->>'errors')::int else 0 end),0) from public.ravemap_v274_runs where created_at>=now()-interval '1 hour'),'failed_cron_runs',(select count(*) from cron.job_run_details r join cron.job j on j.jobid=r.jobid where j.jobname like 'ravemap-%' and r.start_time>=now()-interval '1 hour' and r.status='failed'),'active_jobs',(select count(*) from cron.job where active and jobname like 'ravemap-%'),'recent_http_failures_all_project',(select count(*) from net._http_response where created>=now()-interval '1 hour' and (coalesce(status_code,0)>=400 or timed_out is true or error_msg is not null)));
+insert into public.ravemap_v282_health_checks(diagnostic) values(d);return d;end $$;
+revoke execute on function public.ravemap_v282_monitor() from public,anon,authenticated;
