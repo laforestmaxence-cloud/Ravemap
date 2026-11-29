@@ -3,684 +3,808 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RaveMap - Sources</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RaveMap Sources V15</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+background:#100d16;
+color:#fff;
+font-family:Arial,sans-serif;
+margin:0;
+padding:16px;
 }
-
-body {
-  background: #100d16;
-  color: white;
-  font-family: Arial, sans-serif;
-  padding: 20px;
-  max-width: 750px;
-  margin: auto;
+main{max-width:800px;margin:auto}
+h1{color:#c084fc;margin-bottom:5px}
+h2{color:#d8b4fe}
+h3{margin:5px 0 10px}
+.subtitle{color:#aaa;margin-bottom:20px}
+.panel{
+background:#21182d;
+border:1px solid #38274c;
+border-radius:14px;
+padding:16px;
+margin-bottom:15px;
 }
-
-h1 {
-  color: #c084fc;
+button,input{
+width:100%;
+padding:14px;
+margin:6px 0;
+border-radius:9px;
+font-size:16px;
 }
-
-button, input {
-  width: 100%;
-  padding: 15px;
-  margin: 7px 0;
-  border-radius: 10px;
-  font-size: 16px;
+button{
+background:#9333ea;
+color:white;
+border:0;
+font-weight:bold;
+cursor:pointer;
 }
-
-button {
-  background: #9333ea;
-  color: white;
-  border: none;
+button:disabled{opacity:.45}
+input{
+background:#120e1b;
+color:white;
+border:1px solid #554168;
 }
-
-button:disabled {
-  opacity: 0.5;
+.secondary{background:#453354}
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
 }
-
-input {
-  background: #21182d;
-  color: white;
-  border: 1px solid #514060;
+.stat{
+background:#120e1b;
+padding:14px;
+text-align:center;
+border-radius:10px;
 }
-
-.panel {
-  background: #21182d;
-  padding: 18px;
-  border-radius: 12px;
-  margin: 15px 0;
+.number{
+font-size:28px;
+font-weight:bold;
+display:block;
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.green{color:#4ade80}
+.orange{color:#fbbf24}
+.red{color:#f87171}
+.purple{color:#c084fc}
+#status{
+white-space:pre-wrap;
+overflow-wrap:anywhere;
 }
-
-.stat {
-  background: #30243e;
-  padding: 15px;
-  border-radius: 10px;
-}
-
-.number {
-  display: block;
-  font-size: 30px;
-  font-weight: bold;
-  margin-top: 8px;
-}
-
-.green {
-  color: #4ade80;
-}
-
-.orange {
-  color: #fbbf24;
-}
-
-.red {
-  color: #f87171;
-}
-
-#status {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-a {
-  color: #c084fc;
-}
-
-[hidden] {
-  display: none !important;
-}
+small,p{line-height:1.5}
+[hidden]{display:none!important}
 </style>
 </head>
-
 <body>
+<main>
 
 <h1>RaveMap</h1>
-<p>Centre de synchronisation - V14</p>
-
-<div id="status" class="panel">
-Initialisation...
+<div class="subtitle">
+Centre de synchronisation — V15
 </div>
 
-<div id="loginPanel" class="panel" hidden>
+<div class="panel" id="status">
+Connexion...
+</div>
 
+<div class="panel" id="loginPanel" hidden>
 <h2>Connexion administrateur</h2>
-
-<input id="email" type="email"
-placeholder="Adresse mail">
-
-<input id="password" type="password"
-placeholder="Mot de passe">
-
-<button id="loginButton">
-Se connecter
-</button>
-
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="loginButton">Connexion</button>
 </div>
 
 <div id="dashboard" hidden>
 
 <div class="panel">
-
 <h2>Goabase</h2>
-
-<p>Festivals et evenements psytrance.</p>
-
-<button id="testButton">
-Tester la connexion serveur
+<p>Festivals, psytrance et événements électroniques.</p>
+<button id="testGoabase" class="secondary">
+Tester Goabase
 </button>
-
-<button id="syncButton">
-Synchroniser et importer
+<button id="syncGoabase">
+Synchroniser Goabase
 </button>
-
-<p>
-Les nouveaux evenements restent prives
-jusqu'a leur validation.
-</p>
-
 </div>
 
-<div id="statsPanel" class="panel" hidden>
+<div class="panel">
+<h2>OpenAgenda</h2>
+<p>Concerts, festivals, culture et événements locaux.</p>
 
-<h2>Rapport de synchronisation</h2>
+<button id="testOpenAgenda" class="secondary">
+Tester OpenAgenda
+</button>
 
+<input id="searchInput"
+placeholder="Ville ou nom d'agenda"
+value="Toulouse">
+
+<button id="searchButton">
+Rechercher des agendas
+</button>
+
+<div id="searchResults"></div>
+</div>
+
+<div class="panel">
+<h2>Agendas sélectionnés</h2>
+<div id="selectedAgendas"></div>
+<button id="syncOpenAgenda">
+Synchroniser OpenAgenda
+</button>
+</div>
+
+<div class="panel" id="statsPanel" hidden>
+<h2>Résultats</h2>
 <div class="stats">
 
 <div class="stat">
-Detectes
-<span id="detected" class="number">0</span>
+<span class="number purple" id="detected">0</span>
+Détectés
 </div>
 
 <div class="stat">
-Importes
-<span id="imported" class="number green">0</span>
+<span class="number green" id="imported">0</span>
+Importés
 </div>
 
 <div class="stat">
+<span class="number orange" id="duplicates">0</span>
 Doublons
-<span id="duplicates" class="number orange">0</span>
 </div>
 
 <div class="stat">
-Erreurs
-<span id="errors" class="number red">0</span>
+<span class="number red" id="errors">0</span>
+Écartés / erreurs
 </div>
 
 </div>
-
 </div>
 
 <div id="results"></div>
 
-<button id="adminButton">
-Gerer les evenements
+<button id="adminButton" class="secondary">
+Administration des événements
 </button>
 
-<button id="logoutButton">
-Deconnexion
+<button id="mapButton" class="secondary">
+Voir la carte
+</button>
+
+<button id="logoutButton" class="secondary">
+Déconnexion
 </button>
 
 </div>
-
-<p>
-<a href="index.html">Carte publique</a>
-</p>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</main>
 
 <script>
 
 const SUPABASE_URL =
-  'https://wobyvmkmqxbrgarmatpg.supabase.co';
+'https://wobyvmkmqxbrgarmatpg.supabase.co';
 
 const SUPABASE_KEY =
-  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
 
-const FUNCTION_NAME = 'clever-function';
+const FUNCTIONS = {
+goabase:'clever-function',
+openagenda:'openagenda-sync'
+};
 
 const $ = id => document.getElementById(id);
 
-let db = null;
+let db;
 let authorized = false;
 let busy = false;
 
-function status(message) {
-  $('status').textContent = message;
+let agendas = [];
+
+function status(message){
+$('status').textContent = message;
 }
 
-function timeout(promise, ms = 15000) {
-
-  let timer;
-
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => {
-      timer = setTimeout(() => {
-        reject(new Error(
-          'Delai de connexion depasse'
-        ));
-      }, ms);
-    })
-  ]).finally(() => clearTimeout(timer));
-
+function setBusy(value){
+busy = value;
+document.querySelectorAll('#dashboard button')
+.forEach(button => button.disabled = value);
 }
 
-function setBusy(value) {
+function loadAgendas(){
+try{
+const saved = JSON.parse(
+localStorage.getItem('ravemap_agendas') || 'null'
+);
 
-  busy = value;
+agendas = Array.isArray(saved)
+? saved.filter(a =>
+Number.isSafeInteger(Number(a.uid)) &&
+Number(a.uid)>0
+)
+: [
+{
+uid:50522407,
+title:'Toulouse Métropole'
+}
+];
 
-  $('syncButton').disabled = value;
-  $('testButton').disabled = value;
-  $('logoutButton').disabled = value;
-
+}catch{
+agendas = [
+{
+uid:50522407,
+title:'Toulouse Métropole'
+}
+];
 }
 
-async function verify() {
-
-  authorized = false;
-
-  $('loginPanel').hidden = true;
-  $('dashboard').hidden = true;
-
-  try {
-
-    status('Verification de la connexion...');
-
-    const {data, error} = await timeout(
-      db.auth.getSession()
-    );
-
-    if (error) throw error;
-
-    if (!data.session) {
-
-      $('loginPanel').hidden = false;
-
-      status('Connecte-toi pour continuer.');
-
-      return;
-
-    }
-
-    const admin = await timeout(
-      db.rpc('is_ravemap_admin')
-    );
-
-    if (admin.error) throw admin.error;
-
-    if (admin.data !== true) {
-
-      $('loginPanel').hidden = false;
-
-      status('Acces administrateur refuse.');
-
-      return;
-
-    }
-
-    authorized = true;
-
-    $('loginPanel').hidden = true;
-    $('dashboard').hidden = false;
-
-    status('Administrateur connecte.');
-
-  } catch(e) {
-
-    $('loginPanel').hidden = false;
-
-    status('Erreur de connexion : ' + e.message);
-
-  }
-
+renderAgendas();
 }
 
-async function login() {
-
-  if (!db) {
-
-    status('Supabase non initialise.');
-
-    return;
-
-  }
-
-  $('loginButton').disabled = true;
-
-  try {
-
-    status('Connexion en cours...');
-
-    const {error} = await timeout(
-      db.auth.signInWithPassword({
-        email: $('email').value.trim(),
-        password: $('password').value
-      })
-    );
-
-    if (error) throw error;
-
-    $('password').value = '';
-
-    await verify();
-
-  } catch(e) {
-
-    status('Erreur : ' + e.message);
-
-  } finally {
-
-    $('loginButton').disabled = false;
-
-  }
-
+function saveAgendas(){
+localStorage.setItem(
+'ravemap_agendas',
+JSON.stringify(agendas)
+);
+renderAgendas();
 }
 
-async function logout() {
+function renderAgendas(){
 
-  if (busy) return;
+const container = $('selectedAgendas');
+container.textContent = '';
 
-  authorized = false;
+if(!agendas.length){
+container.textContent =
+'Aucun agenda sélectionné.';
+return;
+}
 
-  $('dashboard').hidden = true;
-  $('loginPanel').hidden = false;
+for(const agenda of agendas){
 
-  $('results').textContent = '';
-  $('statsPanel').hidden = true;
+const card = document.createElement('div');
+card.className = 'panel';
 
-  try {
+const title = document.createElement('h3');
+title.textContent = agenda.title;
 
-    const {error} = await timeout(
-      db.auth.signOut()
-    );
+const info = document.createElement('small');
+info.textContent = 'UID : '+agenda.uid;
 
-    if (error) throw error;
+const remove = document.createElement('button');
+remove.textContent = 'Retirer';
+remove.className = 'secondary';
+remove.disabled = busy;
 
-    status('Deconnecte.');
+remove.onclick = ()=>{
+if(busy)return;
+agendas = agendas.filter(
+a => Number(a.uid)!==Number(agenda.uid)
+);
+saveAgendas();
+};
 
-  } catch(e) {
+card.append(title,info,remove);
+container.append(card);
 
-    status('Erreur : ' + e.message);
+}
+}
 
-  }
+async function verify(){
+
+authorized = false;
+$('dashboard').hidden = true;
+$('loginPanel').hidden = true;
+
+try{
+
+status('Vérification de la connexion...');
+
+const {data,error} =
+await db.auth.getSession();
+
+if(error)throw error;
+
+if(!data.session){
+$('loginPanel').hidden = false;
+status('Connecte-toi pour continuer.');
+return;
+}
+
+const admin = await db.rpc(
+'is_ravemap_admin'
+);
+
+if(admin.error)throw admin.error;
+
+if(admin.data!==true){
+await db.auth.signOut();
+$('loginPanel').hidden = false;
+status('Accès administrateur refusé.');
+return;
+}
+
+authorized = true;
+$('dashboard').hidden = false;
+
+loadAgendas();
+
+status('Administrateur connecté.');
+
+}catch(error){
+$('loginPanel').hidden = false;
+status('Erreur : '+error.message);
+}
 
 }
 
-async function callFunction(body) {
+async function login(){
 
-  if (!authorized) {
+$('loginButton').disabled = true;
 
-    throw new Error('Acces non autorise');
+try{
 
-  }
+status('Connexion en cours...');
 
-  const {data, error} = await timeout(
-    db.auth.getSession()
-  );
+const {error} =
+await db.auth.signInWithPassword({
+email:$('email').value.trim(),
+password:$('password').value
+});
 
-  if (error) throw error;
+if(error)throw error;
 
-  if (!data.session) {
+$('password').value = '';
 
-    throw new Error('Session absente');
+await verify();
 
-  }
-
-  const controller = new AbortController();
-
-  const timer = setTimeout(
-    () => controller.abort(),
-    120000
-  );
-
-  try {
-
-    const response = await fetch(
-      SUPABASE_URL +
-      '/functions/v1/' +
-      FUNCTION_NAME,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization':
-            'Bearer ' + data.session.access_token,
-          'apikey': SUPABASE_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal
-      }
-    );
-
-    const raw = await response.text();
-
-    if (!response.ok) {
-
-      throw new Error(
-        'HTTP ' + response.status + ' : ' + raw
-      );
-
-    }
-
-    return JSON.parse(raw);
-
-  } finally {
-
-    clearTimeout(timer);
-
-  }
+}catch(error){
+status('Erreur : '+error.message);
+}finally{
+$('loginButton').disabled = false;
+}
 
 }
 
-async function testServer() {
+async function logout(){
 
-  if (busy) return;
+if(busy)return;
 
-  setBusy(true);
+authorized = false;
+$('dashboard').hidden = true;
+$('loginPanel').hidden = false;
 
-  try {
+$('results').textContent = '';
+$('searchResults').textContent = '';
+$('statsPanel').hidden = true;
 
-    status('Test de connexion serveur...');
+const {error} = await db.auth.signOut();
 
-    const result = await callFunction({
-      test: true
-    });
-
-    status(
-      'Reponse du serveur :\n' +
-      JSON.stringify(result, null, 2)
-    );
-
-  } catch(e) {
-
-    status('Erreur serveur : ' + e.message);
-
-  } finally {
-
-    setBusy(false);
-
-  }
+status(error
+? 'Erreur : '+error.message
+: 'Déconnecté.');
 
 }
 
-function addResult(title, message, color) {
+async function callFunction(name,body){
 
-  const card = document.createElement('div');
-  card.className = 'panel';
+if(!authorized){
+throw new Error('Accès non autorisé');
+}
 
-  const h = document.createElement('h3');
-  h.textContent = title;
+const {data,error} =
+await db.auth.getSession();
 
-  const p = document.createElement('p');
-  p.textContent = message;
-  p.className = color;
+if(error)throw error;
 
-  card.append(h, p);
+if(!data.session){
+throw new Error('Session absente');
+}
 
-  $('results').appendChild(card);
+const controller = new AbortController();
+
+const timer = setTimeout(
+()=>controller.abort(),
+120000
+);
+
+try{
+
+const response = await fetch(
+SUPABASE_URL+'/functions/v1/'+name,
+{
+method:'POST',
+headers:{
+Authorization:
+'Bearer '+data.session.access_token,
+apikey:SUPABASE_KEY,
+'Content-Type':'application/json'
+},
+body:JSON.stringify(body),
+signal:controller.signal
+}
+);
+
+const raw = await response.text();
+
+if(!response.ok){
+throw new Error(
+'HTTP '+response.status+' : '+raw
+);
+}
+
+const result = JSON.parse(raw);
+
+if(result.success!==true){
+throw new Error(
+result.error || 'Réponse invalide'
+);
+}
+
+return result;
+
+}finally{
+clearTimeout(timer);
+}
 
 }
 
-async function synchronize() {
+async function testSource(source){
 
-  if (!authorized || busy) return;
+if(busy || !authorized)return;
 
-  setBusy(true);
+setBusy(true);
 
-  let imported = 0;
-  let duplicates = 0;
-  let errors = 0;
-  let detected = 0;
+try{
 
-  $('results').textContent = '';
+status('Test '+source+' en cours...');
 
-  $('detected').textContent = '0';
-  $('imported').textContent = '0';
-  $('duplicates').textContent = '0';
-  $('errors').textContent = '0';
+const result = await callFunction(
+FUNCTIONS[source],
+{test:true}
+);
 
-  $('statsPanel').hidden = false;
+status(
+'Connexion réussie !\n\n'+
+JSON.stringify(result,null,2)
+);
 
-  try {
+}catch(error){
+status('Erreur : '+error.message);
+}finally{
+setBusy(false);
+}
 
-    status('Recuperation des evenements Goabase...');
+}
 
-    const result = await callFunction({
-      country: 'FR'
-    });
+async function searchAgendas(){
 
-    if (result.success !== true) {
+if(busy || !authorized)return;
 
-      throw new Error(
-        result.error || 'Reponse invalide'
-      );
+const search = $('searchInput').value.trim();
 
-    }
+if(!search){
+status('Indique une ville.');
+return;
+}
 
-    const events = Array.isArray(result.events)
-      ? result.events : [];
+setBusy(true);
 
-    const sourceErrors = Array.isArray(result.errors)
-      ? result.errors : [];
+$('searchResults').textContent = '';
 
-    detected = result.detected ?? events.length;
+try{
 
-    $('detected').textContent = detected;
+status('Recherche : '+search);
 
-    for (const item of sourceErrors) {
+const result = await callFunction(
+FUNCTIONS.openagenda,
+{
+action:'search',
+search:search
+}
+);
 
-      errors++;
+for(const agenda of result.agendas || []){
 
-      addResult(
-        item.title || 'Evenement inconnu',
-        item.reason || 'Erreur de recuperation',
-        'red'
-      );
+const card = document.createElement('div');
+card.className = 'panel';
 
-    }
+const title = document.createElement('h3');
+title.textContent = agenda.title;
 
-    $('errors').textContent = errors;
+const info = document.createElement('p');
+info.textContent =
+(agenda.official?'Agenda officiel — ':'')+
+(agenda.description || '');
 
-    for (let i = 0; i < events.length; i++) {
+const button = document.createElement('button');
 
-      const event = events[i];
+const exists = agendas.some(
+a=>Number(a.uid)===Number(agenda.uid)
+);
 
-      status(
-        'Importation ' +
-        (i + 1) +
-        ' / ' +
-        events.length +
-        '\n' +
-        event.title
-      );
+button.textContent = exists
+? 'Déjà ajouté'
+: 'Ajouter cet agenda';
 
-      try {
+button.disabled = true;
 
-        const response = await db.rpc(
-          'import_source_event',
-          {
-            p: event
-          }
-        );
+button.onclick = ()=>{
 
-        if (response.error) {
+if(busy)return;
 
-          throw response.error;
+if(!agendas.some(
+a=>Number(a.uid)===Number(agenda.uid)
+)){
 
-        }
+agendas.push({
+uid:Number(agenda.uid),
+title:agenda.title
+});
 
-        const data = response.data;
+saveAgendas();
 
-        if (data.status === 'imported') {
+}
 
-          imported++;
+button.textContent = 'Déjà ajouté';
+button.disabled = true;
 
-          addResult(
-            event.title,
-            'Importe - En attente de validation',
-            'green'
-          );
+};
 
-        } else if (data.status === 'duplicate') {
+card.append(title,info,button);
+$('searchResults').append(card);
 
-          duplicates++;
+}
 
-          addResult(
-            event.title,
-            'Deja present - Doublon ignore',
-            'orange'
-          );
+status(
+result.total+' agendas trouvés.\n'+
+'Premiers résultats affichés.'
+);
 
-        } else {
+}catch(error){
+status('Erreur : '+error.message);
+}finally{
+setBusy(false);
+}
 
-          throw new Error('Statut inconnu');
+}
 
-        }
+function addResult(title,message,color){
 
-      } catch(e) {
+const card = document.createElement('div');
+card.className = 'panel';
 
-        errors++;
+const h = document.createElement('h3');
+h.textContent = title;
 
-        addResult(
-          event.title,
-          e.message || 'Erreur importation',
-          'red'
-        );
+const p = document.createElement('p');
+p.textContent = message;
+p.className = color;
 
-      }
+card.append(h,p);
+$('results').append(card);
 
-      $('imported').textContent = imported;
-      $('duplicates').textContent = duplicates;
-      $('errors').textContent = errors;
+}
 
-    }
+let counts;
 
-    status(
-      'Synchronisation terminee !\n\n' +
-      imported + ' nouveaux evenements\n' +
-      duplicates + ' doublons ignores\n' +
-      errors + ' erreurs'
-    );
+function resetStats(){
 
-  } catch(e) {
+counts = {
+detected:0,
+imported:0,
+duplicates:0,
+errors:0
+};
 
-    status(
-      'Erreur de synchronisation : ' +
-      e.message
-    );
+$('results').textContent = '';
+$('statsPanel').hidden = false;
 
-  } finally {
+updateStats();
 
-    setBusy(false);
+}
 
-  }
+function updateStats(){
+
+for(const key of Object.keys(counts)){
+$(key).textContent = counts[key];
+}
+
+}
+
+async function importResults(result){
+
+const events = Array.isArray(result.events)
+? result.events : [];
+
+counts.detected +=
+Number(result.detected ?? events.length);
+
+for(const item of result.errors || []){
+
+counts.errors++;
+
+addResult(
+item.title || 'Événement inconnu',
+item.reason || 'Événement écarté',
+'orange'
+);
+
+}
+
+updateStats();
+
+for(let i=0;i<events.length;i++){
+
+const event = events[i];
+
+status(
+'Importation '+(i+1)+' / '+events.length+
+'\n'+event.title
+);
+
+try{
+
+const response = await db.rpc(
+'import_source_event',
+{p:event}
+);
+
+if(response.error)throw response.error;
+
+if(response.data.status==='imported'){
+
+counts.imported++;
+
+addResult(
+event.title,
+'Importé — En attente de validation',
+'green'
+);
+
+}else if(response.data.status==='duplicate'){
+
+counts.duplicates++;
+
+addResult(
+event.title,
+'Déjà présent — Doublon ignoré',
+'orange'
+);
+
+}else{
+throw new Error('Statut inconnu');
+}
+
+}catch(error){
+
+counts.errors++;
+
+addResult(
+event.title,
+error.message,
+'red'
+);
+
+}
+
+updateStats();
+
+}
+
+}
+
+async function synchronize(source){
+
+if(busy || !authorized)return;
+
+if(source==='openagenda' && !agendas.length){
+status('Ajoute au moins un agenda.');
+return;
+}
+
+setBusy(true);
+resetStats();
+
+try{
+
+if(source==='goabase'){
+
+status('Récupération Goabase...');
+
+const result = await callFunction(
+FUNCTIONS.goabase,
+{country:'FR'}
+);
+
+await importResults(result);
+
+}else{
+
+for(const agenda of agendas){
+
+status('Récupération : '+agenda.title);
+
+try{
+
+const result = await callFunction(
+FUNCTIONS.openagenda,
+{
+agenda_uid:agenda.uid,
+size:20
+}
+);
+
+await importResults(result);
+
+}catch(error){
+
+counts.errors++;
+
+addResult(
+agenda.title,
+error.message,
+'red'
+);
+
+updateStats();
+
+}
+
+}
+
+}
+
+status(
+'Synchronisation terminée !\n\n'+
+counts.imported+' nouveaux événements\n'+
+counts.duplicates+' doublons\n'+
+counts.errors+' événements écartés / erreurs'
+);
+
+}catch(error){
+status('Erreur : '+error.message);
+}finally{
+setBusy(false);
+}
 
 }
 
 $('loginButton').onclick = login;
 $('logoutButton').onclick = logout;
-$('testButton').onclick = testServer;
-$('syncButton').onclick = synchronize;
 
-$('adminButton').onclick = () => {
-  location.href = 'admin.html';
-};
+$('testGoabase').onclick =
+()=>testSource('goabase');
 
-try {
+$('testOpenAgenda').onclick =
+()=>testSource('openagenda');
 
-  if (!window.supabase) {
+$('syncGoabase').onclick =
+()=>synchronize('goabase');
 
-    throw new Error(
-      'Bibliotheque Supabase non chargee'
-    );
+$('syncOpenAgenda').onclick =
+()=>synchronize('openagenda');
 
-  }
+$('searchButton').onclick = searchAgendas;
 
-  db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+$('adminButton').onclick =
+()=>location.href='admin.html';
 
-  verify();
+$('mapButton').onclick =
+()=>location.href='index.html';
 
-} catch(e) {
+try{
 
-  status(
-    'Erreur initialisation : ' + e.message
-  );
+db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
+verify();
+
+}catch(error){
+status('Erreur initialisation : '+error.message);
 }
 
 </script>
-
 </body>
 </html>
