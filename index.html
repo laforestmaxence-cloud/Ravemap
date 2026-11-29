@@ -402,10 +402,34 @@ grid-template-columns:repeat(5,1fr);
 }
 #map{height:65vh}
 }
+
+.eventSummary{font-size:14px;line-height:1.55;color:#e2dce9;margin:9px 0 13px;overflow-wrap:anywhere}
+.eventTitleButton{font-size:inherit;font-weight:inherit;color:inherit;display:block;text-align:left;background:none;border:0;border-radius:0;padding:0;width:100%;line-height:1.35}
+.eventTitleButton:focus-visible,.detailClose:focus-visible{outline:2px solid var(--light);outline-offset:4px}
+.eventDetailButton{background:var(--purple);border-color:var(--purple);color:white;border-radius:11px;padding:11px 14px;font-weight:600;min-height:44px}
+.popupDetailButton{display:block;width:100%;margin-top:10px}
+#eventDetail{color:white;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:0;width:min(620px,calc(100% - 24px));max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 80px #0009}
+#eventDetail::backdrop{background:#08050dc9}
+.detailTop{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--bg);padding:14px 18px;border-bottom:1px solid var(--border);z-index:2}
+.detailClose{min-width:44px;min-height:44px;padding:8px}
+#eventDetailBody{padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+.detailTitle{font-size:25px;line-height:1.2;margin:12px 0 20px;overflow-wrap:anywhere}
+.detailFacts{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--panel)}
+.detailFact{display:grid;gap:4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.detailFact strong{font-size:12px;color:var(--muted)}
+.detailText{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere;font-size:15px}
+.detailAttribution{margin-top:20px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.detailAttribution summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--light)}
+.detailAttribution p{white-space:pre-wrap}
+.detailLink{display:block;text-align:center;margin:18px 0 6px;background:var(--purple);color:white!important;text-decoration:none;padding:14px;border-radius:12px;font-weight:bold}
+@media(max-width:600px){#eventDetail{position:fixed;bottom:0;top:auto;margin:0;width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:22px 22px 0 0;border-bottom:0}}
+
 </style>
 </head>
 
 <body>
+<dialog id="eventDetail" aria-labelledby="eventDetailTitle"><div class="detailTop"><span>Fiche événement</span><button type="button" id="eventDetailClose" class="detailClose" aria-label="Fermer la fiche">✕</button></div><div id="eventDetailBody"></div></dialog>
+
 
 <header>
 
@@ -960,7 +984,7 @@ if(search){
 
 const text = normalize([
 event.title,
-event.description,
+eventPresentation(event).detail,
 event.venues?.city,
 event.venues?.name,
 getCategory(event).label
@@ -1063,6 +1087,60 @@ return null;
 
 }
 
+
+function eventPresentation(event){
+ const supplied=event.ravemap_v283_presentation;
+ if(supplied && typeof supplied.summary==='string')return supplied;
+ const original=String(event.description||'').replace(/\r\n?/g,'\n');
+ let at=original.indexOf('\nSource : OpenAgenda');
+ if(at<0&&original.includes('\nSource : DATAtourisme / ADN Tourisme')){
+  at=original.indexOf('\nProducteur : ');
+  if(at<0)at=original.indexOf('\nSource : DATAtourisme / ADN Tourisme');
+ }
+ const raw=at>=0?original.slice(0,at):original;
+ let prev='',lines=[];
+ for(const line of raw.split('\n')){
+  const t=line.trim().replace(/[ \t]+/g,' ');
+  if(!t){if(lines.length&&lines[lines.length-1]!=='')lines.push('');continue}
+  if(t.toLowerCase()===prev.toLowerCase()||(!lines.length&&t.toLowerCase()===String(event.title||'').trim().toLowerCase()))continue;
+  lines.push(t);prev=t;
+ }
+ const detail=lines.join('\n').trim(),flat=detail.replace(/\s+/g,' ');
+ const summary=flat.length<=220?flat:flat.slice(0,221).replace(/\s+\S*$/,'').slice(0,220).replace(/[ ., …]+$/,'')+'…';
+ return {detail,summary,attribution:at>=0?original.slice(at+1).trim():''};
+}
+function openEventDetail(event){
+ const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
+ root.replaceChildren();
+ function node(tag,cls,txt,parent=root){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e;}
+ const badge=node('span','categoryBadge',cat.icon+' '+cat.label);badge.style.background=cat.color;
+ const title=node('h2','detailTitle',event.title);title.id='eventDetailTitle';
+ const facts=node('div','detailFacts');
+ function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
+ fact('Quand',formatEventDate(event)||'Date non renseignée');
+ const knownDay=event.period_start||(event.ravemap_v274_date_precision||[]).some(d=>d.local_date===String(event.start_at).slice(0,10));
+ if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at));
+ const v=event.venues||{},place=[v.name,v.address,v.city].map(x=>String(x||'').trim()).filter(Boolean);
+ fact('Où',[...new Set(place)].join(' · '));
+ fact('Tarif',getPrice(event).label);
+ node('h3','','À propos');
+ node('div','detailText',p.detail||'Aucune description supplémentaire disponible.');
+ if(knownDay)node('p','eventInfo','Les horaires précis doivent être vérifiés auprès de la source. Les indications éventuellement présentes dans le texte proviennent du fournisseur.');
+ if(p.attribution||event.period_start){
+  const disclosure=node('details','detailAttribution');
+  node('summary','','Source et licence',disclosure);
+  node('p','',p.attribution||(event.period_start?'Source : DATAtourisme / ADN Tourisme. Licence ouverte 2.0.':''),disclosure);
+ }
+ const url=safeLink(event.ticket_url);
+ if(url){const a=node('a','detailLink','Consulter le site ou la source originale');a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
+ if(!dialog.open){dialog.showModal();$('eventDetailClose').focus();}
+ dialog.scrollTop=0;
+}
+function detailButton(event,cls){
+ const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event);return b;
+}
+$('eventDetailClose').onclick=()=>$('eventDetail').close();
+
 function makePopup(event){
 
 const cat = getCategory(event);
@@ -1087,9 +1165,9 @@ container.append(title,info);
 const description = document.createElement('p');
 
 description.textContent =
-String(event.description||'').slice(0,500);
+eventPresentation(event).summary||'Aucune description supplémentaire disponible.';
 
-container.append(description);
+container.append(description,detailButton(event,'eventDetailButton popupDetailButton'));
 
 const url = safeLink(event.ticket_url);
 
@@ -1193,7 +1271,7 @@ badge.textContent = cat.icon+' '+cat.label;
 
 const title = document.createElement('div');
 title.className = 'eventTitle';
-title.textContent = event.title;
+const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event);title.append(titleButton);
 
 const info = document.createElement('div');
 info.className = 'eventInfo';
@@ -1220,6 +1298,7 @@ info.textContent = details.join(' — ');
 
 const actions = document.createElement('div');
 actions.className = 'eventActions';
+actions.append(detailButton(event));
 
 if(coords){
 
@@ -1247,22 +1326,8 @@ actions.append(button);
 
 }
 
-const url = safeLink(event.ticket_url);
-
-if(url){
-
-const link = document.createElement('a');
-
-link.href = url;
-link.target = '_blank';
-link.rel = 'noopener noreferrer';
-link.textContent = 'En savoir plus';
-
-actions.append(link);
-
-}
-
-card.append(badge,title,info,actions);
+const summary=document.createElement('p');summary.className='eventSummary';summary.textContent=eventPresentation(event).summary||'Aucune description supplémentaire disponible.';
+card.append(badge,title,info,summary,actions);
 list.append(card);
 
 }
@@ -1389,7 +1454,7 @@ offset+=pageSize){
 const {data,error} = await db.from('events')
 
 .select(`
-id,title,description,category_id,
+id,title,description,category_id,ravemap_v283_presentation,
 start_at,end_at,ticket_url,
 price_min,price_max,
 ravemap_v274_date_precision(local_date),
