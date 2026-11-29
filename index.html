@@ -16,7 +16,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-
 *{box-sizing:border-box}
 
 :root{
@@ -84,9 +83,7 @@ padding:13px;
 outline:none;
 }
 
-input:focus{
-border-color:var(--light);
-}
+input:focus{border-color:var(--light)}
 
 .searchRow{
 display:flex;
@@ -99,20 +96,16 @@ flex:1;
 min-width:0;
 }
 
-.searchRow button{
-flex-shrink:0;
-}
+.searchRow button{flex-shrink:0}
 
-.destinationBox{
-position:relative;
-}
+.destinationBox{position:relative}
 
 #suggestions{
 position:absolute;
 top:100%;
 left:0;
 right:0;
-background:#21182d;
+background:var(--panel);
 border:1px solid var(--border);
 border-radius:12px;
 z-index:1200;
@@ -200,9 +193,7 @@ background:#24212b;
 z-index:1;
 }
 
-.mapWrapper{
-position:relative;
-}
+.mapWrapper{position:relative}
 
 #searchArea{
 position:absolute;
@@ -210,8 +201,8 @@ top:12px;
 left:50%;
 transform:translateX(-50%);
 z-index:500;
-background:#21182d;
-border:1px solid #c084fc;
+background:var(--panel);
+border:1px solid var(--light);
 font-size:12px;
 white-space:nowrap;
 box-shadow:0 3px 12px #0005;
@@ -411,7 +402,6 @@ grid-template-columns:repeat(5,1fr);
 }
 #map{height:65vh}
 }
-
 </style>
 </head>
 
@@ -465,16 +455,14 @@ autocomplete="off">
 
 <button data-radius="10">10 km</button>
 <button data-radius="25">25 km</button>
-<button data-radius="50" class="active">50 km</button>
+<button data-radius="50">50 km</button>
 <button data-radius="100">100 km</button>
 
 </div>
 
 <button id="clearArea"
 style="width:100%;margin-top:8px;font-size:12px">
-
 Toute la France
-
 </button>
 
 </div>
@@ -533,9 +521,7 @@ Toute la France
 <button id="closeFilters"
 class="primary"
 style="width:100%;margin-top:15px">
-
 Afficher les résultats
-
 </button>
 
 </section>
@@ -671,7 +657,9 @@ return String(value || '')
 
 function categoryId(event){
 
-return CATEGORIES[event.category_id]
+return Object.prototype.hasOwnProperty.call(
+CATEGORIES,event.category_id
+)
 ? event.category_id
 : 'other';
 
@@ -934,13 +922,8 @@ const coords = coordinates(event);
 
 if(!coords)return false;
 
-if(area.type==='department'){
-
-return area.bounds.contains(coords);
-
-}
-
-if(area.type==='viewport'){
+if(area.type==='department' ||
+area.type==='viewport'){
 
 return area.bounds.contains(coords);
 
@@ -1467,7 +1450,7 @@ renderAgenda();
 
 }
 
-/* RECHERCHE GEOGRAPHIQUE V19 */
+/* RECHERCHE GEOGRAPHIQUE */
 
 function cancelGeoSearch(){
 
@@ -1550,7 +1533,7 @@ if(signal.aborted){
 throw new DOMException('Annulé','AbortError');
 }
 
-if(results.some(r=>r.status==='rejected')){
+if(results.every(r=>r.status==='rejected')){
 
 throw new Error(
 'La recherche géographique est momentanément indisponible'
@@ -1558,8 +1541,11 @@ throw new Error(
 
 }
 
-const communes = results[0].value;
-const departments = results[1].value;
+const communes = results[0].status==='fulfilled'
+? results[0].value : [];
+
+const departments = results[1].status==='fulfilled'
+? results[1].value : [];
 
 const places = [];
 
@@ -1618,7 +1604,9 @@ if(geoCache.size>=100){
 geoCache.clear();
 }
 
+if(results.every(r=>r.status==='fulfilled')){
 geoCache.set(key,places);
+}
 
 return places;
 
@@ -2194,6 +2182,8 @@ applyFilters();
 loadEvents();
 
 </script>
+
+<script src="search.js?v=191"></script>
 
 </body>
 </html>
