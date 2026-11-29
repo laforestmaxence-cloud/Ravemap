@@ -5,29 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100d16">
-
 <title>RaveMap — Toutes tes sorties</title>
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 
-*{
-box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 :root{
 --bg:#100d16;
@@ -43,13 +33,10 @@ margin:0;
 background:var(--bg);
 color:white;
 font-family:Arial,sans-serif;
-padding-bottom:85px;
+padding-bottom:90px;
 }
 
-header{
-padding:15px;
-background:var(--bg);
-}
+header{padding:15px}
 
 h1{
 font-size:30px;
@@ -58,14 +45,12 @@ color:var(--light);
 letter-spacing:-1px;
 }
 
-h2{
-font-size:19px;
-}
+h2{font-size:17px}
 
 .subtitle{
 font-size:12px;
 color:var(--muted);
-margin-top:4px;
+margin:5px 0 15px;
 }
 
 button,input,select{
@@ -79,32 +64,111 @@ color:white;
 background:var(--panel);
 border:1px solid var(--border);
 border-radius:10px;
-padding:12px;
+padding:11px;
 }
 
-button.active{
+button.active,.primary{
 background:var(--purple);
 border-color:var(--purple);
 }
 
-button:disabled{
-opacity:.5;
-}
+button:disabled{opacity:.5}
 
-.search{
+input,select{
 width:100%;
 background:var(--panel);
 color:white;
 border:1px solid var(--border);
-border-radius:12px;
-padding:14px;
+border-radius:11px;
+padding:13px;
 outline:none;
-margin-top:14px;
+}
+
+input:focus{
+border-color:var(--light);
+}
+
+.searchRow{
+display:flex;
+gap:6px;
+margin-bottom:8px;
+}
+
+.searchRow input{
+flex:1;
+min-width:0;
+}
+
+.searchRow button{
+flex-shrink:0;
+}
+
+.destinationBox{
+position:relative;
+}
+
+#suggestions{
+position:absolute;
+top:100%;
+left:0;
+right:0;
+background:#21182d;
+border:1px solid var(--border);
+border-radius:12px;
+z-index:1200;
+box-shadow:0 10px 30px #0008;
+max-height:280px;
+overflow-y:auto;
+}
+
+.suggestion{
+display:block;
+width:100%;
+text-align:left;
+border:0;
+border-bottom:1px solid var(--border);
+border-radius:0;
+padding:13px;
+}
+
+.suggestion small{
+display:block;
+color:var(--muted);
+margin-top:4px;
+}
+
+#geoMessage{
+font-size:12px;
+color:var(--light);
+padding:5px 0;
+}
+
+#areaPanel{
+background:var(--panel);
+border-radius:12px;
+padding:12px;
+margin-top:10px;
+}
+
+.areaTitle{
+font-size:13px;
+margin-bottom:10px;
+}
+
+.radiusButtons{
+display:flex;
+gap:6px;
+}
+
+.radiusButtons button{
+flex:1;
+font-size:12px;
+padding:9px 4px;
 }
 
 .toolbar{
 display:flex;
-gap:8px;
+gap:7px;
 overflow-x:auto;
 padding:0 15px 12px;
 scrollbar-width:none;
@@ -112,39 +176,51 @@ scrollbar-width:none;
 
 .toolbar button{
 white-space:nowrap;
-font-size:13px;
+font-size:12px;
 flex-shrink:0;
 }
 
 .controls{
 display:flex;
-gap:8px;
+gap:7px;
 padding:0 15px 12px;
 }
 
 .controls button{
 flex:1;
-font-size:13px;
-}
-
-.primary{
-background:var(--purple);
-border-color:var(--purple);
+font-size:12px;
+padding:11px 4px;
 }
 
 #map{
-height:58vh;
+height:56vh;
 min-height:320px;
 width:100%;
 background:#24212b;
 z-index:1;
 }
 
+.mapWrapper{
+position:relative;
+}
+
+#searchArea{
+position:absolute;
+top:12px;
+left:50%;
+transform:translateX(-50%);
+z-index:500;
+background:#21182d;
+border:1px solid #c084fc;
+font-size:12px;
+white-space:nowrap;
+box-shadow:0 3px 12px #0005;
+}
+
 #status{
 padding:12px 15px;
 font-size:13px;
 color:var(--light);
-background:var(--bg);
 }
 
 #filterPanel{
@@ -157,11 +233,11 @@ border-bottom:1px solid var(--border);
 display:flex;
 align-items:center;
 justify-content:space-between;
-gap:10px;
+gap:6px;
 }
 
 .sectionTitle button{
-font-size:12px;
+font-size:11px;
 padding:8px;
 }
 
@@ -182,35 +258,14 @@ padding:9px 4px;
 border:2px solid transparent;
 background:#17111f;
 font-size:11px;
-text-align:center;
 opacity:.55;
 }
 
-.categoryButton.selected{
-opacity:1;
-}
+.categoryButton.selected{opacity:1}
+.categoryIcon{font-size:24px}
+.categoryCount{font-size:10px}
 
-.categoryIcon{
-font-size:24px;
-}
-
-.categoryCount{
-font-size:10px;
-opacity:.85;
-}
-
-select{
-width:100%;
-padding:12px;
-border:1px solid var(--border);
-border-radius:10px;
-background:var(--bg);
-color:white;
-}
-
-.eventList{
-padding:12px 15px;
-}
+.eventList{padding:12px 15px}
 
 .eventCard{
 background:var(--panel);
@@ -247,8 +302,7 @@ gap:8px;
 margin-top:12px;
 }
 
-.eventActions button,
-.eventActions a{
+.eventActions button,.eventActions a{
 flex:1;
 font-size:13px;
 padding:10px;
@@ -260,9 +314,7 @@ text-decoration:none;
 border:0;
 }
 
-.eventActions a{
-background:var(--purple);
-}
+.eventActions a{background:var(--purple)}
 
 .markerIcon{
 display:flex;
@@ -288,7 +340,6 @@ color:white;
 border-radius:50%;
 font-size:15px;
 font-weight:bold;
-box-shadow:0 2px 8px #0007;
 }
 
 nav{
@@ -352,20 +403,13 @@ text-align:center;
 color:var(--muted);
 }
 
-[hidden]{
-display:none!important;
-}
+[hidden]{display:none!important}
 
 @media(min-width:700px){
-
 .categoryGrid{
 grid-template-columns:repeat(5,1fr);
 }
-
-#map{
-height:65vh;
-}
-
+#map{height:65vh}
 }
 
 </style>
@@ -381,40 +425,70 @@ height:65vh;
 Toutes tes sorties. Une seule carte.
 </div>
 
-<input
-id="search"
-class="search"
+<div class="destinationBox">
+
+<div class="searchRow">
+
+<input id="destination"
 type="search"
-placeholder="🔎 Ville, événement, activité..."
+placeholder="📍 Ville, département, code postal"
 autocomplete="off">
+
+<button id="destinationButton"
+class="primary"
+aria-label="Rechercher une destination">
+🔎
+</button>
+
+</div>
+
+<div id="suggestions" hidden></div>
+
+</div>
+
+<div id="geoMessage" role="status"></div>
+
+<div class="searchRow">
+
+<input id="search"
+type="search"
+placeholder="🎵 Événement, artiste, activité..."
+autocomplete="off">
+
+</div>
+
+<div id="areaPanel" hidden>
+
+<div id="areaTitle" class="areaTitle"></div>
+
+<div class="radiusButtons">
+
+<button data-radius="10">10 km</button>
+<button data-radius="25">25 km</button>
+<button data-radius="50" class="active">50 km</button>
+<button data-radius="100">100 km</button>
+
+</div>
+
+<button id="clearArea"
+style="width:100%;margin-top:8px;font-size:12px">
+
+Toute la France
+
+</button>
+
+</div>
 
 </header>
 
-<div class="toolbar" id="dateFilters">
+<div class="toolbar">
 
-<button data-period="all" class="active">
-Toutes les dates
-</button>
-
-<button data-period="today">
-Aujourd'hui
-</button>
-
-<button data-period="tomorrow">
-Demain
-</button>
-
-<button data-period="weekend">
-Ce week-end
-</button>
-
-<button data-period="week">
-7 jours
-</button>
-
-<button data-period="month">
-30 jours
-</button>
+<button data-period="all">Toutes les dates</button>
+<button data-period="today">Aujourd'hui</button>
+<button data-period="tomorrow">Demain</button>
+<button data-period="weekend">Ce week-end</button>
+<button data-period="week">7 jours</button>
+<button data-period="month">30 jours</button>
 
 </div>
 
@@ -440,43 +514,23 @@ Ce week-end
 
 <h2>Catégories</h2>
 
-<button id="selectAll">
-Tout sélectionner
-</button>
-
-<button id="clearAll">
-Tout décocher
-</button>
+<button id="selectAll">Tout sélectionner</button>
+<button id="clearAll">Tout décocher</button>
 
 </div>
 
-<div id="categoryGrid"
-class="categoryGrid"></div>
+<div id="categoryGrid" class="categoryGrid"></div>
 
 <h2>Tarifs</h2>
 
 <select id="priceFilter">
-
-<option value="all">
-Tous les tarifs
-</option>
-
-<option value="free">
-Gratuits
-</option>
-
-<option value="paid">
-Payants
-</option>
-
-<option value="unknown">
-Tarif inconnu
-</option>
-
+<option value="all">Tous les tarifs</option>
+<option value="free">Gratuits</option>
+<option value="paid">Payants</option>
+<option value="unknown">Tarif inconnu</option>
 </select>
 
-<button
-id="closeFilters"
+<button id="closeFilters"
 class="primary"
 style="width:100%;margin-top:15px">
 
@@ -486,48 +540,48 @@ Afficher les résultats
 
 </section>
 
-<div id="status">
-Chargement des événements...
-</div>
+<div id="status">Chargement des événements...</div>
 
 <section id="mapSection">
 
+<div class="mapWrapper">
+
 <div id="map"></div>
+
+<button id="searchArea">
+🔎 Rechercher dans cette zone
+</button>
+
+</div>
 
 </section>
 
 <section id="agendaSection" hidden>
 
-<div class="eventList"
-id="eventList"></div>
+<div id="eventList" class="eventList"></div>
 
 </section>
 
 <nav>
 
 <button id="navMap" class="active">
-<span>🗺️</span>
-Carte
+<span>🗺️</span>Carte
 </button>
 
 <button id="navAgenda">
-<span>📅</span>
-Agenda
+<span>📅</span>Agenda
 </button>
 
 <button id="navAdd">
-<span>➕</span>
-Ajouter
+<span>➕</span>Ajouter
 </button>
 
 <button id="navCommunity">
-<span>👥</span>
-Communauté
+<span>👥</span>Communauté
 </button>
 
 <button id="navProfile">
-<span>👤</span>
-Profil
+<span>👤</span>Profil
 </button>
 
 </nav>
@@ -541,137 +595,68 @@ const SUPABASE_KEY =
 'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
 
 const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+SUPABASE_URL,SUPABASE_KEY
 );
 
-const $ = id =>
-document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const CATEGORIES = {
 
-music:{
-label:'Musique et concerts',
-short:'Musique',
-icon:'🎵',
-color:'#9333ea'
-},
+music:{label:'Musique et concerts',short:'Musique',icon:'🎵',color:'#9333ea'},
 
-festival:{
-label:'Festivals',
-short:'Festivals',
-icon:'🎪',
-color:'#ec4899'
-},
+festival:{label:'Festivals',short:'Festivals',icon:'🎪',color:'#ec4899'},
 
-party:{
-label:'Fêtes et soirées',
-short:'Fêtes',
-icon:'🎉',
-color:'#ea580c'
-},
+party:{label:'Fêtes et soirées',short:'Fêtes',icon:'🎉',color:'#ea580c'},
 
-culture:{
-label:'Culture et spectacles',
-short:'Culture',
-icon:'🎭',
-color:'#2563eb'
-},
+culture:{label:'Culture et spectacles',short:'Culture',icon:'🎭',color:'#2563eb'},
 
-art:{
-label:'Art et expositions',
-short:'Art',
-icon:'🎨',
-color:'#be185d'
-},
+art:{label:'Art et expositions',short:'Art',icon:'🎨',color:'#be185d'},
 
-market:{
-label:'Marchés et brocantes',
-short:'Marchés',
-icon:'🛍️',
-color:'#ca8a04'
-},
+market:{label:'Marchés et brocantes',short:'Marchés',icon:'🛍️',color:'#ca8a04'},
 
-nature:{
-label:'Nature et découvertes',
-short:'Nature',
-icon:'🌳',
-color:'#16a34a'
-},
+nature:{label:'Nature et découvertes',short:'Nature',icon:'🌳',color:'#16a34a'},
 
-associative:{
-label:'Vie associative',
-short:'Associations',
-icon:'🤝',
-color:'#0891b2'
-},
+associative:{label:'Vie associative',short:'Associations',icon:'🤝',color:'#0891b2'},
 
-workshop:{
-label:'Ateliers et stages',
-short:'Ateliers',
-icon:'🛠️',
-color:'#a16207'
-},
+workshop:{label:'Ateliers et stages',short:'Ateliers',icon:'🛠️',color:'#a16207'},
 
-wellness:{
-label:'Bien-être et spiritualité',
-short:'Bien-être',
-icon:'🧘',
-color:'#0d9488'
-},
+wellness:{label:'Bien-être et spiritualité',short:'Bien-être',icon:'🧘',color:'#0d9488'},
 
-food:{
-label:'Gastronomie',
-short:'Gastronomie',
-icon:'🍴',
-color:'#dc2626'
-},
+food:{label:'Gastronomie',short:'Gastronomie',icon:'🍴',color:'#dc2626'},
 
-sport:{
-label:'Sport et loisirs',
-short:'Sport',
-icon:'⚽',
-color:'#65a30d'
-},
+sport:{label:'Sport et loisirs',short:'Sport',icon:'⚽',color:'#65a30d'},
 
-family:{
-label:'Famille et enfants',
-short:'Famille',
-icon:'👪',
-color:'#0284c7'
-},
+family:{label:'Famille et enfants',short:'Famille',icon:'👪',color:'#0284c7'},
 
-heritage:{
-label:'Patrimoine',
-short:'Patrimoine',
-icon:'🏰',
-color:'#78716c'
-},
+heritage:{label:'Patrimoine',short:'Patrimoine',icon:'🏰',color:'#78716c'},
 
-other:{
-label:'Autres',
-short:'Autres',
-icon:'📍',
-color:'#64748b'
-}
+other:{label:'Autres',short:'Autres',icon:'📍',color:'#64748b'}
 
 };
 
-const categoryIds =
-Object.keys(CATEGORIES);
+const categoryIds = Object.keys(CATEGORIES);
 
 let events = [];
 let visibleEvents = [];
-let selectedCategories =
-new Set(categoryIds);
-
+let selectedCategories = new Set(categoryIds);
 let selectedPeriod = 'all';
 let selectedPrice = 'all';
+
+let radius = 50;
+let area = null;
+let areaCircle = null;
 let userMarker = null;
+
 let currentView = 'map';
 let loading = true;
 let loadError = '';
 let capped = false;
+
+let geoTimer;
+let geoController;
+let geoRequest = 0;
+
+const geoCache = new Map();
 
 function normalize(value){
 
@@ -684,11 +669,16 @@ return String(value || '')
 
 }
 
-function getCategory(event){
+function categoryId(event){
 
 return CATEGORIES[event.category_id]
-|| CATEGORIES.other;
+? event.category_id
+: 'other';
 
+}
+
+function getCategory(event){
+return CATEGORIES[categoryId(event)];
 }
 
 function loadPreferences(){
@@ -696,42 +686,36 @@ function loadPreferences(){
 try{
 
 const prefs = JSON.parse(
-localStorage.getItem(
-'ravemap_preferences_v18'
-) || '{}'
+localStorage.getItem('ravemap_preferences_v18') || '{}'
 );
 
 if(Array.isArray(prefs.categories)){
 
 selectedCategories = new Set(
-prefs.categories.filter(
-id => categoryIds.includes(id)
-)
+prefs.categories.filter(id=>categoryIds.includes(id))
 );
 
 }
 
-if([
-'all','today','tomorrow',
-'weekend','week','month'
-].includes(prefs.period)){
+if(['all','today','tomorrow','weekend','week','month']
+.includes(prefs.period)){
 
 selectedPeriod = prefs.period;
 
 }
 
-if([
-'all','free','paid','unknown'
-].includes(prefs.price)){
+if(['all','free','paid','unknown'].includes(prefs.price)){
 
 selectedPrice = prefs.price;
 
 }
 
+if([10,25,50,100].includes(prefs.radius)){
+radius = prefs.radius;
+}
+
 }catch(error){
-
 console.warn(error);
-
 }
 
 }
@@ -743,35 +727,28 @@ try{
 localStorage.setItem(
 'ravemap_preferences_v18',
 JSON.stringify({
-
 categories:[...selectedCategories],
 period:selectedPeriod,
-price:selectedPrice
-
+price:selectedPrice,
+radius
 })
 );
 
 }catch(error){
-
 console.warn(error);
-
 }
 
 }
 
 loadPreferences();
 
-const map = L.map('map').setView(
-[46.6,2.4],
-6
-);
+const map = L.map('map').setView([46.6,2.4],6);
 
 L.tileLayer(
 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 {
 maxZoom:19,
-attribution:
-'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }
 ).addTo(map);
 
@@ -780,20 +757,14 @@ const markers = L.markerClusterGroup({
 showCoverageOnHover:false,
 maxClusterRadius:45,
 spiderfyOnMaxZoom:true,
-chunkedLoading:true,
 
-iconCreateFunction:function(cluster){
+iconCreateFunction(cluster){
 
 return L.divIcon({
-
-html:
-'<div class="clusterIcon">'+
-cluster.getChildCount()+
-'</div>',
-
+html:'<div class="clusterIcon">'+
+cluster.getChildCount()+'</div>',
 className:'',
 iconSize:[42,42]
-
 });
 
 }
@@ -801,6 +772,30 @@ iconSize:[42,42]
 });
 
 map.addLayer(markers);
+
+function coordinates(event){
+
+const venue = event.venues;
+
+if(!venue ||
+venue.latitude==null ||
+venue.longitude==null){
+return null;
+}
+
+const lat = Number(venue.latitude);
+const lng = Number(venue.longitude);
+
+if(!Number.isFinite(lat) ||
+!Number.isFinite(lng) ||
+Math.abs(lat)>90 ||
+Math.abs(lng)>180){
+return null;
+}
+
+return [lat,lng];
+
+}
 
 function formatDate(value){
 
@@ -813,20 +808,18 @@ return 'Date inconnue';
 }
 
 return date.toLocaleString('fr-FR',{
-
 weekday:'short',
 day:'numeric',
 month:'long',
 hour:'2-digit',
 minute:'2-digit'
-
 });
 
 }
 
 function getPrice(event){
 
-if(event.price_min == null){
+if(event.price_min==null){
 
 return {
 type:'unknown',
@@ -864,9 +857,7 @@ label:'À partir de '+price+' €'
 
 function dateRange(){
 
-const now = new Date();
-
-const start = new Date(now);
+const start = new Date();
 start.setHours(0,0,0,0);
 
 const end = new Date(start);
@@ -874,49 +865,36 @@ const end = new Date(start);
 switch(selectedPeriod){
 
 case 'today':
-
 end.setDate(end.getDate()+1);
 break;
 
 case 'tomorrow':
-
 start.setDate(start.getDate()+1);
 end.setDate(end.getDate()+2);
 break;
 
 case 'week':
-
 end.setDate(end.getDate()+7);
 break;
 
 case 'month':
-
 end.setDate(end.getDate()+30);
 break;
 
 case 'weekend':{
 
 const day = start.getDay();
+const offset = day===0 ? -1 : (6-day+7)%7;
 
-const offset =
-day===0 ? -1 :
-(6-day+7)%7;
-
-start.setDate(
-start.getDate()+offset
-);
-
+start.setDate(start.getDate()+offset);
 end.setTime(start.getTime());
-
 end.setDate(end.getDate()+2);
 
 break;
 
 }
 
-default:
-
-return null;
+default:return null;
 
 }
 
@@ -929,57 +907,73 @@ end:end.getTime()
 
 function matchesDate(event){
 
-const start =
-new Date(event.start_at).getTime();
+const start = new Date(event.start_at).getTime();
 
-const end =
-event.end_at
+const end = event.end_at
 ? new Date(event.end_at).getTime()
 : start;
 
-if(!Number.isFinite(start)){
-return false;
-}
-
-if(end<Date.now()){
+if(!Number.isFinite(start) ||
+!Number.isFinite(end) ||
+end<Date.now()){
 return false;
 }
 
 const range = dateRange();
 
-if(!range)return true;
+return !range ||
+(start<range.end && end>=range.start);
 
-return start<range.end &&
-end>=range.start;
+}
+
+function matchesArea(event){
+
+if(!area)return true;
+
+const coords = coordinates(event);
+
+if(!coords)return false;
+
+if(area.type==='department'){
+
+return area.bounds.contains(coords);
+
+}
+
+if(area.type==='viewport'){
+
+return area.bounds.contains(coords);
+
+}
+
+return map.distance(
+[area.lat,area.lng],coords
+)<=radius*1000;
 
 }
 
 function matchesOtherFilters(event){
 
-if(!matchesDate(event)){
+if(!matchesDate(event) ||
+!matchesArea(event)){
 return false;
 }
 
-if(
-selectedPrice!=='all' &&
-getPrice(event).type!==selectedPrice
-){
+if(selectedPrice!=='all' &&
+getPrice(event).type!==selectedPrice){
 return false;
 }
 
-const search =
-normalize($('search').value);
+const search = normalize($('search').value);
 
 if(search){
 
 const text = normalize([
-
 event.title,
 event.description,
 event.venues?.city,
 event.venues?.name,
 getCategory(event).label
-
 ].join(' '));
 
 if(!search.split(' ').every(
@@ -997,83 +991,55 @@ return true;
 function renderCategories(){
 
 const grid = $('categoryGrid');
-
 grid.textContent = '';
 
 const counts = {};
 
 for(const event of events){
 
-if(!matchesOtherFilters(event)){
-continue;
-}
+if(!matchesOtherFilters(event))continue;
 
-const id = CATEGORIES[event.category_id]
-? event.category_id
-: 'other';
-
+const id = categoryId(event);
 counts[id] = (counts[id]||0)+1;
 
 }
 
-for(const [id,cat] of
-Object.entries(CATEGORIES)){
+for(const [id,cat] of Object.entries(CATEGORIES)){
 
-const button =
-document.createElement('button');
-
+const button = document.createElement('button');
 button.className = 'categoryButton';
 
-const selected =
-selectedCategories.has(id);
+const selected = selectedCategories.has(id);
 
 if(selected){
 
 button.classList.add('selected');
-
 button.style.borderColor = cat.color;
-
-button.style.background =
-cat.color+'33';
+button.style.background = cat.color+'33';
 
 }
 
-button.setAttribute(
-'aria-pressed',
-String(selected)
-);
+button.setAttribute('aria-pressed',String(selected));
 
-const icon =
-document.createElement('span');
-
+const icon = document.createElement('span');
 icon.className = 'categoryIcon';
 icon.textContent = cat.icon;
 
-const label =
-document.createElement('span');
-
+const label = document.createElement('span');
 label.textContent = cat.short;
 
-const count =
-document.createElement('span');
-
+const count = document.createElement('span');
 count.className = 'categoryCount';
-
-count.textContent =
-(counts[id]||0)+' sortie(s)';
+count.textContent = (counts[id]||0)+' sortie(s)';
 
 button.append(icon,label,count);
 
 button.onclick = ()=>{
 
 if(selectedCategories.has(id)){
-
 selectedCategories.delete(id);
-
 }else{
-
 selectedCategories.add(id);
-
 }
 
 applyFilters();
@@ -1085,9 +1051,7 @@ grid.append(button);
 }
 
 $('filterButton').textContent =
-'☷ Catégories ('+
-selectedCategories.size+
-'/15)';
+'☷ Catégories ('+selectedCategories.size+'/15)';
 
 }
 
@@ -1097,87 +1061,43 @@ try{
 
 const url = new URL(value);
 
-if(!['http:','https:'].includes(
-url.protocol
-)){
+if(!['http:','https:'].includes(url.protocol)){
 return null;
 }
 
 return url.href;
 
 }catch{
-
-return null;
-
-}
-
-}
-
-function coordinates(event){
-
-const venue = event.venues;
-
-if(
-!venue ||
-venue.latitude==null ||
-venue.longitude==null
-){
 return null;
 }
-
-const lat = Number(venue.latitude);
-const lng = Number(venue.longitude);
-
-if(
-!Number.isFinite(lat) ||
-!Number.isFinite(lng) ||
-Math.abs(lat)>90 ||
-Math.abs(lng)>180
-){
-return null;
-}
-
-return [lat,lng];
 
 }
 
 function makePopup(event){
 
 const cat = getCategory(event);
+const container = document.createElement('div');
 
-const container =
-document.createElement('div');
-
-const title =
-document.createElement('div');
-
+const title = document.createElement('div');
 title.className = 'popupTitle';
+title.textContent = cat.icon+' '+event.title;
 
-title.textContent =
-cat.icon+' '+event.title;
-
-const info =
-document.createElement('div');
-
+const info = document.createElement('div');
 info.className = 'popupInfo';
 
 info.textContent = [
-
 cat.label,
 formatDate(event.start_at),
-event.venues?.city || '',
+event.venues?.city||'',
 getPrice(event).label
-
 ].filter(Boolean).join(' • ');
 
 container.append(title,info);
 
-const description =
-document.createElement('p');
+const description = document.createElement('p');
 
 description.textContent =
-String(event.description||'')
-.slice(0,500);
+String(event.description||'').slice(0,500);
 
 container.append(description);
 
@@ -1185,16 +1105,13 @@ const url = safeLink(event.ticket_url);
 
 if(url){
 
-const link =
-document.createElement('a');
+const link = document.createElement('a');
 
 link.className = 'popupLink';
 link.href = url;
 link.target = '_blank';
 link.rel = 'noopener noreferrer';
-
-link.textContent =
-'Informations et réservation';
+link.textContent = 'Informations et réservation';
 
 container.append(link);
 
@@ -1221,26 +1138,17 @@ const cat = getCategory(event);
 const icon = L.divIcon({
 
 className:'',
-
-html:
-'<div class="markerIcon" style="background:'+
-cat.color+
-'">'+cat.icon+'</div>',
-
+html:'<div class="markerIcon" style="background:'+
+cat.color+'">'+cat.icon+'</div>',
 iconSize:[36,36],
 iconAnchor:[18,18],
 popupAnchor:[0,-20]
 
 });
 
-const marker = L.marker(
-coords,
-{icon}
-);
+const marker = L.marker(coords,{icon});
 
-marker.bindPopup(
-()=>makePopup(event)
-);
+marker.bindPopup(()=>makePopup(event));
 
 layers.push(marker);
 
@@ -1253,13 +1161,11 @@ markers.addLayers(layers);
 function renderAgenda(){
 
 const list = $('eventList');
-
 list.textContent = '';
 
 if(!visibleEvents.length){
 
-const empty =
-document.createElement('div');
+const empty = document.createElement('div');
 
 empty.className = 'empty';
 
@@ -1273,10 +1179,8 @@ return;
 
 }
 
-const sorted = [...visibleEvents]
-.sort((a,b)=>
-new Date(a.start_at)-
-new Date(b.start_at)
+const sorted = [...visibleEvents].sort(
+(a,b)=>new Date(a.start_at)-new Date(b.start_at)
 );
 
 let limit = 50;
@@ -1289,52 +1193,47 @@ for(const event of sorted.slice(0,limit)){
 
 const cat = getCategory(event);
 
-const card =
-document.createElement('article');
-
+const card = document.createElement('article');
 card.className = 'eventCard';
 
-const badge =
-document.createElement('span');
-
+const badge = document.createElement('span');
 badge.className = 'categoryBadge';
-
 badge.style.background = cat.color;
+badge.textContent = cat.icon+' '+cat.label;
 
-badge.textContent =
-cat.icon+' '+cat.label;
-
-const title =
-document.createElement('div');
-
+const title = document.createElement('div');
 title.className = 'eventTitle';
 title.textContent = event.title;
 
-const info =
-document.createElement('div');
-
+const info = document.createElement('div');
 info.className = 'eventInfo';
-
-info.textContent = [
-
-'📅 '+formatDate(event.start_at),
-'📍 '+(event.venues?.city||'Lieu inconnu'),
-'💶 '+getPrice(event).label
-
-].join(' — ');
-
-const actions =
-document.createElement('div');
-
-actions.className = 'eventActions';
 
 const coords = coordinates(event);
 
+const details = [
+'📅 '+formatDate(event.start_at),
+'📍 '+(event.venues?.city||'Lieu inconnu'),
+'💶 '+getPrice(event).label
+];
+
+if(area?.type==='radius' && coords){
+
+const km = map.distance(
+[area.lat,area.lng],coords
+)/1000;
+
+details.push('📏 '+km.toFixed(1)+' km à vol d’oiseau');
+
+}
+
+info.textContent = details.join(' — ');
+
+const actions = document.createElement('div');
+actions.className = 'eventActions';
+
 if(coords){
 
-const button =
-document.createElement('button');
-
+const button = document.createElement('button');
 button.textContent = 'Voir sur la carte';
 
 button.onclick = ()=>{
@@ -1362,8 +1261,7 @@ const url = safeLink(event.ticket_url);
 
 if(url){
 
-const link =
-document.createElement('a');
+const link = document.createElement('a');
 
 link.href = url;
 link.target = '_blank';
@@ -1374,29 +1272,21 @@ actions.append(link);
 
 }
 
-card.append(
-badge,title,info,actions
-);
-
+card.append(badge,title,info,actions);
 list.append(card);
 
 }
 
 if(sorted.length>limit){
 
-const more =
-document.createElement('button');
+const more = document.createElement('button');
 
-more.textContent =
-'Afficher plus de sorties';
-
+more.textContent = 'Afficher plus de sorties';
 more.style.width = '100%';
 
 more.onclick = ()=>{
-
 limit+=50;
 draw();
-
 };
 
 list.append(more);
@@ -1409,46 +1299,55 @@ draw();
 
 }
 
-function updateDateButtons(){
+function updateControls(){
 
-document.querySelectorAll(
-'[data-period]'
-).forEach(button=>{
+document.querySelectorAll('[data-period]')
+.forEach(button=>{
 
 const active =
 button.dataset.period===selectedPeriod;
 
+button.classList.toggle('active',active);
+button.setAttribute('aria-pressed',String(active));
+
+});
+
+document.querySelectorAll('[data-radius]')
+.forEach(button=>{
+
 button.classList.toggle(
-'active',
-active
+'active',Number(button.dataset.radius)===radius
 );
 
-button.setAttribute(
-'aria-pressed',
-String(active)
-);
+button.hidden = area?.type!=='radius';
 
 });
 
 $('priceFilter').value = selectedPrice;
 
+$('areaPanel').hidden = !area;
+
+if(area){
+
+$('areaTitle').textContent =
+'📍 '+area.label+
+(area.type==='radius'
+? ' — Rayon de '+radius+' km'
+: '');
+
+}
+
 }
 
 function applyFilters(){
 
-visibleEvents = events.filter(event=>{
-
-const id = CATEGORIES[event.category_id]
-? event.category_id
-: 'other';
-
-return selectedCategories.has(id)
-&& matchesOtherFilters(event);
-
-});
+visibleEvents = events.filter(event=>
+selectedCategories.has(categoryId(event))
+&& matchesOtherFilters(event)
+);
 
 renderCategories();
-updateDateButtons();
+updateControls();
 renderMarkers();
 
 if(currentView==='agenda'){
@@ -1460,17 +1359,20 @@ event=>coordinates(event)!==null
 ).length;
 
 $('status').textContent = loading
-
 ? 'Chargement des événements...'
-
 : loadError
-
 ? loadError
-
 : visibleEvents.length+
-' sortie(s) • '+mapped+
-' sur la carte'+
+' sortie(s) • '+mapped+' sur la carte'+
 (capped?' • Limite de chargement atteinte':'');
+
+if(!loading && !loadError &&
+area && visibleEvents.length===0){
+
+$('status').textContent =
+'Aucune sortie publiée correspondant aux filtres dans cette zone.';
+
+}
 
 savePreferences();
 
@@ -1481,9 +1383,6 @@ async function loadEvents(){
 loading = true;
 loadError = '';
 capped = false;
-
-$('status').textContent =
-'Chargement des événements...';
 
 try{
 
@@ -1497,41 +1396,22 @@ for(let offset=0;
 offset<maxEvents;
 offset+=pageSize){
 
-const {data,error} =
-await db.from('events')
+const {data,error} = await db.from('events')
 
 .select(`
-id,
-title,
-description,
-category_id,
-start_at,
-end_at,
-ticket_url,
-price_min,
-price_max,
-venues(
-name,
-city,
-address,
-latitude,
-longitude
-)
+id,title,description,category_id,
+start_at,end_at,ticket_url,
+price_min,price_max,
+venues(name,city,address,latitude,longitude)
 `)
 
 .eq('publication_status','published')
-
 .eq('visibility','public')
-
 .eq('event_status','scheduled')
 
-.or(
-'start_at.gte.'+now+
-',end_at.gte.'+now
-)
+.or('start_at.gte.'+now+',end_at.gte.'+now)
 
 .order('start_at',{ascending:true})
-
 .order('id',{ascending:true})
 
 .range(offset,offset+pageSize-1);
@@ -1542,9 +1422,7 @@ const batch = data||[];
 
 all.push(...batch);
 
-if(batch.length<pageSize){
-break;
-}
+if(batch.length<pageSize)break;
 
 if(offset+pageSize>=maxEvents){
 capped = true;
@@ -1556,8 +1434,7 @@ events = all;
 
 }catch(error){
 
-loadError =
-'Erreur de chargement : '+error.message;
+loadError = 'Erreur de chargement : '+error.message;
 
 }finally{
 
@@ -1572,28 +1449,15 @@ function showView(view){
 
 currentView = view;
 
-$('mapSection').hidden =
-view!=='map';
+$('mapSection').hidden = view!=='map';
+$('agendaSection').hidden = view!=='agenda';
 
-$('agendaSection').hidden =
-view!=='agenda';
-
-$('navMap').classList.toggle(
-'active',
-view==='map'
-);
-
-$('navAgenda').classList.toggle(
-'active',
-view==='agenda'
-);
+$('navMap').classList.toggle('active',view==='map');
+$('navAgenda').classList.toggle('active',view==='agenda');
 
 if(view==='map'){
 
-setTimeout(
-()=>map.invalidateSize(),
-100
-);
+setTimeout(()=>map.invalidateSize(),100);
 
 }else{
 
@@ -1602,6 +1466,552 @@ renderAgenda();
 }
 
 }
+
+/* RECHERCHE GEOGRAPHIQUE V19 */
+
+function cancelGeoSearch(){
+
+clearTimeout(geoTimer);
+
+geoRequest++;
+
+if(geoController){
+geoController.abort();
+}
+
+}
+
+function hideSuggestions(){
+
+$('suggestions').hidden = true;
+$('suggestions').textContent = '';
+
+}
+
+async function geoFetch(path,signal){
+
+const response = await fetch(
+'https://geo.api.gouv.fr/'+path,
+{signal}
+);
+
+if(!response.ok){
+
+throw new Error('Service géographique indisponible');
+
+}
+
+return response.json();
+
+}
+
+async function findPlaces(query,signal){
+
+const key = normalize(query);
+
+if(geoCache.has(key)){
+return geoCache.get(key);
+}
+
+const encoded = encodeURIComponent(query);
+
+const postal = /^\d{5}$/.test(query);
+
+const departmentCode =
+/^(\d{2}|\d{3}|2A|2B)$/i.test(query);
+
+const communePath = postal
+
+? 'communes?codePostal='+encoded+
+'&fields=nom,code,codesPostaux,centre,departement,population&limit=8'
+
+: 'communes?nom='+encoded+
+'&fields=nom,code,codesPostaux,centre,departement,population&boost=population&limit=8';
+
+const departmentPath = departmentCode
+
+? 'departements?code='+encoded.toUpperCase()
+
+: 'departements?nom='+encoded;
+
+const tasks = [
+departmentCode
+? Promise.resolve([])
+: geoFetch(communePath,signal),
+
+postal
+? Promise.resolve([])
+: geoFetch(departmentPath,signal)
+];
+
+const results = await Promise.allSettled(tasks);
+
+if(signal.aborted){
+throw new DOMException('Annulé','AbortError');
+}
+
+if(results.some(r=>r.status==='rejected')){
+
+throw new Error(
+'La recherche géographique est momentanément indisponible'
+);
+
+}
+
+const communes = results[0].value;
+const departments = results[1].value;
+
+const places = [];
+
+for(const city of communes||[]){
+
+const coords = city.centre?.coordinates;
+
+if(!Array.isArray(coords) ||
+!Number.isFinite(coords[0]) ||
+!Number.isFinite(coords[1])){
+continue;
+}
+
+places.push({
+
+type:'city',
+name:city.nom,
+label:city.nom,
+code:city.code,
+subtitle:[
+city.departement?.nom,
+city.codesPostaux?.slice(0,3).join(', ')
+].filter(Boolean).join(' — '),
+
+lat:coords[1],
+lng:coords[0]
+
+});
+
+}
+
+for(const department of departments||[]){
+
+places.push({
+
+type:'department',
+name:department.nom,
+label:department.nom+' ('+department.code+')',
+code:department.code,
+subtitle:'Département français'
+
+});
+
+}
+
+places.sort((a,b)=>{
+
+const exactA = normalize(a.name)===key ? 1:0;
+const exactB = normalize(b.name)===key ? 1:0;
+
+return exactB-exactA;
+
+});
+
+if(geoCache.size>=100){
+geoCache.clear();
+}
+
+geoCache.set(key,places);
+
+return places;
+
+}
+
+function renderSuggestions(places){
+
+const box = $('suggestions');
+
+box.textContent = '';
+
+if(!places.length){
+
+const empty = document.createElement('div');
+
+empty.className = 'empty';
+empty.textContent = 'Aucune destination trouvée.';
+
+box.append(empty);
+
+}else{
+
+for(const place of places.slice(0,10)){
+
+const button = document.createElement('button');
+button.className = 'suggestion';
+
+const title = document.createElement('strong');
+
+title.textContent =
+(place.type==='department'?'🗺️ ':'📍 ')+
+place.label;
+
+const subtitle = document.createElement('small');
+subtitle.textContent = place.subtitle;
+
+button.append(title,subtitle);
+
+button.onclick = ()=>choosePlace(place);
+
+box.append(button);
+
+}
+
+}
+
+box.hidden = false;
+
+}
+
+async function searchDestination(autoSelect=false){
+
+cancelGeoSearch();
+
+const query = $('destination').value.trim();
+
+if(query.length<2){
+
+hideSuggestions();
+$('geoMessage').textContent = '';
+return;
+
+}
+
+const request = geoRequest;
+
+geoController = new AbortController();
+
+const signal = geoController.signal;
+
+$('geoMessage').textContent = 'Recherche de destinations...';
+
+try{
+
+const places = await findPlaces(query,signal);
+
+if(request!==geoRequest)return;
+
+$('geoMessage').textContent = '';
+
+if(autoSelect && places.length===1){
+
+await choosePlace(places[0]);
+
+}else{
+
+renderSuggestions(places);
+
+}
+
+}catch(error){
+
+if(request!==geoRequest ||
+error.name==='AbortError'){
+return;
+}
+
+$('geoMessage').textContent =
+'Recherche indisponible. Réessaie dans un instant.';
+
+hideSuggestions();
+
+}
+
+}
+
+function removeAreaCircle(){
+
+if(areaCircle){
+
+areaCircle.remove();
+areaCircle = null;
+
+}
+
+}
+
+function drawArea(moveMap=true){
+
+removeAreaCircle();
+
+if(!area)return;
+
+if(area.type==='radius'){
+
+areaCircle = L.circle(
+[area.lat,area.lng],
+{
+radius:radius*1000,
+color:'#9333ea',
+weight:2,
+fillColor:'#9333ea',
+fillOpacity:.06,
+interactive:false
+}
+).addTo(map);
+
+if(moveMap){
+
+map.fitBounds(
+areaCircle.getBounds(),
+{padding:[20,20],maxZoom:13}
+);
+
+}
+
+}else if(area.bounds){
+
+areaCircle = L.rectangle(
+area.bounds,
+{
+color:'#9333ea',
+weight:2,
+fillOpacity:.04,
+interactive:false
+}
+).addTo(map);
+
+if(moveMap){
+
+map.fitBounds(area.bounds,{
+padding:[20,20]
+});
+
+}
+
+}
+
+}
+
+function setRadiusArea(lat,lng,label){
+
+area = {
+type:'radius',
+lat,lng,label
+};
+
+showView('map');
+
+setTimeout(()=>{
+
+map.invalidateSize();
+drawArea(true);
+
+},120);
+
+applyFilters();
+
+}
+
+async function choosePlace(place){
+
+cancelGeoSearch();
+hideSuggestions();
+
+$('destination').value = place.name;
+$('destination').blur();
+
+if(place.type==='city'){
+
+$('geoMessage').textContent = '';
+
+setRadiusArea(
+place.lat,
+place.lng,
+place.label
+);
+
+return;
+
+}
+
+const request = geoRequest;
+
+geoController = new AbortController();
+
+$('geoMessage').textContent =
+'Chargement du département...';
+
+try{
+
+const communes = await geoFetch(
+
+'departements/'+
+encodeURIComponent(place.code)+
+'/communes?fields=centre',
+
+geoController.signal
+
+);
+
+if(request!==geoRequest)return;
+
+const coords = communes
+.map(city=>city.centre?.coordinates)
+.filter(c=>Array.isArray(c) &&
+Number.isFinite(c[0]) &&
+Number.isFinite(c[1]))
+.map(c=>[c[1],c[0]]);
+
+if(!coords.length){
+
+throw new Error('Coordonnées indisponibles');
+
+}
+
+area = {
+
+type:'department',
+label:place.label,
+bounds:L.latLngBounds(coords).pad(.08)
+
+};
+
+$('geoMessage').textContent =
+'Zone départementale approximative';
+
+showView('map');
+
+setTimeout(()=>{
+
+map.invalidateSize();
+drawArea(true);
+
+},120);
+
+applyFilters();
+
+}catch(error){
+
+if(request!==geoRequest ||
+error.name==='AbortError')return;
+
+$('geoMessage').textContent =
+'Impossible de charger ce département.';
+
+}
+
+}
+
+function clearArea(resetMap=true){
+
+cancelGeoSearch();
+
+area = null;
+
+removeAreaCircle();
+
+hideSuggestions();
+
+$('destination').value = '';
+$('geoMessage').textContent = '';
+
+if(resetMap){
+
+map.setView([46.6,2.4],6);
+
+}
+
+applyFilters();
+
+}
+
+$('destination').oninput = ()=>{
+
+cancelGeoSearch();
+
+hideSuggestions();
+
+$('geoMessage').textContent = '';
+
+if(!$('destination').value.trim()){
+
+clearArea(false);
+
+return;
+
+}
+
+geoTimer = setTimeout(
+()=>searchDestination(false),400
+);
+
+};
+
+$('destinationButton').onclick =
+()=>searchDestination(true);
+
+$('destination').onkeydown = event=>{
+
+if(event.key==='Enter'){
+
+event.preventDefault();
+
+searchDestination(true);
+
+}
+
+if(event.key==='Escape'){
+
+cancelGeoSearch();
+hideSuggestions();
+
+}
+
+};
+
+document.addEventListener('click',event=>{
+
+if(!event.target.closest('.destinationBox')){
+
+hideSuggestions();
+
+}
+
+});
+
+document.querySelectorAll('[data-radius]')
+.forEach(button=>{
+
+button.onclick = ()=>{
+
+radius = Number(button.dataset.radius);
+
+drawArea(true);
+applyFilters();
+
+};
+
+});
+
+$('clearArea').onclick = ()=>clearArea();
+
+$('searchArea').onclick = ()=>{
+
+cancelGeoSearch();
+hideSuggestions();
+
+area = {
+type:'viewport',
+label:'Zone visible sur la carte',
+bounds:map.getBounds()
+};
+
+$('destination').value = '';
+$('geoMessage').textContent = '';
+
+drawArea(false);
+applyFilters();
+
+};
+
+/* FILTRES */
 
 $('filterButton').onclick = ()=>{
 
@@ -1613,16 +2023,13 @@ $('filterPanel').hidden =
 $('closeFilters').onclick = ()=>{
 
 $('filterPanel').hidden = true;
-
 map.invalidateSize();
 
 };
 
 $('selectAll').onclick = ()=>{
 
-selectedCategories =
-new Set(categoryIds);
-
+selectedCategories = new Set(categoryIds);
 applyFilters();
 
 };
@@ -1630,29 +2037,23 @@ applyFilters();
 $('clearAll').onclick = ()=>{
 
 selectedCategories.clear();
-
 applyFilters();
 
 };
 
 $('priceFilter').onchange = ()=>{
 
-selectedPrice =
-$('priceFilter').value;
-
+selectedPrice = $('priceFilter').value;
 applyFilters();
 
 };
 
-document.querySelectorAll(
-'[data-period]'
-).forEach(button=>{
+document.querySelectorAll('[data-period]')
+.forEach(button=>{
 
 button.onclick = ()=>{
 
-selectedPeriod =
-button.dataset.period;
-
+selectedPeriod = button.dataset.period;
 applyFilters();
 
 };
@@ -1666,27 +2067,34 @@ $('search').oninput = ()=>{
 clearTimeout(searchTimer);
 
 searchTimer = setTimeout(
-applyFilters,
-250
+applyFilters,250
 );
 
 };
 
 $('resetButton').onclick = ()=>{
 
-selectedCategories =
-new Set(categoryIds);
+selectedCategories = new Set(categoryIds);
 
 selectedPeriod = 'all';
 selectedPrice = 'all';
 
+radius = 50;
+
 $('search').value = '';
 
-map.setView([46.6,2.4],6);
+clearArea();
 
-applyFilters();
+if(userMarker){
+
+userMarker.remove();
+userMarker = null;
+
+}
 
 };
+
+/* GEOLOCALISATION */
 
 $('locationButton').onclick = ()=>{
 
@@ -1704,23 +2112,18 @@ navigator.geolocation.getCurrentPosition(
 
 position=>{
 
-const coords = [
+cancelGeoSearch();
+hideSuggestions();
 
-position.coords.latitude,
-position.coords.longitude
-
-];
-
-showView('map');
+const lat = position.coords.latitude;
+const lng = position.coords.longitude;
 
 if(userMarker){
-
 userMarker.remove();
-
 }
 
 userMarker = L.circleMarker(
-coords,
+[lat,lng],
 {
 radius:9,
 color:'#ffffff',
@@ -1730,11 +2133,12 @@ fillOpacity:1
 }
 ).addTo(map);
 
-userMarker.bindPopup(
-'Tu es ici'
-);
+userMarker.bindPopup('Tu es ici');
 
-map.setView(coords,11);
+$('destination').value = 'Ma position';
+$('geoMessage').textContent = '';
+
+setRadiusArea(lat,lng,'Autour de moi');
 
 $('locationButton').disabled = false;
 
@@ -1760,6 +2164,8 @@ maximumAge:60000
 
 };
 
+/* NAVIGATION */
+
 $('navMap').onclick =
 ()=>showView('map');
 
@@ -1768,25 +2174,19 @@ $('navAgenda').onclick =
 
 $('navAdd').onclick = ()=>{
 
-alert(
-'L’ajout communautaire sera disponible prochainement.'
-);
+alert('L’ajout communautaire sera disponible prochainement.');
 
 };
 
 $('navCommunity').onclick = ()=>{
 
-alert(
-'La communauté sera disponible prochainement.'
-);
+alert('La communauté sera disponible prochainement.');
 
 };
 
 $('navProfile').onclick = ()=>{
 
-alert(
-'Les profils utilisateurs seront disponibles prochainement.'
-);
+alert('Les profils utilisateurs seront disponibles prochainement.');
 
 };
 
