@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10121b">
+<meta name="theme-color" content="#fff3e9">
 <title>RaveMap — Toutes tes sorties</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -426,6 +426,7 @@ grid-template-columns:repeat(5,1fr);
 
 </style>
 <link rel="stylesheet" href="ravemap-v290.css?v=29.0">
+<link rel="stylesheet" href="ravemap-v291.css?v=29.1">
 </head>
 
 <body>
@@ -434,7 +435,7 @@ grid-template-columns:repeat(5,1fr);
 
 <header>
 
-<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><span class="edition">V29.0</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Qu'est-ce qu'on fait aujourd'hui ?</h2><p>Découvre les événements près de chez toi ou ailleurs en France.</p></div>
+<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><span class="edition">V29.1</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="destinationBox">
 
@@ -463,7 +464,7 @@ aria-label="Rechercher une destination">
 
 <input aria-label="Rechercher une sortie" id="search"
 type="search"
-placeholder="Artiste, événement, activité…"
+placeholder="Événement, lieu, activité…"
 autocomplete="off">
 
 </div>
@@ -490,6 +491,7 @@ Toute la France
 
 </header>
 
+<div id="quickCats" class="quickCats" aria-label="Catégories rapides"></div>
 <div class="toolbar">
 
 <button data-period="all">Toutes les dates</button>
@@ -552,6 +554,7 @@ Afficher les résultats
 <div class="mapWrapper">
 
 <div id="map"></div>
+<div id="mapPreview" hidden></div>
 
 <button id="searchArea">
 🔎 Rechercher dans cette zone
@@ -567,7 +570,7 @@ Afficher les résultats
 
 </section>
 
-<nav aria-label="Navigation principale"><button id="navMap" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>Carte</button><button id="navAgenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Découvrir</button><button id="navAdd" aria-label="Ajouter, bientôt disponible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</button><button id="navCommunity" aria-label="Communauté, bientôt disponible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1"/></svg>Communauté</button><button id="navProfile" aria-label="Profil, bientôt disponible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Profil</button></nav>
+<nav aria-label="Navigation principale"><button id="navMap" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>Carte</button><button id="navAgenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Accueil</button><button id="navAdd" aria-label="Ajouter, bientôt disponible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</button><button id="navCommunity" aria-label="Communauté, bientôt disponible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1"/></svg>Communauté</button><button id="navProfile" aria-label="Profil, bientôt disponible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Profil</button></nav>
 
 <script>
 
@@ -630,7 +633,7 @@ let area = null;
 let areaCircle = null;
 let userMarker = null;
 
-let currentView = 'map';
+let currentView = 'agenda';
 let loading = true;
 let loadError = '';
 let capped = false;
@@ -975,7 +978,14 @@ return true;
 
 }
 
+function renderQuickCats(){
+const root=$('quickCats');root.replaceChildren();
+function chip(label,symbol,active,action,color){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(active));const i=document.createElement('span');i.textContent=symbol;if(color)i.style.color=color;b.append(i,document.createTextNode(label));b.onclick=action;root.append(b);}
+chip('Tous','✦',selectedCategories.size===categoryIds.length,()=>{selectedCategories=new Set(categoryIds);applyFilters()});
+for(const [id,cat] of Object.entries(CATEGORIES))chip(cat.short,cat.icon,selectedCategories.size===1&&selectedCategories.has(id),()=>{selectedCategories=new Set([id]);applyFilters()},cat.color);
+}
 function renderCategories(){
+renderQuickCats();
 
 const grid = $('categoryGrid');
 grid.textContent = '';
@@ -1086,8 +1096,8 @@ function openEventDetail(event){
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
  function node(tag,cls,txt,parent=root){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e;}
- const badge=node('span','categoryBadge',cat.icon+' '+cat.label);badge.style.background=cat.color;
- const title=node('h2','detailTitle',event.title);title.id='eventDetailTitle';
+ const hero=node('div','detailHero',null);hero.style.setProperty('--category-accent',cat.color);node('span','featureIcon',cat.icon,hero).setAttribute('aria-hidden','true');const badge=node('span','categoryBadge',cat.icon+' '+cat.label,hero);badge.style.background=cat.color;
+ const title=node('h2','detailTitle',event.title,hero);title.id='eventDetailTitle';node('small','artNote','Illustration de catégorie',hero);
  const facts=node('div','detailFacts');
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
  fact('Quand',formatEventDate(event)||'Date non renseignée');
@@ -1162,7 +1172,14 @@ return container;
 
 }
 
+function showMapPreview(event){
+ const root=$('mapPreview'),cat=getCategory(event);root.replaceChildren();root.hidden=false;root.style.setProperty('--category-accent',cat.color);
+ const icon=document.createElement('div');icon.className='previewIcon';icon.textContent=cat.icon;
+ const copy=document.createElement('div');copy.className='previewCopy';const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;const title=document.createElement('strong');title.textContent=event.title;const meta=document.createElement('small');meta.textContent=[event.venues?.city,formatEventDate(event)].filter(Boolean).join(' · ');copy.append(badge,title,meta,detailButton(event));
+ const close=document.createElement('button');close.type='button';close.className='previewClose';close.textContent='×';close.setAttribute('aria-label','Fermer cet aperçu');close.onclick=()=>{root.hidden=true;map.closePopup();};root.append(icon,copy,close);
+}
 function renderMarkers(){
+$('mapPreview').hidden=true;
 
 markers.clearLayers();
 
@@ -1180,7 +1197,7 @@ const icon = L.divIcon({
 
 className:'',
 html:'<div class="markerIcon" style="background:'+
-cat.color+'">'+cat.icon+'</div>',
+cat.color+'"><span>'+cat.icon+'</span></div>',
 iconSize:[36,36],
 iconAnchor:[18,18],
 popupAnchor:[0,-20]
@@ -1190,6 +1207,7 @@ popupAnchor:[0,-20]
 const marker = L.marker(coords,{icon});
 
 marker.bindPopup(()=>makePopup(event));
+marker.on('click',()=>showMapPreview(event));
 
 layers.push(marker);
 
@@ -1199,6 +1217,13 @@ markers.addLayers(layers);
 
 }
 
+function featuredSection(sorted,list){
+const head=document.createElement('div');head.className='sectionHead';const heading=document.createElement('h2');heading.textContent='À découvrir';const all=document.createElement('button');all.type='button';all.textContent='Tout voir ›';all.onclick=()=>document.getElementById('upcomingHeading')?.scrollIntoView({block:'start',behavior:'smooth'});head.append(heading,all);list.append(head);
+const rail=document.createElement('div');rail.className='featuredRail';
+const featured=[];const seen=new Set();for(const e of sorted){const key=categoryId(e);if(!seen.has(key)){featured.push(e);seen.add(key)}if(featured.length>=6)break;}if(!featured.length)return;
+for(const e of featured){const cat=getCategory(e);const card=document.createElement('button');card.type='button';card.className='featuredCard';card.style.setProperty('--category-accent',cat.color);const icon=document.createElement('span');icon.className='featureIcon';icon.textContent=cat.icon;const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.label;const title=document.createElement('strong');title.textContent=e.title;const meta=document.createElement('small');meta.textContent=[formatEventDate(e),e.venues?.city].filter(Boolean).join(' · ');const note=document.createElement('span');note.className='artNote';note.textContent='Illustration de catégorie';card.append(icon,badge,title,meta,note);card.onclick=()=>openEventDetail(e);rail.append(card);}list.append(rail);
+const next=document.createElement('div');next.className='sectionHead';next.id='upcomingHeading';const title=document.createElement('h2');title.textContent='Prochaines sorties';next.append(title);list.append(next);
+}
 function renderAgenda(){
 
 const list = $('eventList');
@@ -1229,6 +1254,7 @@ let limit = 50;
 function draw(){
 
 list.textContent = '';
+featuredSection(sorted,list);
 
 for(const event of sorted.slice(0,limit)){
 
@@ -1301,7 +1327,7 @@ actions.append(button);
 }
 
 const summary=document.createElement('p');summary.className='eventSummary';summary.textContent=eventPresentation(event).summary||'Aucune description supplémentaire disponible.';
-const top=document.createElement('div');top.className='cardTop';top.append(badge);if(getPrice(event).type==='free'){const tag=document.createElement('span');tag.className='cardTag';tag.textContent='Gratuit';top.append(tag);}card.append(top,title,info,summary,actions);
+const top=document.createElement('div');top.className='cardTop';top.append(badge);if(getPrice(event).type==='free'){const tag=document.createElement('span');tag.className='cardTag';tag.textContent='Gratuit';top.append(tag);}const thumb=document.createElement('div');thumb.className='cardThumb';thumb.textContent=cat.icon;thumb.setAttribute('aria-hidden','true');card.append(thumb,top,title,info,summary,actions);
 list.append(card);
 
 }
@@ -1485,6 +1511,7 @@ applyFilters();
 function showView(view){
 
 currentView = view;
+document.body.classList.toggle('mapMode',view==='map');
 
 $('mapSection').hidden = view!=='map';
 $('agendaSection').hidden = view!=='agenda';
@@ -2240,6 +2267,7 @@ alert('Les profils utilisateurs seront disponibles prochainement.');
 
 };
 
+showView('agenda');
 applyFilters();
 loadEvents();
 
