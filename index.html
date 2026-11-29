@@ -443,7 +443,7 @@ grid-template-columns:repeat(5,1fr);
 
 <header>
 
-<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V32.5</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
+<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V34.0</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="destinationBox">
 
@@ -547,6 +547,7 @@ Toute la France
 <option value="unknown">Tarif inconnu</option>
 </select>
 
+<h2>Filtres complémentaires</h2><p>Les données non confirmées restent inconnues.</p><label for="v34_country">Pays</label><select id="v34_country"><option value="all">Tous</option><option value="FR">France</option><option value="BE">Belgique</option><option value="DE">Allemagne</option><option value="ES">Espagne</option><option value="PT">Portugal</option><option value="unknown">Non renseigné</option></select><label for="v34_pets">Animaux acceptés</label><select id="v34_pets"><option value="all">Tous</option><option value="yes">Oui</option><option value="no">Non</option><option value="unknown">Non renseigné</option></select><label for="v34_access">Accessible en fauteuil roulant</label><select id="v34_access"><option value="all">Tous</option><option value="yes">Oui</option><option value="no">Non</option><option value="unknown">Non renseigné</option></select><label for="v34_setting">Environnement</label><select id="v34_setting"><option value="all">Tous</option><option value="indoor">Intérieur</option><option value="outdoor">Extérieur</option><option value="mixed">Mixte</option><option value="unknown">Non renseigné</option></select>
 <button id="closeFilters"
 class="primary"
 style="width:100%;margin-top:15px">
@@ -952,7 +953,11 @@ return map.distance(
 
 }
 
+function matchesExplore34(event){const val=k=>$('v34_'+k).value;const bool=(v,x)=>v==='all'||(v==='unknown'?x==null:v==='yes'?x===true:x===false);const pick=(v,x)=>v==='all'||(v==='unknown'?x==null:v===x);return pick(val('country'),event.venues?.country_code)&&bool(val('pets'),event.pets_allowed)&&bool(val('access'),event.wheelchair_accessible)&&pick(val('setting'),event.setting);}
+for(const key of ['country','pets','access','setting'])$('v34_'+key).addEventListener('change',()=>applyFilters());
+$('resetButton').addEventListener('click',()=>{for(const key of ['country','pets','access','setting'])$('v34_'+key).value='all';});
 function matchesOtherFilters(event){
+if(!matchesExplore34(event))return false;
 
 if(!matchesDate(event) ||
 !matchesArea(event)){
@@ -1525,9 +1530,9 @@ const {data,error} = await retryRead(signal=>db.from('events')
 .select(`
 id,title,description,category_id,ravemap_v283_presentation,
 start_at,end_at,ticket_url,
-price_min,price_max,
+price_min,price_max,pets_allowed,wheelchair_accessible,setting,currency_code,
 ravemap_v274_date_precision(local_date),
-venues(name,city,address,latitude,longitude)
+venues(name,city,address,latitude,longitude,country_code,timezone)
 `)
 
 .eq('publication_status','published')
