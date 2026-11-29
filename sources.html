@@ -3,173 +3,222 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RaveMap Sources V15</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaveMap - Sources V20.3</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
+
+:root{
+--bg:#0d0b14;
+--panel:#191524;
+--border:#342947;
+--purple:#8b5cf6;
+--green:#4ade80;
+--muted:#a5a0b5;
+--red:#fb7185;
+}
+
 body{
-background:#100d16;
-color:#fff;
-font-family:Arial,sans-serif;
 margin:0;
+background:var(--bg);
+color:white;
+font-family:system-ui,-apple-system,sans-serif;
+}
+
+main{
+max-width:1000px;
+margin:auto;
 padding:16px;
 }
-main{max-width:800px;margin:auto}
-h1{color:#c084fc;margin-bottom:5px}
-h2{color:#d8b4fe}
-h3{margin:5px 0 10px}
-.subtitle{color:#aaa;margin-bottom:20px}
+
+h1{font-size:26px;margin:8px 0}
+h2{font-size:19px}
+h3{font-size:16px}
+p{line-height:1.5}
+
+.muted{color:var(--muted);font-size:13px}
+
 .panel{
-background:#21182d;
-border:1px solid #38274c;
-border-radius:14px;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:18px;
 padding:16px;
-margin-bottom:15px;
+margin:16px 0;
 }
-button,input{
+
+button,input,select{
+font:inherit;
+border-radius:10px;
+padding:12px;
+}
+
+input,select{
+background:#100d18;
+border:1px solid var(--border);
+color:white;
 width:100%;
-padding:14px;
 margin:6px 0;
-border-radius:9px;
-font-size:16px;
 }
+
 button{
-background:#9333ea;
+background:var(--purple);
 color:white;
 border:0;
-font-weight:bold;
+font-weight:600;
 cursor:pointer;
+margin:4px 0;
 }
-button:disabled{opacity:.45}
-input{
-background:#120e1b;
-color:white;
-border:1px solid #554168;
+
+button:disabled{
+opacity:.4;
+cursor:not-allowed;
 }
-.secondary{background:#453354}
+
+.full{width:100%}
+.secondary{background:#30263f}
+.danger{background:#9f1239}
+.green{background:#166534}
+
+.row{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+align-items:center;
+}
+
+.row>*{flex:1}
+
 .stats{
 display:grid;
-grid-template-columns:1fr 1fr;
+grid-template-columns:repeat(2,1fr);
 gap:10px;
 }
+
 .stat{
-background:#120e1b;
-padding:14px;
-text-align:center;
-border-radius:10px;
+background:#100d18;
+border:1px solid var(--border);
+border-radius:12px;
+padding:12px;
 }
-.number{
-font-size:28px;
-font-weight:bold;
+
+.stat strong{
 display:block;
+font-size:27px;
+margin-top:6px;
 }
-.green{color:#4ade80}
-.orange{color:#fbbf24}
-.red{color:#f87171}
-.purple{color:#c084fc}
-#status{
+
+.stat span{
+color:var(--muted);
+font-size:12px;
+}
+
+.good{color:var(--green)}
+.bad{color:var(--red)}
+
+.agenda{
+background:#100d18;
+border:1px solid var(--border);
+border-radius:12px;
+padding:12px;
+margin:8px 0;
+}
+
+progress{
+width:100%;
+height:16px;
+accent-color:var(--purple);
+}
+
+#logs{
+background:#09070e;
+border-radius:10px;
+padding:12px;
+max-height:380px;
+overflow:auto;
+font-size:12px;
 white-space:pre-wrap;
 overflow-wrap:anywhere;
 }
-small,p{line-height:1.5}
+
+#status{
+font-size:14px;
+color:#c4b5fd;
+overflow-wrap:anywhere;
+}
+
 [hidden]{display:none!important}
+
+a{
+color:#c4b5fd;
+text-decoration:none;
+}
+
+.version{
+color:#c4b5fd;
+font-size:12px;
+letter-spacing:2px;
+}
+
+label{
+font-size:13px;
+color:var(--muted);
+}
+
+@media(min-width:700px){
+.stats{
+grid-template-columns:repeat(4,1fr);
+}
+}
 </style>
 </head>
+
 <body>
 <main>
 
-<h1>RaveMap</h1>
-<div class="subtitle">
-Centre de synchronisation — V15
-</div>
+<div class="version">RAVEMAP / V20.3</div>
 
-<div class="panel" id="status">
-Connexion...
-</div>
+<h1>Centre d'importation</h1>
 
-<div class="panel" id="loginPanel" hidden>
+<p class="muted">
+Gestion des sources et importation massive
+des événements.
+</p>
+
+<div id="loginPanel" class="panel">
+
 <h2>Connexion administrateur</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Mot de passe">
-<button id="loginButton">Connexion</button>
+
+<input id="email"
+type="email"
+placeholder="Adresse email"
+autocomplete="email">
+
+<input id="password"
+type="password"
+placeholder="Mot de passe"
+autocomplete="current-password">
+
+<button id="loginButton" class="full">
+Se connecter
+</button>
+
+<p id="loginMessage" class="bad"></p>
+
 </div>
 
 <div id="dashboard" hidden>
 
-<div class="panel">
-<h2>Goabase</h2>
-<p>Festivals, psytrance et événements électroniques.</p>
-<button id="testGoabase" class="secondary">
-Tester Goabase
-</button>
-<button id="syncGoabase">
-Synchroniser Goabase
-</button>
-</div>
-
-<div class="panel">
-<h2>OpenAgenda</h2>
-<p>Concerts, festivals, culture et événements locaux.</p>
-
-<button id="testOpenAgenda" class="secondary">
-Tester OpenAgenda
-</button>
-
-<input id="searchInput"
-placeholder="Ville ou nom d'agenda"
-value="Toulouse">
-
-<button id="searchButton">
-Rechercher des agendas
-</button>
-
-<div id="searchResults"></div>
-</div>
-
-<div class="panel">
-<h2>Agendas sélectionnés</h2>
-<div id="selectedAgendas"></div>
-<button id="syncOpenAgenda">
-Synchroniser OpenAgenda
-</button>
-</div>
-
-<div class="panel" id="statsPanel" hidden>
-<h2>Résultats</h2>
-<div class="stats">
-
-<div class="stat">
-<span class="number purple" id="detected">0</span>
-Détectés
-</div>
-
-<div class="stat">
-<span class="number green" id="imported">0</span>
-Importés
-</div>
-
-<div class="stat">
-<span class="number orange" id="duplicates">0</span>
-Doublons
-</div>
-
-<div class="stat">
-<span class="number red" id="errors">0</span>
-Écartés / erreurs
-</div>
-
-</div>
-</div>
-
-<div id="results"></div>
-
-<button id="adminButton" class="secondary">
-Administration des événements
-</button>
+<div class="row">
 
 <button id="mapButton" class="secondary">
-Voir la carte
+Carte
+</button>
+
+<button id="adminButton" class="secondary">
+Administration
 </button>
 
 <button id="logoutButton" class="secondary">
@@ -177,512 +226,835 @@ Déconnexion
 </button>
 
 </div>
+
+<div class="panel">
+
+<h2>Statistiques de la session</h2>
+
+<div class="stats">
+
+<div class="stat">
+<span>Événements détectés</span>
+<strong id="detected">0</strong>
+</div>
+
+<div class="stat">
+<span>Importés</span>
+<strong id="imported" class="good">0</strong>
+</div>
+
+<div class="stat">
+<span>Doublons</span>
+<strong id="duplicates">0</strong>
+</div>
+
+<div class="stat">
+<span>Erreurs</span>
+<strong id="errors" class="bad">0</strong>
+</div>
+
+<div class="stat">
+<span>Événements écartés</span>
+<strong id="rejected">0</strong>
+</div>
+
+<div class="stat">
+<span>Pages récupérées</span>
+<strong id="pages">0</strong>
+</div>
+
+<div class="stat">
+<span>Agendas terminés</span>
+<strong id="completed">0</strong>
+</div>
+
+<div class="stat">
+<span>Temps écoulé</span>
+<strong id="elapsed">0s</strong>
+</div>
+
+</div>
+
+<p id="status">Prêt.</p>
+
+<progress id="progress"
+value="0"
+max="100"></progress>
+
+<p id="progressText" class="muted">
+Aucune importation en cours.
+</p>
+
+<button id="stopButton"
+class="danger full"
+disabled>
+Arrêter l'importation
+</button>
+
+</div>
+
+<div class="panel">
+
+<h2>OpenAgenda</h2>
+
+<p class="muted">
+Agendas culturels, municipaux, associatifs
+et touristiques.
+</p>
+
+<button id="testOA"
+class="secondary full">
+Tester OpenAgenda
+</button>
+
+<h3>Rechercher des agendas</h3>
+
+<input id="searchInput"
+placeholder="Ville, département, région..."
+value="Toulouse">
+
+<button id="searchButton" class="full">
+Rechercher
+</button>
+
+<div id="searchResults"></div>
+
+<h3>Agendas sélectionnés</h3>
+
+<p class="muted">
+Les agendas sélectionnés sont conservés
+sur cet appareil.
+</p>
+
+<div id="selectedAgendas"></div>
+
+<h3>Paramètres d'importation</h3>
+
+<label>Événements par page</label>
+
+<select id="pageSize">
+<option value="20">20</option>
+<option value="50">50</option>
+<option value="100" selected>100</option>
+</select>
+
+<label>Pages maximum par agenda</label>
+
+<select id="maxPages">
+<option value="1">1 page - Test rapide</option>
+<option value="3" selected>3 pages</option>
+<option value="5">5 pages</option>
+<option value="10">10 pages</option>
+<option value="20">20 pages</option>
+<option value="50">50 pages</option>
+</select>
+
+<label>Filtre temporel de l'API</label>
+
+<select id="futureOnly">
+<option value="false" selected>
+Standard - Filtrage par RaveMap
+</option>
+<option value="true">
+Événements futurs et en cours - API
+</option>
+</select>
+
+<p id="estimatedVolume" class="muted"></p>
+
+<button id="syncOA" class="green full">
+Lancer l'importation OpenAgenda
+</button>
+
+</div>
+
+<div class="panel">
+
+<h2>Goabase</h2>
+
+<p class="muted">
+Festivals et événements psytrance.
+</p>
+
+<button id="testGoabase"
+class="secondary full">
+Tester Goabase
+</button>
+
+<button id="syncGoabase"
+class="full">
+Importer Goabase France
+</button>
+
+</div>
+
+<div class="panel">
+
+<h2>Journal d'activité</h2>
+
+<button id="clearLogs" class="secondary">
+Effacer le journal
+</button>
+
+<div id="logs">Prêt.</div>
+
+</div>
+
+<p class="muted">
+Les événements importés restent privés
+et en attente de validation.
+</p>
+
+</div>
+
 </main>
 
 <script>
 
 const SUPABASE_URL =
-'https://wobyvmkmqxbrgarmatpg.supabase.co';
+"https://wobyvmkmqxbrgarmatpg.supabase.co";
 
 const SUPABASE_KEY =
-'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+"sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j";
 
-const FUNCTIONS = {
-goabase:'clever-function',
-openagenda:'openagenda-sync'
-};
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
 const $ = id => document.getElementById(id);
 
-let db;
-let authorized = false;
+const FUNCTIONS = {
+openagenda:"openagenda-sync",
+goabase:"clever-function"
+};
+
 let busy = false;
+let stopRequested = false;
+let authorized = false;
+let startTime = 0;
+let timer = null;
 
 let agendas = [];
 
-function status(message){
-$('status').textContent = message;
-}
-
-function setBusy(value){
-busy = value;
-document.querySelectorAll('#dashboard button')
-.forEach(button => button.disabled = value);
-}
-
-function loadAgendas(){
 try{
+
 const saved = JSON.parse(
-localStorage.getItem('ravemap_agendas') || 'null'
+localStorage.getItem("ravemap_agendas") || "null"
 );
 
 agendas = Array.isArray(saved)
 ? saved.filter(a =>
-Number.isSafeInteger(Number(a.uid)) &&
-Number(a.uid)>0
+a && Number.isSafeInteger(Number(a.uid))
 )
-: [
-{
+: [{
 uid:50522407,
-title:'Toulouse Métropole'
-}
-];
+title:"Toulouse Métropole"
+}];
 
 }catch{
-agendas = [
-{
+
+agendas = [{
 uid:50522407,
-title:'Toulouse Métropole'
-}
-];
+title:"Toulouse Métropole"
+}];
+
 }
 
-renderAgendas();
+let stats = {};
+
+function resetStats(){
+
+stats = {
+detected:0,
+imported:0,
+duplicates:0,
+errors:0,
+rejected:0,
+pages:0,
+completed:0
+};
+
+updateStats();
+
+$("elapsed").textContent = "0s";
+$("progress").value = 0;
+
+}
+
+function updateStats(){
+
+for(const key of Object.keys(stats)){
+
+if($(key)){
+$(key).textContent = stats[key];
+}
+
+}
+
+}
+
+function log(message){
+
+const time = new Date().toLocaleTimeString("fr-FR");
+
+const line = "[" + time + "] " + message;
+
+$("logs").textContent = (
+$("logs").textContent + "\n" + line
+).slice(-60000);
+
+$("logs").scrollTop = $("logs").scrollHeight;
+
+}
+
+function status(message){
+
+$("status").textContent = message;
+
 }
 
 function saveAgendas(){
+
+try{
+
 localStorage.setItem(
-'ravemap_agendas',
+"ravemap_agendas",
 JSON.stringify(agendas)
 );
-renderAgendas();
+
+}catch{
+
+log("Impossible de sauvegarder les agendas localement.");
+
+}
+
+}
+
+function agendaTitle(value){
+
+if(typeof value === "string")return value;
+
+if(typeof value?.fr === "string")return value.fr;
+
+return "Agenda";
+
+}
+
+function makeButton(text,handler,style="secondary"){
+
+const button = document.createElement("button");
+
+button.textContent = text;
+button.className = style;
+button.disabled = busy;
+
+button.addEventListener("click",handler);
+
+return button;
+
 }
 
 function renderAgendas(){
 
-const container = $('selectedAgendas');
-container.textContent = '';
+const container = $("selectedAgendas");
+
+container.replaceChildren();
 
 if(!agendas.length){
-container.textContent =
-'Aucun agenda sélectionné.';
-return;
+
+container.textContent = "Aucun agenda sélectionné.";
+
 }
 
 for(const agenda of agendas){
 
-const card = document.createElement('div');
-card.className = 'panel';
+const card = document.createElement("div");
 
-const title = document.createElement('h3');
-title.textContent = agenda.title;
+card.className = "agenda";
 
-const info = document.createElement('small');
-info.textContent = 'UID : '+agenda.uid;
+const title = document.createElement("strong");
 
-const remove = document.createElement('button');
-remove.textContent = 'Retirer';
-remove.className = 'secondary';
-remove.disabled = busy;
+title.textContent = agendaTitle(agenda.title);
 
-remove.onclick = ()=>{
+const info = document.createElement("p");
+
+info.className = "muted";
+
+info.textContent = "UID : " + agenda.uid;
+
+card.append(title,info);
+
+card.append(
+makeButton("Retirer",()=>{
+
 if(busy)return;
-agendas = agendas.filter(
-a => Number(a.uid)!==Number(agenda.uid)
-);
-saveAgendas();
-};
 
-card.append(title,info,remove);
+agendas = agendas.filter(
+a=>String(a.uid)!==String(agenda.uid)
+);
+
+saveAgendas();
+renderAgendas();
+
+},"danger")
+);
+
 container.append(card);
 
 }
+
+updateEstimate();
+
+}
+
+function updateEstimate(){
+
+const volume =
+agendas.length *
+Number($("pageSize").value) *
+Number($("maxPages").value);
+
+$("estimatedVolume").textContent =
+"Maximum demandé : " +
+volume.toLocaleString("fr-FR") +
+" événements bruts sur " +
+agendas.length +
+" agenda(s).";
+
+}
+
+function setBusy(value,canStop=false){
+
+busy = value;
+
+document.querySelectorAll(
+"#dashboard button, #dashboard select, #dashboard input"
+).forEach(element=>{
+
+element.disabled = value;
+
+});
+
+$("stopButton").disabled =
+!value || !canStop;
+
+if(!value){
+
+renderAgendas();
+
+}
+
 }
 
 async function verify(){
 
 authorized = false;
-$('dashboard').hidden = true;
-$('loginPanel').hidden = true;
 
-try{
+const {data,error} = await db.auth.getSession();
 
-status('Vérification de la connexion...');
+if(error || !data.session){
 
-const {data,error} =
-await db.auth.getSession();
+$("loginPanel").hidden = false;
+$("dashboard").hidden = true;
 
-if(error)throw error;
-
-if(!data.session){
-$('loginPanel').hidden = false;
-status('Connecte-toi pour continuer.');
 return;
+
 }
 
-const admin = await db.rpc(
-'is_ravemap_admin'
+const result = await db.rpc(
+"is_ravemap_admin"
 );
 
-if(admin.error)throw admin.error;
+if(result.error || result.data!==true){
 
-if(admin.data!==true){
 await db.auth.signOut();
-$('loginPanel').hidden = false;
-status('Accès administrateur refusé.');
+
+$("loginPanel").hidden = false;
+$("dashboard").hidden = true;
+
+$("loginMessage").textContent =
+"Accès administrateur refusé.";
+
 return;
+
 }
 
 authorized = true;
-$('dashboard').hidden = false;
 
-loadAgendas();
+$("loginPanel").hidden = true;
+$("dashboard").hidden = false;
 
-status('Administrateur connecté.');
-
-}catch(error){
-$('loginPanel').hidden = false;
-status('Erreur : '+error.message);
-}
+renderAgendas();
 
 }
 
 async function login(){
 
-$('loginButton').disabled = true;
+$("loginButton").disabled = true;
+
+$("loginMessage").textContent =
+"Connexion...";
 
 try{
 
-status('Connexion en cours...');
+const result = await db.auth.signInWithPassword({
 
-const {error} =
-await db.auth.signInWithPassword({
-email:$('email').value.trim(),
-password:$('password').value
+email:$("email").value.trim(),
+
+password:$("password").value
+
 });
 
-if(error)throw error;
+if(result.error)throw result.error;
 
-$('password').value = '';
+$("password").value = "";
+
+$("loginMessage").textContent = "";
 
 await verify();
 
 }catch(error){
-status('Erreur : '+error.message);
+
+$("loginMessage").textContent =
+error.message || String(error);
+
 }finally{
-$('loginButton').disabled = false;
-}
+
+$("loginButton").disabled = false;
 
 }
 
-async function logout(){
-
-if(busy)return;
-
-authorized = false;
-$('dashboard').hidden = true;
-$('loginPanel').hidden = false;
-
-$('results').textContent = '';
-$('searchResults').textContent = '';
-$('statsPanel').hidden = true;
-
-const {error} = await db.auth.signOut();
-
-status(error
-? 'Erreur : '+error.message
-: 'Déconnecté.');
-
 }
 
-async function callFunction(name,body){
+async function callFunction(source,body){
 
 if(!authorized){
-throw new Error('Accès non autorisé');
+
+throw new Error("Accès non autorisé.");
+
 }
 
-const {data,error} =
-await db.auth.getSession();
+const {data,error} = await db.auth.getSession();
 
-if(error)throw error;
+if(error || !data.session){
 
-if(!data.session){
-throw new Error('Session absente');
+throw new Error("Session expirée.");
+
 }
-
-const controller = new AbortController();
-
-const timer = setTimeout(
-()=>controller.abort(),
-120000
-);
-
-try{
 
 const response = await fetch(
-SUPABASE_URL+'/functions/v1/'+name,
+
+SUPABASE_URL +
+"/functions/v1/" +
+FUNCTIONS[source],
+
 {
-method:'POST',
+
+method:"POST",
+
 headers:{
-Authorization:
-'Bearer '+data.session.access_token,
-apikey:SUPABASE_KEY,
-'Content-Type':'application/json'
+
+"Authorization":
+"Bearer " + data.session.access_token,
+
+"apikey":SUPABASE_KEY,
+
+"Content-Type":"application/json"
+
 },
+
 body:JSON.stringify(body),
-signal:controller.signal
-}
-);
 
-const raw = await response.text();
+signal:AbortSignal.timeout(90000)
 
-if(!response.ok){
-throw new Error(
-'HTTP '+response.status+' : '+raw
-);
 }
 
-const result = JSON.parse(raw);
-
-if(result.success!==true){
-throw new Error(
-result.error || 'Réponse invalide'
 );
+
+const result = await response.json();
+
+if(!response.ok || result.success===false){
+
+throw new Error(
+
+result.error ||
+"Erreur HTTP " + response.status
+
+);
+
 }
 
 return result;
-
-}finally{
-clearTimeout(timer);
-}
 
 }
 
 async function testSource(source){
 
-if(busy || !authorized)return;
+if(busy)return;
 
 setBusy(true);
 
+status("Test de connexion...");
+
 try{
 
-status('Test '+source+' en cours...');
-
-const result = await callFunction(
-FUNCTIONS[source],
+const data = await callFunction(
+source,
 {test:true}
 );
 
-status(
-'Connexion réussie !\n\n'+
-JSON.stringify(result,null,2)
-);
+log(JSON.stringify(data,null,2));
+
+status("Connexion " + source + " réussie.");
 
 }catch(error){
-status('Erreur : '+error.message);
+
+status("Erreur : " + error.message);
+
+log(error.message);
+
 }finally{
+
 setBusy(false);
+
 }
 
 }
 
 async function searchAgendas(){
 
-if(busy || !authorized)return;
+if(busy)return;
 
-const search = $('searchInput').value.trim();
+const search = $("searchInput").value.trim();
 
 if(!search){
-status('Indique une ville.');
+
+status("Saisis une ville ou un mot-clé.");
+
 return;
+
 }
 
 setBusy(true);
 
-$('searchResults').textContent = '';
+status("Recherche des agendas...");
+
+const container = $("searchResults");
+
+container.replaceChildren();
 
 try{
 
-status('Recherche : '+search);
-
 const result = await callFunction(
-FUNCTIONS.openagenda,
+
+"openagenda",
+
 {
-action:'search',
-search:search
+action:"search",
+search
 }
+
 );
 
-for(const agenda of result.agendas || []){
+const list = result.agendas || [];
 
-const card = document.createElement('div');
-card.className = 'panel';
+for(const agenda of list){
 
-const title = document.createElement('h3');
-title.textContent = agenda.title;
+const card = document.createElement("div");
 
-const info = document.createElement('p');
+card.className = "agenda";
+
+const title = document.createElement("strong");
+
+title.textContent = agendaTitle(agenda.title);
+
+const info = document.createElement("p");
+
+info.className = "muted";
+
 info.textContent =
-(agenda.official?'Agenda officiel — ':'')+
-(agenda.description || '');
+"UID : " + agenda.uid +
+(agenda.official ? " • Officiel" : "");
 
-const button = document.createElement('button');
+card.append(title,info);
 
-const exists = agendas.some(
-a=>Number(a.uid)===Number(agenda.uid)
-);
-
-button.textContent = exists
-? 'Déjà ajouté'
-: 'Ajouter cet agenda';
-
-button.disabled = true;
-
-button.onclick = ()=>{
+const button = makeButton("Ajouter",()=>{
 
 if(busy)return;
 
-if(!agendas.some(
-a=>Number(a.uid)===Number(agenda.uid)
-)){
+if(agendas.some(
+a=>String(a.uid)===String(agenda.uid)
+))return;
 
 agendas.push({
+
 uid:Number(agenda.uid),
-title:agenda.title
+
+title:agendaTitle(agenda.title)
+
 });
 
 saveAgendas();
+renderAgendas();
 
-}
-
-button.textContent = 'Déjà ajouté';
+button.textContent = "Ajouté";
 button.disabled = true;
 
-};
+},"green");
 
-card.append(title,info,button);
-$('searchResults').append(card);
+card.append(button);
+
+container.append(card);
 
 }
 
-status(
-result.total+' agendas trouvés.\n'+
-'Premiers résultats affichés.'
-);
+status(list.length + " agenda(s) affiché(s).");
+
+log("Recherche : " + search +
+" — " + list.length + " résultats.");
 
 }catch(error){
-status('Erreur : '+error.message);
+
+status("Erreur : " + error.message);
+
+log(error.message);
+
 }finally{
+
 setBusy(false);
-}
 
 }
 
-function addResult(title,message,color){
+}
 
-const card = document.createElement('div');
-card.className = 'panel';
+function startImport(){
 
-const h = document.createElement('h3');
-h.textContent = title;
+resetStats();
 
-const p = document.createElement('p');
-p.textContent = message;
-p.className = color;
+stopRequested = false;
 
-card.append(h,p);
-$('results').append(card);
+startTime = Date.now();
+
+setBusy(true,true);
+
+timer = setInterval(()=>{
+
+$("elapsed").textContent =
+Math.floor((Date.now()-startTime)/1000) + "s";
+
+},1000);
 
 }
 
-let counts;
+function finishImport(message){
 
-function resetStats(){
+clearInterval(timer);
 
-counts = {
-detected:0,
-imported:0,
-duplicates:0,
-errors:0
-};
+timer = null;
 
-$('results').textContent = '';
-$('statsPanel').hidden = false;
+$("elapsed").textContent =
+Math.floor((Date.now()-startTime)/1000) + "s";
 
-updateStats();
+status(message);
 
-}
+log(message);
 
-function updateStats(){
-
-for(const key of Object.keys(counts)){
-$(key).textContent = counts[key];
-}
+setBusy(false);
 
 }
 
 async function importResults(result){
 
 const events = Array.isArray(result.events)
-? result.events : [];
+? result.events
+: [];
 
-counts.detected +=
-Number(result.detected ?? events.length);
+const rejected = Array.isArray(result.errors)
+? result.errors
+: [];
 
-for(const item of result.errors || []){
+stats.detected += Number(
+result.detected ?? events.length
+) || 0;
 
-counts.errors++;
+stats.duplicates += Number(
+result.local_duplicates || 0
+);
 
-addResult(
-item.title || 'Événement inconnu',
-item.reason || 'Événement écarté',
-'orange'
+stats.rejected += rejected.length;
+
+for(const item of rejected){
+
+log(
+"Écarté : " +
+(item.title || "Événement") +
+" — " +
+(item.reason || item.error || "À vérifier")
 );
 
 }
 
 updateStats();
 
-for(let i=0;i<events.length;i++){
+for(const event of events){
 
-const event = events[i];
+if(stopRequested)break;
 
-status(
-'Importation '+(i+1)+' / '+events.length+
-'\n'+event.title
-);
+status("Importation : " + event.title);
 
 try{
 
-const response = await db.rpc(
-'import_source_event',
+const {data,error} = await db.rpc(
+
+"import_source_event",
+
 {p:event}
+
 );
 
-if(response.error)throw response.error;
+if(error)throw error;
 
-if(response.data.status==='imported'){
+const result = Array.isArray(data)
+? data[0]
+: data;
 
-counts.imported++;
+const state = typeof result === "string"
+? result
+: result?.status || result?.result;
 
-addResult(
-event.title,
-'Importé — En attente de validation',
-'green'
-);
+if(state==="imported"){
 
-}else if(response.data.status==='duplicate'){
+stats.imported++;
 
-counts.duplicates++;
+log("Importé : " + event.title);
 
-addResult(
-event.title,
-'Déjà présent — Doublon ignoré',
-'orange'
-);
+}else if(state==="duplicate"){
+
+stats.duplicates++;
+
+log("Doublon : " + event.title);
 
 }else{
-throw new Error('Statut inconnu');
+
+stats.errors++;
+
+log(
+"Réponse SQL inattendue : " +
+JSON.stringify(result)
+);
+
 }
 
 }catch(error){
 
-counts.errors++;
+stats.errors++;
 
-addResult(
-event.title,
-error.message,
-'red'
+log(
+"Erreur : " +
+event.title +
+" — " +
+(error.message || String(error))
 );
 
 }
@@ -693,118 +1065,398 @@ updateStats();
 
 }
 
-async function synchronize(source){
+async function syncOpenAgenda(){
 
-if(busy || !authorized)return;
+if(busy)return;
 
-if(source==='openagenda' && !agendas.length){
-status('Ajoute au moins un agenda.');
+if(!agendas.length){
+
+status("Ajoute au moins un agenda.");
+
 return;
+
 }
 
-setBusy(true);
+const selected = agendas.slice();
+
+const size = Number($("pageSize").value);
+
+const maxPages = Number($("maxPages").value);
+
+const futureOnly =
+$("futureOnly").value==="true";
+
+const totalSteps = selected.length * maxPages;
+
+const volume = totalSteps * size;
+
+if(!confirm(
+
+"Lancer une importation de " +
+volume +
+" événements bruts maximum ?"
+
+))return;
+
+startImport();
+
+let steps = 0;
+
+let incomplete = 0;
+
+log("Début de l'importation OpenAgenda.");
+
+try{
+
+for(const agenda of selected){
+
+if(stopRequested)break;
+
+let cursor = null;
+
+const seenCursors = new Set();
+
+let agendaFinished = false;
+
+let agendaFailed = false;
+
+log("Agenda : " + agendaTitle(agenda.title));
+
+for(let page=1;page<=maxPages;page++){
+
+if(stopRequested)break;
+
+status(
+agendaTitle(agenda.title) +
+" — Page " + page + "/" + maxPages
+);
+
+$("progressText").textContent =
+"Agenda " + (stats.completed + incomplete + 1) +
+"/" + selected.length +
+" — Page " + page;
+
+let result;
+
+try{
+
+result = await callFunction(
+
+"openagenda",
+
+{
+
+agenda_uid:Number(agenda.uid),
+
+size,
+
+after:cursor,
+
+future_only:futureOnly
+
+}
+
+);
+
+if(Number(result.version)!==20){
+
+throw new Error(
+"La fonction OpenAgenda V20 est nécessaire."
+);
+
+}
+
+}catch(error){
+
+stats.errors++;
+
+updateStats();
+
+log("Erreur agenda : " + error.message);
+
+agendaFailed = true;
+
+break;
+
+}
+
+stats.pages++;
+
+log(
+"Page " + page +
+" : " + result.detected +
+" détectés, " + result.converted +
+" convertis."
+);
+
+await importResults(result);
+
+steps++;
+
+$("progress").value =
+Math.min(100,steps/totalSteps*100);
+
+if(stopRequested)break;
+
+if(result.repeated_cursor){
+
+stats.errors++;
+
+updateStats();
+
+log("Pagination bloquée : curseur répété.");
+
+agendaFailed = true;
+
+break;
+
+}
+
+if(!result.has_more || !result.after){
+
+agendaFinished = true;
+
+log("Fin des résultats de cet agenda.");
+
+break;
+
+}
+
+const cursorKey = JSON.stringify(
+result.after.map(String)
+);
+
+if(seenCursors.has(cursorKey)){
+
+stats.errors++;
+
+updateStats();
+
+log("Boucle de pagination détectée.");
+
+agendaFailed = true;
+
+break;
+
+}
+
+seenCursors.add(cursorKey);
+
+cursor = result.after;
+
+if(page<maxPages){
+
+await new Promise(
+resolve=>setTimeout(resolve,350)
+);
+
+}
+
+}
+
+if(stopRequested)break;
+
+if(agendaFinished){
+
+stats.completed++;
+
+}else{
+
+incomplete++;
+
+log(
+agendaFailed
+? "Agenda interrompu par une erreur."
+: "Limite de pages atteinte."
+);
+
+}
+
+updateStats();
+
+}
+
+if(stopRequested){
+
+finishImport(
+"Importation arrêtée. Les événements déjà enregistrés sont conservés."
+);
+
+}else{
+
+$("progress").value = 100;
+
+$("progressText").textContent =
+"Session terminée — " +
+incomplete +
+" agenda(s) partiellement parcouru(s).";
+
+finishImport(
+
+"Session terminée : " +
+stats.imported +
+" importés, " +
+stats.duplicates +
+" doublons, " +
+stats.errors +
+" erreurs."
+
+);
+
+}
+
+}catch(error){
+
+stats.errors++;
+
+updateStats();
+
+finishImport("Erreur : " + error.message);
+
+}
+
+}
+
+async function syncGoabase(){
+
+if(busy)return;
+
+startImport();
+
+status("Récupération Goabase France...");
+
+try{
+
+const result = await callFunction(
+
+"goabase",
+
+{country:"FR"}
+
+);
+
+stats.pages++;
+
+await importResults(result);
+
+if(!stopRequested){
+
+$("progress").value = 100;
+
+}
+
+finishImport(
+
+stopRequested
+
+? "Importation Goabase arrêtée."
+
+: "Importation Goabase terminée."
+
+);
+
+}catch(error){
+
+stats.errors++;
+
+updateStats();
+
+finishImport("Erreur : " + error.message);
+
+}
+
+}
+
+$("loginButton").onclick = login;
+
+$("testOA").onclick =
+()=>testSource("openagenda");
+
+$("testGoabase").onclick =
+()=>testSource("goabase");
+
+$("searchButton").onclick = searchAgendas;
+
+$("syncOA").onclick = syncOpenAgenda;
+
+$("syncGoabase").onclick = syncGoabase;
+
+$("pageSize").onchange = updateEstimate;
+
+$("maxPages").onchange = updateEstimate;
+
+$("stopButton").onclick = ()=>{
+
+stopRequested = true;
+
+$("stopButton").disabled = true;
+
+status(
+"Arrêt demandé. Attente de la requête en cours..."
+);
+
+log("Arrêt demandé.");
+
+};
+
+$("clearLogs").onclick = ()=>{
+
+$("logs").textContent = "";
+
+};
+
+$("mapButton").onclick = ()=>{
+
+location.href = "./";
+
+};
+
+$("adminButton").onclick = ()=>{
+
+location.href = "./admin.html";
+
+};
+
+$("logoutButton").onclick = async()=>{
+
+if(busy)return;
+
+await db.auth.signOut();
+
+authorized = false;
+
+await verify();
+
+};
+
+$("searchInput").addEventListener("keydown",event=>{
+
+if(event.key==="Enter")searchAgendas();
+
+});
+
+window.addEventListener("beforeunload",event=>{
+
+if(busy){
+
+event.preventDefault();
+
+event.returnValue = "";
+
+}
+
+});
+
 resetStats();
 
-try{
+verify().catch(error=>{
 
-if(source==='goabase'){
+$("loginMessage").textContent =
+error.message || String(error);
 
-status('Récupération Goabase...');
-
-const result = await callFunction(
-FUNCTIONS.goabase,
-{country:'FR'}
-);
-
-await importResults(result);
-
-}else{
-
-for(const agenda of agendas){
-
-status('Récupération : '+agenda.title);
-
-try{
-
-const result = await callFunction(
-FUNCTIONS.openagenda,
-{
-agenda_uid:agenda.uid,
-size:20
-}
-);
-
-await importResults(result);
-
-}catch(error){
-
-counts.errors++;
-
-addResult(
-agenda.title,
-error.message,
-'red'
-);
-
-updateStats();
-
-}
-
-}
-
-}
-
-status(
-'Synchronisation terminée !\n\n'+
-counts.imported+' nouveaux événements\n'+
-counts.duplicates+' doublons\n'+
-counts.errors+' événements écartés / erreurs'
-);
-
-}catch(error){
-status('Erreur : '+error.message);
-}finally{
-setBusy(false);
-}
-
-}
-
-$('loginButton').onclick = login;
-$('logoutButton').onclick = logout;
-
-$('testGoabase').onclick =
-()=>testSource('goabase');
-
-$('testOpenAgenda').onclick =
-()=>testSource('openagenda');
-
-$('syncGoabase').onclick =
-()=>synchronize('goabase');
-
-$('syncOpenAgenda').onclick =
-()=>synchronize('openagenda');
-
-$('searchButton').onclick = searchAgendas;
-
-$('adminButton').onclick =
-()=>location.href='admin.html';
-
-$('mapButton').onclick =
-()=>location.href='index.html';
-
-try{
-
-db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-verify();
-
-}catch(error){
-status('Erreur initialisation : '+error.message);
-}
+});
 
 </script>
+
 </body>
 </html>
