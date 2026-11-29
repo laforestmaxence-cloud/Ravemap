@@ -247,69 +247,10 @@ if(!results.length) return;
 
 showView('map');
 
-const layers = [];
-const bounds = [];
-
-markers.clearLayers();
-
-for(const event of results){
-
-const coords = coordinates(event);
-
-if(!coords) continue;
-
-const cat = getCategory(event);
-
-const icon = L.divIcon({
-
-className:'',
-
-html:
-'<div class="markerIcon" style="background:'+
-cat.color+'">'+cat.icon+'</div>',
-
-iconSize:[36,36],
-iconAnchor:[18,18],
-popupAnchor:[0,-20]
-
-});
-
-const marker = L.marker(coords,{icon});
-
-marker.bindPopup(()=>makePopup(event));
-
-layers.push(marker);
-bounds.push(coords);
-
-}
-
-markers.addLayers(layers);
-
-visibleEvents = results;
-
-document.getElementById('status').textContent =
-results.length+
-' résultat(s) de recherche • '+
-layers.length+
-' sur la carte';
-
-setTimeout(()=>{
-
-map.invalidateSize();
-
-if(bounds.length){
-
-map.fitBounds(bounds,{
-
-padding:[30,30],
-maxZoom:13
-
-});
-
-}
-
-},150);
-
+activeSearchResults=lastResults.slice();
+applyFilters();
+const bounds=visibleEvents.map(coordinates).filter(Boolean);
+setTimeout(()=>{map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});},150);
 }
 
 function renderSuggestions(query){
@@ -359,6 +300,8 @@ async function search(value){
 clearTimeout(timer);
 
 const query = value.trim();
+activeSearchResults=null;
+applyFilters();
 
 const request = ++requestNumber;
 
@@ -492,9 +435,8 @@ clearButton.textContent =
 clearButton.onclick = ()=>{
 
 input.value = '';
-
+activeSearchResults=null;
 closeResults();
-
 applyFilters();
 
 };
@@ -532,6 +474,7 @@ clearTimeout(timer);
 requestNumber++;
 
 const value = input.value.trim();
+activeSearchResults=null;
 
 if(value.length<2){
 
@@ -607,8 +550,9 @@ document.getElementById('resetButton')
 input.value = '';
 
 lastResults = [];
-
+activeSearchResults=null;
 closeResults();
+applyFilters();
 
 });
 
