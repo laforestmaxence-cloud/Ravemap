@@ -445,7 +445,7 @@ grid-template-columns:repeat(5,1fr);
 
 <header>
 
-<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V34.4</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
+<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V34.5</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="destinationBox">
 
@@ -803,9 +803,9 @@ const day=(value)=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{week
 if(event.period_start && event.period_end)return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
 const precise=(event.ravemap_v274_date_precision||[]).find(p=>p.local_date===String(event.start_at).slice(0,10));
 if(precise)return day(precise.local_date)+' · Horaire non communiqué';
-return formatDate(event.start_at);
+return formatDate(event.start_at,event.venues?.timezone);
 }
-function formatDate(value){
+function formatDate(value,timezone){
 
 if(!value)return '';
 
@@ -815,13 +815,9 @@ if(!Number.isFinite(date.getTime())){
 return 'Date inconnue';
 }
 
-return date.toLocaleString('fr-FR',{
-weekday:'short',
-day:'numeric',
-month:'long',
-hour:'2-digit',
-minute:'2-digit'
-});
+const options={weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'};
+if(timezone){try{return date.toLocaleString('fr-FR',{...options,timeZone:timezone,timeZoneName:'short'});}catch{}}
+return date.toLocaleString('fr-FR',{...options,timeZoneName:'short'})+' · Fuseau du lieu non confirmé';
 
 }
 
@@ -1121,7 +1117,7 @@ function openEventDetail(event){
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
  fact('Quand',formatEventDate(event)||'Date non renseignée');
  const knownDay=event.period_start||(event.ravemap_v274_date_precision||[]).some(d=>d.local_date===String(event.start_at).slice(0,10));
- if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at));
+ if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at,event.venues?.timezone));
  const v=event.venues||{},place=[v.name,v.address,v.city].map(x=>String(x||'').trim()).filter(Boolean);
  fact('Où',[...new Set(place)].join(' · '));
  fact('Tarif',getPrice(event).label);
