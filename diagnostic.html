@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaveMap Diagnostic</title>
+
+<style>
+body {
+  background: #100d16;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+button {
+  background: #9333ea;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 16px;
+  width: 100%;
+  font-size: 16px;
+}
+pre {
+  background: #21182d;
+  padding: 15px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<h1>RaveMap Diagnostic</h1>
+
+<button id="test" onclick="diagnostic()">
+Lancer le diagnostic
+</button>
+
+<pre id="result">En attente...</pre>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const URL_SUPABASE =
+  'https://wobyvmkmqxbrgarmatpg.supabase.co';
+
+const KEY =
+  'sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j';
+
+const db = window.supabase.createClient(
+  URL_SUPABASE, KEY
+);
+
+const output = document.getElementById('result');
+
+function log(message) {
+  output.textContent += message + '\n\n';
+}
+
+async function diagnostic() {
+
+  output.textContent = '';
+  document.getElementById('test').disabled = true;
+
+  try {
+
+    log('TEST 1 : Session utilisateur');
+
+    const {data, error} = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      log('ECHEC : aucune session.');
+      log('Connecte-toi dans admin.html puis reviens.');
+      return;
+    }
+
+    log('OK : session présente');
+
+    log('TEST 2 : Vérification administrateur');
+
+    const admin = await db.rpc('is_ravemap_admin');
+
+    if (admin.error) throw admin.error;
+
+    log('Administrateur : ' + admin.data);
+
+    if (admin.data !== true) return;
+
+    log('TEST 3 : Requête HTTP directe');
+
+    try {
+
+      const res = await fetch(
+        URL_SUPABASE + '/functions/v1/goabase-sync',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization':
+              'Bearer ' + data.session.access_token,
+            'apikey': KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({test: true}),
+          signal: AbortSignal.timeout(20000)
+        }
+      );
+
+      log('Statut HTTP : ' + res.status);
+      log('Réponse : ' + await res.text());
+
+    } catch(e) {
+
+      log('ECHEC HTTP : ' + e.message);
+
+    }
+
+    log('TEST 4 : Bibliothèque Supabase');
+
+    const result = await db.functions.invoke(
+      'goabase-sync',
+      {
+        body: {test: true},
+        headers: {
+          Authorization:
+            'Bearer ' + data.session.access_token
+        }
+      }
+    );
+
+    if (result.error) {
+
+      log('ECHEC : ' + result.error.message);
+
+      if (result.error.context instanceof Response) {
+        log('HTTP : ' + result.error.context.status);
+        log(await result.error.context.text());
+      }
+
+    } else {
+
+      log('OK : ' + JSON.stringify(result.data));
+
+    }
+
+  } catch(e) {
+
+    log('ERREUR : ' + e.message);
+
+  } finally {
+
+    document.getElementById('test').disabled = false;
+    log('DIAGNOSTIC TERMINE');
+
+  }
+
+}
+
+</script>
+</body>
+</html>
