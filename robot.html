@@ -1,0 +1,896 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaveMap — Control Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #100e19;
+  --panel: #1c1829;
+  --border: #342b48;
+  --purple: #a78bfa;
+  --green: #4ade80;
+  --muted: #a6a0b5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f5f3ff;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 18px;
+}
+h1 { font-size: 27px; margin-bottom: 5px; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
+p { line-height: 1.5; }
+small, .muted { color: var(--muted); }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 17px;
+  margin: 14px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.metric {
+  background: #272037;
+  padding: 15px;
+  border-radius: 13px;
+}
+.metric strong {
+  display: block;
+  font-size: 27px;
+  color: var(--purple);
+  margin-top: 7px;
+}
+button, input, select {
+  font: inherit;
+  font-size: 16px;
+  border-radius: 10px;
+  padding: 12px;
+}
+input, select {
+  background: #110e1c;
+  color: white;
+  border: 1px solid var(--border);
+  width: 100%;
+  margin: 6px 0 12px;
+}
+button {
+  background: #7c3aed;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+  margin: 4px 0;
+}
+button:disabled { opacity: .45; }
+.full { width: 100%; }
+.secondary { background: #342b48; }
+.danger { background: #991b1b; }
+.success { color: var(--green); }
+.error { color: #fca5a5; }
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.source {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+.tag {
+  display: inline-block;
+  background: #342b48;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 15px 0;
+}
+a {
+  color: var(--purple);
+  text-decoration: none;
+}
+#message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.history {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>🤖 RaveMap Control Center</h1>
+<p class="muted">V22.4 — Pilotage automatique</p>
+
+<nav>
+  <a href="index.html">Carte</a>
+  <a href="admin.html">Administration</a>
+  <a href="sources.html">Sources</a>
+</nav>
+
+<div id="message" role="status"></div>
+
+<section id="loginPanel" class="panel">
+  <h2>Connexion administrateur</h2>
+
+  <form id="loginForm">
+    <input id="email" type="email"
+      placeholder="Adresse email" required>
+
+    <input id="password" type="password"
+      placeholder="Mot de passe" required>
+
+    <button class="full" type="submit">
+      Se connecter
+    </button>
+  </form>
+</section>
+
+<section id="dashboard" hidden>
+
+  <div class="row">
+    <span id="account" class="muted"></span>
+    <button id="logout" class="secondary">
+      Déconnexion
+    </button>
+  </div>
+
+  <section class="panel">
+
+    <div class="row">
+      <h2>État du robot</h2>
+      <span id="robotStatus" class="tag">Chargement</span>
+    </div>
+
+    <button id="toggleRobot" class="full">
+      Chargement...
+    </button>
+
+    <p class="muted">
+      Arrêter le robot empêche les prochains
+      traitements. Un traitement déjà commencé
+      peut se terminer.
+    </p>
+
+    <div class="grid">
+
+      <div class="metric">
+        <small>Sources automatiques</small>
+        <strong id="autoCount">0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Sources enregistrées</small>
+        <strong id="sourceCount">0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Événements par cycle</small>
+        <strong id="eventLimit">0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Intervalle Cron prévu</small>
+        <strong>15 min</strong>
+      </div>
+
+    </div>
+
+    <p id="lastRun" class="muted"></p>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>⚙️ Paramètres généraux</h2>
+
+    <label for="maxEvents">
+      Maximum d'événements par traitement
+    </label>
+
+    <select id="maxEvents">
+      <option value="20">20 — Test</option>
+      <option value="50">50 — Léger</option>
+      <option value="100">100 — Normal</option>
+      <option value="200">200 — Intensif</option>
+      <option value="300">300 — Maximum</option>
+    </select>
+
+    <p class="muted">
+      Le robot traite actuellement une seule
+      source par déclenchement.
+    </p>
+
+    <button id="saveSettings" class="full">
+      Enregistrer les paramètres
+    </button>
+
+  </section>
+
+  <section class="panel">
+
+    <div class="row">
+      <h2>📡 Sources automatiques</h2>
+      <button id="refresh" class="secondary">
+        Actualiser
+      </button>
+    </div>
+
+    <input id="search"
+      placeholder="Rechercher un agenda...">
+
+    <select id="sourceFilter">
+      <option value="all">Toutes les sources</option>
+      <option value="auto">Automatiques</option>
+      <option value="manual">Non automatiques</option>
+    </select>
+
+    <div id="sources"></div>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>📊 Historique des traitements</h2>
+
+    <div class="grid">
+
+      <div class="metric">
+        <small>Détectés</small>
+        <strong id="totalDetected">0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Importés</small>
+        <strong id="totalImported">0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Doublons</small>
+        <strong id="totalDuplicates">0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Erreurs</small>
+        <strong id="totalErrors">0</strong>
+      </div>
+
+    </div>
+
+    <p class="muted">
+      Statistiques des 30 derniers traitements
+      enregistrés, manuels et automatiques.
+    </p>
+
+    <div id="history"></div>
+
+  </section>
+
+</section>
+
+</main>
+
+<script>
+
+const db = supabase.createClient(
+  "https://wobyvmkmqxbrgarmatpg.supabase.co",
+  "sb_publishable_VJGeEb5ROLVyHI_DZfFKqw_vCH8bk8j"
+);
+
+const el = id => document.getElementById(id);
+
+let settings = null;
+let agendas = [];
+let runs = [];
+let busy = false;
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]
+  );
+}
+
+function date(value) {
+  if (!value) return "Jamais";
+
+  return new Date(value).toLocaleString(
+    "fr-FR",
+    { timeZone: "Europe/Paris" }
+  );
+}
+
+function notify(message, error = false) {
+  el("message").textContent = message;
+  el("message").className =
+    error ? "error" : "success";
+}
+
+function check(result) {
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+function setBusy(value) {
+  busy = value;
+
+  document.querySelectorAll(
+    "#dashboard button"
+  ).forEach(button => {
+    button.disabled = value;
+  });
+}
+
+async function verifyAdmin() {
+
+  const session = check(
+    await db.auth.getSession()
+  ).session;
+
+  if (!session) {
+    el("loginPanel").hidden = false;
+    el("dashboard").hidden = true;
+    return;
+  }
+
+  const admin = check(
+    await db.rpc("is_ravemap_admin")
+  );
+
+  if (!admin) {
+    await db.auth.signOut();
+    throw new Error("Accès administrateur refusé.");
+  }
+
+  el("account").textContent =
+    session.user.email || "Administrateur";
+
+  el("loginPanel").hidden = true;
+  el("dashboard").hidden = false;
+
+  await refreshData();
+}
+
+async function loadAgendas() {
+
+  const result = [];
+
+  for (let offset = 0; ; offset += 500) {
+
+    const page = check(
+      await db.from("source_agendas")
+        .select("*")
+        .order("priority", { ascending: false })
+        .order("id")
+        .range(offset, offset + 499)
+    );
+
+    result.push(...page);
+
+    if (page.length < 500) break;
+  }
+
+  return result;
+}
+
+async function refreshData() {
+
+  const results = await Promise.all([
+
+    db.from("sync_settings")
+      .select("*")
+      .eq("id", 1)
+      .single(),
+
+    loadAgendas(),
+
+    db.from("source_sync_runs")
+      .select("*")
+      .order("started_at", { ascending: false })
+      .limit(30)
+
+  ]);
+
+  settings = check(results[0]);
+  agendas = results[1];
+  runs = check(results[2]);
+
+  renderDashboard();
+  renderSources();
+  renderHistory();
+}
+
+function renderDashboard() {
+
+  const enabled = settings.enabled;
+
+  el("robotStatus").textContent =
+    enabled ? "Autorisé" : "En pause";
+
+  el("robotStatus").className =
+    enabled ? "tag success" : "tag";
+
+  el("toggleRobot").textContent =
+    enabled ? "⏸ Mettre le robot en pause"
+            : "▶ Activer le robot";
+
+  el("toggleRobot").className =
+    enabled ? "full danger" : "full";
+
+  el("autoCount").textContent =
+    agendas.filter(a =>
+      a.automatic_sync && a.enabled
+      && a.provider === "openagenda"
+    ).length;
+
+  el("sourceCount").textContent =
+    agendas.length;
+
+  el("eventLimit").textContent =
+    settings.max_events_per_run;
+
+  const limit = String(settings.max_events_per_run);
+  const select = el("maxEvents");
+
+  if (!Array.from(select.options).some(
+    option => option.value === limit
+  )) {
+    select.add(new Option(limit, limit));
+  }
+
+  select.value = limit;
+
+  el("lastRun").textContent =
+    "Dernière prise en charge : "
+    + date(settings.last_run_at);
+}
+
+function options(values, selected) {
+
+  return values.map(value =>
+    `<option value="${value}"
+      ${Number(value) === Number(selected)
+        ? "selected" : ""}>
+      ${value}
+    </option>`
+  ).join("");
+}
+
+function renderSources() {
+
+  const query = el("search").value
+    .toLowerCase().trim();
+
+  const filter = el("sourceFilter").value;
+
+  const filtered = agendas.filter(a => {
+
+    const matches = [
+      a.title, a.city, a.region, a.external_id
+    ].join(" ").toLowerCase().includes(query);
+
+    if (!matches) return false;
+
+    if (filter === "auto") return a.automatic_sync;
+    if (filter === "manual") return !a.automatic_sync;
+
+    return true;
+  });
+
+  if (!filtered.length) {
+    el("sources").textContent =
+      "Aucune source correspondante.";
+    return;
+  }
+
+  el("sources").innerHTML = filtered.map(a => {
+
+    const id = escapeHtml(a.id);
+    const supported = a.provider === "openagenda";
+    const locked = a.sync_locked_until &&
+      new Date(a.sync_locked_until) > new Date();
+
+    const intervals = [...new Set([
+      6, 12, 24, 48, 72, 168,
+      Number(a.sync_interval_hours)
+    ])].sort((x,y) => x-y);
+
+    const sizes = [...new Set([
+      20, 50, 100, Number(a.page_size)
+    ])].sort((x,y) => x-y);
+
+    return `
+      <div class="source">
+
+        <div class="row">
+          <h3>${escapeHtml(a.title)}</h3>
+          <span class="tag">
+            ${a.automatic_sync ? "AUTO" : "MANUEL"}
+          </span>
+        </div>
+
+        <p class="muted">
+          ${escapeHtml(a.provider)}
+          · ${escapeHtml(a.city || "")}
+          · ${escapeHtml(a.last_sync_status)}
+        </p>
+
+        ${!supported
+          ? "<p>Automatisation non disponible.</p>"
+          : ""}
+
+        ${locked
+          ? '<p class="success">Traitement en cours</p>'
+          : ""}
+
+        <label>Synchronisation automatique</label>
+
+        <select id="auto-${id}"
+          ${!supported || locked ? "disabled" : ""}>
+          <option value="false"
+            ${!a.automatic_sync ? "selected" : ""}>
+            Désactivée
+          </option>
+          <option value="true"
+            ${a.automatic_sync ? "selected" : ""}>
+            Activée
+          </option>
+        </select>
+
+        <label>Priorité (10 = maximum)</label>
+
+        <select id="priority-${id}">
+          ${options(
+            [1,2,3,4,5,6,7,8,9,10],
+            a.priority
+          )}
+        </select>
+
+        <label>Intervalle en heures</label>
+
+        <select id="interval-${id}">
+          ${options(intervals, a.sync_interval_hours)}
+        </select>
+
+        <label>Événements par page</label>
+
+        <select id="size-${id}">
+          ${options(sizes, a.page_size)}
+        </select>
+
+        <label>Pages par traitement</label>
+
+        <select id="pages-${id}">
+          ${options([1,2,3], a.max_pages_per_run)}
+        </select>
+
+        <small>
+          Prochaine synchronisation :
+          ${escapeHtml(date(a.next_sync_at))}
+        </small>
+
+        <p class="muted">
+          Total importé :
+          ${Number(a.total_imported || 0)}
+        </p>
+
+        ${a.last_error
+          ? `<p class="error">
+              ${escapeHtml(a.last_error)}
+             </p>`
+          : ""}
+
+        <button class="full"
+          data-action="save"
+          data-id="${id}"
+          ${!supported || locked ? "disabled" : ""}>
+          Enregistrer cette source
+        </button>
+
+        <button class="full secondary"
+          data-action="queue"
+          data-id="${id}"
+          ${!supported || locked ? "disabled" : ""}>
+          Programmer au prochain cycle
+        </button>
+
+      </div>
+    `;
+  }).join("");
+}
+
+function renderHistory() {
+
+  const sum = key => runs.reduce(
+    (total, run) => total + Number(run[key] || 0),
+    0
+  );
+
+  el("totalDetected").textContent = sum("detected");
+  el("totalImported").textContent = sum("imported");
+  el("totalDuplicates").textContent = sum("duplicates");
+  el("totalErrors").textContent = sum("errors");
+
+  if (!runs.length) {
+    el("history").textContent =
+      "Aucun traitement enregistré.";
+    return;
+  }
+
+  el("history").innerHTML = runs.map(run => {
+
+    const agenda = agendas.find(
+      a => a.id === run.agenda_id
+    );
+
+    return `
+      <div class="history">
+
+        <div class="row">
+          <strong>
+            ${escapeHtml(
+              agenda?.title || run.provider
+            )}
+          </strong>
+
+          <span class="tag">
+            ${escapeHtml(run.status)}
+          </span>
+        </div>
+
+        <p class="muted">
+          ${escapeHtml(date(run.started_at))}
+        </p>
+
+        <small>
+          Détectés : ${Number(run.detected || 0)}
+          · Importés : ${Number(run.imported || 0)}
+          · Doublons : ${Number(run.duplicates || 0)}
+          · Rejetés : ${Number(run.rejected || 0)}
+          · Erreurs : ${Number(run.errors || 0)}
+          · Pages : ${Number(run.pages || 0)}
+        </small>
+
+        ${run.error_message
+          ? `<p class="error">
+              ${escapeHtml(run.error_message)}
+             </p>`
+          : ""}
+
+      </div>
+    `;
+  }).join("");
+}
+
+async function action(callback) {
+
+  if (busy) return;
+
+  setBusy(true);
+
+  try {
+
+    await callback();
+    await refreshData();
+
+    notify("Modification enregistrée.");
+
+  } catch (error) {
+
+    notify(error.message || String(error), true);
+
+  } finally {
+
+    setBusy(false);
+    renderSources();
+  }
+}
+
+el("loginForm").addEventListener(
+  "submit", async event => {
+
+    event.preventDefault();
+
+    try {
+
+      check(await db.auth.signInWithPassword({
+        email: el("email").value.trim(),
+        password: el("password").value
+      }));
+
+      el("password").value = "";
+
+      await verifyAdmin();
+
+      notify("Connexion réussie.");
+
+    } catch (error) {
+
+      notify(error.message, true);
+    }
+  }
+);
+
+el("logout").onclick = async () => {
+
+  try {
+    check(await db.auth.signOut());
+    location.reload();
+  } catch (error) {
+    notify(error.message, true);
+  }
+};
+
+el("toggleRobot").onclick = () => action(async () => {
+
+  if (!settings) return;
+
+  const enabled = !settings.enabled;
+
+  if (!confirm(
+    enabled ? "Activer le robot automatique ?"
+            : "Mettre le robot en pause ?"
+  )) return;
+
+  check(await db.from("sync_settings")
+    .update({ enabled })
+    .eq("id", 1)
+    .select("id")
+    .single());
+});
+
+el("saveSettings").onclick = () => action(async () => {
+
+  const maxEvents = Number(el("maxEvents").value);
+
+  if (!Number.isInteger(maxEvents) ||
+      maxEvents < 1 || maxEvents > 300) {
+    throw new Error("Limite invalide.");
+  }
+
+  check(await db.from("sync_settings")
+    .update({
+      max_events_per_run: maxEvents,
+      max_sources_per_run: 1
+    })
+    .eq("id", 1)
+    .select("id")
+    .single());
+});
+
+el("sources").addEventListener("click", event => {
+
+  const button = event.target.closest(
+    "button[data-action]"
+  );
+
+  if (!button || busy) return;
+
+  const id = button.dataset.id;
+  const type = button.dataset.action;
+
+  action(async () => {
+
+    const current = check(
+      await db.from("source_agendas")
+        .select("*")
+        .eq("id", id)
+        .single()
+    );
+
+    if (current.provider !== "openagenda") {
+      throw new Error("Source non compatible.");
+    }
+
+    if (current.sync_locked_until &&
+        new Date(current.sync_locked_until) > new Date()) {
+      throw new Error("Traitement déjà en cours.");
+    }
+
+    let changes;
+
+    if (type === "save") {
+
+      const automatic =
+        el("auto-" + id).value === "true";
+
+      if (automatic && !current.enabled) {
+        throw new Error(
+          "Active d'abord cette source dans Sources."
+        );
+      }
+
+      changes = {
+        automatic_sync: automatic,
+        priority: Number(el("priority-" + id).value),
+        sync_interval_hours:
+          Number(el("interval-" + id).value),
+        page_size:
+          Number(el("size-" + id).value),
+        max_pages_per_run:
+          Number(el("pages-" + id).value)
+      };
+
+      if (automatic && !current.automatic_sync) {
+        changes.next_sync_at =
+          new Date().toISOString();
+      }
+
+    } else if (type === "queue") {
+
+      if (!current.automatic_sync || !current.enabled) {
+        throw new Error(
+          "Active et enregistre d'abord la source."
+        );
+      }
+
+      changes = {
+        next_sync_at: new Date().toISOString()
+      };
+
+    } else {
+      return;
+    }
+
+    const result = await db.from("source_agendas")
+      .update(changes)
+      .eq("id", id)
+      .or(
+        "sync_locked_until.is.null," +
+        "sync_locked_until.lte." +
+        new Date().toISOString()
+      )
+      .select("id")
+      .single();
+
+    check(result);
+  });
+});
+
+el("search").oninput = renderSources;
+el("sourceFilter").onchange = renderSources;
+
+el("refresh").onclick = () => action(async () => {});
+
+verifyAdmin().catch(error => {
+  notify(error.message, true);
+});
+
+</script>
+</body>
+</html>
