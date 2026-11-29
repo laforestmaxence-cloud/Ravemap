@@ -1,0 +1,14 @@
+create index if not exists ravemap_v321_catalog_order on public.events(start_at,id) where publication_status='published' and visibility='public' and event_status='scheduled';
+create index if not exists ravemap_v321_event_category on public.events(category_id);
+create index if not exists ravemap_v321_genre_reverse on public.event_genres(genre_id);
+create index if not exists ravemap_v321_report_target on public.ravemap_community_reports(target);
+create index if not exists ravemap_v321_proposal_event on public.ravemap_event_proposals(event_id);
+create index if not exists ravemap_v321_explore_event on public.ravemap_exploration_log(event_id);
+create index if not exists ravemap_v321_member_user on public.ravemap_group_members(user_id,group_id);
+create index if not exists ravemap_v321_group_event on public.ravemap_outing_groups(event_id);
+create index if not exists ravemap_v321_group_owner on public.ravemap_outing_groups(owner);
+create index if not exists ravemap_v321_period_event on public.ravemap_v275_periods(event_id);
+create index if not exists ravemap_v321_occurrence_event on public.ravemap_v276_occurrences(event_id);
+create index if not exists ravemap_v321_block_target on ravemap_social_private.blocks(target,owner);
+alter policy admin_optimization_insert on public.ravemap_v245_history with check ((select public.is_ravemap_admin()) and actor=(select auth.uid()));
+alter policy admin_optimization_read on public.ravemap_v245_history using ((select public.is_ravemap_admin()));
