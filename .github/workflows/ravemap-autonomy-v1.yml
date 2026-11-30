@@ -79,3 +79,23 @@ jobs:
         run: node src/automation/run.mjs ci
       - name: Reflect claimed task failure in job status
         run: node src/automation/run.mjs status "$GITHUB_WORKSPACE/state/automation-state" "$RUNNER_TEMP/ravemap-autonomy" "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
+  browser-photos:
+    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.ref == 'refs/heads/design/v45-5' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test runner
+        run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium webkit
+      - name: Run isolated photo browser tests
+        run: node design-system/profile-browser-v496.test.mjs
