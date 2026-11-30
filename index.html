@@ -781,6 +781,7 @@ attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreet
 const markers = L.markerClusterGroup({
 
 showCoverageOnHover:false,
+removeOutsideVisibleBounds:true,
 maxClusterRadius:zoom=>zoom<7?70:zoom<11?55:40,
 spiderfyOnMaxZoom:true,
 
@@ -1275,6 +1276,12 @@ function showMapPreview(event){
  const close=document.createElement('button');close.type='button';close.className='previewClose';close.textContent='×';close.setAttribute('aria-label','Fermer cet aperçu');close.onclick=()=>{root.hidden=true;map.closePopup();};root.append(icon,copy,favoriteButton(event),close);
 }
 let markerDirty=true;
+let mapFrame389=0;
+map.on('moveend zoomend',()=>{
+ markerDirty=true;
+ if(currentView!=='map'||mapFrame389)return;
+ mapFrame389=requestAnimationFrame(()=>{mapFrame389=0;if(currentView==='map')flushMarkers();});
+});
 const markerCache=new Map();
 const markerIcons=new Map();
 function renderMarkers(){
@@ -1285,19 +1292,21 @@ function renderMarkers(){
 function flushMarkers(){
  if(!markerDirty)return;
  markerDirty=false;
- $('mapPreview').hidden=true;
  const wanted=new Map();
+ const bounds=map.getBounds().pad(0.25),center=map.getCenter().lng;
  for(const event of visibleEvents){
   const coords=coordinates(event);if(!coords)continue;
+  const lng=coords[1]+360*Math.round((center-coords[1])/360);
+  if(!bounds.contains([coords[0],lng]))continue;
   const id=String(event.id);if(wanted.has(id))continue;
   const catId=categoryId(event),cat=getCategory(event);
   const old=markerCache.get(id);
-  if(old&&old.event===event&&old.catId===catId&&old.coords[0]===coords[0]&&old.coords[1]===coords[1]){wanted.set(id,old);continue;}
+  if(old&&old.event===event&&old.catId===catId&&old.coords[0]===coords[0]&&old.coords[1]===coords[1]&&old.lng===lng){wanted.set(id,old);continue;}
   if(!markerIcons.has(catId))markerIcons.set(catId,L.divIcon({className:'',html:'<div class="markerIcon" style="background:'+cat.color+'"><span>'+cat.icon+'</span></div>',iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-20]}));
-  const marker=L.marker(coords,{icon:markerIcons.get(catId)});
+  const marker=L.marker([coords[0],lng],{icon:markerIcons.get(catId)});
   marker.bindPopup(()=>makePopup(event));
   marker.on('click',()=>showMapPreview(event));
-  wanted.set(id,{marker,event,catId,coords});
+  wanted.set(id,{marker,event,catId,coords,lng});
  }
  const remove=[],add=[];
  for(const [id,old] of markerCache)if(wanted.get(id)!==old)remove.push(old.marker);
@@ -1605,15 +1614,16 @@ try{
 const all = [];
 const seenEventIds=new Set();
 const pageSize = 500;
-const maxEvents = 10000;
+const maxEvents = 25000;
 
 const now = new Date().toISOString();
 
+let cursor389=null;
 for(let offset=0;
 offset<maxEvents;
 offset+=pageSize){
 
-const {data,error} = await retryRead(signal=>db.from('events')
+const {data,error} = await retryRead(signal=>{let q=db.from('events')
 
 .select(`
 id,title,description,category_id,ravemap_v283_presentation,
@@ -1631,12 +1641,14 @@ venues(name,city,address,latitude,longitude,country_code,timezone)
 
 .order('start_at',{ascending:true})
 .order('id',{ascending:true})
-
-.range(offset,offset+pageSize-1).abortSignal(signal));
+.limit(pageSize);
+if(cursor389)q=q.or('start_at.gt.'+cursor389.start_at+',and(start_at.eq.'+cursor389.start_at+',id.gt.'+cursor389.id+')');
+return q.abortSignal(signal);});
 
 if(error)throw error;
 
 const batch = data||[];
+if(batch.length){const last=batch[batch.length-1];cursor389={start_at:last.start_at,id:last.id};}
 
 for(const e of batch){if(!seenEventIds.has(e.id)){seenEventIds.add(e.id);all.push(e);}}
 if(offset===0&&batch.length&&!wasComplete){events=all.slice();applyFilters();await new Promise(resolve=>setTimeout(resolve,0));}
