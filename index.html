@@ -1311,7 +1311,10 @@ function flushMarkers(){
  const remove=[],add=[];
  for(const [id,old] of markerCache)if(wanted.get(id)!==old)remove.push(old.marker);
  for(const [id,next] of wanted)if(markerCache.get(id)!==next)add.push(next.marker);
- if(remove.length)markers.removeLayers(remove);
+ if(remove.length){
+  if(!$('mapPreview').hidden)$('mapPreview').hidden=true;
+  markers.removeLayers(remove);
+ }
  if(add.length)markers.addLayers(add);
  markerCache.clear();for(const [id,next] of wanted)markerCache.set(id,next);
 }
@@ -1603,7 +1606,7 @@ savePreferences();
 let catalogInFlight=false,catalogComplete=false,catalogRetry=null;
 async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,500*i));const ctl=new AbortController();let timer;try{const result=await Promise.race([Promise.resolve().then(()=>factory(ctl.signal)),new Promise((_,reject)=>{timer=setTimeout(()=>{ctl.abort();reject(Error('Délai réseau dépassé'));},15000);})]);if(!result.error)return result;last=result.error;if(result.status>=400&&result.status<500&&![408,429].includes(result.status))break;}catch(e){last=e;}finally{clearTimeout(timer);}}throw last||Error('Connexion indisponible');}
 async function loadEvents(){
-if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events.slice(),wasComplete=catalogComplete;
+if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events,wasComplete=catalogComplete;
 
 loading = true;
 loadError = '';
@@ -1648,10 +1651,16 @@ return q.abortSignal(signal);});
 if(error)throw error;
 
 const batch = data||[];
-if(batch.length){const last=batch[batch.length-1];cursor389={start_at:last.start_at,id:last.id};}
+if(batch.length){
+ const last=batch[batch.length-1];
+ if(cursor389&&last.start_at===cursor389.start_at&&last.id===cursor389.id)throw Error('Curseur de catalogue répété');
+ cursor389={start_at:last.start_at,id:last.id};
+}
 
 for(const e of batch){if(!seenEventIds.has(e.id)){seenEventIds.add(e.id);all.push(e);}}
-if(offset===0&&batch.length&&!wasComplete){events=all.slice();applyFilters();await new Promise(resolve=>setTimeout(resolve,0));}
+if(!wasComplete&&batch.length&&(offset===0||(offset+pageSize)%2500===0)){
+ events=all.slice();applyFilters();await new Promise(resolve=>setTimeout(resolve,0));
+}
 
 if(batch.length<pageSize)break;
 
