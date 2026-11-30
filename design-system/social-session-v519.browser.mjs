@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 const demo=readFileSync(new URL('../demo-v475.html',import.meta.url),'utf8');
 const core=demo.slice(demo.indexOf('const rmGallerySession524='),demo.indexOf('function openEventDetail(event)'));
-const bridge=demo.slice(demo.lastIndexOf('(()=>{function openLocal(path,title)'),demo.lastIndexOf('</script>'));
+const bridge=demo.slice(demo.lastIndexOf('(()=>{function openLocal(path,title'),demo.lastIndexOf('</script>'));
 assert.ok(core.length>100&&bridge.length>100,'production code extraction failed');
 new Function(core+bridge);
 const harness='<button id="rmSocial498">Profile</button><button id="rmPhoto496"></button><button id="rmGallery497"></button><p id="status"></p><script>'+core+bridge+'</script>';
