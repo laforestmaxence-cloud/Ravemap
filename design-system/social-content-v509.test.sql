@@ -76,5 +76,22 @@ DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'participations delete'; END IF;
  END $$;
 RESET ROLE;
+RESET ROLE;
+INSERT INTO social_v508.friendships(sender,recipient,accepted) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002',false);
+INSERT INTO social_v508.notifications(id,recipient,actor,kind) VALUES ('50000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','friend');
+SET ROLE social_client_v508;
+SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000002',true);
+DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM social_v508.notifications WHERE kind='friend') THEN RAISE EXCEPTION 'missing pending notification'; END IF; END $$;
+UPDATE social_v508.friendships SET accepted=true;
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM social_v508.notifications WHERE kind='friend') THEN RAISE EXCEPTION 'accepted request notification leak'; END IF; END $$;
+RESET ROLE;
+INSERT INTO social_v508.invitations VALUES ('60000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','event-demo');
+INSERT INTO social_v508.notifications(id,recipient,actor,kind,invitation_id) VALUES ('50000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','invite','60000000-0000-0000-0000-000000000001');
+SET ROLE social_client_v508;
+SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000002',true);
+DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM social_v508.notifications WHERE kind='invite') THEN RAISE EXCEPTION 'missing invite'; END IF; END $$;
+DELETE FROM social_v508.friendships;
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM social_v508.notifications WHERE kind='invite') THEN RAISE EXCEPTION 'revoked invite leak'; END IF; END $$;
+RESET ROLE;
 ROLLBACK;
 \echo PASS social content RLS visibility, preferences and block revocation
