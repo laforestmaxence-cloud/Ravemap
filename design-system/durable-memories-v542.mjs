@@ -35,7 +35,7 @@ function visitSnapshot573(owner,event,declared,declaredAt=null){
  record.event.venues={name,city,country_code:/^[A-Z]{2}$/.test(country)?country:'',latitude:lat,longitude:lng};
  return record;
 }
-export async function saveVisit(db,owner,event,remove=false){const record=visitSnapshot573(owner,event,true,Date.now());return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else store.put(record)})}
+export async function saveVisit(db,owner,event,remove=false){const record=visitSnapshot573(owner,event,true,Date.now());return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else{const req=store.get([owner,record.eventId]);req.onsuccess=()=>{if(req.result?.event?.event_status==='cancelled')record.event.event_status='cancelled';store.put(record)}}})}
 export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>visitSnapshot573(owner,x.event,x.visitSource==='local-declaration',x.declaredAt))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
 
 export function normalizeAvatar(owner,data){
@@ -130,3 +130,14 @@ export function changeSocial(db,owner,command){
  return [...byPlace.values()].sort((a,b)=>a.key.localeCompare(b.key));
  }
  export async function loadDeclaredPlaces573(db,owner,now=Date.now()){return deriveVisited573(await loadVisits(db,owner),owner,now)}
+
+// Future trusted catalogue adapter: only explicit, confirmed cancellations, never infer from missing results.
+// Does not query the network, create a visit, delete the journal or change another owner's data.
+export function reconcileCancelledVisits574(db,owner,updates){
+ normalizeAvatar(owner,null);
+ if(!Array.isArray(updates)||updates.length>500||updates.some(e=>typeof e?.id!=='string'||!e.id.trim()||e.id.length>500||e.event_status!=='cancelled'))throw Error('Annulations invalides');
+ const ids=[...new Set(updates.map(e=>e.id))];
+ return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite'),os=tx.objectStore('visits');let changed=0;tx.oncomplete=()=>resolve(changed);tx.onabort=()=>reject(tx.error||Error('Réconciliation interrompue'));tx.onerror=()=>{};
+ for(const id of ids){const req=os.get([owner,id]);req.onsuccess=()=>{const r=req.result;if(!r||r.owner!==owner||r.event?.event_status==='cancelled')return;os.put({...r,event:{...r.event,event_status:'cancelled'}});changed++}}
+ });
+}
