@@ -455,6 +455,12 @@ grid-template-columns:repeat(5,1fr);
 <link rel="stylesheet" href="ravemap-v441.css?v=44.1">
 <link rel="stylesheet" href="ravemap-v442.css?v=44.2">
 <link rel="stylesheet" href="ravemap-v443.css?v=44.3">
+<style id="ravemap-v445">
+#eventList{display:block;max-width:1120px;margin:auto;padding:12px 16px 28px;color:var(--rm-text)}.rmDiscoverHero445{background:var(--rm-hero);border:1px solid var(--rm-border);border-radius:26px;padding:24px 20px;margin-bottom:20px}.rmDiscoverHero445 small{color:var(--rm-muted);font-weight:700;letter-spacing:.13em;font-size:10px}.rmDiscoverHero445 h2{font-size:clamp(29px,7vw,46px);line-height:1.04;letter-spacing:-1.3px;margin:10px 0;color:var(--rm-text)}.rmDiscoverHero445 p{color:var(--rm-muted);line-height:1.5}.rmDiscoverHero445 button{background:var(--rm-accent);color:var(--rm-card);border:0;min-height:44px;font-weight:650}
+.rmTiming445,.rmDesires445,.rmShelf445{margin:0 0 24px}.rmTiming445 h3{margin:0 0 10px;font-size:17px}.rmTimingRail445{display:flex;gap:7px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}.rmTimingRail445 button{flex-shrink:0;white-space:nowrap;min-height:44px;border-radius:999px;background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border);font-size:13px}.rmTimingRail445 button[aria-pressed=true]{border:2px solid var(--rm-accent);color:var(--rm-text);background:var(--rm-hero)}.rmDesires445{background:var(--rm-card);border:1px solid var(--rm-border);border-radius:20px;padding:14px}.rmDesires445 summary{font-weight:700;min-height:44px;display:list-item;padding:12px 4px;cursor:pointer}.rmDesires445 .desirePanel344{background:none;border:0;padding:6px 0}.rmDesires445 button,.rmDesires445 input{color:var(--rm-text);background:var(--rm-card);border-color:var(--rm-border)}.rmDesires445 input{font-size:16px}.rmDesires445 button[aria-pressed=true]{border-color:var(--rm-accent);background:var(--rm-hero)}
+.rmShelfControls445{display:flex;align-items:center;gap:6px}.rmShelfControls445 h2{flex:1;font-size:22px;letter-spacing:-.55px;margin:0;color:var(--rm-text)}.rmShelfControls445 button{width:44px;height:44px;padding:0;font-size:23px;background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border);border-radius:50%}.rmShelf445>p{font-size:13px;color:var(--rm-muted);line-height:1.45;margin:4px 0 10px}.rmDiscoveryRail445{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:2px 2px 12px;scrollbar-width:thin}.rmDiscoverCard445{position:relative;flex:0 0 clamp(220px,70vw,280px);min-width:0;scroll-snap-align:start;background:var(--rm-card);border:1px solid var(--rm-border);border-radius:20px;overflow:hidden}.rmDiscoverCard445 .rmMedia443{border-radius:0;margin:0}.rmDiscoverCard445 .rmPhoto443{aspect-ratio:4/3;max-height:none;object-fit:cover}.rmDiscoverCard445 .favoriteHeart{position:absolute;top:8px;right:8px;z-index:2;min-height:44px;min-width:44px}.rmDiscoverBody445{display:grid;gap:6px;padding:12px}.rmDiscoverBody445 small{color:var(--rm-muted);font-size:12px;line-height:1.4}.rmDiscoverTitle445{font-size:17px;font-weight:700;line-height:1.25;text-align:left;background:none;border:0;padding:0;color:var(--rm-text);min-height:44px;overflow-wrap:anywhere}.rmDiscoverBody445 strong{font-size:14px;color:var(--rm-text)}.rmAllHeading445{font-size:22px;margin:24px 0 14px}.eventCard{margin-bottom:14px}#eventList .journeyBanner,#eventList .tastePanel{margin-bottom:18px}
+@media(min-width:720px){#eventList>.eventCard{display:inline-block;width:calc(50% - 8px);vertical-align:top;margin-right:8px}}@media(prefers-reduced-motion:reduce){.rmDiscoveryRail445{scroll-behavior:auto}}
+</style>
 <style id="ravemap-v444">
 #mapPreview.rmRail444:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;max-width:440px;box-sizing:border-box}
 .rmRailHead444{display:flex;align-items:center;gap:4px;color:var(--rm-muted);font-size:12px;padding-left:6px}.rmRailHead444 span{flex:1}.rmRailHead444 button{min-width:44px;min-height:44px;padding:4px;border:0;background:var(--rm-hero);color:var(--rm-text);font-size:22px;border-radius:12px}.rmRailHead444 button:disabled{opacity:.35}
@@ -1424,8 +1430,53 @@ function renderDesires344(list){const panel=document.createElement('section');pa
 function rankTaste(pool,interests,limit=10){const ids=new Set(),counts=new Map(),out=[];const ordered=[...pool].sort((a,b)=>(styleWeight(b)+(verifiedInterest372(b,interests)?1:0))-(styleWeight(a)+(verifiedInterest372(a,interests)?1:0)));const take=(match,n,reason)=>{let added=0;for(const e of ordered){if(out.length>=limit||added>=n)break;const id=String(e.id),cat=categoryId(e);if(ids.has(id)||!match(cat,e)||((counts.get(cat)||0)>=2))continue;ids.add(id);counts.set(cat,(counts.get(cat)||0)+1);out.push({event:e,reason});added++;}};if(interests.size){take((c,e)=>interests.has(c)||verifiedInterest372(e,interests),Math.ceil(limit*.6),'Selon tes intérêts ou les mots-clés de la source');take((c,e)=>!interests.has(c)&&!verifiedInterest372(e,interests),Math.floor(limit*.4),'Nouvelle découverte');}take(()=>true,limit,outingStyle?'Selon ton portrait de sorties':'À explorer');return out;}
 function discovery346(pool){const eligible=pool.filter(e=>!e.period_start&&String(e.description||'').trim().length>=80&&e.ticket_url&&e.venues?.city&&Number.isFinite(Number(e.venues.latitude))&&e.venues.latitude!=null&&Number.isFinite(Number(e.venues.longitude))&&e.venues.longitude!=null);const counts=new Map();for(const e of pool){const k=categoryId(e);counts.set(k,(counts.get(k)||0)+1);}const ordered=dailyRank343(eligible).sort((a,b)=>(counts.get(categoryId(a))||0)-(counts.get(categoryId(b))||0));const seen=new Set();return ordered.filter(e=>{const k=categoryId(e);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,6);}
 function renderDiscovery346(sorted,list){const pool=available343(desirePool344(sorted,desires344,query344),availability343);const picks=discovery346(pool);if(!picks.length)return;const panel=document.createElement('section');panel.className='tastePanel';const title=document.createElement('h2');title.textContent='Pépites à découvrir';const note=document.createElement('p');note.textContent='Une sélection de sorties documentées, dans des catégories moins représentées parmi tes résultats. Leur fréquentation est inconnue.';panel.append(title,note);for(const e of picks){const b=document.createElement('button');b.type='button';b.className='tasteButton';b.textContent=e.title+' · '+e.venues.city;b.onclick=()=>openEventDetail(e);panel.append(b);}list.append(panel);}
-function renderTastePanel(sorted,list){const head=document.createElement('div');head.className='sectionHead';const title=document.createElement('h2');title.textContent='Pour toi ✨';const edit=document.createElement('button');edit.textContent=tasteIds.size?'Mes centres d’intérêt ›':'Choisir mes centres d’intérêt ›';edit.onclick=openTaste;head.append(title,edit);list.append(head);const availabilityLabel=document.createElement('label');availabilityLabel.textContent='Mes disponibilités (facultatif, non enregistré)';const availabilitySelect=document.createElement('select');for(const [v,l] of [['all','Sans préférence'],['today','Aujourd’hui'],['tomorrow','Demain'],['weekend','Ce week-end'],['week','7 prochains jours']]){const o=document.createElement('option');o.value=v;o.textContent=l;availabilitySelect.append(o);}availabilitySelect.value=availability343;availabilitySelect.onchange=()=>{availability343=availabilitySelect.value;renderAgenda();};availabilityLabel.append(availabilitySelect);list.append(availabilityLabel);renderDesires344(list);renderDiscovery346(uniqueSeries408(sorted),list);if(!tasteIds.size&&!outingStyle&&!desires344.size&&!query344&&!surprise344&&availability343==='all'){const p=document.createElement('div');p.className='tastePanel';p.style.gridColumn='1/-1';const k=document.createElement('span');k.className='tasteKicker';k.textContent='Un monde à explorer';const t=document.createElement('h2');t.textContent='Des sorties qui te ressemblent';const desc=document.createElement('p');desc.textContent='Musique, nature, artisanat, culture… Compose ton univers en quelques gestes.';const b=document.createElement('button');b.className='tasteButton';b.textContent='Choisir mes centres d’intérêt →';b.onclick=openTaste;p.append(k,t,desc,b);list.append(p);return;}
-const rail=document.createElement('div');rail.className='recRail';for(const {event:e,reason} of rankTaste(dailyRank343(uniqueSeries408(available343(desirePool344(sorted,desires344,query344),availability343))),surprise344?new Set():tasteIds)){const cat=categoryId(e);const card=document.createElement('article');card.className='recCard';const art=document.createElement('div');art.className='recArt';art.innerHTML=tasteArt(cat);const body=document.createElement('div');body.className='recBody';const label=document.createElement('span');label.className='tasteKicker';label.textContent=reason;const name=document.createElement('h3');name.textContent=e.title;const info=document.createElement('small');info.textContent=[formatEventDate(e),e.venues?.city].filter(Boolean).join(' · ');body.append(label,name,info,detailButton(e));card.append(art,body,favoriteButton(e));rail.append(card);}if(!rail.children.length){const p=document.createElement('p');p.textContent='Aucune suggestion pour cette envie et ces disponibilités avec les filtres actuels.';rail.append(p);}list.append(rail);}
+/* V44.5 — discovery shelves using existing catalogue and preferences. */
+function confirmedFree445(e){const valid=v=>v!=null&&String(v).trim()!==''&&Number.isFinite(Number(v));return valid(e.price_min)&&valid(e.price_max)&&Number(e.price_min)===0&&Number(e.price_max)===0;}
+function discoveryCard445(e,reason){
+ const card=document.createElement('article');card.className='rmDiscoverCard445';
+ card.append(RaveMap443.media(e.image_url,categoryId(e)),favoriteButton(e));
+ const body=document.createElement('div');body.className='rmDiscoverBody445';
+ const tag=document.createElement('small');tag.textContent=reason||getCategory(e).label;
+ const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e);
+ const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
+ const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);card.append(body);return card;
+}
+function discoveryShelf445(list,title,note,rows){
+ if(!rows.length)return;
+ const sec=document.createElement('section');sec.className='rmShelf445';
+ const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=note;
+ const rail=document.createElement('div');rail.className='rmDiscoveryRail445';rail.tabIndex=0;rail.setAttribute('role','region');rail.setAttribute('aria-label',title);
+ const controls=document.createElement('div');controls.className='rmShelfControls445';
+ const nav=(label,sign)=>{const b=document.createElement('button');b.type='button';b.textContent=sign<0?'‹':'›';b.setAttribute('aria-label',label);b.onclick=()=>rail.scrollBy({left:sign*Math.max(180,rail.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return b;};
+ const prev=nav('Voir les sorties précédentes',-1),next=nav('Voir les sorties suivantes',1);controls.append(h,prev,next);
+ for(const row of rows.slice(0,8))rail.append(discoveryCard445(row.event||row,row.reason));
+ sec.append(controls,p,rail);list.append(sec);
+ const sync=()=>{prev.disabled=rail.scrollLeft<=1;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;};rail.addEventListener('scroll',sync,{passive:true});requestAnimationFrame(sync);
+}
+let rmDesiresOpen445=false;
+function renderTastePanel(sorted,list){
+ const hero=document.createElement('section');hero.className='rmDiscoverHero445';
+ const k=document.createElement('small');k.textContent='EXPLORER · RAVEMAP';
+ const h=document.createElement('h2');h.textContent='Et si on sortait ?';
+ const p=document.createElement('p');p.textContent=area?'Des idées dans ta zone : '+area.label:'Des idées parmi les sorties de ton catalogue et tes filtres.';
+ const edit=document.createElement('button');edit.type='button';edit.textContent=tasteIds.size?'Mes centres d’intérêt':'Personnaliser mes découvertes';edit.onclick=openTaste;hero.append(k,h,p,edit);list.append(hero);
+ const timing=document.createElement('section');timing.className='rmTiming445';const label=document.createElement('h3');label.textContent='Quand es-tu disponible ?';timing.append(label);
+ const buttons=document.createElement('div');buttons.className='rmTimingRail445';
+ for(const [v,l] of [['all','Quand tu veux'],['today','Aujourd’hui'],['tomorrow','Demain'],['weekend','Week-end'],['week','7 jours']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(availability343===v));b.onclick=()=>{availability343=v;renderAgenda();};buttons.append(b);}timing.append(buttons);list.append(timing);
+ const panel=document.createElement('details');panel.className='rmDesires445';panel.open=desires344.size>0||!!query344||surprise344||rmDesiresOpen445;const summary=document.createElement('summary');summary.textContent='Mes envies du moment'+(desires344.size?' · '+desires344.size+' sélectionnée(s)':'');panel.append(summary);renderDesires344(panel);panel.addEventListener('toggle',()=>{if(panel.isConnected)rmDesiresOpen445=panel.open;});list.append(panel);
+ const matching=available343(desirePool344(sorted,desires344,query344),availability343),pool=uniqueSeries408(matching);
+ const personalized=rankTaste(dailyRank343(pool),surprise344?new Set():tasteIds);
+ discoveryShelf445(list,'Pour toi',tasteIds.size||outingStyle?'Selon tes préférences déclarées et les informations disponibles.':'Des idées variées à explorer, sans profil personnalisé.',personalized);
+ discoveryShelf445(list,'Aujourd’hui','Sorties annoncées aujourd’hui, horaires à vérifier.',uniqueSeries408(available343(matching,'today')));
+ discoveryShelf445(list,'Ce week-end','Samedi et dimanche selon le calendrier de ton appareil.',uniqueSeries408(available343(matching,'weekend')));
+ discoveryShelf445(list,'Sorties gratuites','Uniquement les tarifs minimum et maximum confirmés à zéro.',uniqueSeries408(matching.filter(confirmedFree445)));
+ discoveryShelf445(list,'Pépites à découvrir','Catégories moins représentées dans ces résultats ; fréquentation inconnue.',discovery346(pool));
+ if(area?.type==='radius'&&Number.isFinite(area.lat)&&Number.isFinite(area.lng)){
+ const nearby=pool.filter(e=>!isOnline407(e)&&coordinates(e)).map(e=>({event:e,km:map.distance([area.lat,area.lng],coordinates(e))/1000})).sort((a,b)=>a.km-b.km).slice(0,8).map(x=>({event:x.event,reason:x.km.toFixed(1)+' km à vol d’oiseau'}));
+ discoveryShelf445(list,'Près de ta zone','Distances depuis le centre de la zone sélectionnée, pas nécessairement ta position.',nearby);
+ }
+ if(!pool.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Aucune suggestion pour ces envies et disponibilités. Modifie tes choix pour élargir la recherche.';list.append(empty);}
+}
 $('tasteClose').onclick=()=>$('tasteSheet').close();$('tasteSave').onclick=async()=>{if(!authKnown)return;if(accountUser){const epoch=accountEpoch,choices=[...tasteDraft];try{await saveAccountProfile({interests:choices});if(epoch!==accountEpoch)return;tasteIds=new Set(choices);$('tasteSheet').close();if(currentView==='agenda')renderAgenda();}catch(e){alert(e.message);}return;}try{localStorage.setItem('ravemap_interests_v293',JSON.stringify([...tasteDraft]));}catch{alert('Impossible de conserver tes choix sur cet appareil.');return;}tasteIds=new Set(tasteDraft);$('tasteSheet').close();if(currentView==='agenda')renderAgenda();};
 
 
@@ -1470,6 +1521,7 @@ list.textContent = '';
 
 if(!visibleEvents.length){
 
+renderTastePanel(visibleEvents,list);
 exploreBanner(list);
 renderJourneyBanner(list);
 const empty = document.createElement('div');
@@ -1495,10 +1547,10 @@ let limit = 50;
 function draw(){
 
 list.textContent = '';
+renderTastePanel(visibleEvents,list);
 exploreBanner(list);
 renderJourneyBanner(list);
-renderTastePanel(visibleEvents,list);
-featuredSection(sorted,list);
+const allHeading=document.createElement('h2');allHeading.id='upcomingHeading';allHeading.className='rmAllHeading445';allHeading.textContent='Toutes les sorties correspondant aux filtres';list.append(allHeading);
 
 for(const event of sorted.slice(0,limit)){
 
@@ -1560,10 +1612,7 @@ setTimeout(()=>{
 
 map.setView(coords,15);
 
-L.popup()
-.setLatLng(coords)
-.setContent(makePopup(event))
-.openOn(map);
+flushMarkers();showMapPreview(event);
 
 },150);
 
@@ -1574,7 +1623,7 @@ actions.append(button);
 }
 
 const summary=document.createElement('p');summary.className='eventSummary';summary.textContent=eventPresentation(event).summary||'Aucune description supplémentaire disponible.';
-const top=document.createElement('div');top.className='cardTop';top.append(badge,favoriteButton(event));if(getPrice(event).type==='free'){const tag=document.createElement('span');tag.className='cardTag';tag.textContent='Gratuit';top.append(tag);}const thumb=document.createElement('div');thumb.className='cardThumb';thumb.textContent=cat.icon;thumb.setAttribute('aria-hidden','true');card.append(thumb,top,title,info,summary,actions);
+const top=document.createElement('div');top.className='cardTop';top.append(badge,favoriteButton(event));if(confirmedFree445(event)){const tag=document.createElement('span');tag.className='cardTag';tag.textContent='Gratuit';top.append(tag);}const thumb=document.createElement('div');thumb.className='cardThumb';thumb.textContent=cat.icon;thumb.setAttribute('aria-hidden','true');card.append(thumb,top,title,info,summary,actions);
 list.append(card);
 
 }
