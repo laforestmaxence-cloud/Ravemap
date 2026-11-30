@@ -118,6 +118,7 @@ jobs:
           node design-system/social-session-v519.browser.mjs
           node design-system/media-session-v525.browser.mjs
           node design-system/durable-memories-v543.browser.mjs
+          node design-system/durable-ui-v546.browser.mjs
       - name: Package offline iPhone preview (no deployment)
         uses: actions/upload-artifact@v4
         with:
