@@ -1,0 +1,9 @@
+# Isolated staging concurrency protocol (not executed)
+Never run against production during the disk incident.
+1. Load a synthetic event, raw and review payloads with matching license and URL, ownership rows, and empty queues; use actual staging schema and draft functions. Verify disabled triggers/control first.
+2. Enable ONLY staging triggers; insert raw/review; assert dirty UID exists; update observed_at alone, assert revision unchanged; change payload, assert revision increments and cursor resets; delete review, assert dirty and no valid fingerprint.
+3. Insert six synthetic occurrences for A and one for B. Run expansion twice, assert B receives service before second A page; verify all seven eventually queued without duplicates.
+4. Session A hold raw row FOR UPDATE; session B call lock_source_v430 for fixture, expect SQLSTATE 55P03 and no writes. Release A, retry successfully. Repeat for review and event row. Test opposite lock order and simultaneous producer enqueue, with short statement timeout. Verify retry is delayed without quarantine for transient contention.
+5. For each field test owner automatic/manual/unknown/absent, including null manual price; assert only owned automatic fields change; test owner revision invalidates fingerprint.
+6. Journal: valid update creates one before/after record, duplicate fingerprint no extra journal, later manual edit rejects undo, untouched snapshot permits undo with worker disabled. Repeat undo rejected. Retention disabled returns zero; with explicit staging flag, old records eligible, recent and protected records retained, max 25; never delete event rows.
+7. Test revoked license, stale review, missing event, invalid prices, manual associations, failed intermediate step and transaction rollback. Check permissions for postgres/service/anon roles. Roll back or discard staging database.
