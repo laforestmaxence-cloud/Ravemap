@@ -1,5 +1,0 @@
-create function public.ravemap_v281_period_queue(p_limit integer default 100) returns table(source_uri text,period_start date,period_end date,title text,city text,producer text,publication_status text) language plpgsql stable security invoker set search_path='' as $$
-begin if not coalesce(public.is_ravemap_admin(),false) then raise exception 'Admin only' using errcode='42501';end if;
-return query select p.source_uri,p.period_start,p.period_end,p.title,p.city,p.producer,p.publication_status from public.ravemap_v275_periods p where p.publication_status='review' and p.period_start<p.period_end and p.period_end>=current_date order by p.period_start,p.source_uri,p.period_end limit greatest(1,least(coalesce(p_limit,100),200));end $$;
-revoke execute on function public.ravemap_v281_period_queue(integer) from public,anon;
-grant execute on function public.ravemap_v281_period_queue(integer) to authenticated;

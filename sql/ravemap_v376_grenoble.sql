@@ -1,2 +1,0 @@
-insert into public.source_agendas(provider,external_id,title,city,department,region,country,enabled,automatic_sync,priority,sync_interval_hours,max_pages_per_run,page_size)
-values ('openagenda','72855863','Grenoble Alpes Métropole','Grenoble','38','Auvergne-Rhône-Alpes','FR',true,true,5,24,3,100) on conflict do nothing;

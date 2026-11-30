@@ -1,3 +1,0 @@
-insert into public.source_agendas(provider,external_id,title,city,department,region,country,enabled,automatic_sync,priority,sync_interval_hours,max_pages_per_run,page_size)
-values ('openagenda','20500020','Rennes Métropole','Rennes','35','Bretagne','FR',true,true,5,24,3,100),('openagenda','89904399','Métropole Européenne de Lille','Lille','59','Hauts-de-France','FR',true,true,5,24,3,100)
-on conflict do nothing;

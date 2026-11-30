@@ -1,3 +1,0 @@
-# V48.2 — ciblage navigateur réel
-
-Chromium 144.0.7559.96 via Python Playwright, trois viewports 375×667, 390×844, 414×896. Extraits exacts de rmFilters474, rmEmoji473 et renderQuickCats, DOM minimal et map simulée, deux catégories fictives. Avant: 9/12 (perte du focus catégorie sur les trois tailles). Après: 12/12. Contrôles: ouverture et focus, Escape et retour focus, sélection, conservation focus. Correction enregistrée dans index.html et demo-v475.html, fonctions identiques après relecture. Syntaxe inline vérifiée. Git direct échoue DNS; API publique Actions inaccessible; aucun journal ni capture de l'application complète. Aucun résultat de suite complète revendiqué. Main inchangée, aucun accès Supabase.

@@ -1,3 +1,0 @@
-# V48.1 — statut réel
-
-Deux fichiers de tests corrigés et relus depuis GitHub. Syntaxe JavaScript vérifiée. Le point d'accès aux exécutions associé au commit ne retourne aucun run et est limité aux pull requests. Accès direct API GitHub impossible depuis le conteneur (DNS). Aucun journal, capture ou résultat Playwright complet récupéré. Aucun test navigateur de l'application déclaré réussi. Le push du workflow corrigé est enregistré mais son exécution n'est pas confirmée. workflow_dispatch ajouté (GitHub peut exiger sa présence sur la branche par défaut, qui reste inchangée). Main inchangée, aucun accès Supabase. Prochaine étape: récupérer l'identifiant numérique d'un run depuis Actions pour lire jobs et artefacts.

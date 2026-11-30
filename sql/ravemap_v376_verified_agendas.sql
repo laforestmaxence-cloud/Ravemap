@@ -1,2 +1,0 @@
-insert into public.source_agendas(provider,external_id,title,city,department,region,country,enabled,automatic_sync,priority,sync_interval_hours,max_pages_per_run,page_size)
-values ('openagenda','49283376','Villeurbanne','Villeurbanne','69','Auvergne-Rhône-Alpes','FR',true,true,5,24,3,100),('openagenda','46688663','Bibliothèques de Marseille','Marseille','13','Provence-Alpes-Côte d’Azur','FR',true,true,5,24,3,100),('openagenda','11362982','Métropole Rouen Normandie','Rouen','76','Normandie','FR',true,true,5,24,3,100) on conflict do nothing;
