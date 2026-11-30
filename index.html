@@ -616,6 +616,7 @@ SUPABASE_URL,SUPABASE_KEY
 const $ = id => document.getElementById(id);
 
 const CATEGORIES = {
+ online:{label:'Activités en ligne',short:'En ligne',icon:'💻',color:'#a855f7'},
 
 music:{label:'Musique et concerts',short:'Musique',icon:'🎵',color:'#9333ea'},
 
@@ -685,7 +686,9 @@ return String(value || '')
 
 }
 
+function isOnline407(event){return event?.attribute_provenance?.online_v407?.mode==='online';}
 function categoryId(event){
+if(isOnline407(event))return 'online';
 
 return Object.prototype.hasOwnProperty.call(
 CATEGORIES,event.category_id
@@ -801,6 +804,7 @@ iconSize:[42,42]
 map.addLayer(markers);
 
 function coordinates(event){
+if(isOnline407(event))return null;
 
 const venue = event.venues;
 
@@ -957,6 +961,7 @@ return !range ||
 }
 
 function matchesArea(event){
+if(isOnline407(event))return true;
 
 if(!area)return true;
 
@@ -1165,7 +1170,7 @@ function openEventDetail(event){
  const knownDay=event.period_start||(event.ravemap_v274_date_precision||[]).some(d=>d.local_date===String(event.start_at).slice(0,10));
  if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at,event.venues?.timezone));
  const v=event.venues||{},place=[v.name,v.address,v.city].map(x=>String(x||'').trim()).filter(Boolean);
- fact('Où',[...new Set(place)].join(' · '));
+ fact('Où',isOnline407(event)?'Activité en ligne · aucun déplacement nécessaire':[...new Set(place)].join(' · '));
  fact('Tarif',getPrice(event).label);
  const themes373=secondaryThemes373(event);if(themes373.length)fact('Thèmes associés (déduits des mots-clés)',themes373.map(k=>CATEGORIES[k].label).join(' · '));
  const genres374=subgenres374(event);if(genres374.length)fact('Sous-genres associés (déduits des mots-clés)',genres374.map(g=>g.label).join(' · '));
@@ -1575,6 +1580,7 @@ $('areaTitle').textContent =
 function applyFilters(){
 
 visibleEvents = (activeSearchResults||events).filter(event=>
+(currentView!=='map'||!isOnline407(event)) &&
 categoryMatches373(event,selectedCategories)
 && genreMatches375(event)
 && matchesOtherFilters(event)
