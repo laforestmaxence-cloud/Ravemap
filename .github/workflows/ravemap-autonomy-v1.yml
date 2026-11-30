@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test queue state machine
-        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs src/design-system/profile-photo-v496.test.mjs src/design-system/social-privacy-v50.test.mjs src/design-system/prestige-v502.test.mjs src/design-system/attendance-v504.test.mjs src/design-system/prestige-exports-v504.test.mjs
+        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs src/design-system/profile-photo-v496.test.mjs src/design-system/social-privacy-v50.test.mjs src/design-system/prestige-v502.test.mjs src/design-system/attendance-v504.test.mjs src/design-system/prestige-exports-v504.test.mjs src/design-system/social-api-v510.test.mjs
       - name: Test geographic SQL in disposable PostgreSQL
         run: |
           set -euo pipefail
