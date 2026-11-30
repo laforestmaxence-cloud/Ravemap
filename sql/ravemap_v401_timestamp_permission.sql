@@ -1,0 +1,2 @@
+grant execute on function ravemap_quality_private.safe_timestamp_v369(text) to service_role;
+update ravemap_quality_private.transverse_state_v400 set lease=null,lease_until=null where id=1 and last_success is null;
