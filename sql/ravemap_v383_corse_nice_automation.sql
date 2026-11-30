@@ -1,0 +1,4 @@
+insert into public.ravemap_v272_geo(venue_id,latitude,longitude,commune_code,department_code,region_code,checked_at,result)
+select v.id,v.latitude,v.longitude,'2B096','2B','94',now(),'matched' from public.venues v where v.city='Corte' and ((v.id='d147a773-595d-49ba-88df-13313a096980' and v.latitude=42.306073 and v.longitude=9.153771) or (v.id='59b1b66e-997a-464c-b74b-968d0c6489b8' and v.latitude=42.30529 and v.longitude=9.151194)) and not exists(select 1 from public.ravemap_v272_geo g where g.venue_id=v.id);
+select cron.schedule('ravemap-v383-nice-publish','6-59/10 * * * *','select ravemap_quality_private.publish_nice_v382();');
+select ravemap_quality_private.publish_nice_v382();
