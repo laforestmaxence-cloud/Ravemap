@@ -1,0 +1,1 @@
+select cron.schedule('ravemap-v387-regional-publish','2-59/10 * * * *','select ravemap_quality_private.publish_regional_v387();');
