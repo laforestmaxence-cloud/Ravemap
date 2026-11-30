@@ -16,6 +16,11 @@ for(const size of sizes) for(const theme of ['light','dark','sunset']){
    await page.locator('#navProfile').click();
    await page.locator('[data-rm-theme-choice="'+theme+'"]').click();
    await expect(page.locator('html')).toHaveAttribute('data-rm-theme',theme);
+   await expect(page.locator('#map .leaflet-tile-pane')).toHaveAttribute('data-rm-map-theme',theme);
+   expect(await page.evaluate(()=>{const s=rmTileLayers470.get(map);return {url:s.layer._url,filter:map.getPane('tilePane').style.filter,markerFilter:getComputedStyle(map.getPane('markerPane')).filter,attribution:map.attributionControl.getContainer().textContent};})).toMatchObject({url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',filter:theme==='light'?'none':expect.not.stringMatching(/^none$/),markerFilter:'none',attribution:expect.stringContaining('OpenStreetMap')});
+   await page.evaluate(()=>{window.__auditTileLayer=rmTileLayers470.get(map).layer;rmMapTheme470(map,'dark');rmMapTheme470(map,'sunset');});
+   expect(await page.evaluate(()=>rmTileLayers470.get(map).layer===window.__auditTileLayer)).toBe(true);
+   await page.evaluate(t=>rmMapTheme470(map,t),theme);
    await page.locator('#accountClose').click();
    await step('map',async()=>{await expect(page.locator('#map .leaflet-marker-icon').first()).toBeVisible();await page.locator('#filterButton').click();await expect(page.locator('#filterPanel')).toBeVisible();await page.locator('#closeFilters').click();});
    await step('festivals',async()=>{await page.locator('#quickCats button').filter({hasText:'Festivals'}).click();await expect.poll(()=>page.evaluate(()=>visibleEvents.map(e=>e.title))).not.toContain('[TEST] Festival de Noël');await expect.poll(()=>page.evaluate(()=>visibleEvents.length)).toBeGreaterThan(0);});
