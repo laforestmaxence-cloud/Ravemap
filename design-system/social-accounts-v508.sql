@@ -10,7 +10,7 @@ CREATE TABLE social_v508.blocks(owner uuid REFERENCES social_v508.accounts(id),t
 CREATE TABLE social_v508.preferences(owner uuid PRIMARY KEY REFERENCES social_v508.accounts(id),friend boolean NOT NULL DEFAULT true,invite boolean NOT NULL DEFAULT true,activity boolean NOT NULL DEFAULT true);
 -- Test-only identity adapter. Replace with trusted auth.uid() before deployment.
 CREATE FUNCTION social_v508.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('test.social_uid',true),'')::uuid$$;
-CREATE FUNCTION social_v508.blocked(a uuid,b uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$SELECT EXISTS(SELECT 1 FROM social_v508.blocks WHERE (owner=a AND target=b) OR (owner=b AND target=a))$$;
+CREATE FUNCTION social_v508.blocked(a uuid,b uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$SELECT CASE WHEN social_v508.uid() IN(a,b) THEN EXISTS(SELECT 1 FROM social_v508.blocks WHERE (owner=a AND target=b) OR (owner=b AND target=a)) ELSE true END$$;
 REVOKE ALL ON FUNCTION social_v508.blocked(uuid,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION social_v508.blocked(uuid,uuid) TO social_client_v508;
 ALTER TABLE social_v508.accounts ENABLE ROW LEVEL SECURITY;
@@ -34,3 +34,20 @@ GRANT UPDATE(accepted) ON social_v508.friendships TO social_client_v508;
 GRANT SELECT,INSERT,DELETE ON social_v508.blocks TO social_client_v508;
 GRANT SELECT,INSERT,UPDATE,DELETE ON social_v508.preferences TO social_client_v508;
 -- accounts intentionally has no client grants or policies.
+
+-- Serialize mutations of a pair and revoke the relationship on block.
+CREATE FUNCTION social_v508.pair_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE a uuid; b uuid;
+BEGIN
+ IF TG_TABLE_NAME='blocks' THEN a:=NEW.owner; b:=NEW.target; ELSE a:=NEW.sender; b:=NEW.recipient; END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended(least(a,b)::text||greatest(a,b)::text,0));
+ IF TG_TABLE_NAME='blocks' THEN
+ DELETE FROM social_v508.friendships WHERE (sender=a AND recipient=b) OR (sender=b AND recipient=a);
+ ELSE
+ IF EXISTS(SELECT 1 FROM social_v508.blocks WHERE (owner=a AND target=b) OR (owner=b AND target=a)) THEN RAISE EXCEPTION 'relationship unavailable' USING ERRCODE='42501'; END IF;
+ END IF;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION social_v508.pair_guard() FROM PUBLIC;
+CREATE TRIGGER revoke_friend_on_block AFTER INSERT ON social_v508.blocks FOR EACH ROW EXECUTE FUNCTION social_v508.pair_guard();
+CREATE TRIGGER guard_friend BEFORE INSERT OR UPDATE ON social_v508.friendships FOR EACH ROW EXECUTE FUNCTION social_v508.pair_guard();
