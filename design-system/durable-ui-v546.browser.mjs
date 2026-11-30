@@ -203,8 +203,22 @@ assert.ok(Math.abs(Number(await geo.getAttribute('cx'))-(180+2.1*0.9))<1e-8);
 assert.ok(Math.abs(Number(await geo.getAttribute('cy'))-(100-47.1*0.9))<1e-8);
 assert.equal(await travel.locator('#declaredPins574 g').getAttribute('data-latitude'),'47.1');
 assert.equal(await travel.locator('#declaredPins574 g').getAttribute('data-longitude'),'2.1');
+const mapNetwork576=[];const capture576=req=>{if(/^https?:/.test(req.url()))mapNetwork576.push(req.url())};page.on('request',capture576);
+const geoMap576=travel.locator('#declaredMap574'),view576=async()=> (await geoMap576.getAttribute('viewBox')).split(/\s+/).map(Number);
+assert.equal(await travel.locator('#land576').count(),1);assert.ok((await travel.locator('#land576').getAttribute('d')).length>60000);assert.match(await travel.locator('#geoCredit576').textContent(),/Natural Earth.*domaine public/);
+assert.deepEqual(await view576(),[0,0,360,200]);await travel.locator('#geoPlus576').click();assert.deepEqual(await view576(),[90,50,180,100]);
+await travel.locator('#geoRight576').click();assert.equal((await view576())[0],126);
+await geoMap576.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(const [type,dx] of [['pointerdown',0],['pointermove',40],['pointerup',40]])el.dispatchEvent(new PointerEvent(type,{pointerId:11,pointerType:'touch',clientX:x+dx,clientY:y,bubbles:true}))});
+assert.ok((await view576())[0]<126);
+const beforePinch576=(await view576())[2];
+await geoMap576.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const send=(type,id,dx)=>el.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x+dx,clientY:y,bubbles:true}));send('pointerdown',21,-20);send('pointerdown',22,20);send('pointermove',21,-40);send('pointermove',22,40);send('pointerup',21,-40);send('pointerup',22,40)});
+assert.ok((await view576())[2]<beforePinch576);
+assert.equal(await geo.getAttribute('cx'),String(180+2.1*0.9));assert.equal(await geo.getAttribute('cy'),String(100-47.1*0.9));
+await travel.locator('#geoReset576').click();assert.deepEqual(await view576(),[0,0,360,200]);
+await travel.locator('#geoPlus576').click();
 
-await travel.locator('#view').selectOption('friends');assert.equal(await travel.locator('#declared573').isVisible(),false);assert.equal(await travel.locator('#declaredList573 article').count(),0);assert.equal(await geo.count(),0);assert.equal(await travel.locator('#declaredMap574').isVisible(),false);
+
+await travel.locator('#view').selectOption('friends');assert.equal(await travel.locator('#declared573').isVisible(),false);assert.equal(await travel.locator('#declaredList573 article').count(),0);assert.equal(await geo.count(),0);assert.equal(await travel.locator('#declaredMap574').isVisible(),false);assert.equal(await travel.locator('#land576').count(),0);assert.deepEqual(await view576(),[0,0,360,200]);
 await travel.locator('#view').selectOption('public');assert.equal(await travel.locator('#declared573').isVisible(),false);
 await travel.locator('#view').selectOption('owner');await travel.locator('#declaredList573 article').waitFor();await geo.waitFor({state:'visible'});
 await page.evaluate(()=>loadAccount({id:'a'}));await travel.locator('#saveStatus572').filter({hasText:'Profil changé'}).waitFor();assert.equal(await travel.locator('#declaredList573 article').count(),0);assert.equal(await geo.count(),0);
@@ -215,6 +229,7 @@ await page.evaluate(async()=>{await loadAccount({id:'b'});const db=await rmStora
 await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();await travel.locator('#declaredList573').getByText('Aucun lieu éligible enregistré.',{exact:true}).waitFor();
 assert.equal(await geo.count(),0);console.log('PASS '+name+' declared travel list actual nested iframe, private projection, account isolation and deletion');
 console.log('PASS '+name+' declared geographic coordinates projected precisely and erased on privacy change');
+page.off('request',capture576);assert.ok(mapNetwork576.every(url=>url.startsWith(origin+'/')&&!url.includes('47.1')&&!url.includes('2.1')));console.log('PASS '+name+' licensed offline land map, zoom, touch pointer pan/pinch, reset and privacy');
 
 
 
