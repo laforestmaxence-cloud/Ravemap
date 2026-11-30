@@ -1,0 +1,20 @@
+create view ravemap_quality_private.regional_publish_candidates_v387 with (security_invoker=true) as
+with latest as (select distinct on (agenda_uid,event_uid) * from ravemap_quality_private.openagenda_raw_v351 order by agenda_uid,event_uid,observed_at desc,id desc),
+c as (select e.id as event_id,r.id as observation_id,r.agenda_uid,r.event_uid,r.observed_at,r.payload->>'canonicalUrl' as original_url,r.payload#>>'{rights,licensor,name}' as licensor,r.payload#>>'{nextTiming,id}' as timing_id
+from latest r join public.source_agendas a on a.external_id=r.agenda_uid::text and a.provider='openagenda' and a.enabled and a.title like 'DataTourisme - Région%'
+join public.event_sources es on es.external_id=r.event_uid and es.source_url='https://openagenda.com'||substring(r.payload#>>'{rights,publisher,url}' from '^https://openagenda[.]com(/datatourisme-region-[a-z0-9-]+)/*$')||'/events/'||r.event_uid||'_'||(r.payload->>'slug')
+join public.sources s on s.id=es.source_id and s.enabled and s.name='openagenda.com'
+join public.events e on e.id=es.event_id join public.venues v on v.id=e.venue_id
+where e.publication_status='review' and e.visibility='private' and e.verification='unverified' and not e.classification_locked and e.event_status='scheduled' and e.end_at>now() and r.observed_at>now()-interval '2 days' and r.payload->>'status'='1' and r.payload#>>'{rights,license,id}'='etalab-2.0' and nullif(trim(r.payload#>>'{rights,licensor,name}'),'') is not null and r.payload#>>'{rights,publisher,agendaUid}'=r.agenda_uid::text and r.payload#>>'{originAgenda,uid}'=r.agenda_uid::text and r.payload->>'canonicalUrl' ~ '^https://data[.]datatourisme[.]fr/[A-Za-z0-9_-]+/[0-9a-f-]+/?$' and e.title=trim(r.payload#>>'{title,fr}') and v.city=trim(r.payload#>>'{location,city}') and v.latitude between 41 and 52 and v.longitude between -6 and 10 and r.payload#>>'{location,latitude}' ~ '^-?[0-9]+([.][0-9]+)?$' and r.payload#>>'{location,longitude}' ~ '^-?[0-9]+([.][0-9]+)?$' and v.latitude::text=(r.payload#>>'{location,latitude}')::double precision::text and v.longitude::text=(r.payload#>>'{location,longitude}')::double precision::text and r.payload#>>'{location,deleted}' is distinct from 'true' and e.start_at=ravemap_quality_private.safe_timestamp_v369(r.payload#>>'{nextTiming,begin}') and e.end_at=ravemap_quality_private.safe_timestamp_v369(r.payload#>>'{nextTiming,end}') and not exists(select 1 from public.event_sources x where x.event_id=e.id and x.id<>es.id))
+select * from c where event_id in (select event_id from c group by event_id having count(*)=1);
+revoke all on ravemap_quality_private.regional_publish_candidates_v387 from public,anon,authenticated;
+create function ravemap_quality_private.publish_regional_v387() returns integer language plpgsql security invoker set search_path='' as $$
+declare n integer;
+begin
+perform pg_catalog.pg_advisory_xact_lock(726391::bigint);
+update public.events e set publication_status='published',visibility='public',verification='official_source',checked_at=c.observed_at,attribute_provenance=e.attribute_provenance||jsonb_build_object('regional_openagenda_v387',jsonb_build_object('method','regional_v387','license','etalab-2.0','provider','OpenAgenda / DATAtourisme','licensor',c.licensor,'original_url',c.original_url,'observation_id',c.observation_id,'agenda_uid',c.agenda_uid,'event_uid',c.event_uid,'timing_id',c.timing_id,'observed_at',c.observed_at))
+from ravemap_quality_private.regional_publish_candidates_v387 c where e.id=c.event_id and e.publication_status='review' and not exists(select 1 from public.events other join public.venues ov on ov.id=other.venue_id join public.venues ev on ev.id=e.venue_id where other.id<>e.id and other.publication_status='published' and other.event_status='scheduled' and public.ravemap_normalize(other.title)=public.ravemap_normalize(e.title) and public.ravemap_normalize(ov.city)=public.ravemap_normalize(ev.city) and other.start_at=e.start_at);
+get diagnostics n=row_count;return n;
+end $$;
+revoke all on function ravemap_quality_private.publish_regional_v387() from public,anon,authenticated;
+select ravemap_quality_private.publish_regional_v387();
