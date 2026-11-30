@@ -145,7 +145,7 @@ export function reconcileCancelledVisits574(db,owner,updates){
  if(!Array.isArray(updates)||updates.length>500||updates.some(e=>typeof e?.id!=='string'||!e.id.trim()||e.id.length>500||e.event_status!=='cancelled'))throw Error('Annulations invalides');
  const ids=[...new Set(updates.map(e=>e.id))];
  return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite'),os=tx.objectStore('visits');let changed=0;tx.oncomplete=()=>resolve(changed);tx.onabort=()=>reject(tx.error||Error('Réconciliation interrompue'));tx.onerror=()=>{};
- for(const id of ids){const req=os.get([owner,id]);req.onsuccess=()=>{const r=req.result;if(!r||r.owner!==owner||r.cancelledTombstone||r.event?.event_status==='cancelled')return;os.put({...r,event:{...r.event,event_status:'cancelled'}});changed++}}
+ for(const id of ids){const req=os.get([owner,id]);req.onsuccess=()=>{const r=req.result;if(!r){os.put({owner,eventId:id,cancelledTombstone:true});return}if(r.owner!==owner||r.cancelledTombstone||r.event?.event_status==='cancelled')return;os.put({...r,event:{...r.event,event_status:'cancelled'}});changed++}}
  });
 }
 
