@@ -1,0 +1,1 @@
+insert into public.source_agendas(provider,external_id,title,city,department,region,country,enabled,automatic_sync,priority,sync_interval_hours,max_pages_per_run,page_size) values ('openagenda','1230384','Paes’Idei — Université de Corse','Corte','2B','Corse','FR',true,true,6,24,3,100) on conflict do nothing;
