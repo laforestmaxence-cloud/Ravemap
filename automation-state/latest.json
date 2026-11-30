@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "owner": "46468962507:1",
+  "commit": "42db8cb7d18494fc86e33843a501fb326329a4bf",
+  "at": "2026-11-30T17:03:41.025Z",
+  "decision": "claimed",
+  "recovered": null,
+  "task": "frontend-baseline",
+  "result": {
+    "owner": "46468962507:1",
+    "id": "frontend-baseline",
+    "ok": true,
+    "details": {
+      "scripts": 6,
+      "checks": "syntax, mobile regressions, demo backend isolation (static)"
+    }
+  },
+  "queue": [
+    {
+      "id": "frontend-baseline",
+      "kind": "check",
+      "status": "done",
+      "attempts": 1,
+      "reason": "done"
+    },
+    {
+      "id": "geo-baseline",
+      "kind": "check",
+      "status": "pending",
+      "attempts": 0,
+      "reason": "ready"
+    },
+    {
+      "id": "media-baseline",
+      "kind": "check",
+      "status": "pending",
+      "attempts": 0,
+      "reason": "ready"
+    },
+    {
+      "id": "geo-source-review",
+      "kind": "agent",
+      "status": "pending",
+      "attempts": 0,
+      "reason": "awaiting_agent"
+    },
+    {
+      "id": "offline-cache-review",
+      "kind": "agent",
+      "status": "pending",
+      "attempts": 0,
+      "reason": "awaiting_agent"
+    },
+    {
+      "id": "production-release",
+      "kind": "approval",
+      "status": "pending",
+      "attempts": 0,
+      "reason": "awaiting_approval"
+    }
+  ],
+  "aiEnabled": false
+}

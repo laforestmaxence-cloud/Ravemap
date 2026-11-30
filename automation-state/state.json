@@ -1,15 +1,12 @@
 {
   "version": 1,
-  "lease": {
-    "id": "frontend-baseline",
-    "owner": "46468962507:1",
-    "until": 1796059119684
-  },
+  "lease": null,
   "entries": {
     "frontend-baseline": {
-      "status": "running",
+      "status": "done",
       "attempts": 1,
-      "notBefore": 0
+      "notBefore": 0,
+      "lastResult": "passed"
     }
   }
 }
