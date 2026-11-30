@@ -138,3 +138,6 @@ CI 46495591427 (10ca7a38ec9e8524f82b695ee634148fb5a523f7) : 89/89 Node dont SQLi
 
 ## V53.0 — protection des galeries à la fermeture
 CI encore 46495591427, antérieure à 4a0cfab; 89 Node + 12 geo SQL, six scénarios navigateur réussis puis échec extraction déjà corrigé. Galerie 1af6cb971b2bc9e93e1475cefbc6eb740fdc8f2a : mode managed explicite, restauration unique, séquences, fermeture différée jusqu'à fin compression et snapshot final. Parent f80358a9a94301ff2414f784107bd6232a2fcf1d : confirmation de réception, interception fermeture et Escape, refus capacité maintient dialogue ouvert. Syntaxe des scripts compilée et fichiers relus. Tests médias étendus pour fermeture immédiate après sélection et restauration tardive, serveur fixture accepte query managed. Résultats CI post-correction non confirmés. Limites : fermeture onglet/rechargement non protégés; absence de réponse iframe peut bloquer fermeture, prévoir récupération explicite; persistance réelle non activée. Dernier ZIP confirmé 15413501870 V52.3. Aucune nouvelle fonctionnalité, aucun déploiement, écriture Supabase, dépense ou Qwen.
+
+## V53.1 — stabilisation
+CI 46496426977 sur f80358a9a94301ff2414f784107bd6232a2fcf1d : 89/89 Node, 12/12 geo SQL, RLS et concurrence OK. Navigateur en cours à première lecture. Aucune nouvelle fonctionnalité, aucun déploiement, aucune dépense.
