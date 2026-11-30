@@ -1,0 +1,32 @@
+/* V47.0 — Ember Noir only. Atlas and Sunset retain existing colors. */
+html[data-rm-theme="dark"]{color-scheme:dark;--rm-bg:#09090B;--rm-card:#141416;--rm-text:#E7E7EA;--rm-muted:#B5B5B9;--rm-border:#29292E;--rm-accent:#C47D56;--rm-on:#09090B;--rm-map:#101012;--rm-hero:#19191D;--rm-raised:#232327;--bg:var(--rm-bg);--panel:var(--rm-card);--purple:var(--rm-accent);--light:var(--rm-text);--muted:var(--rm-muted);--border:var(--rm-border)}
+html[data-rm-theme="dark"] :is(body,header,nav,dialog,.tasteSheet,.tasteHead,.tasteFooter,.detailTop){background:var(--rm-bg);color:var(--rm-text);border-color:var(--rm-border)}
+html[data-rm-theme="dark"] :is(.searchRow input,.searchRow button,.viewSwitch,.viewSwitch button,#filterPanel,#areaPanel,#suggestions,.eventCard,.savedCard,.detailFacts,.recCard,.socialCard,.journeyResult,.nantesDetails367,.nantesFact367,.robotCard,.robotRow,.exploreBadge,.exploreEntry,#mapPreview,.rmBooking443,.rmFavoriteEmpty464,.rmProfileSettings446,.rmProposalSteps468,.rmProposalSaved468){background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border);box-shadow:none}
+html[data-rm-theme="dark"] :is(.tastePanel,.desirePanel344,.journeyBanner,.exploreBanner,.rmExploreBanner466,.rmPortrait465,.rmCommunityGuest467,.detailHero){background:var(--rm-hero);color:var(--rm-text);border-color:var(--rm-border);box-shadow:none}
+html[data-rm-theme="dark"] :is(input:not([type=checkbox]):not([type=range]),select,textarea){background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border)}
+html[data-rm-theme="dark"] :is(button,input,textarea,select)::placeholder{color:var(--rm-muted)}
+html[data-rm-theme="dark"] :is(.accountBody,.journeyBody,.tastePanel,.detailFacts,.nantesDetails367,.robotCard,.robotRow) :is(p,label,small){color:var(--rm-muted)}
+html[data-rm-theme="dark"] :is(.accountBody,.journeyBody,.tastePanel,.robotCard,.robotRow) :is(h2,h3,h4,strong){color:var(--rm-text)}
+html[data-rm-theme="dark"] :is(button,.detailClose,.favoriteHeart){border-color:var(--rm-border)}
+html[data-rm-theme="dark"] button:not(.tasteTile):not(.rmDesireTile463):not(.rmSocialTile467):not(.rmUniverseTile461):not(.tasteButton):not(.rmDesirePrimary463):not(.rmEmptyAction446):not(.eventDetailButton):not(.primary){background-color:var(--rm-card);color:var(--rm-text)}
+html[data-rm-theme="dark"] :is(.toolbar,.controls,.viewSwitch,#quickCats,.rmFavoriteFilters446,.rmTimingRail445) button:is(.active,[aria-pressed=true]),html[data-rm-theme="dark"] #filterButton[aria-expanded=true]{background:var(--rm-raised);color:var(--rm-accent);border:1px solid var(--rm-accent)}
+html[data-rm-theme="dark"] :is(.tasteButton,.primary,.eventDetailButton,.rmDesirePrimary463,.rmEmptyAction446){background:var(--rm-accent);color:var(--rm-on)!important}
+html[data-rm-theme="dark"] :is(.favoriteHeart,.favoriteHeart[aria-pressed=true]){background:var(--rm-card);color:var(--rm-accent);border:1px solid var(--rm-border)}
+html[data-rm-theme="dark"] .rmCoverTitle461{background:transparent!important;color:#F1F1F3!important}
+html[data-rm-theme="dark"] nav button:not(.active){background:transparent!important;color:var(--rm-muted)}
+html[data-rm-theme="dark"] nav button:is(.active,[aria-current=page]){background:transparent!important;color:var(--rm-accent)}
+html[data-rm-theme="dark"] :is(#map,#proposalMap,.leaflet-container){background:var(--rm-map)}
+html[data-rm-theme="dark"] :is(.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-tooltip,.leaflet-control-attribution,.leaflet-bar a){background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border)}
+html[data-rm-theme="dark"] .leaflet-control-attribution a{color:var(--rm-muted)}
+html[data-rm-theme="dark"] .leaflet-control-zoom a.leaflet-disabled{background:var(--rm-hero);color:var(--rm-muted)}
+html[data-rm-theme="dark"] .clusterIcon{background:var(--rm-raised);color:var(--rm-text);border-color:var(--rm-accent)}
+html[data-rm-theme="dark"] .markerIcon.rmPin442{background:var(--rm-card);box-shadow:0 2px 6px #0009}
+html[data-rm-theme="dark"] :is(.journeyProgress,.exploreMeter,.rmBadgeMeter466){background:var(--rm-raised);accent-color:var(--rm-accent)}
+html[data-rm-theme="dark"] .journeyProgress i{background:var(--rm-accent)}
+html[data-rm-theme="dark"] .rmTheme button[aria-pressed=true]{border:2px solid var(--rm-accent)}
+#accountSheet [data-rm-theme-choice=dark] .rmThemeSwatch465{background:linear-gradient(135deg,#09090B 55%,#C47D56 55%,#C47D56 75%,#232327 75%)}
+html[data-rm-theme="dark"] :is(.rmProfileCover465,.rmExploreHero466,.rmCover461,.rmDesireTile463,.rmSocialTile467,.rmUniverseTile461,.rmProposalCover468){background-color:#141416}
+html[data-rm-theme="dark"] .rmExploreStats466 strong,html[data-rm-theme="dark"] .rmExploreCopy466 h3,html[data-rm-theme="dark"] .rmExploreCopy466 small{color:#E7E7EA}
+html[data-rm-theme="dark"] .rmMediaNote443{background:#141416e8;color:#E7E7EA}
+html[data-rm-theme="dark"] a{color:var(--rm-accent)}
+html[data-rm-theme="dark"] ::selection{background:var(--rm-accent);color:var(--rm-on)}
