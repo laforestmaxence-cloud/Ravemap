@@ -1,0 +1,33 @@
+\set ON_ERROR_STOP on
+BEGIN;
+\i /tmp/social-accounts-v508.sql
+\i /tmp/social-content-v509.sql
+INSERT INTO social_v508.accounts VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid'),('00000000-0000-0000-0000-000000000002','b@example.invalid'),('00000000-0000-0000-0000-000000000003','c@example.invalid');
+INSERT INTO social_v508.preferences(owner) SELECT id FROM social_v508.accounts;
+INSERT INTO social_v508.friendships VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002',true);
+INSERT INTO social_v508.publications VALUES ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','private','private'),('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','friends','friends'),('10000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001','public','public');
+INSERT INTO social_v508.notifications VALUES ('20000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','activity','10000000-0000-0000-0000-000000000002',false);
+SET ROLE social_client_v508;
+SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000002',true);
+DO $$ BEGIN
+ IF (SELECT count(*) FROM social_v508.publications)<>2 THEN RAISE EXCEPTION 'friend visibility'; END IF;
+ IF (SELECT count(*) FROM social_v508.notifications)<>1 THEN RAISE EXCEPTION 'notification visibility'; END IF;
+ UPDATE social_v508.publications SET body='attack';
+ IF EXISTS(SELECT 1 FROM social_v508.publications WHERE body='attack') THEN RAISE EXCEPTION 'foreign update'; END IF;
+ UPDATE social_v508.preferences SET activity=false;
+ IF EXISTS(SELECT 1 FROM social_v508.notifications) THEN RAISE EXCEPTION 'preference leak'; END IF;
+ UPDATE social_v508.preferences SET activity=true;
+END $$;
+SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000003',true);
+DO $$ BEGIN
+ IF (SELECT count(*) FROM social_v508.publications)<>1 THEN RAISE EXCEPTION 'public visibility'; END IF;
+ IF EXISTS(SELECT 1 FROM social_v508.notifications) THEN RAISE EXCEPTION 'recipient leak'; END IF;
+END $$;
+SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000002',true);
+INSERT INTO social_v508.blocks VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001');
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM social_v508.publications) OR EXISTS(SELECT 1 FROM social_v508.notifications) THEN RAISE EXCEPTION 'blocked content leak'; END IF; END $$;
+DELETE FROM social_v508.blocks;
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM social_v508.friendships) OR (SELECT count(*) FROM social_v508.publications)<>1 THEN RAISE EXCEPTION 'unblock resurrects friendship'; END IF; END $$;
+RESET ROLE;
+ROLLBACK;
+\echo PASS social content RLS visibility, preferences and block revocation
