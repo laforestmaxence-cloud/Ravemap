@@ -52,6 +52,21 @@ function normalizeNotices568(s,value){
  const valid=new Set(socialNotices568(s).map(n=>n.id));
  return {preferences,readIds:[...new Set(reads)].filter(id=>valid.has(id))};
 }
+// Demo map: fixed fictional locations, no GPS or real travel tracking. Default to private.
+const visitedNames571=['Rennes','Toulouse','Montpellier'];
+const visitedVisibility571=['private','friends','public'];
+function normalizeVisited571(value){
+ const input=value??visitedNames571.map(name=>({name,visibility:'private'}));
+ if(!Array.isArray(input)||input.length!==visitedNames571.length)throw Error('Carnet invalide');
+ return visitedNames571.map(name=>{const rows=input.filter(p=>p?.name===name);if(rows.length!==1||!visitedVisibility571.includes(rows[0].visibility))throw Error('Visibilité invalide');return {name,visibility:rows[0].visibility}});
+}
+// This projection is for local demonstration, not server authorization.
+export function projectVisited571(state,viewer='owner'){
+ const entries=normalizeVisited571(state.visitedPlaces);
+ if(viewer==='owner')return entries;
+ if(!['friends','public'].includes(viewer))throw Error('Vue inconnue');
+ return entries.filter(p=>p.visibility==='public'||viewer==='friends'&&p.visibility==='friends');
+}
 export function normalizeSocial(owner,value){
  normalizeAvatar(owner,null);
  const input=value??socialDefaults565(),defaults=socialDefaults565().people;
@@ -59,7 +74,7 @@ export function normalizeSocial(owner,value){
  const people=defaults.map(p=>{const rows=input.people.filter(x=>x?.name===p.name);if(rows.length!==1||!Object.hasOwn(socialTransitions565,rows[0].state))throw Error('Relation invalide');return {name:p.name,state:rows[0].state}});
  const friends=new Set(people.filter(p=>p.state==='ami').map(p=>p.name)),seen=new Set(),invitations=[];
  for(const item of input.invitations){if(typeof item?.eventId!=='string'||!item.eventId.trim()||item.eventId.length>500||seen.has(item.eventId)||!Array.isArray(item.names)||item.names.length>defaults.length||item.names.some(n=>!defaults.some(p=>p.name===n)))throw Error('Invitation invalide');seen.add(item.eventId);const names=[...new Set(item.names)].filter(n=>friends.has(n));if(names.length)invitations.push({eventId:item.eventId,names})}
- const state={owner,people,invitations};state.notifications=normalizeNotices568(state,input.notifications);return state;
+ const state={owner,people,invitations};state.notifications=normalizeNotices568(state,input.notifications);state.visitedPlaces=normalizeVisited571(input.visitedPlaces);return state;
 }
 export function loadSocial(db,owner){
  normalizeAvatar(owner,null);return new Promise((resolve,reject)=>{const tx=db.transaction('social','readonly');let state;const req=tx.objectStore('social').get(owner);req.onsuccess=()=>{try{state=normalizeSocial(owner,req.result)}catch{tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(tx.error||Error('Lecture sociale interrompue'));tx.onerror=()=>{}});
@@ -77,6 +92,7 @@ export function changeSocial(db,owner,command){
  else {if(!valid.has(command.id))throw Error('Notification indisponible');if(command.type==='notice-read')read.add(command.id);else read.delete(command.id)}
  state.notifications.readIds=[...read];
  }
+ else if(command?.type==='visited-visibility'){if(!visitedNames571.includes(command.name)||!visitedVisibility571.includes(command.visibility))throw Error('Lieu ou visibilité invalide');state.visitedPlaces.find(p=>p.name===command.name).visibility=command.visibility;}
  else throw Error('Commande inconnue');
  state=normalizeSocial(owner,state);os.put(state);
  }catch(e){reason=e;tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(reason||tx.error||Error('Écriture sociale interrompue'));tx.onerror=()=>{}});
