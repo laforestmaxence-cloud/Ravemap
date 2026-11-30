@@ -1,0 +1,1 @@
+do $$ declare jid bigint; begin select jobid into strict jid from cron.job where jobname='ravemap-v401-transverse-collect' and active and username=current_user and database=current_database(); perform cron.alter_job(jid,schedule:='* * * * *'); end $$;
