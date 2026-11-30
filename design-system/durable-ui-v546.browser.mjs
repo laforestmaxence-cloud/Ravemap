@@ -77,6 +77,30 @@ await social.locator('#close').click();await social.locator('#editor').waitFor({
 await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 await page.evaluate(()=>loadAccount({id:'a'}));assert.ok(await page.evaluate(()=>rmAvatar522));
 console.log('PASS '+name+' nested avatar quota retry and stale-account deletion refusal');
+await page.locator('#rmSocial498').click();await social.locator('#find').click();await social.locator('#query').fill('Sacha');
+await social.getByRole('button',{name:'Accepter',exact:true}).click();
+await social.locator('#socialSaveStatus566').filter({hasText:'Modification enregistrée'}).waitFor();
+assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'ami');
+await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.evaluate(()=>{const status=document.createElement('p');status.id='socialTestStatus';document.body.append(status);rmInviteSheet513({id:'social-event',title:'Sortie test'},status)});
+await page.locator('.rmInviteSheet513').getByLabel('Sacha',{exact:true}).check();
+await page.locator('.rmInviteSheet513').getByRole('button',{name:'Inviter 1 ami(s)',exact:true}).click();
+await page.locator('.rmInviteSheet513').waitFor({state:'detached'});
+assert.equal(await page.evaluate(()=>rmInviteLedger513.get('social-event').has('Sacha')),true);
+await page.reload();await page.evaluate(()=>rmMemoryReady543);assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'received');
+await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'ami');assert.equal(await page.evaluate(()=>rmInviteLedger513.get('social-event').has('Sacha')),true);
+await page.locator('#rmSocial498').click();await social.locator('#find').click();await social.locator('#query').fill('Sacha');
+await page.evaluate(async()=>{const db=await rmStorage543();window.socialTxOriginal=db.transaction;db.transaction=function(n,...args){if(n==='social'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return window.socialTxOriginal.call(this,n,...args)}});
+await social.getByRole('button',{name:'Bloquer',exact:true}).click();await social.locator('#socialSaveStatus566').filter({hasText:'Modification non enregistrée'}).waitFor();assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'ami');assert.equal(await page.evaluate(()=>rmInviteLedger513.get('social-event').has('Sacha')),true);
+await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=window.socialTxOriginal});
+await social.getByRole('button',{name:'Bloquer',exact:true}).click();await social.locator('#socialSaveStatus566').filter({hasText:'Modification enregistrée'}).waitFor();
+assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'blocked');assert.equal(await page.evaluate(()=>rmInviteLedger513.get('social-event')?.has('Sacha')??false),false);
+await page.evaluate(()=>loadAccount({id:'b'}));await social.locator('#socialSaveStatus566').filter({hasText:'Profil changé'}).waitFor();assert.equal(await social.getByRole('button',{name:'Ajouter',exact:true}).isDisabled(),true);
+assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'received');
+await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'blocked');
+console.log('PASS '+name+' durable social iframe, invitation UI, reload, quota retry, block revocation and account invalidation');
+
 
 
 await ctx.close()}finally{await browser.close()}}}finally{await new Promise(ok=>server.close(ok))}
