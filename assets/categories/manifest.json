@@ -1,0 +1,118 @@
+{
+  "version": "44.3",
+  "origin": "AI-generated category illustrations, not event photographs",
+  "assets": {
+    "art": {
+      "path": "assets/categories/art.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 11058,
+      "git_blob_sha": "1d266accf206284ceadab2ba857e42574a5f753a"
+    },
+    "associative": {
+      "path": "assets/categories/associative.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 21930,
+      "git_blob_sha": "e2abb7e353d058f181b6b70e8ec7af26947892b9"
+    },
+    "culture": {
+      "path": "assets/categories/culture.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 11054,
+      "git_blob_sha": "5ef37463f7e6c152d7dd58c601547097470d76d1"
+    },
+    "family": {
+      "path": "assets/categories/family.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 15102,
+      "git_blob_sha": "4deb484a6f61eae762d2fddd1ac8f76fb0df84c5"
+    },
+    "festival": {
+      "path": "assets/categories/festival.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 19884,
+      "git_blob_sha": "e3b0f52691db7a680214f9582438379e24bcd082"
+    },
+    "food": {
+      "path": "assets/categories/food.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 23952,
+      "git_blob_sha": "befa7e0287dc91f8494c20971e5b29c5e8e6e3ef"
+    },
+    "heritage": {
+      "path": "assets/categories/heritage.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 25184,
+      "git_blob_sha": "c20e7646a53891f54b4f248c588d6659b7054833"
+    },
+    "market": {
+      "path": "assets/categories/market.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 18096,
+      "git_blob_sha": "cc3a7e6275660566079d6773928277114bc7e84b"
+    },
+    "music": {
+      "path": "assets/categories/music.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 13782,
+      "git_blob_sha": "d3fcb8131c504cc9c597deff6f98ab42881833f7"
+    },
+    "nature": {
+      "path": "assets/categories/nature.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 28642,
+      "git_blob_sha": "fa61fd6a3409601b319cdb5d8de933cfb766f87f"
+    },
+    "online": {
+      "path": "assets/categories/online.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 9758,
+      "git_blob_sha": "7a1d7b4f03f222f5d6924391e4fb083040392165"
+    },
+    "other": {
+      "path": "assets/categories/other.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 29118,
+      "git_blob_sha": "2f51e102ab527e6c74fb0f2512847e01cf6a4369"
+    },
+    "party": {
+      "path": "assets/categories/party.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 12176,
+      "git_blob_sha": "296285458c9affa4834629a8e598c61f2525ccb3"
+    },
+    "sport": {
+      "path": "assets/categories/sport.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 20022,
+      "git_blob_sha": "7392f8149e304ad0d9aee35d6a406501b7bcd2d5"
+    },
+    "wellness": {
+      "path": "assets/categories/wellness.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 16222,
+      "git_blob_sha": "4c7b32acb9162810aa2667b35f7b86c2e4d68413"
+    },
+    "workshop": {
+      "path": "assets/categories/workshop.webp",
+      "width": 384,
+      "height": 256,
+      "bytes": 12152,
+      "git_blob_sha": "d3c427fa42716cb98393989fef3836d0413a2af7"
+    }
+  }
+}
