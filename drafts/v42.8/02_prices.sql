@@ -1,0 +1,26 @@
+-- DRAFT ONLY: no automatic deployment. Review before execution.
+-- Compatibility: preserve legacy explicit-free vocabulary, including terminal punctuation.
+-- New parser delegates to verified V411 and only accepts the exact legacy free expressions otherwise.
+create or replace function ravemap_quality_private.parse_price_v428(p text) returns jsonb language sql immutable security invoker set search_path='' as $$
+select coalesce(ravemap_quality_private.parse_price_v411(p),case when lower(trim(p)) ~ '^(gratuit(e)?|entr[ée]e (libre|gratuite)|acc[èe]s (libre|gratuit)|gratuit sur (inscription|r[ée]servation))[.!]?$' then jsonb_build_object('min',0,'max',0,'kind','free','reservation',lower(p) ~ 'sur (inscription|r[ée]servation)') end) $$;
+revoke all on function ravemap_quality_private.parse_price_v428(text) from public,anon,authenticated;
+create or replace function ravemap_quality_private.enrich_price_one_v428(p_event uuid) returns integer language plpgsql security invoker set search_path='' as $$
+declare n int;begin
+if not pg_try_advisory_xact_lock(726391) then raise exception 'worker busy' using errcode='55P03';end if;
+with c as (select e.id,r.uid,r.source_updated,r.payload#>>'{conditions,fr}' evidence,r.payload->>'canonicalUrl' url,ravemap_quality_private.parse_price_v428(r.payload#>>'{conditions,fr}') parsed from public.events e join ravemap_quality_private.transverse_raw_v400 r on r.uid=e.attribute_provenance#>>'{transverse_v402,uid}' join ravemap_quality_private.transverse_review_v402 q on q.uid=r.uid and q.payload=r.payload where e.id=p_event and e.publication_status='published' and e.visibility='public' and e.event_status='scheduled' and not e.classification_locked and e.price_min is null and e.price_max is null and r.payload#>>'{rights,license,id}'='etalab-2.0' and r.payload->>'status'='1' and r.payload->>'canonicalUrl'=e.attribute_provenance#>>'{transverse_v402,source_url}' and r.payload#>>'{title,fr}'=e.title and coalesce(e.currency_code,'EUR')='EUR')
+update public.events e set price_min=(c.parsed->>'min')::numeric,price_max=(c.parsed->>'max')::numeric,currency_code='EUR',attribute_provenance=e.attribute_provenance||jsonb_build_object('price_v411',jsonb_build_object('method','exact_conditions_fr','source_uid',c.uid,'source_updated_at',c.source_updated,'source_url',c.url,'license','etalab-2.0','evidence',c.evidence,'parsed',c.parsed)) from c where e.id=c.id and c.parsed is not null and e.price_min is null and e.price_max is null;
+get diagnostics n=row_count;return n;end $$;
+revoke all on function ravemap_quality_private.enrich_price_one_v428(uuid) from public,anon,authenticated;
+create or replace function ravemap_quality_private.refresh_price_one_v428(p_event uuid) returns integer language plpgsql security invoker set search_path='' as $$
+declare n int;begin
+if not pg_try_advisory_xact_lock(726391) then raise exception 'worker busy' using errcode='55P03';end if;
+with c as (select e.id,r.uid,r.source_updated,r.payload#>>'{conditions,fr}' evidence,r.payload->>'canonicalUrl' url,ravemap_quality_private.parse_price_v428(r.payload#>>'{conditions,fr}') parsed from public.events e join ravemap_quality_private.transverse_raw_v400 r on r.uid=e.attribute_provenance#>>'{transverse_v402,uid}' join ravemap_quality_private.transverse_review_v402 q on q.uid=r.uid and q.payload=r.payload where e.id=p_event and e.publication_status='published' and e.visibility='public' and not e.classification_locked and e.attribute_provenance#>>'{price_v411,method}'='exact_conditions_fr' and e.price_min is not distinct from (e.attribute_provenance#>>'{price_v411,parsed,min}')::numeric and e.price_max is not distinct from (e.attribute_provenance#>>'{price_v411,parsed,max}')::numeric and e.currency_code='EUR' and r.source_updated>ravemap_quality_private.safe_timestamp_v369(e.attribute_provenance#>>'{price_v411,source_updated_at}') and r.payload#>>'{rights,license,id}'='etalab-2.0' and r.payload->>'status'='1' and r.payload->>'canonicalUrl'=e.attribute_provenance#>>'{transverse_v402,source_url}' and r.payload#>>'{title,fr}'=e.title)
+update public.events e set price_min=(c.parsed->>'min')::numeric,price_max=(c.parsed->>'max')::numeric,attribute_provenance=e.attribute_provenance||jsonb_build_object('price_v411',jsonb_build_object('method','exact_conditions_fr','source_uid',c.uid,'source_updated_at',c.source_updated,'source_url',c.url,'license','etalab-2.0','evidence',c.evidence,'parsed',c.parsed,'state',case when c.parsed is null then 'unknown' else 'verified' end)) from c where e.id=c.id and e.price_min is not distinct from (e.attribute_provenance#>>'{price_v411,parsed,min}')::numeric and e.price_max is not distinct from (e.attribute_provenance#>>'{price_v411,parsed,max}')::numeric;
+get diagnostics n=row_count;return n;end $$;
+revoke all on function ravemap_quality_private.refresh_price_one_v428(uuid) from public,anon,authenticated;
+create or replace function ravemap_quality_private.price_one_v428(p_event uuid) returns integer language plpgsql security invoker set search_path='' as $$
+declare n int;begin
+n:=ravemap_quality_private.refresh_price_one_v428(p_event);
+if n=0 then n:=ravemap_quality_private.enrich_price_one_v428(p_event);end if;
+return n;end $$;
+revoke all on function ravemap_quality_private.price_one_v428(uuid) from public,anon,authenticated;
