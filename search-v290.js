@@ -239,19 +239,14 @@ closeResults();input.value=event.title;input.blur();openEventDetail(event);
 }
 
 function showResultsOnMap(results){
-
 closeResults();
-
 input.blur();
-
-if(!results.length) return;
-
-showView('map');
-
+if(!results.length)return;
 activeSearchResults=results.slice();
-applyFilters();
+showView('map');
+const request=requestNumber;
 const bounds=visibleEvents.map(coordinates).filter(Boolean);
-setTimeout(()=>{map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});},150);
+setTimeout(()=>{if(request!==requestNumber||currentView!=='map'||!activeSearchResults)return;map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});},150);
 }
 
 function renderSuggestions(query){
@@ -348,8 +343,13 @@ if(request!==requestNumber)return;
 
 if(error)throw error;
 
-lastResults = (data||[])
-.map(convertResult);
+const seen = new Set();
+lastResults = (Array.isArray(data)?data:[]).filter(row=>{
+ if(!row||row.id==null||String(row.id).trim()==='')return false;
+ const id=String(row.id);
+ if(seen.has(id))return false;
+ seen.add(id);return true;
+}).map(convertResult);
 
 panel.textContent = '';
 
@@ -431,7 +431,7 @@ applyFilters();
 
 panel.append(clearButton);
 
-if(lastResults.length===100){
+if(Array.isArray(data)&&data.length>=100){
 
 message(
 'Les 100 résultats les plus pertinents ont été récupérés avant application des filtres.'
@@ -462,7 +462,9 @@ clearTimeout(timer);
 requestNumber++;
 
 const value = input.value.trim();
+const hadResults=activeSearchResults!==null;
 activeSearchResults=null;
+if(hadResults&&value.length>=2)applyFilters();
 
 if(value.length<2){
 
