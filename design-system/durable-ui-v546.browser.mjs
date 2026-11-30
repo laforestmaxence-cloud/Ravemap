@@ -171,6 +171,30 @@ await page.evaluate(()=>window.restoreNoticeTx());
 await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmNotices569.preferences.activity),false);
 console.log('PASS '+name+' notification single and collective quota refusal, retry and native account transition');
+await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();
+const travel=social.frameLocator('#editor iframe');await travel.locator('#pins circle').nth(2).waitFor();
+const rennes=travel.getByLabel('Qui peut voir Rennes ?'),montpellier=travel.getByLabel('Qui peut voir Montpellier ?');
+assert.equal(await rennes.inputValue(),'private');assert.equal(await montpellier.inputValue(),'private');
+await travel.locator('#view').selectOption('public');assert.equal(await travel.locator('#pins circle').count(),0);
+await travel.locator('#view').selectOption('owner');
+await rennes.selectOption('friends');await rennes.locator('option[value=friends]:checked').waitFor({state:'attached'});await travel.locator('#saveStatus572').filter({hasText:'Modification enregistrée'}).waitFor();
+await montpellier.selectOption('public');await montpellier.locator('option[value=public]:checked').waitFor({state:'attached'});await travel.locator('#saveStatus572').filter({hasText:'Modification enregistrée'}).waitFor();
+await travel.locator('#view').selectOption('friends');assert.equal(await travel.locator('#pins circle').count(),2);assert.doesNotMatch(await travel.locator('#places').textContent(),/Toulouse/);
+await travel.locator('#view').selectOption('public');assert.equal(await travel.locator('#pins circle').count(),1);
+await travel.locator('#view').selectOption('owner');
+await page.evaluate(async()=>{const db=await rmStorage543();window.mapTxOriginal=db.transaction;db.transaction=function(n,...args){if(n==='social'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return window.mapTxOriginal.call(this,n,...args)}});
+await montpellier.selectOption('private');await travel.locator('#saveStatus572').filter({hasText:'Modification non enregistrée'}).waitFor();assert.equal(await montpellier.inputValue(),'public');
+await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=window.mapTxOriginal});
+await montpellier.selectOption('private');await montpellier.locator('option[value=private]:checked').waitFor({state:'attached'});await travel.locator('#saveStatus572').filter({hasText:'Modification enregistrée'}).waitFor();
+await travel.locator('#view').selectOption('public');assert.equal(await travel.locator('#pins circle').count(),0);
+await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.reload();await page.evaluate(()=>rmMemoryReady543);assert.ok(await page.evaluate(()=>rmVisited572.every(p=>p.visibility==='private')));
+await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmVisited572.find(p=>p.name==='Rennes').visibility),'friends');
+await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();await rennes.locator('option[value=friends]:checked').waitFor({state:'attached'});
+await page.evaluate(()=>loadAccount({id:'b'}));await travel.locator('#saveStatus572').filter({hasText:'Profil changé'}).waitFor();assert.equal(await travel.locator('#pins circle').count(),0);assert.ok(await page.evaluate(()=>rmVisited572.every(p=>p.visibility==='private')));
+await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+console.log('PASS '+name+' durable nested map privacy, projections, quota retry, reload and account invalidation');
+
 
 
 
