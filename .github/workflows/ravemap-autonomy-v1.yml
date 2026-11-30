@@ -81,7 +81,7 @@ jobs:
         run: node src/automation/run.mjs status "$GITHUB_WORKSPACE/state/automation-state" "$RUNNER_TEMP/ravemap-autonomy" "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
   browser-photos:
     if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.ref == 'refs/heads/design/v45-5' && github.event.repository.private == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
