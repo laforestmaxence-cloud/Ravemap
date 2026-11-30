@@ -18,3 +18,6 @@ Souhait utilisateur : plusieurs sous-rangs par métal, esthétique premium inspi
 
 ## V49.3 — première session autonome
 Audit lecture seule de 7801 lieux terminé; module de détection conservateur ajouté et 9/9 cas fictifs réussis. Voir AUDIT-V493.md. Prochaine tâche : vérifier les candidats réels (Seclin notamment), identifier l'import fautif, préparer un garde de publication hors production. Aucune modification Supabase ni déploiement. V49.2 reste à publier après validation.
+
+## Autonomie — phase 2
+Moteur et workflow GitHub Actions préparés sur design/v45-5; état isolé automation/state-v1; 16 tests Node réussis et 4 cycles de file sur fixtures. Contrôles sur code réel et 16 WebP confirmés. Voir automation/AUDIT-PHASE2.md et automation/README.md. Exécution du runner GitHub encore non confirmée. Pas de cron indépendant sur branche non par défaut; reprise au prochain push. Agent IA gratuit désactivé jusqu'à validation d'un fournisseur et de son isolation. Prochaine tâche : vérifier exécution distante puis préparer adaptateur gratuit. V49.4 robot reste prochaine tâche métier.
