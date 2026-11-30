@@ -194,6 +194,21 @@ await page.locator('#rmSocial498').click();await social.locator('#tab-places').c
 await page.evaluate(()=>loadAccount({id:'b'}));await travel.locator('#saveStatus572').filter({hasText:'Profil changé'}).waitFor();assert.equal(await travel.locator('#pins circle').count(),0);assert.ok(await page.evaluate(()=>rmVisited572.every(p=>p.visibility==='private')));
 await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 console.log('PASS '+name+' durable nested map privacy, projections, quota retry, reload and account invalidation');
+await page.evaluate(async()=>{const db=await rmStorage543();const e={id:'travel-ui-test',title:'Participation fictive de test',start_at:'2025-01-01T10:00:00Z',end_at:'2025-01-01T12:00:00Z',event_status:'scheduled',venues:{name:'Lieu test UI',city:'Ville test UI',country_code:'FR',latitude:47.1,longitude:2.1}};await rmMemoryApi543.saveVisit(db,rmMemoryOwner543,e);await rmMemoryApi543.saveVisit(db,rmMemoryOwner543,{...e,id:'travel-cancelled',event_status:'cancelled'});});
+await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();
+await travel.locator('#declaredList573').getByText('Lieu test UI · Ville test UI · 1 participation(s) déclarée(s)',{exact:true}).waitFor();
+assert.equal(await travel.locator('#declaredList573 article').count(),1);
+await travel.locator('#view').selectOption('friends');assert.equal(await travel.locator('#declared573').isVisible(),false);assert.equal(await travel.locator('#declaredList573 article').count(),0);
+await travel.locator('#view').selectOption('public');assert.equal(await travel.locator('#declared573').isVisible(),false);
+await travel.locator('#view').selectOption('owner');await travel.locator('#declaredList573 article').waitFor();
+await page.evaluate(()=>loadAccount({id:'a'}));await travel.locator('#saveStatus572').filter({hasText:'Profil changé'}).waitFor();assert.equal(await travel.locator('#declaredList573 article').count(),0);
+await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();await travel.locator('#declaredList573').getByText('Aucun lieu éligible enregistré.',{exact:true}).waitFor();
+await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.evaluate(async()=>{await loadAccount({id:'b'});const db=await rmStorage543();await rmMemoryApi543.saveVisit(db,rmMemoryOwner543,{id:'travel-ui-test'},true)});
+await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();await travel.locator('#declaredList573').getByText('Aucun lieu éligible enregistré.',{exact:true}).waitFor();
+console.log('PASS '+name+' declared travel list actual nested iframe, private projection, account isolation and deletion');
+
 
 
 
