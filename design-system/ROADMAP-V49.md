@@ -97,3 +97,9 @@ Dernière CI accessible 46486210329 (V50.9), archive 15410736444 UI V50.7. Démo
 
 ## V51.4 — CI visibility and main demo export
 Last observable CI 46486210329 (V50.9). Stale state report can result from test failures before state write; global concurrency can queue runs; exact cause unverified, connector has no list-push-runs/dispatch tool. Workflow summary now always runs and includes revision/run/status; archive includes main demo, local CSS/JS/assets/icons and social HTML files. External Leaflet CDN and map tiles remain dependencies; complete offline operation not guaranteed. Changes verified on GitHub, no new run/artifact yet confirmed. Remaining: cross-frame friend/invitation session synchronization, concurrent block tests, verify CI V51.0–51.4 and repair, package and test iPhone. No production, Supabase, paid services or Qwen.
+
+## V51.5–V51.8 — stabilisation
+V51.5 : correction réelle des délimiteurs SQL de656133e07ca54ca99b49874eb4cf7ebeb57f9f; test concurrence fce41ec17127c47719f200ce810d2baad1897fca et CI c9202f1f04018c03d4caa18898cd8ca9d6194dd0.
+V51.6 : CI 46489818250, 81 Node + 12 geo SQL, RLS comptes/contenus et anti-rejeu réussis. Navigateur échoué sur locator nth(1) après reconstruction liste.
+V51.7 : CI 46489903749 confirme concurrence blocage/demande; correction locator 3795faee92c03d4a714b486531ddf3cda097922e; registre parent ee31c2b74a3b5a588262c1b30a47188a6f28f5c1.
+V51.8 : CI 46490510710 confirme 93 tests, suites RLS et concurrence; navigateur encore en cours au moment de lecture, archive absente. Synchronisation côté profil à terminer et tester. Démo seulement, aucune production, aucun Supabase ni Qwen ni dépense.
