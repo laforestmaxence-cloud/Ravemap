@@ -100,6 +100,26 @@ assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'received');
 await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmSocialPeople517.Sacha),'blocked');
 console.log('PASS '+name+' durable social iframe, invitation UI, reload, quota retry, block revocation and account invalidation');
+await page.evaluate(()=>{const status=document.createElement('p');status.id='quotaInviteStatus';document.body.append(status);rmInviteSheet513({id:'quota-event',title:'Quota test'},status)});
+await page.locator('.rmInviteSheet513').getByLabel('Camille',{exact:true}).check();
+await page.evaluate(async()=>{const db=await rmStorage543();window.socialTxOriginal=db.transaction;db.transaction=function(n,...args){if(n==='social'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return window.socialTxOriginal.call(this,n,...args)}});
+await page.locator('.rmInviteSheet513').getByRole('button',{name:'Inviter 1 ami(s)',exact:true}).click();
+await page.locator('.rmInviteSheet513').getByText('Invitation refusée ou stockage indisponible. Réessayez.',{exact:true}).waitFor();
+assert.equal(await page.locator('.rmInviteSheet513').getByLabel('Camille',{exact:true}).isChecked(),true);
+assert.equal(await page.evaluate(()=>rmInviteLedger513.has('quota-event')),false);
+await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=window.socialTxOriginal});
+await page.locator('.rmInviteSheet513').getByRole('button',{name:'Inviter 1 ami(s)',exact:true}).click();
+await page.locator('.rmInviteSheet513').waitFor({state:'detached'});
+assert.equal(await page.evaluate(()=>rmInviteLedger513.get('quota-event').has('Camille')),true);
+await page.evaluate(async()=>{const db=await rmStorage543(),original=db.transaction;db.transaction=function(n,...args){const tx=original.call(this,n,...args);if(n==='social'&&args[0]==='readwrite'){const put=tx.objectStore('social').put;const objectStore=tx.objectStore.bind(tx);tx.objectStore=function(name){const os=objectStore(name);if(name==='social'){os.put=function(...values){const req=put.apply(this,values);window.socialWriteStarted=true;return req}}return os};tx.addEventListener('complete',()=>{window.socialWriteCompleted=true});}return tx};window.restoreSocialTx=()=>{db.transaction=original};window.socialWriteStarted=false;window.socialWriteCompleted=false;const api=rmMemoryApi543;window.originalSocialApi=api;rmMemoryApi543={...api,changeSocial:async(...args)=>{const result=await api.changeSocial(...args);await new Promise(ok=>window.releaseSocialCommit=ok);return result}};window.pendingSocial=rmSocialCommit566({type:'invite',eventId:'pending-event',names:['Noa']},rmMemoryOwner543,rmMemoryEpoch543);});
+await page.waitForFunction(()=>window.socialWriteCompleted&&typeof window.releaseSocialCommit==='function');
+await page.evaluate(()=>{window.pendingSwitch=loadAccount({id:'b'});});
+assert.equal(await page.evaluate(()=>rmMemoryOwner543),'account:b');assert.equal(await page.evaluate(()=>rmInviteLedger513.size),0);
+await page.evaluate(async()=>{window.releaseSocialCommit();await window.pendingSocial;await window.pendingSwitch;window.restoreSocialTx();rmMemoryApi543=window.originalSocialApi});
+assert.equal(await page.evaluate(()=>rmInviteLedger513.has('pending-event')),false);
+await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmInviteLedger513.get('pending-event').has('Noa')),true);
+console.log('PASS '+name+' invitation sheet quota retry and committed social write during account transition');
+
 
 
 
