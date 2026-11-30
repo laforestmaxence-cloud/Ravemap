@@ -129,7 +129,7 @@ await social.locator('#noticeSaveStatus569').filter({hasText:'Modification enreg
 await noticeRow.getByRole('button',{name:'Marquer comme non lu',exact:true}).waitFor();
 await noticeRow.getByRole('button',{name:'Marquer comme non lu',exact:true}).click();
 await noticeRow.getByRole('button',{name:'Marquer comme lu',exact:true}).waitFor();
-await social.locator('[data-notice-kind=activity]').uncheck();await social.locator('[data-notice-kind=activity]').waitFor({state:'visible'});
+await social.locator('[data-notice-kind=activity]').click();await social.locator('[data-notice-kind=activity]:not(:checked):enabled').waitFor();
 await page.waitForFunction(()=>rmNotices569.preferences.activity===false);
 await social.locator('#readNotifications').click();await social.locator('#notificationCount').filter({hasText:/^0$/}).waitFor();
 await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
@@ -137,9 +137,9 @@ await page.reload();await page.evaluate(()=>rmMemoryReady543);assert.equal(await
 await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmNotices569.preferences.activity),false);
 await page.locator('#rmSocial498').click();await social.locator('#notificationList').getByText(/Invitation envoyée à Noa/).waitFor();assert.equal(await social.locator('[data-notice-kind=activity]').isChecked(),false);assert.equal(await social.locator('#notificationCount').textContent(),'0');
 await page.evaluate(async()=>{const db=await rmStorage543();window.noticeTxOriginal=db.transaction;db.transaction=function(n,...args){if(n==='social'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return window.noticeTxOriginal.call(this,n,...args)}});
-await social.locator('[data-notice-kind=activity]').check();await social.locator('#noticeSaveStatus569').filter({hasText:'Modification non enregistrée'}).waitFor();assert.equal(await social.locator('[data-notice-kind=activity]').isChecked(),false);
+await social.locator('[data-notice-kind=activity]').click();await social.locator('#noticeSaveStatus569').filter({hasText:'Modification non enregistrée'}).waitFor();assert.equal(await social.locator('[data-notice-kind=activity]').isChecked(),false);
 await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=window.noticeTxOriginal});
-await social.locator('[data-notice-kind=activity]').check();await page.waitForFunction(()=>rmNotices569.preferences.activity===true);await social.locator('#noticeSaveStatus569').filter({hasText:'Modification enregistrée'}).waitFor();
+await social.locator('[data-notice-kind=activity]').click();await page.waitForFunction(()=>rmNotices569.preferences.activity===true);await social.locator('[data-notice-kind=activity]:checked:enabled').waitFor();await social.locator('#noticeSaveStatus569').filter({hasText:'Modification enregistrée'}).waitFor();
 await social.locator('#find').click();await social.locator('#query').fill('Noa');await social.getByRole('button',{name:'Bloquer',exact:true}).click();await social.locator('#socialSaveStatus566').filter({hasText:'Modification enregistrée'}).waitFor();assert.equal(await social.locator('#notificationList').getByText(/Invitation envoyée à Noa/).count(),0);assert.equal(await page.evaluate(()=>rmNotices569.readIds.some(id=>id.startsWith('event-invite:')&&id.endsWith(':Noa'))),false);
 await page.evaluate(()=>loadAccount({id:'b'}));await social.locator('#noticeSaveStatus569').filter({hasText:'Profil changé'}).waitFor();assert.equal(await social.locator('#readNotifications').isDisabled(),true);assert.equal(await social.locator('#notificationCount').textContent(),'0');
 console.log('PASS '+name+' durable notification iframe read/unread, counter, preferences, quota retry, reload, block and owner invalidation');
@@ -162,7 +162,7 @@ await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=windo
 await social.locator('#readNotifications').click();await social.locator('#notificationCount').filter({hasText:/^0$/}).waitFor();
 await social.locator('#readNotifications:enabled').waitFor();
 await page.evaluate(async()=>{const db=await rmStorage543(),original=db.transaction;let started=false;window.noticeSwitchDone=false;window.noticeAtSwitch=null;db.transaction=function(n,...args){const tx=original.call(this,n,...args);if(n==='social'&&args[0]==='readwrite'&&!started){started=true;let complete=false;tx.addEventListener('complete',()=>{complete=true});const getStore=tx.objectStore.bind(tx);tx.objectStore=function(name){const os=getStore(name);if(name==='social'){const put=os.put.bind(os);os.put=function(...values){const req=put(...values);if(!window.noticeAtSwitch){window.noticeAtSwitch={complete,owner:rmMemoryOwner543};window.noticeSwitch=loadAccount({id:'b'}).then(()=>{window.noticeSwitchDone=true})}return req}}return os};}return tx};window.restoreNoticeTx=()=>{db.transaction=original}});
-await social.locator('[data-notice-kind=activity]').uncheck();
+await social.locator('[data-notice-kind=activity]').click();
 await page.waitForFunction(()=>window.noticeSwitchDone);
 assert.deepEqual(await page.evaluate(()=>window.noticeAtSwitch),{complete:false,owner:'account:a'});
 await social.locator('#noticeSaveStatus569').filter({hasText:'Profil changé'}).waitFor();
