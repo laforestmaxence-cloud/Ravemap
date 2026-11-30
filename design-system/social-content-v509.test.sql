@@ -35,11 +35,11 @@ INSERT INTO social_v508.visited_places(id,owner,visibility,city) VALUES ('300000
 INSERT INTO social_v508.participations(id,owner,visibility,event_id) VALUES ('30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','private','hidden'),('30000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','friends','friends'),('30000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001','public','public');
 SET ROLE social_client_v508;
 SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000003',true);
-DO $ BEGIN
+DO $$ BEGIN
  IF (SELECT count(*) FROM social_v508.memories)<>1 THEN RAISE EXCEPTION 'memories visibility'; END IF;
  IF (SELECT count(*) FROM social_v508.visited_places)<>1 THEN RAISE EXCEPTION 'visited_places visibility'; END IF;
  IF (SELECT count(*) FROM social_v508.participations)<>1 THEN RAISE EXCEPTION 'participations visibility'; END IF;
-END $;
+END $$;
 RESET ROLE;
 SET ROLE social_client_v508;
 SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000001',true);
@@ -75,7 +75,6 @@ DO $$ BEGIN
  DELETE FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001';
  IF EXISTS(SELECT 1 FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'participations delete'; END IF;
  END $$;
-RESET ROLE;
 RESET ROLE;
 INSERT INTO social_v508.friendships(sender,recipient,accepted) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002',false);
 INSERT INTO social_v508.notifications(id,recipient,actor,kind) VALUES ('50000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','friend');
