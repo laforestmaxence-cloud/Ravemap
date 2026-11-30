@@ -1,5 +1,15 @@
 {
   "version": 1,
-  "lease": null,
-  "entries": {}
+  "lease": {
+    "id": "frontend-baseline",
+    "owner": "46468962507:1",
+    "until": 1796059119684
+  },
+  "entries": {
+    "frontend-baseline": {
+      "status": "running",
+      "attempts": 1,
+      "notBefore": 0
+    }
+  }
 }
