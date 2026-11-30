@@ -1,0 +1,3 @@
+insert into public.source_agendas(provider,external_id,title,city,department,region,country,enabled,automatic_sync,priority,sync_interval_hours,next_sync_at,max_pages_per_run,page_size)
+values ('openagenda','69677100','Conseil départemental de Haute-Marne',null,'52','Grand Est','FR',true,true,10,24,now(),1,20),('openagenda','56170473','Senlis','Senlis','60','Hauts-de-France','FR',true,true,10,24,now(),1,20)
+on conflict do nothing;
