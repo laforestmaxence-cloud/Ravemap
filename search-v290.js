@@ -17,8 +17,8 @@ const style = document.createElement('style');
 
 style.textContent = `
 .smartResults{
-background:#21182d;
-border:1px solid #382b48;
+background:var(--rm-card);
+border:1px solid var(--rm-border);
 border-radius:12px;
 margin:8px 0;
 max-height:380px;
@@ -28,7 +28,7 @@ overflow-y:auto;
 .smartHeading{
 font-size:11px;
 letter-spacing:1px;
-color:#c084fc;
+color:var(--rm-accent);
 padding:12px;
 font-weight:bold;
 }
@@ -40,14 +40,14 @@ gap:12px;
 width:100%;
 text-align:left;
 border:0;
-border-bottom:1px solid #382b48;
+border-bottom:1px solid var(--rm-border);
 border-radius:0;
 padding:13px;
 background:transparent;
 }
 
 .smartItem:active{
-background:#382b48;
+background:var(--rm-border);
 }
 
 .smartIcon{
@@ -57,7 +57,7 @@ justify-content:center;
 width:42px;
 height:42px;
 border-radius:10px;
-background:#382b48;
+background:var(--rm-border);
 font-size:22px;
 flex-shrink:0;
 }
@@ -70,12 +70,12 @@ min-width:0;
 .smartTitle{
 font-size:14px;
 font-weight:bold;
-color:white;
+color:var(--rm-text);
 }
 
 .smartInfo{
 font-size:12px;
-color:#aaa3b5;
+color:var(--rm-muted);
 margin-top:5px;
 line-height:1.4;
 }
@@ -83,13 +83,13 @@ line-height:1.4;
 .smartMessage{
 padding:15px;
 font-size:13px;
-color:#aaa3b5;
+color:var(--rm-muted);
 }
 
 .smartAction{
 width:calc(100% - 20px);
 margin:10px;
-background:#9333ea;
+background:var(--rm-accent);color:var(--rm-on);
 font-size:13px;
 }
 `;
@@ -248,7 +248,7 @@ if(!results.length) return;
 
 showView('map');
 
-activeSearchResults=lastResults.slice();
+activeSearchResults=results.slice();
 applyFilters();
 const bounds=visibleEvents.map(coordinates).filter(Boolean);
 setTimeout(()=>{map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});},150);
@@ -357,23 +357,9 @@ renderSuggestions(query);
 
 heading('ÉVÉNEMENTS TROUVÉS');
 
+const festivalOnly=/^festivals?$/.test(normalize(query));
 const results = lastResults.filter(event=>
-
-matchesExplore34(event)
-&& matchesDate(event)
-
-&& matchesArea(event)
-
-&& selectedCategories.has(categoryId(event))
-
-&& (
-
-selectedPrice==='all'
-
-|| getPrice(event).type===selectedPrice
-
-)
-
+matchesOtherFilters(event)&&categoryMatches373(event,selectedCategories)&&genreMatches375(event)&&(!festivalOnly||RaveMap472.classify(event).include)
 );
 
 if(!results.length){
@@ -429,7 +415,7 @@ const clearButton = document.createElement('button');
 clearButton.type = 'button';
 clearButton.className = 'smartAction';
 
-clearButton.style.background = '#382b48';
+clearButton.style.background = 'var(--rm-border)';
 
 clearButton.textContent =
 'Quitter la recherche';
