@@ -118,6 +118,9 @@ assert.equal(await page.evaluate(()=>rmMemoryOwner543),'account:b');assert.equal
 await page.evaluate(async()=>{window.releaseSocialCommit();await window.pendingSocial;await window.pendingSwitch;window.restoreSocialTx();rmMemoryApi543=window.originalSocialApi});
 assert.equal(await page.evaluate(()=>rmInviteLedger513.has('pending-event')),false);
 await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmInviteLedger513.get('pending-event').has('Noa')),true);
+const activeTransition=await page.evaluate(async()=>{const db=await rmStorage543(),original=db.transaction;let switched,started=false,completed=false,atSwitch=null;db.transaction=function(n,...args){const tx=original.call(this,n,...args);if(n==='social'&&args[0]==='readwrite'&&!started){started=true;tx.addEventListener('complete',()=>{completed=true});const getStore=tx.objectStore.bind(tx);tx.objectStore=function(name){const os=getStore(name);if(name==='social'){const put=os.put.bind(os);os.put=function(...values){const req=put(...values);if(!switched){atSwitch={completed,owner:rmMemoryOwner543};switched=loadAccount({id:'b'})}return req}}return os};}return tx};try{const accepted=await rmSocialCommit566({type:'invite',eventId:'active-event',names:['Camille']},rmMemoryOwner543,rmMemoryEpoch543);await switched;const b=rmInviteLedger513.has('active-event');await loadAccount({id:'a'});return {accepted,atSwitch,completed,b,a:rmInviteLedger513.get('active-event')?.has('Camille')===true}}finally{db.transaction=original}});
+assert.deepEqual(activeTransition,{accepted:false,atSwitch:{completed:false,owner:'account:a'},completed:true,b:false,a:true});
+
 console.log('PASS '+name+' invitation sheet quota retry and committed social write during account transition');
 
 
