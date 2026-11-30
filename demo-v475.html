@@ -1,7 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org https://basemaps.cartocdn.com; connect-src 'none'; font-src 'self' data:; object-src 'none'; form-action 'none'; worker-src 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org; connect-src 'none'; font-src 'self' data:; object-src 'none'; form-action 'none'; worker-src 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff3e9">
@@ -827,17 +827,20 @@ loadPreferences();
 
 const map = L.map('map').setView([46.6,2.4],6);
 const rmTileStyles470={
- light:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',options:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}},
- dark:{url:'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',options:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}}
+ light:'none',
+ dark:'invert(1) hue-rotate(180deg) saturate(.72) brightness(.84) contrast(1.05)',
+ sunset:'sepia(.26) saturate(.85) hue-rotate(-8deg) brightness(1.03)'
 };
 const rmTileLayers470=new WeakMap();
 function rmMapTheme470(target,theme){
  if(!target)return;
- const key=theme==='dark'?'dark':'light',old=rmTileLayers470.get(target);
- if(old?.key===key)return;
- const spec=rmTileStyles470[key],layer=L.tileLayer(spec.url,spec.options);
- if(old)target.removeLayer(old.layer);
- layer.addTo(target);layer.bringToBack();rmTileLayers470.set(target,{key,layer});
+ const key=Object.prototype.hasOwnProperty.call(rmTileStyles470,theme)?theme:'light';
+ const pane=target.getPane('tilePane');
+ pane.style.filter=rmTileStyles470[key];
+ pane.dataset.rmMapTheme=key;
+ if(rmTileLayers470.has(target))return;
+ const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+ layer.addTo(target);layer.bringToBack();rmTileLayers470.set(target,{layer});
 }
 let rmInitialTheme470='light';try{rmInitialTheme470=demoStorage475.getItem('ravemap_theme_460')||'light';}catch{}
 rmMapTheme470(map,rmInitialTheme470);
