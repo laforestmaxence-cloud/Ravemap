@@ -746,7 +746,7 @@ const genreRules375=[{"parent":"art","slug":"ceramics","label":"Céramique"},{"p
 let selectedGenres375=new Set();
 function genreMatches375(event,selected=selectedGenres375){return !selected.size||subgenres374(event).some(g=>selected.has(g.slug));}
 function genreCounts375(pool){const counts=new Map();for(const e of pool)for(const slug of new Set(subgenres374(e).map(g=>g.slug)))counts.set(slug,(counts.get(slug)||0)+1);return counts;}
-function renderGenres375(){const root=$('genreGrid375');root.replaceChildren();const counts=genreCounts375((activeSearchResults||events).filter(e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories)));$('genreSummary375').textContent='Sous-genres'+(selectedGenres375.size?' · '+selectedGenres375.size+' sélectionné(s)':'');for(const parent of new Set(genreRules375.map(g=>g.parent))){const group=document.createElement('div');const h=document.createElement('h3');h.textContent=CATEGORIES[parent]?.label||parent;group.append(h);const chips=document.createElement('div');chips.className='genreChips375';for(const g of genreRules375.filter(x=>x.parent===parent)){const b=document.createElement('button');b.type='button';b.textContent=g.label+' · '+(counts.get(g.slug)||0);b.setAttribute('aria-pressed',String(selectedGenres375.has(g.slug)));b.onclick=()=>{if(selectedGenres375.has(g.slug))selectedGenres375.delete(g.slug);else selectedGenres375.add(g.slug);applyFilters();};chips.append(b);}group.append(chips);root.append(group);} $('genreClear375').onclick=()=>{selectedGenres375.clear();applyFilters();};}
+function renderGenres375(counts){const root=$('genreGrid375');root.replaceChildren();counts=counts||genreCounts375((activeSearchResults||events).filter(e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories)));$('genreSummary375').textContent='Sous-genres'+(selectedGenres375.size?' · '+selectedGenres375.size+' sélectionné(s)':'');for(const parent of new Set(genreRules375.map(g=>g.parent))){const group=document.createElement('div');const h=document.createElement('h3');h.textContent=CATEGORIES[parent]?.label||parent;group.append(h);const chips=document.createElement('div');chips.className='genreChips375';for(const g of genreRules375.filter(x=>x.parent===parent)){const b=document.createElement('button');b.type='button';b.textContent=g.label+' · '+(counts.get(g.slug)||0);b.setAttribute('aria-pressed',String(selectedGenres375.has(g.slug)));b.onclick=()=>{if(selectedGenres375.has(g.slug))selectedGenres375.delete(g.slug);else selectedGenres375.add(g.slug);applyFilters();};chips.append(b);}group.append(chips);root.append(group);} $('genreClear375').onclick=()=>{selectedGenres375.clear();applyFilters();};}
 
 function loadPreferences(){
 
@@ -1079,15 +1079,15 @@ chip('Tous','all',selectedCategories.size===categoryIds.length,()=>{selectedCate
 for(const [id,cat] of Object.entries(CATEGORIES))chip(cat.short,id,selectedCategories.size===1&&selectedCategories.has(id),()=>{selectedCategories=new Set([id]);applyFilters()},cat.color);
 if(focusKey){const next=[...root.children].find(b=>b.dataset.quickCategory482===focusKey);if(next)next.focus({preventScroll:true});}
 }
-function renderCategories(){
-renderQuickCats();renderGenres375();
+function renderCategories(snapshot){
+renderQuickCats();renderGenres375(snapshot?.genres);
 
 const grid = $('categoryGrid');
 grid.textContent = '';
 
-const counts = {};
+const counts = snapshot?.categories||{};
 
-for(const event of (activeSearchResults||events)){
+if(!snapshot)for(const event of (activeSearchResults||events)){
 
 if(!matchesOtherFilters(event)||!genreMatches375(event))continue;
 
@@ -1794,17 +1794,25 @@ $('areaTitle').textContent =
 
 }
 
+/* V48.6 — per-pass snapshot, no persistent event metadata or time-dependent cache. */
+function filterSnapshot486(rows){
+ const visible=[],genres=new Map(),categories={};
+ for(const e of rows){
+  if(!matchesOtherFilters(e))continue;
+  const themes=allThemes373(e),cat=themes.some(k=>selectedCategories.has(k)),sub=subgenres374(e),genreOK=!selectedGenres375.size||sub.some(g=>selectedGenres375.has(g.slug));
+  if(cat)for(const slug of new Set(sub.map(g=>g.slug)))genres.set(slug,(genres.get(slug)||0)+1);
+  if(!genreOK)continue;
+  for(const id of themes)categories[id]=(categories[id]||0)+1;
+  if(cat&&(currentView!=='map'||!isOnline407(e)))visible.push(e);
+ }
+ return {visible,genres,categories};
+}
 function applyFilters(){
  if(rmPreviewId444!==null)closeMapPreview444();
 
-visibleEvents = (activeSearchResults||events).filter(event=>
-(currentView!=='map'||!isOnline407(event)) &&
-categoryMatches373(event,selectedCategories)
-&& genreMatches375(event)
-&& matchesOtherFilters(event)
-);
-
-renderCategories();
+const snapshot=filterSnapshot486(activeSearchResults||events);
+visibleEvents=snapshot.visible;
+renderCategories(snapshot);
 updateControls();
 renderMarkers();
 
