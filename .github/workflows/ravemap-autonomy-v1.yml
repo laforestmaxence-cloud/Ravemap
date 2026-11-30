@@ -117,6 +117,7 @@ jobs:
           node design-system/preview-browser-v50.test.mjs
           node design-system/social-session-v519.browser.mjs
           node design-system/media-session-v525.browser.mjs
+          node design-system/durable-memories-v543.browser.mjs
       - name: Package offline iPhone preview (no deployment)
         uses: actions/upload-artifact@v4
         with:
@@ -126,6 +127,7 @@ jobs:
             design-system/social-profile-v498.html
             design-system/profile-photo-v496.html
             design-system/event-gallery-v497.html
+            design-system/durable-memories-v542.mjs
             design-system/visited-map-v504.html
             demo-v475.html
             demo-v475.js
