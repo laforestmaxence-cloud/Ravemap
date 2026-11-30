@@ -198,16 +198,23 @@ await page.evaluate(async()=>{const db=await rmStorage543();const e={id:'travel-
 await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();
 await travel.locator('#declaredList573').getByText('Lieu test UI · Ville test UI · 1 participation(s) déclarée(s)',{exact:true}).waitFor();
 assert.equal(await travel.locator('#declaredList573 article').count(),1);
-await travel.locator('#view').selectOption('friends');assert.equal(await travel.locator('#declared573').isVisible(),false);assert.equal(await travel.locator('#declaredList573 article').count(),0);
+const geo=travel.locator('#declaredPins574 circle');await geo.waitFor({state:'visible'});assert.equal(await geo.count(),1);
+assert.ok(Math.abs(Number(await geo.getAttribute('cx'))-(180+2.1*0.9))<1e-8);
+assert.ok(Math.abs(Number(await geo.getAttribute('cy'))-(100-47.1*0.9))<1e-8);
+assert.equal(await travel.locator('#declaredPins574 g').getAttribute('data-latitude'),'47.1');
+assert.equal(await travel.locator('#declaredPins574 g').getAttribute('data-longitude'),'2.1');
+
+await travel.locator('#view').selectOption('friends');assert.equal(await travel.locator('#declared573').isVisible(),false);assert.equal(await travel.locator('#declaredList573 article').count(),0);assert.equal(await geo.count(),0);assert.equal(await travel.locator('#declaredMap574').isVisible(),false);
 await travel.locator('#view').selectOption('public');assert.equal(await travel.locator('#declared573').isVisible(),false);
-await travel.locator('#view').selectOption('owner');await travel.locator('#declaredList573 article').waitFor();
-await page.evaluate(()=>loadAccount({id:'a'}));await travel.locator('#saveStatus572').filter({hasText:'Profil changé'}).waitFor();assert.equal(await travel.locator('#declaredList573 article').count(),0);
+await travel.locator('#view').selectOption('owner');await travel.locator('#declaredList573 article').waitFor();await geo.waitFor({state:'visible'});
+await page.evaluate(()=>loadAccount({id:'a'}));await travel.locator('#saveStatus572').filter({hasText:'Profil changé'}).waitFor();assert.equal(await travel.locator('#declaredList573 article').count(),0);assert.equal(await geo.count(),0);
 await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();await travel.locator('#declaredList573').getByText('Aucun lieu éligible enregistré.',{exact:true}).waitFor();
 await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 await page.evaluate(async()=>{await loadAccount({id:'b'});const db=await rmStorage543();await rmMemoryApi543.saveVisit(db,rmMemoryOwner543,{id:'travel-ui-test'},true)});
 await page.locator('#rmSocial498').click();await social.locator('#tab-places').click();await social.locator('#openVisitedMap').click();await travel.locator('#declaredList573').getByText('Aucun lieu éligible enregistré.',{exact:true}).waitFor();
-console.log('PASS '+name+' declared travel list actual nested iframe, private projection, account isolation and deletion');
+assert.equal(await geo.count(),0);console.log('PASS '+name+' declared travel list actual nested iframe, private projection, account isolation and deletion');
+console.log('PASS '+name+' declared geographic coordinates projected precisely and erased on privacy change');
 
 
 
