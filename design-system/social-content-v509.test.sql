@@ -41,5 +41,40 @@ DO $ BEGIN
  IF (SELECT count(*) FROM social_v508.participations)<>1 THEN RAISE EXCEPTION 'participations visibility'; END IF;
 END $;
 RESET ROLE;
+SET ROLE social_client_v508;
+SELECT set_config('test.social_uid','00000000-0000-0000-0000-000000000001',true);
+DO $$ BEGIN
+ INSERT INTO social_v508.publications(id,owner,body) VALUES ('40000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','new');
+ IF NOT EXISTS(SELECT 1 FROM social_v508.publications WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='private') THEN RAISE EXCEPTION 'publications insert/default'; END IF;
+ UPDATE social_v508.publications SET visibility='public' WHERE id='40000000-0000-0000-0000-000000000001';
+ IF NOT EXISTS(SELECT 1 FROM social_v508.publications WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='public') THEN RAISE EXCEPTION 'publications update'; END IF;
+ DELETE FROM social_v508.publications WHERE id='40000000-0000-0000-0000-000000000001';
+ IF EXISTS(SELECT 1 FROM social_v508.publications WHERE id='40000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'publications delete'; END IF;
+ END $$;
+DO $$ BEGIN
+ INSERT INTO social_v508.memories(id,owner,caption) VALUES ('40000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','new');
+ IF NOT EXISTS(SELECT 1 FROM social_v508.memories WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='private') THEN RAISE EXCEPTION 'memories insert/default'; END IF;
+ UPDATE social_v508.memories SET visibility='public' WHERE id='40000000-0000-0000-0000-000000000001';
+ IF NOT EXISTS(SELECT 1 FROM social_v508.memories WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='public') THEN RAISE EXCEPTION 'memories update'; END IF;
+ DELETE FROM social_v508.memories WHERE id='40000000-0000-0000-0000-000000000001';
+ IF EXISTS(SELECT 1 FROM social_v508.memories WHERE id='40000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'memories delete'; END IF;
+ END $$;
+DO $$ BEGIN
+ INSERT INTO social_v508.visited_places(id,owner,city) VALUES ('40000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','new');
+ IF NOT EXISTS(SELECT 1 FROM social_v508.visited_places WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='private') THEN RAISE EXCEPTION 'visited_places insert/default'; END IF;
+ UPDATE social_v508.visited_places SET visibility='public' WHERE id='40000000-0000-0000-0000-000000000001';
+ IF NOT EXISTS(SELECT 1 FROM social_v508.visited_places WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='public') THEN RAISE EXCEPTION 'visited_places update'; END IF;
+ DELETE FROM social_v508.visited_places WHERE id='40000000-0000-0000-0000-000000000001';
+ IF EXISTS(SELECT 1 FROM social_v508.visited_places WHERE id='40000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'visited_places delete'; END IF;
+ END $$;
+DO $$ BEGIN
+ INSERT INTO social_v508.participations(id,owner,event_id) VALUES ('40000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','new');
+ IF NOT EXISTS(SELECT 1 FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='private') THEN RAISE EXCEPTION 'participations insert/default'; END IF;
+ UPDATE social_v508.participations SET visibility='public' WHERE id='40000000-0000-0000-0000-000000000001';
+ IF NOT EXISTS(SELECT 1 FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001' AND visibility='public') THEN RAISE EXCEPTION 'participations update'; END IF;
+ DELETE FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001';
+ IF EXISTS(SELECT 1 FROM social_v508.participations WHERE id='40000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'participations delete'; END IF;
+ END $$;
+RESET ROLE;
 ROLLBACK;
 \echo PASS social content RLS visibility, preferences and block revocation
