@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['design/v45-5']
-    paths: ['tests/**', '.github/workflows/ravemap-v480.yml', 'demo-v475.html', 'demo-v475.js', 'ravemap-*.js', 'ravemap-*.css', 'search-v290.js']
+    paths: ['tests/**', '.github/workflows/ravemap-v480.yml', 'demo-v475.html', 'demo-v475.js', 'ravemap-*.js', 'ravemap-*.css', 'search-v290.js', 'playwright-v480.config.cjs']
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save @playwright/test@1.51.1 leaflet@1.9.4 leaflet.markercluster@1.5.3
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Localize test libraries
         run: |
           mkdir -p test-vendor
@@ -28,7 +28,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/demo-v475.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8765/demo-v475.html >/dev/null
-          npx playwright test tests/ravemap-v480.spec.mjs --reporter=list,html --workers=2
+          npx playwright test --config=playwright-v480.config.cjs tests/ravemap-v480.spec.mjs --reporter=list,html --workers=2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
