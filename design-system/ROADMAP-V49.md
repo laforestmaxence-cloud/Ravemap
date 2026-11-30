@@ -15,3 +15,6 @@ Souhait utilisateur : plusieurs sous-rangs par métal, esthétique premium inspi
 - Aucun cartouche visible sur les visuels génériques, information générale accessible dans le profil et texte alternatif explicite. Transparence réglementaire à vérifier avant publication.
 - Rangs compétitifs inspirés du prestige des jeux de classement, sans reprendre leurs graphismes : Bronze I–III, Argent I–III, Or I–III, Platine I–III à titre de piste. Seuils et design à valider ultérieurement. Pas de classement public obligatoire.
 - Photos événementielles et profils personnels reportés, sans activation du stockage à ce stade.
+
+## V49.3 — première session autonome
+Audit lecture seule de 7801 lieux terminé; module de détection conservateur ajouté et 9/9 cas fictifs réussis. Voir AUDIT-V493.md. Prochaine tâche : vérifier les candidats réels (Seclin notamment), identifier l'import fautif, préparer un garde de publication hors production. Aucune modification Supabase ni déploiement. V49.2 reste à publier après validation.
