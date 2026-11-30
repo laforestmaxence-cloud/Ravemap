@@ -18,8 +18,25 @@ export async function loadMemories(db,owner){
  return new Promise((resolve,reject)=>{const tx=db.transaction('albums','readonly');const req=tx.objectStore('albums').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>normalizeAlbum(owner,x.event,x.entries))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'));tx.onerror=()=>{}});
 }
 
-export async function saveVisit(db,owner,event,remove=false){const record=normalizeAlbum(owner,event,[]);return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else store.put(record)})}
-export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>normalizeAlbum(owner,x.event,[]))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
+// Explicit local participation declarations only. Old records lacking provenance remain in the journal, not on the travel map.
+function coordinate573(value,limit){
+ if(typeof value!=='number'&&(typeof value!=='string'||!/^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim())))return null;
+ const n=Number(value);return Number.isFinite(n)&&Math.abs(n)<=limit?n:null;
+}
+function visitSnapshot573(owner,event,declared){
+ const record=normalizeAlbum(owner,event,[]),venue=event?.venues;
+ record.visitSource=declared?'local-declaration':null;
+ record.event.event_status=typeof event?.event_status==='string'?event.event_status:null;
+ record.event.online=event?.online===true||event?.attribute_provenance?.online_v407?.mode==='online'||event?.category_id==='online';
+ const lat=coordinate573(venue?.latitude,90),lng=coordinate573(venue?.longitude,180);
+ const name=typeof venue?.name==='string'?venue.name.trim().slice(0,200):'';
+ const city=typeof venue?.city==='string'?venue.city.trim().slice(0,150):'';
+ const country=typeof venue?.country_code==='string'?venue.country_code.trim().toUpperCase():'';
+ record.event.venues={name,city,country_code:/^[A-Z]{2}$/.test(country)?country:'',latitude:lat,longitude:lng};
+ return record;
+}
+export async function saveVisit(db,owner,event,remove=false){const record=visitSnapshot573(owner,event,true);return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else store.put(record)})}
+export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>visitSnapshot573(owner,x.event,x.visitSource==='local-declaration'))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
 
 export function normalizeAvatar(owner,data){
  if(typeof owner!=='string'||!owner.trim()||owner.length>200)throw Error('Profil invalide');
@@ -97,3 +114,19 @@ export function changeSocial(db,owner,command){
  state=normalizeSocial(owner,state);os.put(state);
  }catch(e){reason=e;tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(reason||tx.error||Error('Écriture sociale interrompue'));tx.onerror=()=>{}});
 }
+
+ // Derive private places from actual stored declarations; no fixture cities or geocoding guesses.
+ export function deriveVisited573(records,owner,now=Date.now()){
+ normalizeAvatar(owner,null);if(!Array.isArray(records)||!Number.isFinite(now))throw Error('Carnet invalide');
+ const byPlace=new Map(),seen=new Set();
+ for(const r of records){if(r?.owner!==owner||r.visitSource!=='local-declaration'||seen.has(r.eventId))continue;
+ const e=r.event,v=e?.venues,start=Date.parse(e?.start_at),end=Date.parse(e?.end_at);
+ if(e?.event_status!=='scheduled'||e.online===true||!Number.isFinite(start)||!Number.isFinite(end)||end<start||end>now)continue;
+ const lat=coordinate573(v?.latitude,90),lng=coordinate573(v?.longitude,180);
+ if(lat===null||lng===null||(lat===0&&lng===0)||!v?.name||!v?.city||!v?.country_code)continue;
+ const key=JSON.stringify([v.country_code,v.city.toLocaleLowerCase('fr'),v.name.toLocaleLowerCase('fr'),lat,lng]);
+ seen.add(r.eventId);let p=byPlace.get(key);if(!p){p={key,name:v.name,city:v.city,country:v.country_code,latitude:lat,longitude:lng,visibility:'private',source:'local-declaration',eventIds:[]};byPlace.set(key,p)}p.eventIds.push(r.eventId);
+ }
+ return [...byPlace.values()].sort((a,b)=>a.key.localeCompare(b.key));
+ }
+ export async function loadDeclaredPlaces573(db,owner,now=Date.now()){return deriveVisited573(await loadVisits(db,owner),owner,now)}
