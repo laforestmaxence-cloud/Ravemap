@@ -7,7 +7,7 @@ const core=demo.slice(demo.indexOf('const rmGallerySession524='),demo.indexOf('f
 const bridge=demo.slice(demo.lastIndexOf('(()=>{function openLocal(path,title'),demo.lastIndexOf('</script>'));
 assert.ok(core.length>100&&bridge.length>100);
 const harness='<!doctype html><meta charset="utf-8"><div class="accountAvatar">R</div><button id="rmSocial498">Social</button><button id="rmPhoto496">Avatar</button><button id="rmGallery497">Galerie</button><button id="journal">Carnet</button><section id="history"></section><dialog id="exploreSheet"></dialog><script>let accountUser=null;const $=id=>document.getElementById(id);function lifecycle(){return "archived"}function openEventDetail(e){rmGalleryEvent524=e.id}async function loadAccount(user){if(rmDeferAccount546(user))return;accountUser=user;if(rmOwner543(user)!==rmMemoryOwner543)await rmSwitchMemories543(user)}'+core+bridge+';document.getElementById("journal").onclick=()=>{const r=document.getElementById("history");r.replaceChildren();renderHistory525(r)};</script>';
-const allowed=new Set(['event-gallery-v497.html','durable-memories-v542.mjs']);
+const allowed=new Set(['event-gallery-v497.html','durable-memories-v542.mjs','profile-photo-v496.html','social-profile-v498.html']);
 const server=createServer((req,res)=>{if(req.url==='/'){res.setHeader('content-type','text/html; charset=utf-8');res.end(harness);return}const file=new URL(req.url,'http://localhost').pathname.split('/').pop();if(!allowed.has(file)){res.statusCode=404;res.end();return}res.setHeader('content-type',file.endsWith('.mjs')?'text/javascript':'text/html');res.end(readFileSync(new URL(file,import.meta.url)))});
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const origin='http://127.0.0.1:'+server.address().port;
 try{for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){const browser=await engine.launch();try{const ctx=await browser.newContext();const page=await ctx.newPage();page.on('pageerror',e=>console.error('UI PAGE ERROR',String(e)));await page.goto(origin);await page.evaluate(()=>rmMemoryReady543);assert.equal(await page.evaluate(()=>rmMemoryError543),'');assert.equal(await page.evaluate(async()=>{await rmStorage543();return typeof rmMemoryApi543.saveMemories}),'function');await page.evaluate(()=>{const original=rmPersistAlbum543;rmPersistAlbum543=async(...args)=>{try{return await original(...args)}catch(e){console.error('DURABLE WRITE ERROR',e.name,e.message);throw e}}});page.on('console',m=>{if(m.type()==='error')console.error(m.text())});
@@ -31,4 +31,16 @@ await page.evaluate(async()=>{await Promise.all([loadAccount({id:'a'}),loadAccou
 assert.equal(await page.evaluate(async()=>{const db=await rmStorage543();const original=db.transaction;db.transaction=function(name,...args){if(name==='avatars'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return original.call(this,name,...args)};try{return await rmSetAvatar522(null)}finally{db.transaction=original}}),false);
 assert.equal(await page.evaluate(()=>rmAvatar522),avatar);
 assert.equal(await page.evaluate(()=>rmSetAvatar522(null)),true);await page.reload();await page.evaluate(()=>rmMemoryReady543);assert.equal(await page.evaluate(()=>rmAvatar522),null);await page.evaluate(()=>loadAccount({id:'a'}));assert.equal(await page.evaluate(()=>rmAvatar522),avatar);
-console.log('PASS '+name+' durable avatar reload, owner isolation, concurrent transition, quota refusal and deletion');await ctx.close()}finally{await browser.close()}}}finally{await new Promise(ok=>server.close(ok))}
+console.log('PASS '+name+' durable avatar reload, owner isolation, concurrent transition, quota refusal and deletion');
+await page.locator('#rmPhoto496').click();const editor=page.frameLocator('dialog iframe');
+await editor.locator('#file').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:png});
+await page.evaluate(async()=>{const db=await rmStorage543();window.avatarTxOriginal=db.transaction;db.transaction=function(name,...args){if(name==='avatars'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return window.avatarTxOriginal.call(this,name,...args)}});
+await editor.locator('#save').click();await editor.locator('#status').filter({hasText:'brouillon est conservé'}).waitFor();
+assert.equal(await page.evaluate(()=>rmAvatar522),avatar);assert.equal(await editor.locator('#file').evaluate(e=>e.files.length),1);
+await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=window.avatarTxOriginal});
+await editor.locator('#save').click();await editor.locator('#result').waitFor({state:'visible'});
+assert.notEqual(await page.evaluate(()=>rmAvatar522),avatar);
+await editor.locator('#remove').click();await editor.locator('#status').filter({hasText:'Photo supprimée'}).waitFor();assert.equal(await page.evaluate(()=>rmAvatar522),null);
+await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+console.log('PASS '+name+' real avatar iframe quota refusal, retained draft, retry ACK and removal');
+await ctx.close()}finally{await browser.close()}}}finally{await new Promise(ok=>server.close(ok))}
