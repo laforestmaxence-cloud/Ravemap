@@ -17,6 +17,10 @@ jobs:
           node-version: '22'
       - run: npm install --no-save @playwright/test@1.51.1 leaflet@1.9.4 leaflet.markercluster@1.5.3
       - run: npx playwright install --with-deps chromium webkit
+      - name: Live OSM single-tile smoke check
+        run: |
+          curl --fail --silent --show-error --max-time 25 -A 'RaveMap development smoke test (https://github.com/laforestmaxence-cloud/Ravemap)' -o /tmp/ravemap-osm-tile.png -w 'OSM HTTP %{http_code} content-type %{content_type}\n' https://tile.openstreetmap.org/5/16/11.png
+          python3 -c "from pathlib import Path; p=Path('/tmp/ravemap-osm-tile.png').read_bytes(); assert p[:8]==bytes.fromhex('89504e470d0a1a0a'); print('OSM PNG signature OK', len(p))"
       - name: Localize test libraries
         run: |
           mkdir -p test-vendor
