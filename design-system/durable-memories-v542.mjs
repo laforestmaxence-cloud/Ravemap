@@ -35,8 +35,15 @@ function visitSnapshot573(owner,event,declared,declaredAt=null){
  record.event.venues={name,city,country_code:/^[A-Z]{2}$/.test(country)?country:'',latitude:lat,longitude:lng};
  return record;
 }
-export async function saveVisit(db,owner,event,remove=false){const record=visitSnapshot573(owner,event,true,Date.now());return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else{const req=store.get([owner,record.eventId]);req.onsuccess=()=>{if(req.result?.event?.event_status==='cancelled')record.event.event_status='cancelled';store.put(record)}}})}
-export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>visitSnapshot573(owner,x.event,x.visitSource==='local-declaration',x.declaredAt))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
+export async function saveVisit(db,owner,event,remove=false){
+ const record=visitSnapshot573(owner,event,true,Date.now());
+ return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite'),os=tx.objectStore('visits'),key=[owner,record.eventId];tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));tx.onerror=()=>{};
+ const req=os.get(key);req.onsuccess=()=>{const old=req.result,cancelled=old?.cancelledTombstone===true||old?.event?.event_status==='cancelled';
+ if(remove){if(cancelled)os.put({owner,eventId:record.eventId,cancelledTombstone:true});else os.delete(key);return}
+ if(cancelled)record.event.event_status='cancelled';os.put(record)};
+ });
+}
+export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner&&!x.cancelledTombstone).map(x=>visitSnapshot573(owner,x.event,x.visitSource==='local-declaration',x.declaredAt))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
 
 export function normalizeAvatar(owner,data){
  if(typeof owner!=='string'||!owner.trim()||owner.length>200)throw Error('Profil invalide');
@@ -138,6 +145,19 @@ export function reconcileCancelledVisits574(db,owner,updates){
  if(!Array.isArray(updates)||updates.length>500||updates.some(e=>typeof e?.id!=='string'||!e.id.trim()||e.id.length>500||e.event_status!=='cancelled'))throw Error('Annulations invalides');
  const ids=[...new Set(updates.map(e=>e.id))];
  return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite'),os=tx.objectStore('visits');let changed=0;tx.oncomplete=()=>resolve(changed);tx.onabort=()=>reject(tx.error||Error('Réconciliation interrompue'));tx.onerror=()=>{};
- for(const id of ids){const req=os.get([owner,id]);req.onsuccess=()=>{const r=req.result;if(!r||r.owner!==owner||r.event?.event_status==='cancelled')return;os.put({...r,event:{...r.event,event_status:'cancelled'}});changed++}}
+ for(const id of ids){const req=os.get([owner,id]);req.onsuccess=()=>{const r=req.result;if(!r||r.owner!==owner||r.cancelledTombstone||r.event?.event_status==='cancelled')return;os.put({...r,event:{...r.event,event_status:'cancelled'}});changed++}}
  });
+}
+
+// Read-only adapter for an isolated, trusted catalogue snapshot supplied by the caller.
+// No inference from absent IDs, no fetch, no production dependency.
+export function createLocalCatalogue575(rows){
+ if(!Array.isArray(rows)||rows.length>10000)throw Error('Catalogue invalide');
+ const byId=new Map();for(const row of rows){if(typeof row?.id!=='string'||!row.id.trim()||row.id!==row.id.trim()||row.id.length>500||!['scheduled','cancelled'].includes(row.event_status)||byId.has(row.id))throw Error('Catalogue invalide');byId.set(row.id,Object.freeze({id:row.id,event_status:row.event_status}))}
+ return Object.freeze({async cancelled(ids){if(!Array.isArray(ids)||ids.length>500||ids.some(id=>typeof id!=='string'||!id.trim()||id.length>500))throw Error('Identifiants invalides');return [...new Set(ids)].map(id=>byId.get(id)).filter(row=>row?.event_status==='cancelled').map(row=>({...row}))}});
+}
+export async function reconcileLocalCatalogue575(db,owner,catalogue){
+ normalizeAvatar(owner,null);if(typeof catalogue?.cancelled!=='function')throw Error('Catalogue indisponible');
+ const records=await loadVisits(db,owner),ids=[...new Set(records.map(r=>r.eventId))];let changed=0;
+ for(let i=0;i<ids.length;i+=500){const batch=ids.slice(i,i+500),updates=await catalogue.cancelled(batch);if(!Array.isArray(updates)||updates.some(row=>!batch.includes(row?.id)))throw Error('Réponse hors périmètre');changed+=await reconcileCancelledVisits574(db,owner,updates)}return changed;
 }
