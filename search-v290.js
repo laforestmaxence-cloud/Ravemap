@@ -215,7 +215,7 @@ panel.append(button);
 }
 
 function convertResult(result){
-const full=events.find(e=>e.id===result.id);if(full)return {...result,...full};
+const full=events.find(e=>String(e.id)===String(result.id));if(full)return {...result,...full};
 
 return {
 
@@ -239,14 +239,9 @@ closeResults();input.value=event.title;input.blur();openEventDetail(event);
 }
 
 function showResultsOnMap(results){
-closeResults();
-input.blur();
-if(!results.length)return;
-activeSearchResults=results.slice();
-showView('map');
-const request=requestNumber;
-const bounds=visibleEvents.map(coordinates).filter(Boolean);
-setTimeout(()=>{if(request!==requestNumber||currentView!=='map'||!activeSearchResults)return;map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});},150);
+closeResults();input.blur();const mapped=results.filter(e=>coordinates(e)!==null);if(!mapped.length)return;
+activeSearchResults=mapped.slice();showView('map');
+const bounds=visibleEvents.map(coordinates).filter(Boolean);map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});
 }
 
 function renderSuggestions(query){
@@ -401,14 +396,14 @@ allButton.type = 'button';
 
 allButton.className = 'smartAction';
 
-allButton.textContent =
-'Voir les '+results.length+
-' résultats sur la carte';
+const mappedResults=results.filter(e=>coordinates(e)!==null);
+allButton.textContent = 'Voir les '+mappedResults.length+' résultat(s) sur la carte';
+allButton.disabled = mappedResults.length===0;
 
 allButton.onclick = ()=>
-showResultsOnMap(results);
+showResultsOnMap(mappedResults);
 
-panel.append(allButton);
+if(mappedResults.length)panel.append(allButton);
 
 const clearButton = document.createElement('button');
 
