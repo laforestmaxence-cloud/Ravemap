@@ -1,6 +1,6 @@
 // Local demo only. No network. Caller namespace is not authentication.
 export function openMemories(factory=globalThis.indexedDB){
- return new Promise((resolve,reject)=>{if(!factory){reject(Error('Stockage local indisponible'));return}const req=factory.open('ravemap-demo-memories-v542',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('albums'))db.createObjectStore('albums',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:['owner','eventId']})};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Stockage local bloqué'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}});
+ return new Promise((resolve,reject)=>{if(!factory){reject(Error('Stockage local indisponible'));return}const req=factory.open('ravemap-demo-memories-v542',3);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('albums'))db.createObjectStore('albums',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('avatars'))db.createObjectStore('avatars',{keyPath:'owner'})};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Stockage local bloqué'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}});
 }
 export function normalizeAlbum(owner,event,entries){
  if(typeof owner!=='string'||!owner.trim()||owner.length>200)throw Error('Profil invalide');
@@ -20,3 +20,17 @@ export async function loadMemories(db,owner){
 
 export async function saveVisit(db,owner,event,remove=false){const record=normalizeAlbum(owner,event,[]);return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else store.put(record)})}
 export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>normalizeAlbum(owner,x.event,[]))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
+
+export function normalizeAvatar(owner,data){
+ if(typeof owner!=='string'||!owner.trim()||owner.length>200)throw Error('Profil invalide');
+ if(data!==null&&(typeof data!=='string'||data.length>409624||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(data)))throw Error('Avatar invalide');
+ return {owner,data};
+}
+export async function saveAvatar(db,owner,data){
+ const record=normalizeAvatar(owner,data);
+ return new Promise((resolve,reject)=>{const tx=db.transaction('avatars','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Avatar non enregistré'));tx.onerror=()=>{};const store=tx.objectStore('avatars');if(data===null)store.delete(owner);else store.put(record)});
+}
+export async function loadAvatar(db,owner){
+ normalizeAvatar(owner,null);
+ return new Promise((resolve,reject)=>{const tx=db.transaction('avatars','readonly');let data=null;const req=tx.objectStore('avatars').get(owner);req.onsuccess=()=>{try{data=normalizeAvatar(owner,req.result?.data??null).data}catch(e){tx.abort()}};tx.oncomplete=()=>resolve(data);tx.onabort=()=>reject(tx.error||Error('Lecture avatar interrompue'));tx.onerror=()=>{}});
+}
