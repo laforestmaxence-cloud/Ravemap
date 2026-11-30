@@ -1,0 +1,5 @@
+create index if not exists ravemap_v388_public_category_start_idx on public.events(category_id,start_at,id) where publication_status='published' and visibility='public' and event_status='scheduled';
+create index if not exists ravemap_v388_public_end_idx on public.events((coalesce(end_at,start_at)),id) where publication_status='published' and visibility='public' and event_status='scheduled';
+create view ravemap_quality_private.beta_coverage_v388 with (security_invoker=true) as select code,region,active_events,case when active_events=0 then 'missing' when active_events<10 then 'very_low' when active_events<50 then 'low' else 'established' end as coverage from ravemap_quality_private.event_department_coverage_v378;
+revoke all on ravemap_quality_private.beta_coverage_v388 from public,anon,authenticated;
+analyze public.events;
