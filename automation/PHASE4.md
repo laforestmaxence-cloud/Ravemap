@@ -1,0 +1,8 @@
+# Phase 4 — bounded free inference experiment
+Repository visibility verified public; default main untouched. Standard public GitHub Actions runners are free, but jobs limited to six hours; use only genuine project CI, never idle loops or continuous hosting. https://docs.github.com/en/actions/reference/limits
+GitHub Models retired 2026-07-30. https://github.blog/changelog/2026-07-01-github-models-is-being-fully-retired-on-july-30-2026/
+Groq free tier example qwen/qwen3.8-27b: 30 RPM, 1000 RPD, 8000 TPM, 200000 TPD; account/key required, not provisioned. https://console.groq.com/docs/rate-limits
+Gemini free tier varies by model and account; data use terms must be reviewed before sharing anything. https://ai.google.dev/gemini-api/docs/pricing
+Candidate smoke test: Qwen2.5-Coder-0.5B-Instruct GGUF, Apache-2.0, synthetic prompt only. https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF
+The workflow runs without repository checkout or write permissions, downloads a public model and runtime, then performs bounded CPU inference in a network-disabled container. No secrets, no persistent cache, no artifacts, no provider account. Output is never executed. This is a feasibility test, not a coding agent. Pin and verify runtime/model digests before any real agent activation.
+Coordination: retain sole ChatGPT development writer. Inference is read-only and never claims production or queue state. Existing coordinator alone writes automation/state-v1. No shared atomic lock between ChatGPT and GitHub yet; do not enable a second writer. Re-read state and source SHA before any proposed commit. A true shared lease requires all writers to adopt an atomic claim protocol, including the hourly automation; do not describe as complete until verified.
