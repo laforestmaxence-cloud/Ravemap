@@ -1,10 +1,6 @@
 {
   "version": 1,
-  "lease": {
-    "id": "media-baseline",
-    "owner": "46469195669:1",
-    "until": 1796059212497
-  },
+  "lease": null,
   "entries": {
     "frontend-baseline": {
       "status": "done",
@@ -19,9 +15,10 @@
       "lastResult": "passed"
     },
     "media-baseline": {
-      "status": "running",
+      "status": "done",
       "attempts": 1,
-      "notBefore": 0
+      "notBefore": 0,
+      "lastResult": "passed"
     }
   }
 }
