@@ -1598,7 +1598,7 @@ $('rmWelcomeSkip471').onclick=()=>{if(authKnown&&(!accountUser||accountReady)){i
 $('rmWelcome471').addEventListener('cancel',e=>{e.preventDefault();$('rmWelcomeSkip471').click();});
 $('rmJourneyLater471').onclick=()=>{if(!journeySaving){rmKeepJourney471();$('journeySheet').close();}};
 $('journeySheet').addEventListener('cancel',e=>{if(journeySaving)e.preventDefault();else rmKeepJourney471();});
-function validStyle(x){return Array.isArray(x)&&x.length===5&&x.every(n=>Number.isInteger(n)&&n>=0&&n<=4);}
+function validStyle(x){return Array.isArray(x)&&x.length===5&&Array.from(x).every(n=>Number.isInteger(n)&&n>=0&&n<=4);}
 function guestStyle(){try{const x=JSON.parse(demoStorage475.getItem('ravemap_outing_style_v300')||'null');return validStyle(x)?x:null;}catch{return null;}}
 outingStyle=guestStyle();
 function journeyScore(answers){const raw=[0,0,0,0,0],max=[0,0,0,0,0];journeyQuestions.forEach((q,i)=>{for(let d=0;d<5;d++)if(q.a.some(a=>a[2].includes(d)))max[d]++;const a=q.a[answers[i]];if(a)for(const d of a[2])raw[d]++;});return raw.map((x,i)=>Math.round(4*x/Math.max(1,max[i])));}
