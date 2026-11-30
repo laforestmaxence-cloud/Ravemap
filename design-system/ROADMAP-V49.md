@@ -10,3 +10,8 @@ Ces points sont à planifier, pas implémentés. Préserver les corrections V49.
 
 ## Précision future : rangs d'explorateur
 Souhait utilisateur : plusieurs sous-rangs par métal, esthétique premium inspirée de la progression compétitive de Counter-Strike mais insignes originaux RaveMap. Proposition non validée : Bronze I–III, Argent I–III, Or I–III, Platine I–III, Diamant I–III, Maître I–II, Légendaire (18 rangs). Étudier XP, défis, classements facultatifs entre amis, progression par diversité, badges rares, prévention des abus et distinction sorties déclarées/vérifiées. Concevoir les visuels ultérieurement. Ne pas implémenter maintenant.
+
+## V49.2 — décisions complémentaires
+- Aucun cartouche visible sur les visuels génériques, information générale accessible dans le profil et texte alternatif explicite. Transparence réglementaire à vérifier avant publication.
+- Rangs compétitifs inspirés du prestige des jeux de classement, sans reprendre leurs graphismes : Bronze I–III, Argent I–III, Or I–III, Platine I–III à titre de piste. Seuils et design à valider ultérieurement. Pas de classement public obligatoire.
+- Photos événementielles et profils personnels reportés, sans activation du stockage à ce stade.
