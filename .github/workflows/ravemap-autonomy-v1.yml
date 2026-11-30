@@ -106,3 +106,10 @@ jobs:
           node design-system/profile-browser-v496.test.mjs
           node design-system/social-browser-v499.test.mjs
           node design-system/preview-browser-v50.test.mjs
+      - name: Package offline iPhone preview (no deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ravemap-offline-preview
+          path: design-system/preview-social-v50.html
+          retention-days: 1
+          if-no-files-found: error
