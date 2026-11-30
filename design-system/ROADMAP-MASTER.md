@@ -1,0 +1,280 @@
+# TODAY / RAVEMAP — FEUILLE DE ROUTE GÉNÉRALE UNIQUE
+
+**Version 1.0 — 1er décembre 2026**  
+**Statut :** document maître proposé, prêt à intégrer au dépôt après validation.  
+**Nom commercial provisoire :** Today. **Nom technique :** RaveMap.  
+**Dépôt :** `laforestmaxence-cloud/Ravemap` — branche de travail `design/v45-5`.  
+**Emplacement proposé :** `design-system/ROADMAP-MASTER.md`.
+
+## 0. Mode d'emploi et sources de vérité
+
+Ce document rassemble la stratégie, les décisions utilisateur et la séquence de réalisation. Il ne remplace ni le code, ni les preuves d'exécution, ni le journal historique [ROADMAP-V49.md](https://github.com/laforestmaxence-cloud/Ravemap/blob/design/v45-5/design-system/ROADMAP-V49.md). À chaque cycle, lire les deux documents et les résultats CI les plus récents. Le journal technique reste la source de vérité pour les commits, les tests et les incidents; le document maître fixe les objectifs et priorités. En cas de conflit, respecter la dernière décision explicite du fondateur, les restrictions de sécurité et les preuves disponibles; signaler le conflit.
+
+Sources : décisions de conception et de développement V1–V57, échanges commerciaux RaveMap/Today, lecture GitHub du 1er décembre 2026 (blob ROADMAP-V49.md `5fb816fbaa7033678975f634b49cfe6fe7288f6d`). Les résultats CI cités ci-dessous proviennent du journal GitHub; ils n'ont pas été réexécutés pour la rédaction de ce document. Aucun changement de code, de production, de Supabase ou d'automatisation n'a été réalisé par cette rédaction.
+
+**États de suivi :** ACQUIS = preuve disponible sur périmètre précisé; PROTO = démonstration ou implémentation isolée, pas nécessairement prête pour le public; EN COURS = travail engagé, validation incomplète; VALIDÉ = décision utilisateur, non synonyme de code réalisé; À FAIRE = travail non attesté; À ARBITRER = hypothèse ou décision non prise; BLOQUÉ = prérequis absent. Les identifiants du backlog sont stables et indépendants des versions techniques. Ne jamais présenter un prototype, une fixture ou une estimation comme un résultat de production.
+
+## 1. Vision, identité et stratégie validées
+
+Today est le moteur de recherche des envies humaines appliqué au monde réel. Sa mission : transformer une envie en expérience réelle, en découvrant ce qui existe, en rapprochant les personnes intéressées et, lorsque l'offre manque, en favorisant la création d'une expérience. Positionnement proposé : « Vis plus. Cherche moins. » / « Le moteur de recherche de tes envies. » La marque vise une communication accessible et universelle, conserve une place aux scènes alternatives et dépasse largement la musique. Today est un nom provisoire : recherche d'antériorité, domaines, magasins d'applications et protection juridique avant adoption officielle. Aucun renommage technique automatique.
+
+### Décisions structurantes
+
+- Lancement public sur toute la France, sans restriction artificielle du catalogue. Les différences de densité locale doivent être transparentes. Une fonction complexe peut être expérimentée localement sans limiter l'accès national au catalogue.
+- Publics prioritaires : jeunes amateurs de sorties, voyageurs/nomades, couples et groupes d'amis, personnes souhaitant rencontrer du monde. Campagnes adaptées à chacun, uniquement sous la marque, sans apparition du fondateur.
+- Trois piliers : moteur des envies, assistant de voyage, réseau social centré sur les expériences réelles. L'IA doit notamment rapprocher les envies; l'assistant reste facultatif et contrôlable.
+- Activités : événements, festivals, petites soirées et associations, artisans et ateliers, lieux insolites, nature/randonnées, sports, restaurants et expériences culinaires, patrimoine et culture, activités gratuites. Ajouter les expériences permanentes en distinguant leurs horaires des événements datés.
+- Contributions ouvertes : ajout de lieux/événements avec contrôle et confirmation organisateur lorsque pertinent; demandes d'activités inexistantes; propositions d'expériences rémunérées pour créateurs majeurs éligibles et vérifiés, artisans, professionnels, associations, organisateurs, collectivités et passionnés. Pas de troc, monnaie virtuelle ni rémunération financière des contributions au catalogue. Jours Plus offerts possibles après validation; une activité rémunérée reste distincte d'une contribution éditoriale.
+- Aucun événement réservé aux abonnés du seul fait de l'abonnement. Freemium fondé sur les services supplémentaires. Pas de revente de données personnelles; publicité discrète, pertinente et identifiée; consentement lorsque requis. Les statistiques professionnelles doivent être agrégées avec protection contre la réidentification.
+- Ambition : entreprise européenne puis internationale, largement automatisée, initialement gérée seul, autofinancée si possible, ouverte à l'investissement si nécessaire et à une éventuelle revente. Réinvestir presque tout le bénéfice disponible la première année, sans confondre bénéfice, trésorerie et chiffre d'affaires.
+- Budget avant revenus : 0 € supplémentaire autant que possible; test publicitaire de 100 € envisagé, non autorisé à la dépense. Budget initial historique inférieur à 500 €, à confirmer avant engagement. Aucun Qwen, aucune dépense, aucune modification de production ou Supabase sans autorisation explicite.
+
+## 2. État de départ technique — V57.3
+
+| Domaine | État attesté ou rapporté | Reste à vérifier / réaliser |
+|---|---|---|
+| Carte, agenda, recherche, géolocalisation, filtres | Fonctions existantes rapportées dans l'historique; refonte premium, ouverture carte et 5 onglets | Vérifier par rapport à la branche et au produit réellement publié; tests Safari iPhone physique |
+| Design | Trois thèmes préservés; 16 illustrations WebP originales; fiches premium et aperçu autonome | Qualité réelle mobile, accessibilité, attribution des visuels et licences, branding Today après accord |
+| Données | Import OpenAgenda, classification et contrôles géographiques; protections SQL hors production; DATAtourisme envisagé | Inventaire actuel sources/licences, chaîne HTTP/DB, couverture, protections de publication et réconciliation |
+| Recommandations | Moteur existant, envies/disponibilités, pépites et gratuité rapportés | Auditer ce qui est réellement branché; moteur sémantique multilingue et qualité mesurée |
+| Médias et profil | Éditeurs, galerie, avatar, IndexedDB et tests locaux | Stockage serveur, identité réelle, politiques d'accès, synchronisation multi-appareils, HEIC et gestes réels |
+| Social | Amis, invitations, blocage, visibilité, notifications locales testés sur le périmètre de démo | Autorisation serveur, comptes réels, notifications réelles et modération |
+| Carnet | Confidentialité locale du carnet imbriqué validée sur 4c5dafd; dérivation privée depuis déclarations locales engagée | CI postérieures à 13f7d097, coordonnées réelles sur carte, suppression/réconciliation, aucune preuve de présence serveur |
+| Prestige | 18 insignes B Prestige, moteur et preuves en simulation | Seuils et finitions à arbitrer; preuve vérifiée serveur, anti-abus, pas de fausse participation |
+| Autonomie | GitHub Actions et file de tâches phase 2; automatisation ChatGPT horaire existante | Pas de garantie d'exécution continue; gestion quotas, conflits, reprises et rapports; agents métier non installés |
+| Monétisation/marketing | Décisions stratégiques validées | Paiements, partenaires, acquisition, agents et offres réelles non attestés |
+
+### Référence de non-régression
+
+- CI [46536592071](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46536592071) sur `4c5dafd` : 97 tests Node + 12 contrôles géographiques SQL + 44 contrôles navigateur; CI [46536591905](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46536591905) : 8 régressions + 3 mobiles; audit antérieur 18 cas. Total documenté 182, sans double comptage; autres suites SQL et skip WebKit offline préexistant à conserver comme tels.
+- ZIP `15435605010` : contrôle documenté, 463574 octets, 56 entrées, 16 WebP, SHA256 `9675fce132550109a26eb6000f74ece5690560dc58a06d6ed31102e1b3087370`. Ne pas le confondre avec une archive des modifications plus récentes.
+- Dernier travail V57.3 décrit : `61ea8e1` à `13f7d097`. CI [46537483868](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46537483868) et [46537483873](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46537483873) non confirmées dans le journal consulté. Lire l'état courant avant de choisir la prochaine tâche; ne pas relancer un correctif déjà fait.
+- Données fictives isolées et déclaration locale non vérifiée; aucune preuve d'autorisation serveur, aucune notification push, aucun test physique iPhone récent certifié, aucun déploiement récent autorisé.
+
+## 3. Séquence de livraison (priorités proposées, pas dates promises)
+
+| Jalon | But | Porte de sortie |
+|---|---|---|
+| J0 — V57.3+ | Stabiliser l'existant et documenter la vérité technique | CI et ZIP vérifiés, régressions corrigées, carte/carnet privés cohérents |
+| J1 — Fondations | Intégrer le produit réel, données et sécurité | Identité, autorisations, imports et restauration testés hors production |
+| J2 — Bêta France | Carte intelligente, envies, voyage et rencontres | Parcours complets sur appareils réels, couverture mesurée, consentements et modération; validation humaine |
+| J3 — Lancement national gratuit | Catalogue complet et découverte, acquisition initiale | Pages publiques utiles, partenaires pilotes, mesures de fidélisation, validation de publication |
+| J4 — Premiers revenus | Plus/Explorer et services partenaires | Valeur prouvée, paiements et désabonnement testés, fiscalité/conditions vérifiées |
+| J5 — Marché collaboratif | Demande inversée, expériences, créateurs | Réservations réelles sûres, support, litiges, annulations, économie unitaire acceptable |
+| J6 — Intelligence territoriale et automatisation | Pro, collectivités, Founder Studio, acquisition industrialisée | Agrégation fiable, réidentification maîtrisée, consentements et quotas, clients réels |
+| J7 — Europe | Répliquer le modèle selon les données | Sélection documentée des pays, licences, localisation, support et marge validés |
+
+Les travaux SEO, données, sécurité, préparation commerciale et coordination peuvent avancer en parallèle avec des périmètres isolés. Aucune date ne doit être déduite d'un numéro de version. Le premier lancement n'attend pas l'intégralité des ambitions.
+
+## 4. Backlog maître — Produit et infrastructure
+
+Les statuts indiquent le point de départ de ce document, à réviser avec preuves. Le jalon fixe le moment cible de validation, pas nécessairement le début du travail.
+
+### A — Stabilisation et infrastructure
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| A01 | J0 | EN COURS | Récupérer CI postérieures à 13f7d097, corriger échecs et préserver 182 contrôles acquis sans supprimer d'assertions. |
+| A02 | J0 | EN COURS | Carnet depuis déclarations explicites : exclure futur/en cours/annulé/online/statut ou GPS invalide; dédoublonner, retirer si dernière déclaration supprimée; confidentialité privée et isolation compte/invité. |
+| A03 | J0 | À FAIRE | Afficher les lieux dérivés à leurs coordonnées valides sur la carte, sans inventer de visites ni confondre fixtures et réels; tester reload, révocation, quota, concurrence. |
+| A04 | J0 | PROTO | Vérifier nouvel ZIP via téléchargement, CRC, SHA256, inventaire et aperçu autonome; synchroniser srcdoc; vérifier preuve de stockage selon contexte HTTP/file://. |
+| A05 | J1 | À FAIRE | Audit des composants existants, supprimer les duplications uniquement après tests; cartographier frontend, SQL, Edge Functions, jobs et secrets. |
+| A06 | J1 | PROTO | Identité Supabase/Auth, séparation des comptes, sessions, RLS deny-by-default, contrôle d'accès serveur pour chaque opération; tests intercomptes. |
+| A07 | J1 | À FAIRE | Stockage médias sécurisé, quotas, compression, contrôle format/taille, suppression et révocation, accès privé et URLs signées; migration réversible. |
+| A08 | J1 | À FAIRE | Sauvegarde/restauration, observabilité, alertes erreurs, migrations testées en environnement isolé, secrets non exposés, limitation de débit. |
+| A09 | J2 | BLOQUÉ | Test physique Safari iPhone, tactile/pincement, HEIC, ouverture preview HTTPS isolée, appareils variés et accessibilité; nécessite fondateur/appareils. |
+| A10 | J2 | À FAIRE | Audit sécurité, confidentialité et conformité applicable, export/suppression de compte, plan de réponse incidents; validation avant ouverture publique. |
+| A11 | J1 | À ARBITRER | Hors ligne : définir périmètre réellement utile, cache et synchronisation sans exposer de données privées. |
+
+### B — Données, catalogue et qualité
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| B01 | J1 | EN COURS | Inventorier sources, licences, crédits, quotas et droits commerciaux; OpenAgenda et DATAtourisme prioritaires, sites/Shotgun/Facebook seulement via accès et réutilisation autorisés. |
+| B02 | J1 | PROTO | Chaîne d'import réelle auditée, normalisation date/fuseau/adresse/GPS, provenance, source IDs, import idempotent et reprise sur erreur. |
+| B03 | J1 | PROTO | Garde géographique avant publication (ex. Arras/Lille, Seclin), mise en attente et revue des cas ambigus; aucune suppression excessive ni correction inventée. |
+| B04 | J1 | PROTO | Taxonomie catégories/genres/envies, reclassification des données existantes et nouvelles; vérifier versions 23.4–23.6 et 34.x avant modification. |
+| B05 | J2 | À FAIRE | Dédoublonnage conservateur, état annulé/reporté, liens, dates, renouvellement; mesure de couverture et fraîcheur par département. |
+| B06 | J2 | À FAIRE | Modèle distinct événement/lieu/activité permanente/expérience; intégrer nouveaux univers, prix et accessibilité selon source. |
+| B07 | J2 | À FAIRE | Contributions, confirmation organisateur, vérification, modération, droits images et transparence des illustrations IA; historique des corrections. |
+| B08 | J3 | À FAIRE | Tableau couverture nationale : événements actifs, source, fraîcheur, erreurs, densité par zone et envies non satisfaites; ne pas annoncer un catalogue exhaustif du monde réel. |
+
+### C — Découverte et moteur des envies
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| C01 | J2 | PROTO | Carte plein écran, épingles, aperçu, agenda, recherche, géolocalisation volontaire, thèmes et navigation cinq onglets; audit sans perdre l'existant. |
+| C02 | J2 | PROTO | Fiches immersives : description, horaires, prix, source, réservation lorsqu'elle existe, accessibilité, favori, partage; jamais inventer d'information. |
+| C03 | J2 | PROTO | 16 envies concrètes, recherche libre, filtres de date/distance/catégorie/budget et disponibilités; distinguer les fonctions existantes des nouvelles. |
+| C04 | J2 | À FAIRE | Compréhension sémantique d'une envie exprimée en langage naturel; contraintes fortes appliquées avant classement; résultats explicables et sans hallucinations. |
+| C05 | J3 | PROTO | Pépites méconnues, activités gratuites, suggestions du jour et Surprends-moi basique; signaler manque de données plutôt qu'inventer popularité. |
+| C06 | J4 | À FAIRE | Personnalisation des goûts modifiable et réinitialisable, diversité et contrôle de l'utilisateur; test de personnalité optionnel à définir. |
+| C07 | J4 | À FAIRE | Assistant IA facultatif, quotas et coûts contrôlés, recommandations à partir de résultats réels, suggestions avancées et alertes volontaires. |
+| C08 | J3 | À FAIRE | Envie collective simple : invitation par lien, votes, préférences, budget et disponibilités; accès web invité; version avancée Plus à définir. |
+| C09 | J4 | À FAIRE | Surprends-moi avancé avec intensité de découverte, contraintes respectées et explication; aucune réservation automatique. |
+
+### D — Travel, Connect, Memories
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| D01 | J2 | PROTO | Mode voyage autour de moi, destination et trajet; vérifier itinéraires et fournisseur de routage, temps réels et fuseaux. |
+| D02 | J4 | À FAIRE | Voyage vivant : itinéraire ajustable selon envies, budget, temps, événements, météo si source fiable; pas de réservation implicite. |
+| D03 | J4 | À FAIRE | Voyage mystère, destinations selon envies, itinéraires partageables; contrôles budget/distance, confidentialité et révocation du lien. |
+| D04 | J2 | PROTO | Profil, avatar, pseudo, amis/demandes, retrait/blocage, confidentialité publique/amis/moi; vérifier serveur et comptes réels. |
+| D05 | J2 | PROTO | Participants visibles selon autorisations, invitations depuis fiche événement (fenêtre basse, sélection multiple) et suppression depuis profil; notifications et refus cohérents. |
+| D06 | J2 | À FAIRE | Groupes de sorties spontanées, communautés locales et rencontres par envies communes, avec accord, signalements, règles de sécurité et sans localisation en temps réel automatique. |
+| D07 | J3 | PROTO | Carnet, photos et carte de vie privée par défaut; distinction déclaration/participation vérifiée; partage volontaire et suppression. |
+| D08 | J3 | PROTO | Insignes B Prestige, niveau général toutes catégories, progression; finaliser barème et design avec fondateur, ne pas récompenser une fausse visite. |
+| D09 | J3 | À FAIRE | Défi des 30 expériences et récapitulatif « Mon année avec Today » fondés sur des données réelles ou explicitement déclarées; partage optionnel et export. |
+| D10 | J4 | À ARBITRER | Organisation fine des communautés, groupes temporaires, passions, voyageurs : choix restants à préciser sans supposer leur validation. |
+
+## 5. Modèle économique et backlog commercial
+
+### Offres consommateurs validées dans leur principe
+
+| Today Free | Today Plus | Today Explorer |
+|---|---|---|
+| 0 € | 3,99 €/mois (France) | 8,99 €/mois (France) |
+| Tous les événements et découverte essentielle, carte, recherche par envies, fonctions sociales de base et voyage simple | Services avancés envisagés : personnalisation, alertes, envie collective avancée, sans publicité | Assistant IA avancé, voyage vivant, programmes multijours, optimisation budget, avantages partenaires éventuels |
+
+Le détail des droits reste à valider avant implémentation. Adaptation tarifaire par pays; essai gratuit de 7 jours et parrainage validés dans leur principe. Règles d'éligibilité, durée des jours offerts, renouvellement, prix annuels et limites IA à arbitrer. Les services de base doivent rester réellement utiles. Ne pas créer de paywall sur l'information ou les protections essentielles.
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| E01 | J4 | VALIDÉ | Définir matrice des droits Free/Plus/Explorer, référence France, prix locaux, valeur mesurée; test avant généralisation. |
+| E02 | J4 | À FAIRE | Paiement abonnement, taxes applicables, facturation, droits serveur, essai 7 jours, renouvellement clair, résiliation, remboursements et webhooks idempotents. |
+| E03 | J4 | VALIDÉ | Parrainage Plus offert, contributions validées récompensables en jours Plus, pas d'argent; plafonds et antifraude à définir. |
+| E04 | J4 | À FAIRE | Publicité contextuelle discrète et identifiée; préférences, consentement applicable et contrôle du classement organique; aucune revente de données personnelles. |
+| E05 | J5 | VALIDÉ | Today Creator : inscription gratuite, publication d'activités gratuites sans frais, commissions dégressives pour réguliers, réduction associations. Taux exacts à définir. |
+| E06 | J5 | À FAIRE | Créateurs majeurs éligibles, identité/activité/qualifications/assurances selon cas, conditions, réputation, avis après expérience vérifiable. |
+| E07 | J5 | À FAIRE | Réservation et paiement marketplace via prestataire adapté, remboursements, annulation, versements, litiges, support humain et fiscalité; pas de fonds gérés artisanalement. |
+| E08 | J5 | VALIDÉ | RaveWish / demandes non satisfaites : regrouper envies similaires, recueillir votes, contacter prestataires volontaires après validation, proposer dates/prix, permettre création utilisateur. |
+| E09 | J5 | À FAIRE | Distinguer intérêt/vote/réservation; seuil minimum explicite, confirmation et expiration, activité créée sans promesse de résultat. |
+| E10 | J6 | VALIDÉ | Today Pro : détection de demande et opportunités organisateurs; tester volonté de payer, données fiables et résultats mesurables. |
+| E11 | J6 | VALIDÉ | Today Territoires / Insights : observatoire agrégé des envies, offre/demande et rapports collectivités; seuils d'anonymisation, faible volume masqué, aucun export individuel. |
+| E12 | J6 | À ARBITRER | Tarifs Pro/Territoires, commissions, licences, offres promotionnelles. Pistes historiques : Pro 29,90 € HT/mois, Territoires dès 99 € HT/mois, commissions 5–12 %; non approuvés ni validés par le marché. |
+
+## 6. Acquisition, marque et partenariats
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| F01 | J2 | VALIDÉ | Today provisoire; vérifier antériorités INPI/EUIPO, domaines et stores; identité universelle; aucun changement définitif sans décision. |
+| F02 | J3 | VALIDÉ | Quatre campagnes : sorties, voyage, couples/amis, rencontres; communication exclusivement marque. |
+| F03 | J3 | À FAIRE | Pages SEO utiles par événement/ville/envie, données structurées pertinentes, indexation, sitemap, canonical, gestion expirés et Search Console; éviter pages pauvres ou trompeuses. |
+| F04 | J3 | VALIDÉ | Contenus Instagram/TikTok : insolite, festivals, gratuit, voyage, rencontres, nouvelles expériences; démos, animations, montages musicaux autorisés, voix off IA, témoignages volontaires. |
+| F05 | J3 | À FAIRE | Chaîne contenu : sélectionner données réelles, scripts, droits images/musiques, montage, validation humaine, programmation et analyse. Vérifier permissions API et conditions avant automatisation publique. |
+| F06 | J6 | VALIDÉ | Monter progressivement à plusieurs publications nationales/jour, contenus régionaux et par public, comptes régionaux à terme; augmenter uniquement si qualité et conversion démontrées. |
+| F07 | J3 | VALIDÉ | Partenaires prioritaires : offices de tourisme, campings et aires de camping-car; festivals et associations ensuite. Prospection personnalisée et conforme, aucun spam. |
+| F08 | J3 | VALIDÉ | Kit gratuit : QR code fonctionnel, affiche, guide des environs, page établissement, module intégrable, statistiques agrégées du lien; tester attribution et actualisation. |
+| F09 | J3 | À FAIRE | CRM : prospects, origine licite, pertinence, brouillons, approbation, suivi réponses/opposition, relances limitées et envoi autorisé. |
+| F10 | J3 | VALIDÉ | Campagnes virales : Ma carte de vie, défi 30 expériences, voyage mystère, week-end des amis, prochaine aventure en couple, Mon année avec Today, Scanne et découvre. Partage des envies non satisfaites et parrainage également retenus. |
+| F11 | J3 | À FAIRE | Liens partageables utilisables sans installation, attribution, conversion et protection du partage privé; ne jamais publier une localisation individuelle sans accord. |
+| F12 | J3 | VALIDÉ | Test publicitaire de 100 € envisagé : proposition 4 × 25 €, après validation du produit et autorisation de dépense; mesurer activation et rétention, pas seulement vues. |
+| F13 | J6 | À FAIRE | Croissance vers 100 000 inscriptions cumulées : objectif non garanti; mesurer utilisateurs actifs séparément. Après ce cap, fidélisation, expansion UE, automatisations et réinvestissement. |
+
+### Objectifs d'acquisition (propositions à mesurer)
+
+À 100 inscriptions : entretiens, qualité des recherches et parcours. À 1 000 : retour à 7/30 jours, récurrence. À 5 000 : expérimentation des services payants si valeur prouvée. À 10 000 : vérifier coûts unitaires et premiers partenaires. À 50 000 : consolider densité et support. À 100 000 : décision expansion fondée sur rétention et données. Ces paliers n'autorisent ni publication ni dépense à eux seuls.
+
+## 7. Today Core / Founder Studio — Entreprise automatisée
+
+Cinq agents prioritaires validés : Director (coordination), Data, Developer, Sales et SEO. Les noms désignent des rôles et non des agents effectivement déployés. Marketing vidéo, Finance, Support, Trust, Intelligence, Community, Design et Global à ajouter selon besoin et budget. L'IA est réservée aux tâches qui la nécessitent; code classique pour calculs, QR, dédoublonnage simple, imports, statistiques et tests. Ne pas supposer qu'un abonnement ChatGPT inclut l'API.
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| G01 | J0 | PROTO | Réutiliser file de tâches et workflow GitHub Actions existants, automatisation ChatGPT horaire, journal et verrou de concurrence; aucune promesse de service 24 h continu. |
+| G02 | J1 | À FAIRE | Today Core : objectifs, identifiants stables, états, dépendances, responsable, bail/lock, reprise idempotente, preuve, historique; circuit breaker et arrêt manuel. |
+| G03 | J1 | À FAIRE | Permissions minimales, secrets isolés, plafonds de quotas, dépenses à 0 par défaut, alerte en cas d'échec répété; protection branche/production. |
+| G04 | J1 | PROTO | Developer : modifications sur branche autorisée, tests Node/SQL/Chromium/WebKit, contrôle ZIP, rapport SHA/CI et documentation; aucune fusion/déploiement sans accord. |
+| G05 | J2 | À FAIRE | Data : inventaire sources, licence, qualité, import en staging, doublons, couverture, alertes; ne pas publier automatiquement une source non approuvée. |
+| G06 | J3 | À FAIRE | Sales : identifier partenaires, préparer messages, CRM et kits; aucune action publique sans validation. |
+| G07 | J3 | À FAIRE | SEO : pages utiles en prévisualisation, audit indexation, suggestions de correction et suivi réel; publication validée. |
+| G08 | J3 | À FAIRE | Founder Studio privé mobile : finances, agents pause/reprise, validations, partenaires, croissance, données, suivi technique, sécurité; authentification et audit des actions. |
+| G09 | J3 | À FAIRE | Rapport quotidien, hebdomadaire, alertes décisions/anomalies et état actualisé; inclure actions réelles, limites, coûts, erreurs et preuves. |
+| G10 | J6 | À FAIRE | Marketing automatisé, Finance, Support, Trust, Intelligence, Global et autres rôles selon besoin; validation humaine des contenus et décisions sensibles. |
+
+**Outils envisagés (à vérifier selon quotas et droits) :** GitHub Actions et Pages, Supabase et éventuellement Cron/Queues, Python, FFmpeg, ChatGPT, Gmail, Search Console, outils officiels Instagram/TikTok. Pas d'ajout de fournisseur payant ni de Qwen. La publication programmée et les API externes sont conditionnées aux accès approuvés. Ne jamais contourner les limites de plateforme.
+
+### Politique opérationnelle
+
+| Autorisation | Exemples |
+|---|---|
+| Autonome, sans risque | Lire, analyser, tester, préparer brouillons, prévisualiser localement, écrire code sur branche de travail déjà autorisée, documenter résultats |
+| Approbation humaine avant action | Publier, démarcher réellement, déployer, changer tarifs, activer nouveau fournisseur, modifier production/Supabase, dépenser, signer contrat, partager données |
+| Arrêt et alerte | Fuite, risque de perte de données, quota/dépense non autorisée, régression critique, violation licence, comportement anormal, incohérence d'identité |
+
+Les droits sont minimaux, avec contrôle d'accès côté serveur. Un rapport n'est pas une preuve d'exécution sans commit/log/artifact ou résultat vérifiable. Un agent ne peut pas s'octroyer ses propres permissions. Un arrêt général doit conserver l'accès humain aux outils indispensables de sécurité et de restauration.
+
+## 8. Expansion internationale
+
+| ID | Jalon | État | Livraison / critère principal |
+|---|---|---|---|
+| H01 | J1 | À FAIRE | Préparer langues, pays, devises, fuseaux, formats, traduction et recherche translingue; aucune dépendance France codée en dur sans justification. |
+| H02 | J7 | VALIDÉ | Choix du premier pays selon données et potentiel commercial, pas selon préférence présupposée. Étudier Espagne, Belgique, Allemagne, Portugal, Italie, Pays-Bas et autres marchés pertinents. |
+| H03 | J7 | À FAIRE | Grille comparée : données/licences, demande touristique et locale, coût acquisition, monétisation, adaptation, concurrence, conformité/support. Pondération à valider. |
+| H04 | J7 | À FAIRE | Tester un marché choisi, sources, langues, partenaires, coûts, rétention; adapter prix, fiscalité, droit consommateur, sécurité et support. |
+| H05 | J7 | À FAIRE | Déployer progressivement après accord humain et preuve de viabilité; préparer réplication et documentation pour chaque nouveau pays. |
+
+## 9. Mesures de réussite et finance
+
+**Indicateur directeur :** expériences réellement vécues grâce à Today, mesurées lorsque possible par signal volontaire, réservation ou participation vérifiée, avec distinction explicite entre catégories de preuve. Ne pas maximiser le temps d'écran. Ne jamais attribuer une visite automatiquement à partir d'un favori, d'une invitation ou d'une coordonnée GPS.
+
+| Domaine | Indicateurs |
+|---|---|
+| Produit | Recherches satisfaites, temps jusqu'à résultat utile, taux sans résultat, favoris et sorties, rétention J7/J30, désactivation de personnalisation |
+| Data | Nombre actif, couverture par zone et catégorie, fraîcheur, doublons, anomalies, provenance et licences |
+| Acquisition | Visites par canal, inscriptions uniques, activation, actifs mensuels, rétention, coût par actif, parrainages et partenaires |
+| Commercial | Prospects, accords, partenaires actifs, abonnements et désabonnements, réservations, conversions réelles |
+| Finance | CA HT, encaissements, commissions nettes, TVA/taxes, frais de paiement, IA/hébergement, marge, trésorerie et réserve |
+| Technique | Tests réussis/échoués/ignorés, incidents, temps de réponse, quotas, preuves ZIP et état des tâches |
+| Confiance | Signalements, temps de traitement, remboursements, fraudes, défauts de confidentialité, vérifications créateurs |
+
+Ne pas inventer de chiffres pour remplir le tableau. Indiquer « non mesuré » et l'origine, la période et le dénominateur de chaque mesure. Les hypothèses financières des conversations sont des scénarios, pas des prévisions. Le budget 0 € est un objectif avant revenus; certains coûts légaux, techniques et humains peuvent être incontournables. Les dépenses nécessitent l'autorisation du fondateur. Le seuil de rentabilité dépend des coûts réels et de la conversion; ne pas engager de campagnes avant d'avoir des mesures de valeur et une capacité de support.
+
+## 10. Première liste d'exécution ordonnée
+
+1. Lire ce document et ROADMAP-V49.md courant; récupérer les CI récentes et les changements depuis la dernière preuve; vérifier que le périmètre autorisé n'a pas changé.
+2. A01–A04 : finir V57.3+, vérifier dérivation carnet, projection privée réelle, concurrence, quota, compte/invité, suppressions et archive. Ne pas créer de fausses visites. Si CI rouge, traiter la cause avant ajout de fonctionnalité.
+3. A05–A08 et B01–B05 : auditer interfaces existantes, définir migration serveur et sécurité hors production, inventaire des sources et gardes géographiques; préserver acquis.
+4. C01–C04, D01, D04–D06 : rendre les fonctions essentielles utilisables de bout en bout avec données et identité réelles, dans une préproduction approuvée. Maintenir moteur des envies, voyage, rencontres au cœur du lancement.
+5. G02–G05 : consolider coordination, preuves, sécurité, file de tâches et contrôles de quotas. Ne pas lancer cinq agents indépendants avant d'avoir un mécanisme de verrouillage fiable.
+6. A09–A10 : organiser tests physiques et revue de sécurité; définir ce qui est suffisamment fiable pour une bêta. Si accès iPhone ou compte de test absent, signaler le blocage, poursuivre uniquement tâches indépendantes.
+7. F01–F09 et G06–G09 : préparer identité, pages SEO, CRM, kits, Founder Studio et contenu en brouillon. Aucune communication publique sans validation.
+8. J3 : lancement national gratuit après accord explicite, avec catalogue vérifié et fonctions de base. Mesurer l'utilité avant monétisation.
+9. J4 puis J5 : services Plus/Explorer, voyages avancés, création à la demande et marketplace après validation juridique, sécurité et demande réelle.
+10. J6–J7 : observatoire, agents supplémentaires, croissance et internationalisation après validation des métriques et coûts.
+
+### Définition d'une tâche terminée
+
+Objectif et dépendances identifiés; code/doc réellement modifié si nécessaire; SHA et liens de preuve; tests ciblés et non-régression exécutés; limites et anomalies consignées; confidentialité et coûts respectés; documentation et archive synchronisées si concernées; résultat reproductible. État « en attente CI » n'est jamais « terminé ». Ne pas retirer ou affaiblir des tests pour rendre le résultat vert. Ne pas compter deux fois une assertion. Ne pas déclarer une fonctionnalité « production » si elle tourne seulement dans un prototype.
+
+### Format de rapport pour chaque session
+
+```
+Date / version / branche :
+ID backlog + objectif :
+État réel avant / après :
+Commits et fichiers :
+CI (liens, acquis, échecs, skips) :
+Archive (ID, SHA256, CRC, périmètre) :
+Limites / blocages / autorisations nécessaires :
+Dépenses / production / données personnelles :
+Prochaine tâche unique + condition de démarrage :
+```
+
+## 11. Décisions restant ouvertes (ne pas les inventer)
+
+- Adoption officielle de Today, slogan définitif, domaines et protection de marque; conserver RaveMap techniquement d'ici là.
+- Répartition détaillée Free/Plus/Explorer, quotas assistant, essai/parrainage, tarifs locaux, commissions exactes, prix professionnels, publicité et taxes.
+- Architecture communautaire fine, modération, limites d'âge selon services, tests de personnalité, mode hors ligne, seuils et design Prestige, fournisseurs routage et IA.
+- Politique juridique et fiscale marketplace, assurances, conditions d'annulation et responsabilité, choix prestataire de paiement, règles de preuve des expériences.
+- Budget réel, statut de l'entreprise, dates de lancement, pays suivants, seuils d'agrégation et objectifs de rétention fondés sur données.
+- Autorisation explicite d'intégrer le présent document au dépôt, de modifier les consignes de l'automatisation existante, de changer la production/Supabase ou de publier.
+
+## 12. Horizon indicatif et suivi des versions
+
+Ordre de grandeur évoqué auparavant : première version publique 2–4 semaines; premiers services commerciaux 1–3 mois; écosystème avancé 3–6 mois; vision complète 6–12 mois dans un scénario favorable. Ce ne sont ni des engagements ni un chiffrage audité; un produit sécurisé, une marketplace et une entreprise européenne peuvent demander nettement davantage de temps, de ressources et d'interventions humaines. Recalculer les estimations avec la cadence réelle des tâches terminées, les dépendances, les tests physiques, les autorisations et les coûts. Ne pas extrapoler les 14 heures personnelles déjà consacrées comme 14 heures de travail d'ingénierie.
+
+Pour maintenir une référence unique, conserver les identifiants de ce document, mettre à jour les statuts à partir de preuves, enregistrer les décisions datées et relier les nouvelles entrées du journal technique à un ID backlog. Ne jamais réécrire l'historique. Toute nouvelle fonctionnalité non prévue passe par arbitrage ou ajout explicite et documenté.
+
+**Fin — ROADMAP-MASTER V1.0**
