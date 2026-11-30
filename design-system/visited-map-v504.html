@@ -4,7 +4,7 @@ let ready=parent===window,invalid=false,pending=null,seq=0,declared=[],durable=f
 function validGeo574(p){return Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)&&Math.abs(p.latitude)<=90&&Math.abs(p.longitude)<=180&&!(p.latitude===0&&p.longitude===0)}
 function renderGeo574(points){
  const grid=$('declaredGrid574'),pins=$('declaredPins574');grid.replaceChildren();pins.replaceChildren();
- $('declaredMapCount574').textContent=points.length+' lieu(x) géolocalisé(s)';$('declaredMap574').hidden=!points.length;
+ $('declaredMapCount574').textContent=points.length+' lieu(x) géolocalisé(s)';$('declaredMap574').style.display=points.length?'block':'none';
  if(!points.length)return;
  const ns='http://www.w3.org/2000/svg',node=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!=null)n.textContent=text;return n};
  // Equirectangular lon/lat projection; fixed world extent and explicit coordinate grid.
