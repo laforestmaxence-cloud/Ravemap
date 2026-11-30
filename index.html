@@ -1211,6 +1211,15 @@ function openEventDetail(event){
   node('summary','','Source et licence',disclosure);
   node('p','',p.attribution||(event.period_start?'Source : DATAtourisme / ADN Tourisme. Licence ouverte 2.0.':''),disclosure);
  }
+ const tr=event.attribute_provenance?.transverse_v402;
+ if(tr?.license==='etalab-2.0'&&typeof tr.licensor==='string'&&tr.licensor.trim()){
+  const source=node('section','detailAttribution');node('h3','','Source et licence OpenAgenda',source);
+  node('p','','Source : '+tr.licensor,source);
+  const updated=new Date(tr.source_updated_at);
+  if(tr.source_updated_at&&Number.isFinite(updated.getTime()))node('p','','Dernière mise à jour par la source : '+updated.toLocaleString('fr-FR',{timeZone:'Europe/Paris'}),source);
+  const license=node('a','detailLink','Licence ouverte Etalab 2.0',source);license.href='https://www.etalab.gouv.fr/licence-ouverte-open-licence/';license.target='_blank';license.rel='noopener noreferrer';
+  const original=safeLink(tr.source_url);if(original&&original.startsWith('https://openagenda.com/')){const a=node('a','detailLink','Consulter la fiche OpenAgenda',source);a.href=original;a.target='_blank';a.rel='noopener noreferrer';}
+ }
  const url=safeLink(event.ticket_url);
  if(url){const a=node('a','detailLink','Consulter le site ou la source originale');a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
  if(!dialog.open){dialog.showModal();$('eventDetailClose').focus();}
