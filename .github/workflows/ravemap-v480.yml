@@ -28,6 +28,8 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/demo-v475.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8765/demo-v475.html >/dev/null
+          npx playwright test --config=playwright-v480.config.cjs tests/ravemap-v480.spec.mjs --list | tee v480-discovery.txt
+          grep -Eq 'Total: 18 tests in 1 file' v480-discovery.txt
           npx playwright test --config=playwright-v480.config.cjs tests/ravemap-v480.spec.mjs --reporter=list,html --workers=2
       - uses: actions/upload-artifact@v4
         if: always()
@@ -36,3 +38,4 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            v480-discovery.txt
