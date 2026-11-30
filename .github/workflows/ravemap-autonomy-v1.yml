@@ -81,9 +81,11 @@ jobs:
           echo "::add-mask::$auth"
           git -C state -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/automation/state-v1
       - name: Publish job summary
+        if: always()
         run: |
           printf '## RaveMap autonomy\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
-          cat state/automation-state/latest.json >> "$GITHUB_STEP_SUMMARY"
+          printf 'Revision: %s\nRun: %s\nStatus: %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" '${{ job.status }}' >> "$GITHUB_STEP_SUMMARY"
+          if test -f state/automation-state/latest.json; then cat state/automation-state/latest.json >> "$GITHUB_STEP_SUMMARY"; fi
           printf '\n```\n' >> "$GITHUB_STEP_SUMMARY"
       - name: Run regression checks on every development revision
         run: node src/automation/run.mjs ci
@@ -116,6 +118,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ravemap-offline-preview
-          path: design-system/preview-social-v50.html
+          path: |
+            design-system/preview-social-v50.html
+            design-system/social-profile-v498.html
+            design-system/profile-photo-v496.html
+            design-system/event-gallery-v497.html
+            design-system/visited-map-v504.html
+            demo-v475.html
+            demo-v475.js
+            assets/**
           retention-days: 1
           if-no-files-found: error
