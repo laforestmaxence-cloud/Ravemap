@@ -1,0 +1,6 @@
+# Phase 5 — pinned inference and coordination
+Expected GGUF SHA256: 1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32 (official Hugging Face file metadata).
+CPU image: ghcr.io/ggml-org/llama.cpp:full-b10362@sha256:1871727864bad992f9effb16103f1aa7dda3f59fb864cd55c9d90625dd175c74 (official package, linux/amd64).
+Workflow verifies model bytes before inference; Docker pulls by digest. No actual downloaded bytes verified by this session. Output is bounded and JSON-escaped in logs, not executed. Scenario: Lille versus Arras location discrepancy, no asserted real event facts.
+Coordinator remains sole state writer, hourly ChatGPT sole development writer, inference no write privileges. No shared cross-agent atomic lock yet. Until automation can be updated and tested, do not enable a second writer or mark agent tasks done. Existing workflow concurrency covers only that workflow. Stale proposal rejection is not a distributed lock.
+Remote smoke result not confirmed: connector only lists PR-triggered runs by commit; no run identifier available for smoke. Open Actions workflow page to obtain actual run ID; inspect job logs and model hash check, container exit status and generated answer before enabling adapter. No production, Supabase or paid service changes.
