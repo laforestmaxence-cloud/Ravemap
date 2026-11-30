@@ -32,7 +32,16 @@ jobs:
         with:
           node-version: '22'
       - name: Test queue state machine
-        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs
+        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs src/design-system/profile-photo-v496.test.mjs
+      - name: Test geographic SQL in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          docker run --rm --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine
+          trap 'docker rm -f ravemap-geo-test >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do docker exec ravemap-geo-test pg_isready -U postgres && break; sleep 1; done
+          docker cp src/design-system/geo-transverse-v495.sql ravemap-geo-test:/tmp/geo-transverse-v495.sql
+          docker cp src/design-system/geo-transverse-v495.test.sql ravemap-geo-test:/tmp/geo-transverse-v495.test.sql
+          docker exec ravemap-geo-test psql -U postgres -f /tmp/geo-transverse-v495.test.sql
       - name: Claim next allowed task
         run: node src/automation/run.mjs claim "$GITHUB_WORKSPACE/state/automation-state" "$RUNNER_TEMP/ravemap-autonomy" "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
       - name: Persist lease before work
