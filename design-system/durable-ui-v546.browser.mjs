@@ -43,4 +43,24 @@ assert.notEqual(await page.evaluate(()=>rmAvatar522),avatar);
 await editor.locator('#remove').click();await editor.locator('#status').filter({hasText:'Photo supprimée'}).waitFor();assert.equal(await page.evaluate(()=>rmAvatar522),null);
 await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 console.log('PASS '+name+' real avatar iframe quota refusal, retained draft, retry ACK and removal');
+await page.locator('#rmSocial498').click();const social=page.frameLocator('dialog iframe');
+await social.locator('#edit').click();const nested=social.frameLocator('#editor iframe');
+await nested.locator('#file').setInputFiles({name:'nested.png',mimeType:'image/png',buffer:png});
+await nested.locator('#save:enabled').waitFor();
+const nestedChild=page.frames().find(f=>f.url().includes('profile-photo-v496.html'));assert.ok(nestedChild);
+await nestedChild.evaluate(()=>{const original=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb,...args){original.call(this,blob=>{window.releaseAvatarCompression=()=>cb(blob)},...args)}});
+await nested.locator('#save').click();await nestedChild.waitForFunction(()=>typeof window.releaseAvatarCompression==='function');
+await page.locator('dialog > button').first().click();await page.getByRole('button',{name:'Réessayer · enregistrement en cours',exact:true}).waitFor();assert.equal(await page.locator('dialog[open]').count(),1);
+await page.evaluate(()=>{window.originalAvatarSet=rmSetAvatar522;rmSetAvatar522=async(...args)=>{await new Promise(ok=>window.releaseAvatarWrite=ok);return window.originalAvatarSet(...args)}});
+await nestedChild.evaluate(()=>{window.releaseAvatarCompression();});
+await page.waitForFunction(()=>typeof window.releaseAvatarWrite==='function');
+await social.locator('#close').click();await social.locator('#close').filter({hasText:'enregistrement en cours'}).waitFor();
+assert.equal(await social.locator('#editor[open]').count(),1);
+await page.evaluate(()=>window.releaseAvatarWrite());await nested.locator('#result').waitFor({state:'visible'});
+assert.ok(await page.evaluate(()=>rmAvatar522));await social.locator('#profileAvatar img').waitFor();
+await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});
+await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.evaluate(()=>{rmSetAvatar522=window.originalAvatarSet});
+console.log('PASS '+name+' nested avatar iframe close blocked during compression and commit, confirmed retry and close');
+
 await ctx.close()}finally{await browser.close()}}}finally{await new Promise(ok=>server.close(ok))}
