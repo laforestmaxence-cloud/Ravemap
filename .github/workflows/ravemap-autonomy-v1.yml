@@ -98,4 +98,6 @@ jobs:
       - name: Install browser engines
         run: npx playwright install --with-deps chromium webkit
       - name: Run isolated photo browser tests
-        run: node design-system/profile-browser-v496.test.mjs
+        run: |
+          node design-system/profile-browser-v496.test.mjs
+          node design-system/social-browser-v499.test.mjs
