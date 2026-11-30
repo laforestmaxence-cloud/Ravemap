@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test queue state machine
-        run: node --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs
+        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs
       - name: Claim next allowed task
         run: node src/automation/run.mjs claim "$GITHUB_WORKSPACE/state/automation-state" "$RUNNER_TEMP/ravemap-autonomy" "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
       - name: Persist lease before work
