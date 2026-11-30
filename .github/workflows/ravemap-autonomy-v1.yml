@@ -127,5 +127,13 @@ jobs:
             demo-v475.html
             demo-v475.js
             assets/**
+            ravemap-v*.css
+            ravemap-v*.js
+            search-v290.js
+            manifest.webmanifest
+            icons/**
+            terms.html
+            privacy.html
+            delete-account.html
           retention-days: 1
           if-no-files-found: error
