@@ -1,0 +1,18 @@
+/* V46.9 — targeted cross-screen audit fixes, loaded last. */
+[hidden]{display:none!important}
+html[data-rm-theme] :is(button,input,textarea,select,a):focus-visible{outline:2px solid var(--rm-accent);outline-offset:3px}
+html[data-rm-theme] :is(.accountBody,.journeyBody,.tasteHead) :is(p,label){color:var(--rm-muted)}
+html[data-rm-theme] :is(.accountBody,.journeyBody) :is(input:not([type=checkbox]),textarea,select){background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border);font-size:16px}
+html[data-rm-theme] :is(.tasteHead,.detailTop) .detailClose{min-width:44px;min-height:44px}
+html[data-rm-theme] .rmMedia443{position:relative;overflow:hidden}
+html[data-rm-theme] .rmMediaNote443{max-width:calc(100% - 12px);overflow-wrap:anywhere;z-index:2}
+html[data-rm-theme] .rmMediaMissing443{min-height:85px;background:var(--rm-hero)}
+html[data-rm-theme] .rmRefresh469{min-height:44px;background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border);margin:4px 16px 8px;border-radius:12px}
+html[data-rm-theme] .favoritesMode464 .rmRefresh469{display:none}
+html[data-rm-theme] #agendaSection .journeyBanner{background:var(--rm-hero);color:var(--rm-text);border:1px solid var(--rm-border);border-radius:18px}
+html[data-rm-theme] #agendaSection .journeyBanner h3{font:400 25px/1.1 Georgia,serif;color:var(--rm-text)}
+html[data-rm-theme] #agendaSection .journeyBanner p{color:var(--rm-muted)}
+html[data-rm-theme] #agendaSection .journeyBanner .tasteButton{background:var(--rm-accent);color:var(--rm-on);min-height:44px;border:0;border-radius:12px}
+html[data-rm-theme] :is(#eventDetail,#accountSheet,#tasteSheet,#journeySheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) :is(h2,h3,p,strong){overflow-wrap:anywhere}
+html[data-rm-theme] nav button{min-width:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

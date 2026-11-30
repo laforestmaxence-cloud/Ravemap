@@ -17,8 +17,8 @@ const style = document.createElement('style');
 
 style.textContent = `
 .smartResults{
-background:#21182d;
-border:1px solid #382b48;
+background:var(--rm-card);
+border:1px solid var(--rm-border);
 border-radius:12px;
 margin:8px 0;
 max-height:380px;
@@ -28,7 +28,7 @@ overflow-y:auto;
 .smartHeading{
 font-size:11px;
 letter-spacing:1px;
-color:#c084fc;
+color:var(--rm-accent);
 padding:12px;
 font-weight:bold;
 }
@@ -40,14 +40,14 @@ gap:12px;
 width:100%;
 text-align:left;
 border:0;
-border-bottom:1px solid #382b48;
+border-bottom:1px solid var(--rm-border);
 border-radius:0;
 padding:13px;
 background:transparent;
 }
 
 .smartItem:active{
-background:#382b48;
+background:var(--rm-border);
 }
 
 .smartIcon{
@@ -57,7 +57,7 @@ justify-content:center;
 width:42px;
 height:42px;
 border-radius:10px;
-background:#382b48;
+background:var(--rm-border);
 font-size:22px;
 flex-shrink:0;
 }
@@ -70,12 +70,12 @@ min-width:0;
 .smartTitle{
 font-size:14px;
 font-weight:bold;
-color:white;
+color:var(--rm-text);
 }
 
 .smartInfo{
 font-size:12px;
-color:#aaa3b5;
+color:var(--rm-muted);
 margin-top:5px;
 line-height:1.4;
 }
@@ -83,13 +83,13 @@ line-height:1.4;
 .smartMessage{
 padding:15px;
 font-size:13px;
-color:#aaa3b5;
+color:var(--rm-muted);
 }
 
 .smartAction{
 width:calc(100% - 20px);
 margin:10px;
-background:#9333ea;
+background:var(--rm-accent);color:var(--rm-on);
 font-size:13px;
 }
 `;
@@ -214,8 +214,8 @@ panel.append(button);
 
 }
 
-function convertResult(result){
-const full=events.find(e=>e.id===result.id);if(full)return {...result,...full};
+function convertResult(result,lookup){
+const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
 return {
 
@@ -239,19 +239,9 @@ closeResults();input.value=event.title;input.blur();openEventDetail(event);
 }
 
 function showResultsOnMap(results){
-
-closeResults();
-
-input.blur();
-
-if(!results.length) return;
-
-showView('map');
-
-activeSearchResults=lastResults.slice();
-applyFilters();
-const bounds=visibleEvents.map(coordinates).filter(Boolean);
-setTimeout(()=>{map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});},150);
+closeResults();input.blur();const mapped=results.filter(e=>coordinates(e)!==null);if(!mapped.length)return;
+activeSearchResults=mapped.slice();showView('map');
+const bounds=visibleEvents.map(coordinates).filter(Boolean);map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});
 }
 
 function renderSuggestions(query){
@@ -348,8 +338,14 @@ if(request!==requestNumber)return;
 
 if(error)throw error;
 
-lastResults = (data||[])
-.map(convertResult);
+const lookup=new Map();for(const e of events){const key=String(e.id);if(!lookup.has(key))lookup.set(key,e);}
+const seen = new Set();
+lastResults = (Array.isArray(data)?data:[]).filter(row=>{
+ if(!row||row.id==null||String(row.id).trim()==='')return false;
+ const id=String(row.id);
+ if(seen.has(id))return false;
+ seen.add(id);return true;
+}).map(row=>convertResult(row,lookup));
 
 panel.textContent = '';
 
@@ -357,23 +353,9 @@ renderSuggestions(query);
 
 heading('ÉVÉNEMENTS TROUVÉS');
 
+const festivalOnly=/^festivals?$/.test(normalize(query));
 const results = lastResults.filter(event=>
-
-matchesExplore34(event)
-&& matchesDate(event)
-
-&& matchesArea(event)
-
-&& selectedCategories.has(categoryId(event))
-
-&& (
-
-selectedPrice==='all'
-
-|| getPrice(event).type===selectedPrice
-
-)
-
+matchesOtherFilters(event)&&categoryMatches373(event,selectedCategories)&&genreMatches375(event)&&(!festivalOnly||RaveMap472.classify(event).include)
 );
 
 if(!results.length){
@@ -415,21 +397,21 @@ allButton.type = 'button';
 
 allButton.className = 'smartAction';
 
-allButton.textContent =
-'Voir les '+results.length+
-' résultats sur la carte';
+const mappedResults=results.filter(e=>coordinates(e)!==null);
+allButton.textContent = 'Voir les '+mappedResults.length+' résultat(s) sur la carte';
+allButton.disabled = mappedResults.length===0;
 
 allButton.onclick = ()=>
-showResultsOnMap(results);
+showResultsOnMap(mappedResults);
 
-panel.append(allButton);
+if(mappedResults.length)panel.append(allButton);
 
 const clearButton = document.createElement('button');
 
 clearButton.type = 'button';
 clearButton.className = 'smartAction';
 
-clearButton.style.background = '#382b48';
+clearButton.style.background = 'var(--rm-border)';
 
 clearButton.textContent =
 'Quitter la recherche';
@@ -445,7 +427,7 @@ applyFilters();
 
 panel.append(clearButton);
 
-if(lastResults.length===100){
+if(Array.isArray(data)&&data.length>=100){
 
 message(
 'Les 100 résultats les plus pertinents ont été récupérés avant application des filtres.'
@@ -476,7 +458,9 @@ clearTimeout(timer);
 requestNumber++;
 
 const value = input.value.trim();
+const hadResults=activeSearchResults!==null;
 activeSearchResults=null;
+if(hadResults&&value.length>=2)applyFilters();
 
 if(value.length<2){
 

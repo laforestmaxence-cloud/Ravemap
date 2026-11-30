@@ -1,0 +1,17 @@
+/* V47.1 — optional welcome, using existing portrait engine */
+html[data-rm-theme] #rmWelcome471{width:min(100%,520px);max-height:94dvh;padding:0;border:1px solid var(--rm-border);border-radius:24px;background:var(--rm-bg);color:var(--rm-text);overflow:auto}
+#rmWelcome471::backdrop{background:#09090bd9}
+#rmWelcome471 .rmWelcomeArt471{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--rm-bg)}
+#rmWelcome471 .rmWelcomeArt471 img{width:100%;height:clamp(90px,18dvh,155px);object-fit:cover;border-radius:10px}
+#rmWelcome471 .rmWelcomeArt471 small{position:absolute;bottom:9px;right:9px;background:#09090bdd;color:#fff;padding:4px 8px;border-radius:6px;font-size:10px}
+#rmWelcome471 .rmWelcomeCopy471{padding:24px;display:grid;gap:14px}
+#rmWelcome471 .tasteKicker{color:var(--rm-accent);font-size:11px;letter-spacing:.13em;font-weight:750}
+#rmWelcome471 h2{font:400 clamp(34px,8vw,46px)/1.08 Georgia,serif;letter-spacing:-1px;margin:0;color:var(--rm-text)}
+#rmWelcome471 p{margin:0;color:var(--rm-muted);font-size:15px;line-height:1.55}
+#rmWelcome471 #rmWelcomePrivacy471{font-size:12px}
+#rmWelcome471 button{min-height:48px;border-radius:12px;font-weight:650}
+#rmWelcome471 #rmWelcomeStart471{background:var(--rm-accent);color:var(--rm-on)!important;border:0}
+#rmWelcome471 #rmWelcomeSkip471,#journeySheet #rmJourneyLater471{background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border)}
+#journeySheet #rmJourneyLater471{flex:1 0 100%;min-height:44px;border-radius:12px}
+#journeySheet .tasteFooter{flex-wrap:wrap}
+@media(max-width:600px){html[data-rm-theme] #rmWelcome471{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top)}#rmWelcome471 .rmWelcomeCopy471{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
