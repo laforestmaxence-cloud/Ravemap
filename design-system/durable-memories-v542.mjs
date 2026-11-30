@@ -1,6 +1,6 @@
 // Local demo only. No network. Caller namespace is not authentication.
 export function openMemories(factory=globalThis.indexedDB){
- return new Promise((resolve,reject)=>{if(!factory){reject(Error('Stockage local indisponible'));return}const req=factory.open('ravemap-demo-memories-v542',3);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('albums'))db.createObjectStore('albums',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('avatars'))db.createObjectStore('avatars',{keyPath:'owner'})};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Stockage local bloqué'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}});
+ return new Promise((resolve,reject)=>{if(!factory){reject(Error('Stockage local indisponible'));return}const req=factory.open('ravemap-demo-memories-v542',4);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('albums'))db.createObjectStore('albums',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('avatars'))db.createObjectStore('avatars',{keyPath:'owner'});if(!db.objectStoreNames.contains('social'))db.createObjectStore('social',{keyPath:'owner'})};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Stockage local bloqué'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}});
 }
 export function normalizeAlbum(owner,event,entries){
  if(typeof owner!=='string'||!owner.trim()||owner.length>200)throw Error('Profil invalide');
@@ -33,4 +33,29 @@ export async function saveAvatar(db,owner,data){
 export async function loadAvatar(db,owner){
  normalizeAvatar(owner,null);
  return new Promise((resolve,reject)=>{const tx=db.transaction('avatars','readonly');let data=null;const req=tx.objectStore('avatars').get(owner);req.onsuccess=()=>{try{data=normalizeAvatar(owner,req.result?.data??null).data}catch(e){tx.abort()}};tx.oncomplete=()=>resolve(data);tx.onabort=()=>reject(tx.error||Error('Lecture avatar interrompue'));tx.onerror=()=>{}});
+}
+
+const socialDefaults565=()=>({people:[{name:'Camille',state:'ami'},{name:'Noa',state:'ami'},{name:'Lina',state:'aucun'},{name:'Sacha',state:'received'},{name:'Alex',state:'aucun'}],invitations:[]});
+const socialTransitions565={ami:['aucun','blocked'],aucun:['attente','blocked'],received:['ami','aucun','blocked'],attente:['aucun','blocked'],blocked:['aucun']};
+export function normalizeSocial(owner,value){
+ normalizeAvatar(owner,null);
+ const input=value??socialDefaults565(),defaults=socialDefaults565().people;
+ if(!Array.isArray(input.people)||input.people.length!==defaults.length||!Array.isArray(input.invitations)||input.invitations.length>500)throw Error('État social invalide');
+ const people=defaults.map(p=>{const rows=input.people.filter(x=>x?.name===p.name);if(rows.length!==1||!Object.hasOwn(socialTransitions565,rows[0].state))throw Error('Relation invalide');return {name:p.name,state:rows[0].state}});
+ const friends=new Set(people.filter(p=>p.state==='ami').map(p=>p.name)),seen=new Set(),invitations=[];
+ for(const item of input.invitations){if(typeof item?.eventId!=='string'||!item.eventId.trim()||item.eventId.length>500||seen.has(item.eventId)||!Array.isArray(item.names)||item.names.length>defaults.length||item.names.some(n=>!defaults.some(p=>p.name===n)))throw Error('Invitation invalide');seen.add(item.eventId);const names=[...new Set(item.names)].filter(n=>friends.has(n));if(names.length)invitations.push({eventId:item.eventId,names})}
+ return {owner,people,invitations};
+}
+export function loadSocial(db,owner){
+ normalizeAvatar(owner,null);return new Promise((resolve,reject)=>{const tx=db.transaction('social','readonly');let state;const req=tx.objectStore('social').get(owner);req.onsuccess=()=>{try{state=normalizeSocial(owner,req.result)}catch{tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(tx.error||Error('Lecture sociale interrompue'));tx.onerror=()=>{}});
+}
+// Read-modify-write in one transaction: blocking and invitation changes cannot overwrite each other.
+export function changeSocial(db,owner,command){
+ normalizeAvatar(owner,null);return new Promise((resolve,reject)=>{const tx=db.transaction('social','readwrite'),os=tx.objectStore('social');let state,reason;const req=os.get(owner);req.onsuccess=()=>{try{
+ state=normalizeSocial(owner,req.result);
+ if(command?.type==='relation'){const p=state.people.find(p=>p.name===command.name);if(!p||!socialTransitions565[p.state].includes(command.state))throw Error('Transition refusée');p.state=command.state;}
+ else if(command?.type==='invite'||command?.type==='cancel'){const id=command.eventId;if(typeof id!=='string'||!id.trim()||id.length>500||!Array.isArray(command.names)||!command.names.length||command.names.length>5)throw Error('Invitation invalide');const friends=new Set(state.people.filter(p=>p.state==='ami').map(p=>p.name));if(command.names.some(n=>!friends.has(n)))throw Error('Invitation refusée');let row=state.invitations.find(x=>x.eventId===id);if(!row&&command.type==='invite'){row={eventId:id,names:[]};state.invitations.push(row)}if(row)row.names=command.type==='invite'?[...new Set([...row.names,...command.names])]:row.names.filter(n=>!command.names.includes(n));}
+ else throw Error('Commande inconnue');
+ state=normalizeSocial(owner,state);os.put(state);
+ }catch(e){reason=e;tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(reason||tx.error||Error('Écriture sociale interrompue'));tx.onerror=()=>{}});
 }
