@@ -1,0 +1,45 @@
+-- Disposable prototype, never deploy directly.
+CREATE FUNCTION social_v508.can_view(p_owner uuid,p_visibility text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT social_v508.uid() IS NOT NULL AND (p_owner=social_v508.uid() OR (NOT social_v508.blocked(p_owner,social_v508.uid()) AND (p_visibility='public' OR (p_visibility='friends' AND EXISTS(SELECT 1 FROM social_v508.friendships WHERE accepted AND ((sender=p_owner AND recipient=social_v508.uid()) OR (recipient=p_owner AND sender=social_v508.uid())))))))
+$$;
+REVOKE ALL ON FUNCTION social_v508.can_view(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION social_v508.can_view(uuid,text) TO social_client_v508;
+CREATE TABLE social_v508.publications(id uuid PRIMARY KEY,owner uuid NOT NULL REFERENCES social_v508.accounts(id),visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN('private','friends','public')),body text NOT NULL);
+ALTER TABLE social_v508.publications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY read_visible ON social_v508.publications FOR SELECT TO social_client_v508 USING(social_v508.can_view(owner,visibility));
+CREATE POLICY insert_own ON social_v508.publications FOR INSERT TO social_client_v508 WITH CHECK(owner=social_v508.uid());
+CREATE POLICY update_own ON social_v508.publications FOR UPDATE TO social_client_v508 USING(owner=social_v508.uid()) WITH CHECK(owner=social_v508.uid());
+CREATE POLICY delete_own ON social_v508.publications FOR DELETE TO social_client_v508 USING(owner=social_v508.uid());
+GRANT SELECT,INSERT,DELETE ON social_v508.publications TO social_client_v508;
+GRANT UPDATE(visibility,body) ON social_v508.publications TO social_client_v508;
+CREATE TABLE social_v508.memories(id uuid PRIMARY KEY,owner uuid NOT NULL REFERENCES social_v508.accounts(id),visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN('private','friends','public')),caption text NOT NULL);
+ALTER TABLE social_v508.memories ENABLE ROW LEVEL SECURITY;
+CREATE POLICY read_visible ON social_v508.memories FOR SELECT TO social_client_v508 USING(social_v508.can_view(owner,visibility));
+CREATE POLICY insert_own ON social_v508.memories FOR INSERT TO social_client_v508 WITH CHECK(owner=social_v508.uid());
+CREATE POLICY update_own ON social_v508.memories FOR UPDATE TO social_client_v508 USING(owner=social_v508.uid()) WITH CHECK(owner=social_v508.uid());
+CREATE POLICY delete_own ON social_v508.memories FOR DELETE TO social_client_v508 USING(owner=social_v508.uid());
+GRANT SELECT,INSERT,DELETE ON social_v508.memories TO social_client_v508;
+GRANT UPDATE(visibility,caption) ON social_v508.memories TO social_client_v508;
+CREATE TABLE social_v508.visited_places(id uuid PRIMARY KEY,owner uuid NOT NULL REFERENCES social_v508.accounts(id),visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN('private','friends','public')),city text NOT NULL);
+ALTER TABLE social_v508.visited_places ENABLE ROW LEVEL SECURITY;
+CREATE POLICY read_visible ON social_v508.visited_places FOR SELECT TO social_client_v508 USING(social_v508.can_view(owner,visibility));
+CREATE POLICY insert_own ON social_v508.visited_places FOR INSERT TO social_client_v508 WITH CHECK(owner=social_v508.uid());
+CREATE POLICY update_own ON social_v508.visited_places FOR UPDATE TO social_client_v508 USING(owner=social_v508.uid()) WITH CHECK(owner=social_v508.uid());
+CREATE POLICY delete_own ON social_v508.visited_places FOR DELETE TO social_client_v508 USING(owner=social_v508.uid());
+GRANT SELECT,INSERT,DELETE ON social_v508.visited_places TO social_client_v508;
+GRANT UPDATE(visibility,city) ON social_v508.visited_places TO social_client_v508;
+CREATE TABLE social_v508.participations(id uuid PRIMARY KEY,owner uuid NOT NULL REFERENCES social_v508.accounts(id),visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN('private','friends','public')),event_id text NOT NULL);
+ALTER TABLE social_v508.participations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY read_visible ON social_v508.participations FOR SELECT TO social_client_v508 USING(social_v508.can_view(owner,visibility));
+CREATE POLICY insert_own ON social_v508.participations FOR INSERT TO social_client_v508 WITH CHECK(owner=social_v508.uid());
+CREATE POLICY update_own ON social_v508.participations FOR UPDATE TO social_client_v508 USING(owner=social_v508.uid()) WITH CHECK(owner=social_v508.uid());
+CREATE POLICY delete_own ON social_v508.participations FOR DELETE TO social_client_v508 USING(owner=social_v508.uid());
+GRANT SELECT,INSERT,DELETE ON social_v508.participations TO social_client_v508;
+GRANT UPDATE(visibility,event_id) ON social_v508.participations TO social_client_v508;
+CREATE UNIQUE INDEX participation_one ON social_v508.participations(owner,event_id);
+CREATE TABLE social_v508.notifications(id uuid PRIMARY KEY,recipient uuid NOT NULL REFERENCES social_v508.accounts(id),actor uuid NOT NULL REFERENCES social_v508.accounts(id),kind text NOT NULL CHECK(kind IN('friend','invite','activity')),publication_id uuid REFERENCES social_v508.publications(id) ON DELETE CASCADE,read boolean NOT NULL DEFAULT false,CHECK(kind<>'activity' OR publication_id IS NOT NULL));
+ALTER TABLE social_v508.notifications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY notification_read ON social_v508.notifications FOR SELECT TO social_client_v508 USING(recipient=social_v508.uid() AND NOT social_v508.blocked(recipient,actor) AND (kind<>'activity' OR EXISTS(SELECT 1 FROM social_v508.publications p WHERE p.id=publication_id AND p.owner=actor)) AND EXISTS(SELECT 1 FROM social_v508.preferences p WHERE p.owner=recipient AND CASE kind WHEN 'friend' THEN p.friend WHEN 'invite' THEN p.invite ELSE p.activity END));
+CREATE POLICY notification_update ON social_v508.notifications FOR UPDATE TO social_client_v508 USING(recipient=social_v508.uid()) WITH CHECK(recipient=social_v508.uid());
+GRANT SELECT ON social_v508.notifications TO social_client_v508;
+GRANT UPDATE(read) ON social_v508.notifications TO social_client_v508;
