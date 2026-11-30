@@ -49,6 +49,9 @@ jobs:
           docker cp src/design-system/social-accounts-v508.sql ravemap-geo-test:/tmp/social-accounts-v508.sql
           docker cp src/design-system/social-accounts-v508.test.sql ravemap-geo-test:/tmp/social-accounts-v508.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/social-accounts-v508.test.sql
+          docker cp src/design-system/social-content-v509.sql ravemap-geo-test:/tmp/social-content-v509.sql
+          docker cp src/design-system/social-content-v509.test.sql ravemap-geo-test:/tmp/social-content-v509.test.sql
+          docker exec ravemap-geo-test psql -U postgres -f /tmp/social-content-v509.test.sql
       - name: Claim next allowed task
         run: node src/automation/run.mjs claim "$GITHUB_WORKSPACE/state/automation-state" "$RUNNER_TEMP/ravemap-autonomy" "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
       - name: Persist lease before work
