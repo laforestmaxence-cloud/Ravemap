@@ -1215,6 +1215,10 @@ function eventPresentation(event){
 }
 // V51.3 local demo: invitations are scoped to a canonical event identifier.
 const rmGallerySession524=new Map();let rmGalleryEvent524=null;
+const rmHistory525=new Map();
+function rememberEvent525(event){const id=String(event?.id??'').trim();if(!id)return;rmHistory525.set(id,{...event});}
+function renderHistory525(root){const section=document.createElement('section');section.className='rmProfileGroup446';const h=document.createElement('h3');h.textContent='Mes souvenirs archivés · session';section.append(h);const rows=[...rmHistory525.values()].filter(e=>lifecycle(e)==='archived'&&rmGallerySession524.has(String(e.id)));if(!rows.length){const p=document.createElement('p');p.textContent='Aucun album de sortie terminée dans cette session.';section.append(p)}for(const event of rows){const b=document.createElement('button');b.type='button';b.textContent=String(event.title||'Sortie')+' · '+rmGallerySession524.get(String(event.id)).length+' photo(s)';b.onclick=()=>{$('exploreSheet').close();openEventDetail(event)};section.append(b)}root.append(section)}
+
 const rmInviteLedger513=new Map(),rmInviteFriends513=['Camille','Noa'];
 let rmAvatar522=null,rmAvatarRevision522=0;
 function rmSetAvatar522(data){if(data!==null&&(typeof data!=='string'||data.length>409624||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(data)))return;const revision=++rmAvatarRevision522;const paint=()=>{const node=document.querySelector('.accountAvatar');if(!node)return;node.replaceChildren();if(!rmAvatar522){node.textContent='R';return}const img=document.createElement('img');img.alt='Photo de profil';img.src=rmAvatar522;img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';node.append(img)};if(data===null){rmAvatar522=null;paint();return}const img=new Image();img.onload=()=>{if(revision===rmAvatarRevision522&&img.naturalWidth===512&&img.naturalHeight===512){rmAvatar522=data;paint()}};img.src=data}
@@ -1234,7 +1238,7 @@ function rmInviteSheet513(event,status){
  search.oninput=render;close.onclick=()=>sheet.close();send.onclick=()=>{let count=0;for(const name of selected)if(rmInviteFriends513.includes(name)&&!already.has(name)){already.add(name);count++}rmInviteLedger513.set(id,already);status.textContent=count+' invitation(s) simulée(s) · '+already.size+' au total';sheet.close()};sheet.append(heading,context,search,list,send,close);document.body.append(sheet);sheet.addEventListener('close',()=>sheet.remove(),{once:true});render();sheet.showModal();
 }
 function openEventDetail(event){
- rmGalleryEvent524=String(event.id??'').trim()||null;
+ rmGalleryEvent524=String(event.id??'').trim()||null;rememberEvent525(event);
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
  function node(tag,cls,txt,parent=root){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e;}
@@ -1872,7 +1876,7 @@ function applyFilters(){
  if(rmPreviewId444!==null)closeMapPreview444();
 
 const snapshot=filterSnapshot486(activeSearchResults||events);
-visibleEvents=snapshot.visible;
+visibleEvents=snapshot.visible;rmNextExpiry525=visibleEvents.reduce((min,e)=>{const end=Date.parse(e.end_at);return Number.isFinite(end)?Math.min(min,end):min},Infinity);
 renderCategories(snapshot);
 updateControls();
 renderMarkers();
@@ -1999,6 +2003,10 @@ applyFilters();
 
 }
 
+// Refresh discovery locally, without reloading the catalogue.
+let rmNextExpiry525=Infinity;
+function rmRefreshTime525(){if(document.hidden)return;const now=Date.now();if(now>=rmNextExpiry525){applyFilters()}}
+setInterval(rmRefreshTime525,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyFilters()});
 function showView(view){
  if(view!=='map'&&rmPreviewId444!==null)closeMapPreview444();
 
@@ -2904,6 +2912,7 @@ async function loadExplore(){
  const epoch=++exploreEpoch,user=accountUser,root=$('exploreBody'),status=$('exploreStatus');
  const active=()=>epoch===exploreEpoch&&accountUser?.id===user?.id&&$('exploreSheet').open;
  root.replaceChildren();status.textContent='';
+ renderHistory525(root);
  if(!user){status.textContent='Le carnet est facultatif et privé.';const box=exploreNode('section',null,root,'rmExploreEmpty466');exploreNode('h3','Garde une trace de tes découvertes',box);exploreNode('p','Connecte-toi pour retrouver tes participations déclarées et tes badges. Aucun classement public.',box);groupButton(box,'Mon compte',()=>{$('exploreSheet').close();$('accountSheet').showModal();});return;}
  status.textContent='Chargement de ton carnet…';
  try{
