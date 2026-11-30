@@ -103,3 +103,5 @@ V51.5 : correction réelle des délimiteurs SQL de656133e07ca54ca99b49874eb4cf7e
 V51.6 : CI 46489818250, 81 Node + 12 geo SQL, RLS comptes/contenus et anti-rejeu réussis. Navigateur échoué sur locator nth(1) après reconstruction liste.
 V51.7 : CI 46489903749 confirme concurrence blocage/demande; correction locator 3795faee92c03d4a714b486531ddf3cda097922e; registre parent ee31c2b74a3b5a588262c1b30a47188a6f28f5c1.
 V51.8 : CI 46490510710 confirme 93 tests, suites RLS et concurrence; navigateur encore en cours au moment de lecture, archive absente. Synchronisation côté profil à terminer et tester. Démo seulement, aucune production, aucun Supabase ni Qwen ni dépense.
+
+V51.8 complément : raccord profil embarqué au parent, snapshot amis et invitations par événement, commandes de transition, masquage de la fiche fictive interne en iframe (7df1ecf56a17b94a66a3d49c62ad992f62719e04). Tests navigateur de synchronisation à écrire et exécuter, annulation depuis profil et validation des messages à revoir. Prévisualisation autonome conserve son état local. Archive complète non confirmée.
