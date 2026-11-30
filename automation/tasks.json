@@ -1,0 +1,8 @@
+[
+ {"id":"frontend-baseline","kind":"check","check":"frontend","priority":10,"maxAttempts":3,"deps":[]},
+ {"id":"geo-baseline","kind":"check","check":"geo","priority":20,"maxAttempts":3,"deps":["frontend-baseline"]},
+ {"id":"media-baseline","kind":"check","check":"media","priority":30,"maxAttempts":3,"deps":["frontend-baseline"]},
+ {"id":"geo-source-review","kind":"agent","priority":40,"maxAttempts":2,"deps":["geo-baseline"]},
+ {"id":"offline-cache-review","kind":"agent","priority":50,"maxAttempts":2,"deps":["frontend-baseline"]},
+ {"id":"production-release","kind":"approval","priority":100,"maxAttempts":1,"deps":["geo-source-review","media-baseline"]}
+]
