@@ -1,6 +1,6 @@
 // Local demo only. No network. Caller namespace is not authentication.
 export function openMemories(factory=globalThis.indexedDB){
- return new Promise((resolve,reject)=>{if(!factory){reject(Error('Stockage local indisponible'));return}const req=factory.open('ravemap-demo-memories-v542',1);req.onupgradeneeded=()=>{req.result.createObjectStore('albums',{keyPath:['owner','eventId']})};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Stockage local bloqué'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}});
+ return new Promise((resolve,reject)=>{if(!factory){reject(Error('Stockage local indisponible'));return}const req=factory.open('ravemap-demo-memories-v542',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('albums'))db.createObjectStore('albums',{keyPath:['owner','eventId']});if(!db.objectStoreNames.contains('visits'))db.createObjectStore('visits',{keyPath:['owner','eventId']})};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Stockage local bloqué'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}});
 }
 export function normalizeAlbum(owner,event,entries){
  if(typeof owner!=='string'||!owner.trim()||owner.length>200)throw Error('Profil invalide');
@@ -17,3 +17,6 @@ export async function loadMemories(db,owner){
  if(typeof owner!=='string'||!owner.trim())throw Error('Profil invalide');
  return new Promise((resolve,reject)=>{const tx=db.transaction('albums','readonly');const req=tx.objectStore('albums').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>normalizeAlbum(owner,x.event,x.entries))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'));tx.onerror=()=>{}});
 }
+
+export async function saveVisit(db,owner,event,remove=false){const record=normalizeAlbum(owner,event,[]);return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readwrite');tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(tx.error||Error('Participation non enregistrée'));const store=tx.objectStore('visits');if(remove)store.delete([owner,record.eventId]);else store.put(record)})}
+export async function loadVisits(db,owner){return new Promise((resolve,reject)=>{const tx=db.transaction('visits','readonly');const req=tx.objectStore('visits').getAll();let result=[];req.onsuccess=()=>{result=req.result.filter(x=>x.owner===owner).map(x=>normalizeAlbum(owner,x.event,[]))};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Lecture interrompue'))})}
