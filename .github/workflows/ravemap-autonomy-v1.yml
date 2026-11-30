@@ -38,7 +38,14 @@ jobs:
           set -euo pipefail
           docker run --rm --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine
           trap 'docker rm -f ravemap-geo-test >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 30); do docker exec ravemap-geo-test pg_isready -U postgres && break; sleep 1; done
+          # The image starts a temporary Unix-socket-only server during init.
+          # Wait for the final TCP server, not that transient socket.
+          ready=0
+          for i in $(seq 1 30); do
+            if docker exec ravemap-geo-test psql -h 127.0.0.1 -U postgres -d postgres -Atqc 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then docker logs ravemap-geo-test; exit 1; fi
           docker cp src/design-system/geo-transverse-v495.sql ravemap-geo-test:/tmp/geo-transverse-v495.sql
           docker cp src/design-system/geo-transverse-v495.test.sql ravemap-geo-test:/tmp/geo-transverse-v495.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/geo-transverse-v495.test.sql
