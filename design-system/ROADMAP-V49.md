@@ -7,3 +7,6 @@
 - Robot : incohérence Arras/Lille sur Cliktature - cie Racines Carrées (Hip Open Dance 2027), vérifier source, ville, adresse, GPS, classification et description.
 
 Ces points sont à planifier, pas implémentés. Préserver les corrections V49.1. Aucun changement de production ou Supabase pour cette note.
+
+## Précision future : rangs d'explorateur
+Souhait utilisateur : plusieurs sous-rangs par métal, esthétique premium inspirée de la progression compétitive de Counter-Strike mais insignes originaux RaveMap. Proposition non validée : Bronze I–III, Argent I–III, Or I–III, Platine I–III, Diamant I–III, Maître I–II, Légendaire (18 rangs). Étudier XP, défis, classements facultatifs entre amis, progression par diversité, badges rares, prévention des abus et distinction sorties déclarées/vérifiées. Concevoir les visuels ultérieurement. Ne pas implémenter maintenant.
