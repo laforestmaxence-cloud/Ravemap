@@ -35,6 +35,7 @@ jobs:
           npx playwright test --config=playwright-v480.config.cjs tests/ravemap-v480.spec.mjs --list | tee v480-discovery.txt
           grep -Eq 'Total: 18 tests in 1 file' v480-discovery.txt
           npx playwright test --config=playwright-v480.config.cjs tests/ravemap-v480.spec.mjs --reporter=list,html --workers=2
+          node tests/map-live-v559.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
