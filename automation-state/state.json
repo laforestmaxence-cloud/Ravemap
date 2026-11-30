@@ -1,10 +1,6 @@
 {
   "version": 1,
-  "lease": {
-    "id": "geo-baseline",
-    "owner": "46469187005:1",
-    "until": 1796059193766
-  },
+  "lease": null,
   "entries": {
     "frontend-baseline": {
       "status": "done",
@@ -13,9 +9,10 @@
       "lastResult": "passed"
     },
     "geo-baseline": {
-      "status": "running",
+      "status": "done",
       "attempts": 1,
-      "notBefore": 0
+      "notBefore": 0,
+      "lastResult": "passed"
     }
   }
 }
