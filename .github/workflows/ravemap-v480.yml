@@ -1,5 +1,6 @@
 name: RaveMap V48 browser audit
 on:
+  workflow_dispatch:
   push:
     branches: ['design/v45-5']
     paths: ['tests/**', '.github/workflows/ravemap-v480.yml', 'demo-v475.html', 'demo-v475.js', 'ravemap-*.js', 'ravemap-*.css', 'search-v290.js']
@@ -20,11 +21,13 @@ jobs:
         run: |
           mkdir -p test-vendor
           cp -r node_modules/leaflet/dist/* test-vendor/
-          cp node_modules/leaflet.markercluster/dist/* test-vendor/ || true
+          cp -r node_modules/leaflet.markercluster/dist/* test-vendor/
           sed -i -E 's#https://unpkg.com/leaflet@1.9.4/dist/#test-vendor/#g; s#https://unpkg.com/leaflet.markercluster@1.5.3/dist/#test-vendor/#g' demo-v475.html
       - name: Run isolated browser tests
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/demo-v475.html >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/demo-v475.html >/dev/null
           npx playwright test tests/ravemap-v480.spec.mjs --reporter=list,html --workers=2
       - uses: actions/upload-artifact@v4
         if: always()
