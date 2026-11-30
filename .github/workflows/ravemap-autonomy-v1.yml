@@ -101,3 +101,4 @@ jobs:
         run: |
           node design-system/profile-browser-v496.test.mjs
           node design-system/social-browser-v499.test.mjs
+          node design-system/preview-browser-v50.test.mjs
