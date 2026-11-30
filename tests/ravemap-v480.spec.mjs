@@ -8,7 +8,7 @@ for(const size of sizes) for(const theme of ['light','dark','sunset']){
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.accept());
   await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin==='http://127.0.0.1:8765')return r.continue();blocked.push(u.origin);return r.abort();});
-  const step=async(name,fn)=>{await test.step(name,async()=>{await fn();await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true});const overflow=await page.evaluate(()=>({page:document.documentElement.scrollWidth>innerWidth+2,dialogs:[...document.querySelectorAll('dialog[open]')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.id)}));expect.soft(overflow.page,name+' horizontal overflow').toBe(false);expect.soft(overflow.dialogs,name+' dialog overflow').toEqual([]);});};
+  const step=async(name,fn)=>{await test.step(name,async()=>{await fn();await page.screenshot({path:info.outputPath(name+'.png'),fullPage:true,animations:'disabled'});const overflow=await page.evaluate(()=>({page:document.documentElement.scrollWidth>innerWidth+2,dialogs:[...document.querySelectorAll('dialog[open]')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.id)}));expect.soft(overflow.page,name+' horizontal overflow').toBe(false);expect.soft(overflow.dialogs,name+' dialog overflow').toEqual([]);});};
   try{
    await page.goto('http://127.0.0.1:8765/demo-v475.html');
    await expect(page.locator('#rmWelcome471')).toBeVisible();
@@ -29,7 +29,7 @@ for(const size of sizes) for(const theme of ['light','dark','sunset']){
    await expect.poll(()=>page.evaluate(()=>accountReady)).toBe(true);
    if(await page.locator('#rmWelcome471').isVisible())await page.locator('#rmWelcomeSkip471').click();
    await step('profile',async()=>{await page.locator('#navProfile').click();await expect(page.locator('#rmName446')).toContainText('Explorateur test');});
-   await step('portrait',async()=>{await page.locator('#accountJourney').click();for(let i=0;i<8;i++){await page.locator('.journeyChoice').first().click();await page.locator('#journeyNext').click();}await page.locator('#journeyNext').click();await expect(page.locator('#journeySheet')).not.toBeVisible();});
+   await step('portrait',async()=>{await page.locator('#accountJourney').click();await expect(page.locator('#journeySheet')).toBeVisible();await page.screenshot({path:info.outputPath('portrait-open.png'),fullPage:true,animations:'disabled'});for(let i=0;i<8;i++){await page.locator('.journeyChoice').first().click();await page.locator('#journeyNext').click();}await page.locator('#journeyNext').click();await expect(page.locator('#journeySheet')).not.toBeVisible();});
    await step('journal',async()=>{await page.evaluate(()=>openExplore());await expect(page.locator('#exploreBody .exploreBadge')).toHaveCount(10);});
    await page.locator('#exploreClose').click();
    await step('community',async()=>{await page.evaluate(()=>openSocial());await expect(page.locator('#socialMatches .rmMatch467')).toHaveCount(1);});
