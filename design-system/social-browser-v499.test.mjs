@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+const allowed=new Set(['social-profile-v498.html','profile-photo-v496.html','event-gallery-v497.html']);
+const server=createServer((req,res)=>{const name=req.url.slice(1);if(!allowed.has(name)){res.writeHead(404);res.end();return}res.setHeader('content-type','text/html; charset=utf-8');res.end(readFileSync(new URL(name,import.meta.url)))});
+await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const origin='http://127.0.0.1:'+server.address().port;
+try{for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
+const browser=await engine.launch();try{const page=await browser.newPage({viewport:{width:375,height:812},hasTouch:true,isMobile:true});const errors=[],external=[];page.on('pageerror',e=>errors.push(String(e)));await page.route('**/*',r=>{if(r.request().url().startsWith(origin+'/'))return r.continue();external.push(r.request().url());return r.abort()});await page.goto(origin+'/social-profile-v498.html');
+for(const k of ['places','outings','photos','friends']){await page.locator('#tab-'+k).click();assert.equal(await page.locator('#'+k).isVisible(),true);assert.equal(await page.locator('[role=tabpanel]:visible').count(),1)}
+await page.locator('#query').fill('Sacha');await page.getByRole('button',{name:'Accepter',exact:true}).click();assert.equal(await page.locator('#friendCount').textContent(),'3');await page.getByRole('button',{name:'Retirer',exact:true}).click();assert.equal(await page.locator('#friendCount').textContent(),'2');await page.getByRole('button',{name:'Ajouter',exact:true}).click();await page.getByRole('button',{name:'Annuler',exact:true}).click();await page.getByRole('button',{name:'Bloquer',exact:true}).click();assert.match(await page.locator('#friendResults').textContent(),/Bloqué/);await page.getByRole('button',{name:'Débloquer',exact:true}).click();await page.locator('#query').fill('introuvable');assert.match(await page.locator('#friendResults').textContent(),/Aucun résultat/);
+await page.locator('#edit').click();await page.frameLocator('#editor iframe').locator('#file').waitFor();await page.locator('#close').click();await page.locator('#tab-photos').click();await page.locator('#gallery').click();await page.frameLocator('#editor iframe').locator('#files').waitFor();await page.locator('#close').click();assert.equal(await page.locator('#editor').isVisible(),false);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('PASS '+name+' social tabs, friend transitions, sandboxed editors');
+}finally{await browser.close()}}}finally{await new Promise(ok=>server.close(ok))}
