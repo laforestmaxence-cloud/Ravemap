@@ -1366,8 +1366,8 @@ function renderDesires344(list){const panel=document.createElement('section');pa
 function rankTaste(pool,interests,limit=10){const ids=new Set(),counts=new Map(),out=[];const ordered=[...pool].sort((a,b)=>(styleWeight(b)+(verifiedInterest372(b,interests)?1:0))-(styleWeight(a)+(verifiedInterest372(a,interests)?1:0)));const take=(match,n,reason)=>{let added=0;for(const e of ordered){if(out.length>=limit||added>=n)break;const id=String(e.id),cat=categoryId(e);if(ids.has(id)||!match(cat,e)||((counts.get(cat)||0)>=2))continue;ids.add(id);counts.set(cat,(counts.get(cat)||0)+1);out.push({event:e,reason});added++;}};if(interests.size){take((c,e)=>interests.has(c)||verifiedInterest372(e,interests),Math.ceil(limit*.6),'Selon tes intérêts ou les mots-clés de la source');take((c,e)=>!interests.has(c)&&!verifiedInterest372(e,interests),Math.floor(limit*.4),'Nouvelle découverte');}take(()=>true,limit,outingStyle?'Selon ton portrait de sorties':'À explorer');return out;}
 function discovery346(pool){const eligible=pool.filter(e=>!e.period_start&&String(e.description||'').trim().length>=80&&e.ticket_url&&e.venues?.city&&Number.isFinite(Number(e.venues.latitude))&&e.venues.latitude!=null&&Number.isFinite(Number(e.venues.longitude))&&e.venues.longitude!=null);const counts=new Map();for(const e of pool){const k=categoryId(e);counts.set(k,(counts.get(k)||0)+1);}const ordered=dailyRank343(eligible).sort((a,b)=>(counts.get(categoryId(a))||0)-(counts.get(categoryId(b))||0));const seen=new Set();return ordered.filter(e=>{const k=categoryId(e);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,6);}
 function renderDiscovery346(sorted,list){const pool=available343(desirePool344(sorted,desires344,query344),availability343);const picks=discovery346(pool);if(!picks.length)return;const panel=document.createElement('section');panel.className='tastePanel';const title=document.createElement('h2');title.textContent='Pépites à découvrir';const note=document.createElement('p');note.textContent='Une sélection de sorties documentées, dans des catégories moins représentées parmi tes résultats. Leur fréquentation est inconnue.';panel.append(title,note);for(const e of picks){const b=document.createElement('button');b.type='button';b.className='tasteButton';b.textContent=e.title+' · '+e.venues.city;b.onclick=()=>openEventDetail(e);panel.append(b);}list.append(panel);}
-function renderTastePanel(sorted,list){const head=document.createElement('div');head.className='sectionHead';const title=document.createElement('h2');title.textContent='Pour toi ✨';const edit=document.createElement('button');edit.textContent=tasteIds.size?'Mes centres d’intérêt ›':'Choisir mes centres d’intérêt ›';edit.onclick=openTaste;head.append(title,edit);list.append(head);const availabilityLabel=document.createElement('label');availabilityLabel.textContent='Mes disponibilités (facultatif, non enregistré)';const availabilitySelect=document.createElement('select');for(const [v,l] of [['all','Sans préférence'],['today','Aujourd’hui'],['tomorrow','Demain'],['weekend','Ce week-end'],['week','7 prochains jours']]){const o=document.createElement('option');o.value=v;o.textContent=l;availabilitySelect.append(o);}availabilitySelect.value=availability343;availabilitySelect.onchange=()=>{availability343=availabilitySelect.value;renderAgenda();};availabilityLabel.append(availabilitySelect);list.append(availabilityLabel);renderDesires344(list);renderDiscovery346(sorted,list);if(!tasteIds.size&&!outingStyle&&!desires344.size&&!query344&&!surprise344&&availability343==='all'){const p=document.createElement('div');p.className='tastePanel';p.style.gridColumn='1/-1';const k=document.createElement('span');k.className='tasteKicker';k.textContent='Un monde à explorer';const t=document.createElement('h2');t.textContent='Des sorties qui te ressemblent';const desc=document.createElement('p');desc.textContent='Musique, nature, artisanat, culture… Compose ton univers en quelques gestes.';const b=document.createElement('button');b.className='tasteButton';b.textContent='Choisir mes centres d’intérêt →';b.onclick=openTaste;p.append(k,t,desc,b);list.append(p);return;}
-const rail=document.createElement('div');rail.className='recRail';for(const {event:e,reason} of rankTaste(dailyRank343(available343(desirePool344(sorted,desires344,query344),availability343)),surprise344?new Set():tasteIds)){const cat=categoryId(e);const card=document.createElement('article');card.className='recCard';const art=document.createElement('div');art.className='recArt';art.innerHTML=tasteArt(cat);const body=document.createElement('div');body.className='recBody';const label=document.createElement('span');label.className='tasteKicker';label.textContent=reason;const name=document.createElement('h3');name.textContent=e.title;const info=document.createElement('small');info.textContent=[formatEventDate(e),e.venues?.city].filter(Boolean).join(' · ');body.append(label,name,info,detailButton(e));card.append(art,body,favoriteButton(e));rail.append(card);}if(!rail.children.length){const p=document.createElement('p');p.textContent='Aucune suggestion pour cette envie et ces disponibilités avec les filtres actuels.';rail.append(p);}list.append(rail);}
+function renderTastePanel(sorted,list){const head=document.createElement('div');head.className='sectionHead';const title=document.createElement('h2');title.textContent='Pour toi ✨';const edit=document.createElement('button');edit.textContent=tasteIds.size?'Mes centres d’intérêt ›':'Choisir mes centres d’intérêt ›';edit.onclick=openTaste;head.append(title,edit);list.append(head);const availabilityLabel=document.createElement('label');availabilityLabel.textContent='Mes disponibilités (facultatif, non enregistré)';const availabilitySelect=document.createElement('select');for(const [v,l] of [['all','Sans préférence'],['today','Aujourd’hui'],['tomorrow','Demain'],['weekend','Ce week-end'],['week','7 prochains jours']]){const o=document.createElement('option');o.value=v;o.textContent=l;availabilitySelect.append(o);}availabilitySelect.value=availability343;availabilitySelect.onchange=()=>{availability343=availabilitySelect.value;renderAgenda();};availabilityLabel.append(availabilitySelect);list.append(availabilityLabel);renderDesires344(list);renderDiscovery346(uniqueSeries408(sorted),list);if(!tasteIds.size&&!outingStyle&&!desires344.size&&!query344&&!surprise344&&availability343==='all'){const p=document.createElement('div');p.className='tastePanel';p.style.gridColumn='1/-1';const k=document.createElement('span');k.className='tasteKicker';k.textContent='Un monde à explorer';const t=document.createElement('h2');t.textContent='Des sorties qui te ressemblent';const desc=document.createElement('p');desc.textContent='Musique, nature, artisanat, culture… Compose ton univers en quelques gestes.';const b=document.createElement('button');b.className='tasteButton';b.textContent='Choisir mes centres d’intérêt →';b.onclick=openTaste;p.append(k,t,desc,b);list.append(p);return;}
+const rail=document.createElement('div');rail.className='recRail';for(const {event:e,reason} of rankTaste(dailyRank343(uniqueSeries408(available343(desirePool344(sorted,desires344,query344),availability343))),surprise344?new Set():tasteIds)){const cat=categoryId(e);const card=document.createElement('article');card.className='recCard';const art=document.createElement('div');art.className='recArt';art.innerHTML=tasteArt(cat);const body=document.createElement('div');body.className='recBody';const label=document.createElement('span');label.className='tasteKicker';label.textContent=reason;const name=document.createElement('h3');name.textContent=e.title;const info=document.createElement('small');info.textContent=[formatEventDate(e),e.venues?.city].filter(Boolean).join(' · ');body.append(label,name,info,detailButton(e));card.append(art,body,favoriteButton(e));rail.append(card);}if(!rail.children.length){const p=document.createElement('p');p.textContent='Aucune suggestion pour cette envie et ces disponibilités avec les filtres actuels.';rail.append(p);}list.append(rail);}
 $('tasteClose').onclick=()=>$('tasteSheet').close();$('tasteSave').onclick=async()=>{if(!authKnown)return;if(accountUser){const epoch=accountEpoch,choices=[...tasteDraft];try{await saveAccountProfile({interests:choices});if(epoch!==accountEpoch)return;tasteIds=new Set(choices);$('tasteSheet').close();if(currentView==='agenda')renderAgenda();}catch(e){alert(e.message);}return;}try{localStorage.setItem('ravemap_interests_v293',JSON.stringify([...tasteDraft]));}catch{alert('Impossible de conserver tes choix sur cet appareil.');return;}tasteIds=new Set(tasteDraft);$('tasteSheet').close();if(currentView==='agenda')renderAgenda();};
 
 
@@ -1402,6 +1402,9 @@ $('journeyClose').onclick=()=>$('journeySheet').close();
 $('journeyBack').onclick=()=>{if(journeyStep>0&&!journeySaving){journeyStep--;drawJourney();}};
 $('journeyNext').onclick=async()=>{if(journeySaving)return;if(journeyStep<journeyQuestions.length){if(journeyAnswers[journeyStep]==null)return;journeyStep++;drawJourney();return;}if(journeyScope!==(accountUser?.id||null)){alert('Le compte a changé. Recommence le parcours.');$('journeySheet').close();return;}journeySaving=true;drawJourney();try{const result=journeyScore(journeyAnswers);if(accountUser)await saveAccountProfile({outing_style:result});else localStorage.setItem('ravemap_outing_style_v300',JSON.stringify(result));if(journeyScope!==(accountUser?.id||null))return;outingStyle=result;$('journeySheet').close();if(currentView==='agenda')renderAgenda();}catch{alert('Enregistrement impossible. Réessaie.');}finally{journeySaving=false;drawJourney();}};
 
+function seriesKey408(e){const uid=e.attribute_provenance?.transverse_v402?.uid;return uid&&/^[0-9]+$/.test(String(uid))?'oa:'+uid+':'+(isOnline407(e)?'online':'physical'):'event:'+String(e.id);}
+function groupSeries408(pool){const groups=new Map();for(const e of [...pool].sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at)||String(a.id).localeCompare(String(b.id)))){const key=seriesKey408(e);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}return [...groups.values()];}
+function uniqueSeries408(pool){return groupSeries408(pool).map(g=>g[0]);}
 function renderAgenda(){
 
 const list = $('eventList');
@@ -1425,9 +1428,9 @@ return;
 
 }
 
-const sorted = [...visibleEvents].sort(
-(a,b)=>new Date(a.start_at)-new Date(b.start_at)
-);
+const groups408=groupSeries408(visibleEvents);
+const sorted=groups408.map(g=>g[0]);
+const bySeries408=new Map(groups408.map(g=>[seriesKey408(g[0]),g]));
 
 let limit = 50;
 
@@ -1436,7 +1439,7 @@ function draw(){
 list.textContent = '';
 exploreBanner(list);
 renderJourneyBanner(list);
-renderTastePanel(sorted,list);
+renderTastePanel(visibleEvents,list);
 featuredSection(sorted,list);
 
 for(const event of sorted.slice(0,limit)){
@@ -1463,7 +1466,7 @@ const coords = coordinates(event);
 
 const details = [
 '📅 '+formatEventDate(event),
-'📍 '+(event.venues?.city||'Lieu inconnu'),
+isOnline407(event)?'💻 En ligne':'📍 '+(event.venues?.city||'Lieu inconnu'),
 '💶 '+getPrice(event).label
 ];
 
@@ -1482,6 +1485,8 @@ for(const value of details){const line=document.createElement('span');line.textC
 const actions = document.createElement('div');
 actions.className = 'eventActions';
 actions.append(detailButton(event));
+const series408=bySeries408.get(seriesKey408(event))||[event];
+if(series408.length>1){const d=document.createElement('details');d.className='detailAttribution';const h=document.createElement('summary');h.textContent=series408.length+' dates disponibles · voir les créneaux';d.append(h);let drawn=false;d.addEventListener('toggle',()=>{if(!d.open||drawn)return;drawn=true;let offset=0;const more=document.createElement('button');more.type='button';const next=()=>{more.remove();for(const item of series408.slice(offset,offset+30)){const b=document.createElement('button');b.type='button';b.className='detailLink';b.textContent=formatEventDate(item);b.onclick=()=>openEventDetail(item);d.append(b);}offset+=30;if(offset<series408.length){more.textContent='Afficher les dates suivantes';d.append(more);}};more.onclick=next;next();});info.append(d);}
 
 if(coords){
 
@@ -1724,6 +1729,7 @@ $('viewMap').classList.toggle('active',view==='map');$('viewMap').setAttribute('
 $('viewAgenda').classList.toggle('active',view==='agenda');$('viewAgenda').setAttribute('aria-pressed',String(view==='agenda'));
 $('viewHeading').textContent=view==='map'?'Explorer la carte':view==='favorites'?'Mes sorties':'Découvrir les sorties';
 
+applyFilters();
 if(view==='map'){
 
 map.invalidateSize();
