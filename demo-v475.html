@@ -425,7 +425,7 @@ grid-template-columns:repeat(5,1fr);
 @media(max-width:600px){#eventDetail{position:fixed;bottom:0;top:auto;margin:0;width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:22px 22px 0 0;border-bottom:0}}
 
  #genrePanel375{margin:16px 0;padding:12px;border:1px solid #a77b9955;border-radius:14px}#genrePanel375 summary{font-weight:700;cursor:pointer}#genrePanel375 h3{font-size:.85rem;margin:12px 0 6px}.genreChips375{display:flex;flex-wrap:wrap;gap:6px}.genreChips375 button{border:1px solid #a77b9988;border-radius:99px;padding:8px 12px;background:transparent;color:inherit}.genreChips375 button[aria-pressed=true]{background:#a34f82;color:white;border-color:#e49cbb}
-</style>
+.rmEventSocial513{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}.rmEventSocial513 button{font-size:13px;min-height:44px;padding:8px 10px}.rmInviteStatus513{font-size:12px;color:var(--muted)}.rmInviteSheet513{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);max-height:80dvh;padding:20px 16px max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--bg);color:var(--light)}.rmInviteChoices513{max-height:35dvh;overflow:auto}.rmInviteChoices513 label{display:flex;align-items:center;gap:12px;padding:12px 0}.rmInviteChoices513 input{width:auto}.rmInviteSheet513::backdrop{background:#08050d99}</style>
 <link rel="stylesheet" href="ravemap-v290.css?v=29.0">
 <link rel="stylesheet" href="ravemap-v291.css?v=29.1">
 <style>
@@ -1200,14 +1200,34 @@ function eventPresentation(event){
  const summary=flat.length<=220?flat:flat.slice(0,221).replace(/\s+\S*$/,'').slice(0,220).replace(/[ ., …]+$/,'')+'…';
  return {detail,summary,attribution:at>=0?original.slice(at+1).trim():''};
 }
+// V51.3 local demo: invitations are scoped to a canonical event identifier.
+const rmInviteLedger513=new Map(),rmInviteFriends513=['Camille','Noa','Sacha'];
+function rmInviteSheet513(event,status){
+ const id=String(event.id??'').trim();if(!id)return;
+ const already=rmInviteLedger513.get(id)||new Set(),selected=new Set();
+ const sheet=document.createElement('dialog');sheet.className='rmInviteSheet513';sheet.setAttribute('aria-label','Inviter des amis');
+ const heading=document.createElement('h2');heading.textContent='Inviter des amis';const context=document.createElement('p');context.textContent=String(event.title||'Sortie');
+ const search=document.createElement('input');search.type='search';search.placeholder='Rechercher un ami';search.setAttribute('aria-label','Rechercher un ami');
+ const list=document.createElement('div'),send=document.createElement('button'),close=document.createElement('button');send.type=close.type='button';send.className='tasteButton';close.textContent='Fermer';list.className='rmInviteChoices513';
+ function update(){send.disabled=!selected.size;send.textContent='Inviter '+selected.size+' ami(s)'}
+ function render(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase('fr');for(const name of rmInviteFriends513.filter(n=>n.toLocaleLowerCase('fr').includes(q))){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.disabled=already.has(name);box.checked=already.has(name)||selected.has(name);box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);update()};label.append(box,document.createTextNode(name+(already.has(name)?' · Déjà invité':'')));list.append(label)}if(!list.children.length)list.textContent='Aucun ami trouvé.';update()}
+ search.oninput=render;close.onclick=()=>sheet.close();send.onclick=()=>{let count=0;for(const name of selected)if(rmInviteFriends513.includes(name)&&!already.has(name)){already.add(name);count++}rmInviteLedger513.set(id,already);status.textContent=count+' invitation(s) simulée(s) · '+already.size+' au total';sheet.close()};sheet.append(heading,context,search,list,send,close);document.body.append(sheet);sheet.addEventListener('close',()=>sheet.remove(),{once:true});render();sheet.showModal();
+}
 function openEventDetail(event){
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
  function node(tag,cls,txt,parent=root){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e;}
  const hero=node('div','detailHero rmDetailHero462',null);hero.style.setProperty('--category-accent',cat.color);
- const cover=node('div','rmDetailCover462',null,hero);eventPhoto441(event,cover,true);cover.append(favoriteButton(event));
+ const cover=node('div','rmDetailCover462',null,hero);eventPhoto441(event,cover,true);
  const intro=node('div','rmDetailIntro462',null,hero);node('span','rmDetailCategory462',cat.label,intro);
  const title=node('h2','detailTitle',event.title||'Sortie sans titre',intro);title.id='eventDetailTitle';
+ const socialActions=node('div','rmEventSocial513',null,intro);
+ const invite=node('button','', '♧ Inviter des amis',socialActions);invite.type='button';invite.disabled=!String(event.id??'').trim();
+ const fav=favoriteButton(event);fav.className='';socialActions.append(fav);
+ const share=node('button','','↗ Partager',socialActions);share.type='button';
+ const inviteStatus=node('p','rmInviteStatus513',null,intro);inviteStatus.setAttribute('role','status');
+ const prior=rmInviteLedger513.get(String(event.id??'').trim());if(prior?.size)inviteStatus.textContent=prior.size+' invitation(s) simulée(s)';
+ invite.onclick=()=>rmInviteSheet513(event,inviteStatus);share.onclick=()=>{inviteStatus.textContent='Partage simulé · aucun envoi'};
  const headline=node('div','rmDetailHeadline462',null,intro);
  node('span','',formatEventDate(event)||'Date non renseignée',headline);
  node('span','',isOnline407(event)?'Activité en ligne':(event.venues?.city||'Lieu non renseigné'),headline);
