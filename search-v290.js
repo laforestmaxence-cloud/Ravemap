@@ -214,8 +214,8 @@ panel.append(button);
 
 }
 
-function convertResult(result){
-const full=events.find(e=>String(e.id)===String(result.id));if(full)return {...result,...full};
+function convertResult(result,lookup){
+const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
 return {
 
@@ -338,13 +338,14 @@ if(request!==requestNumber)return;
 
 if(error)throw error;
 
+const lookup=new Map();for(const e of events){const key=String(e.id);if(!lookup.has(key))lookup.set(key,e);}
 const seen = new Set();
 lastResults = (Array.isArray(data)?data:[]).filter(row=>{
  if(!row||row.id==null||String(row.id).trim()==='')return false;
  const id=String(row.id);
  if(seen.has(id))return false;
  seen.add(id);return true;
-}).map(convertResult);
+}).map(row=>convertResult(row,lookup));
 
 panel.textContent = '';
 
