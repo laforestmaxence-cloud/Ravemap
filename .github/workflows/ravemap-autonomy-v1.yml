@@ -45,6 +45,7 @@ jobs:
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
           docker cp src/design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql
+          bash src/design-system/attendance-concurrent-v506.sh ravemap-geo-test
       - name: Claim next allowed task
         run: node src/automation/run.mjs claim "$GITHUB_WORKSPACE/state/automation-state" "$RUNNER_TEMP/ravemap-autonomy" "$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
       - name: Persist lease before work
