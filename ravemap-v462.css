@@ -1,0 +1,41 @@
+/* V46.2 — event detail, scoped to native dialog; preserve source and interaction logic. */
+html[data-rm-theme] #eventDetail{width:min(100%,660px);max-width:660px;max-height:94dvh;padding:0;border:1px solid var(--rm-border);border-radius:24px;background:var(--rm-bg);color:var(--rm-text);overflow:auto;overscroll-behavior:contain}
+html[data-rm-theme] #eventDetail::backdrop{background:#101b16b8}
+html[data-rm-theme] #eventDetail .detailTop{position:sticky;top:0;z-index:8;background:var(--rm-bg);color:var(--rm-muted);padding:8px 18px;font-size:12px;font-weight:650;letter-spacing:.04em}
+html[data-rm-theme] #eventDetail .detailClose{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border);padding:0}
+html[data-rm-theme] #eventDetailBody{padding:0 20px 24px;gap:22px}
+#eventDetail .rmDetailHero462{margin:0 -20px!important}
+#eventDetail .rmDetailCover462{position:relative;background:var(--rm-hero)}
+#eventDetail .rmDetailCover462 .rmMedia443{margin:0;border-radius:0}
+#eventDetail .rmDetailCover462 .rmPhoto443{aspect-ratio:4/3;width:100%;max-height:420px;object-fit:cover}
+#eventDetail .rmDetailCover462 .rmMediaNote443{bottom:12px;left:14px}
+#eventDetail .rmDetailCover462>.favoriteHeart{position:absolute;top:14px;right:14px;z-index:3;min-height:44px;min-width:44px;background:var(--rm-card);color:var(--rm-accent);border-color:var(--rm-border)}
+#eventDetail .rmDetailCover462>.favoriteHeart[aria-pressed=true]{background:var(--rm-accent);color:var(--rm-on)}
+#eventDetail .rmDetailIntro462{padding:22px 20px 0}
+#eventDetail .rmDetailCategory462{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:var(--rm-accent)}
+#eventDetail .detailTitle{font:400 clamp(30px,8vw,42px)/1.08 Georgia,serif;letter-spacing:-1.2px;margin:9px 0 14px;color:var(--rm-text)}
+#eventDetail .rmDetailHeadline462{display:grid;gap:6px;color:var(--rm-muted);font-size:14px;line-height:1.45}
+#eventDetail .rmDetailHeadline462 strong{font-size:19px;color:var(--rm-text);margin-top:5px}
+#eventDetailBody h3{font:400 25px/1.15 Georgia,serif;letter-spacing:-.4px;margin:0 0 13px;color:var(--rm-text)}
+#eventDetail .rmDetailAbout462,#eventDetail .rmPractical462,#eventDetail .rmDetailActions462{padding-top:18px;border-top:1px solid var(--rm-border)}
+#eventDetail .detailText{font-size:15px;line-height:1.7;color:var(--rm-text)}
+#eventDetail .detailFacts{background:var(--rm-card);border-radius:16px;border-color:var(--rm-border)}
+#eventDetail .detailFact{display:grid;gap:5px;padding:13px 12px;border-color:var(--rm-border)}
+#eventDetail .detailFact strong{font-size:11px;color:var(--rm-muted);font-weight:650}
+#eventDetail .detailFact span{font-size:14px;line-height:1.45;color:var(--rm-text);overflow-wrap:anywhere}
+#eventDetail .rmDetailRow462{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:12px 0;margin:0!important;border:0;border-bottom:1px solid var(--rm-border);border-radius:0;text-align:left;background:transparent;color:var(--rm-text);font-weight:600}
+#eventDetail .rmDetailRow462::after{content:'›';font-size:22px;color:var(--rm-muted);margin-left:10px}
+#eventDetail .rmReport462{color:var(--rm-accent);font-weight:500;font-size:13px}
+#eventDetail .detailAttribution,#eventDetail .nantesDetails367{background:var(--rm-card);border:1px solid var(--rm-border);border-radius:16px;color:var(--rm-text);padding:16px;overflow-wrap:anywhere}
+#eventDetail .detailAttribution summary{min-height:44px;padding:10px 0;color:var(--rm-text)}
+#eventDetail .nantesFact367{background:var(--rm-bg);color:var(--rm-text)}
+#eventDetail .rmBooking443{position:static;background:var(--rm-card);border:1px solid var(--rm-border);border-radius:18px;padding:18px;box-shadow:none;gap:10px}
+#eventDetail .rmBooking443 h3{margin:0}
+#eventDetail .rmPrice443{font-size:20px;color:var(--rm-text)}
+#eventDetail a.detailLink{background:var(--rm-accent);color:var(--rm-on)!important;min-height:48px;display:grid;place-items:center;border-radius:12px;text-align:center;overflow-wrap:anywhere}
+#eventDetail a.rmSecondary443{background:transparent;color:var(--rm-text)!important;border:1px solid var(--rm-border)}
+#eventDetail .rmBooking443 small,#eventDetail .eventInfo{color:var(--rm-muted);line-height:1.5}
+@media(max-width:600px){html[data-rm-theme] #eventDetail{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0}html[data-rm-theme] #eventDetail .detailTop{padding-top:calc(8px + env(safe-area-inset-top))}html[data-rm-theme] #eventDetailBody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+@media(max-width:380px){#eventDetail .detailFact{padding:10px 8px}#eventDetail .detailFact span{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){html[data-rm-theme] #eventDetail[open]{animation:rmDetail462 .22s ease-out}@keyframes rmDetail462{from{opacity:.5;transform:translateY(10px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){html[data-rm-theme] #eventDetail[open]{animation:none!important}}
