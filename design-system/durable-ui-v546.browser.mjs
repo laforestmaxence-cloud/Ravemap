@@ -47,7 +47,7 @@ await page.locator('#rmSocial498').click();const social=page.frameLocator('dialo
 await social.locator('#edit').click();const nested=social.frameLocator('#editor iframe');
 await nested.locator('#file').setInputFiles({name:'nested.png',mimeType:'image/png',buffer:png});
 await nested.locator('#save:enabled').waitFor();
-const nestedChild=page.frames().find(f=>f.url().includes('profile-photo-v496.html'));assert.ok(nestedChild);
+const socialFrame=page.frames().find(f=>f.url().includes('social-profile-v498.html'));assert.ok(socialFrame);const nestedChild=await (await socialFrame.locator('#editor iframe').elementHandle()).contentFrame();assert.ok(nestedChild);
 await nestedChild.evaluate(()=>{const original=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb,...args){original.call(this,blob=>{window.releaseAvatarCompression=()=>cb(blob)},...args)}});
 await nested.locator('#save').click();await nestedChild.waitForFunction(()=>typeof window.releaseAvatarCompression==='function');
 await page.locator('dialog > button').first().click();await page.getByRole('button',{name:'Réessayer · enregistrement en cours',exact:true}).waitFor();assert.equal(await page.locator('dialog[open]').count(),1);
