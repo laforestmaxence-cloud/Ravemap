@@ -511,9 +511,6 @@ html[data-rm-theme] .mapMode #mapPreview.rmRail444:not([hidden]){
 html[data-rm-theme] #mapPreview .previewCopy strong{display:block;overflow-wrap:anywhere}
 html[data-rm-theme] #mapPreview .rmRailCard444{min-width:0}
 html[data-rm-theme] #mapPreview .rmRailHead444 button{min-width:44px;min-height:44px}
-html[data-rm-theme] .rmMapTouch490{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;color:var(--rm-text);font-size:12px}
-html[data-rm-theme] #rmMapToggle490{min-height:44px;border:1px solid var(--rm-border);border-radius:12px;padding:6px 12px;background:var(--rm-card);color:var(--rm-text)}
-@media(pointer:coarse){#map.rmMapLocked490,#map.rmMapLocked490 .leaflet-container,#map.rmMapLocked490 .leaflet-pane,#map.rmMapLocked490 .leaflet-marker-icon{touch-action:pan-y!important}}
 </style>
 </head>
 
@@ -644,7 +641,7 @@ Afficher les résultats
 
 <div class="mapWrapper">
 
-<div class="rmMapTouch490"><span id="rmMapHint490">Fais défiler la page ou explore la carte.</span><button id="rmMapToggle490" type="button" aria-pressed="false">Déplacer la carte</button></div><div id="map"></div>
+<div id="map"></div>
 <div id="mapPreview" hidden></div>
 
 <button id="searchArea">
@@ -832,22 +829,6 @@ console.warn(error);
 loadPreferences();
 
 const map = L.map('map').setView([46.6,2.4],6);
-const rmTouch490=matchMedia('(pointer:coarse)');
-function rmMapInteraction490(enabled){
- const touch=rmTouch490.matches;
- if(touch&&!enabled){map.dragging.disable();map.touchZoom.disable();}
- else{map.dragging.enable();map.touchZoom.enable();}
- $('map').classList.toggle('rmMapLocked490',touch&&!enabled);
- $('rmMapToggle490').setAttribute('aria-pressed',String(enabled||!touch));
- $('rmMapToggle490').textContent=enabled?'Faire défiler la page':'Déplacer la carte';
- $('rmMapHint490').textContent=enabled?'Carte active · appuie pour retrouver le défilement.':'Défilement libre · active la carte pour la déplacer.';
- $('rmMapToggle490').hidden=!touch;
-}
-rmMapInteraction490(false);
-$('rmMapToggle490').onclick=()=>rmMapInteraction490($('rmMapToggle490').getAttribute('aria-pressed')!=='true');
-if(rmTouch490.addEventListener)rmTouch490.addEventListener('change',()=>rmMapInteraction490(false));
-
-
 const rmTileStyles470={
  light:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',options:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}},
  dark:{url:'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',options:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}}
