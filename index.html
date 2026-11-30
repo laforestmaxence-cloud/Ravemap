@@ -1855,9 +1855,9 @@ savePreferences();
 }
 
 let catalogInFlight=false,catalogComplete=false,catalogRetry=null;
-async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,500*i));const ctl=new AbortController();let timer;try{const result=await Promise.race([Promise.resolve().then(()=>factory(ctl.signal)),new Promise((_,reject)=>{timer=setTimeout(()=>{ctl.abort();reject(Error('Délai réseau dépassé'));},15000);})]);if(!result.error)return result;last=result.error;if(result.status>=400&&result.status<500&&![408,429].includes(result.status))break;}catch(e){last=e;}finally{clearTimeout(timer);}}throw last||Error('Connexion indisponible');}
+async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,500*i));const ctl=new AbortController();let timer;try{const result=await Promise.race([Promise.resolve().then(()=>factory(ctl.signal)),new Promise((_,reject)=>{timer=setTimeout(()=>{ctl.abort();reject(Error('Délai réseau dépassé'));},15000);})]);if(!result||typeof result!=='object'||!Object.prototype.hasOwnProperty.call(result,'error'))throw Error('Réponse réseau invalide');if(!result.error)return result;last=result.error;if(result.status>=400&&result.status<500&&![408,429].includes(result.status))break;}catch(e){last=e;}finally{clearTimeout(timer);}}throw last||Error('Connexion indisponible');}
 async function loadEvents(){
-if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events,wasComplete=catalogComplete;
+if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events,wasComplete=catalogComplete,previousCapped=capped;
 
 loading = true;
 loadError = '';
@@ -1901,14 +1901,16 @@ return q.abortSignal(signal);});
 
 if(error)throw error;
 
-const batch = data||[];
+if(!Array.isArray(data))throw Error('Catalogue : réponse invalide');
+const batch = data;
 if(batch.length){
  const last=batch[batch.length-1];
+ if(!last||last.id==null||!Number.isFinite(Date.parse(last.start_at)))throw Error('Curseur de catalogue invalide');
  if(cursor389&&last.start_at===cursor389.start_at&&last.id===cursor389.id)throw Error('Curseur de catalogue répété');
  cursor389={start_at:last.start_at,id:last.id};
 }
 
-for(const e of batch){if(!seenEventIds.has(e.id)){seenEventIds.add(e.id);all.push(e);}}
+for(const e of batch){if(!e||e.id==null||String(e.id).trim()===''||!Number.isFinite(Date.parse(e.start_at)))continue;const key=String(e.id);if(!seenEventIds.has(key)){seenEventIds.add(key);all.push(e);}}
 if(!wasComplete&&batch.length&&(offset===0||(offset+pageSize)%2500===0)){
  events=all.slice();applyFilters();await new Promise(resolve=>setTimeout(resolve,0));
 }
@@ -1925,14 +1927,15 @@ const periods=[];
 for(let offset=0;offset<maxEvents;offset+=pageSize){
  const {data,error}=await retryRead(signal=>db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1).abortSignal(signal));
  if(error)throw error;
- for(const p of data||[]){if(p.period_start===p.period_end)continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
+ if(!Array.isArray(data))throw Error('Périodes : réponse invalide');
+ for(const p of data){if(!p||!p.source_uri||!p.period_start||!p.period_end||!Number.isFinite(Date.parse(p.period_start))||!Number.isFinite(Date.parse(p.period_end))||p.period_start>=p.period_end)continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
  if((data||[]).length<pageSize)break;
 }
 events = [...all,...periods];catalogComplete=true;
 
 }catch(error){
 
-if(wasComplete)events=previous;catalogComplete=wasComplete;loadError='Connexion interrompue. '+(events.length?'Dernières sorties disponibles affichées. ':'')+'Réessaie avec le bouton Actualiser.';if(navigator.onLine)catalogRetry=setTimeout(loadEvents,30000);
+if(wasComplete){events=previous;capped=previousCapped;}catalogComplete=wasComplete;loadError='Connexion interrompue. '+(events.length?'Dernières sorties disponibles affichées. ':'')+'Réessaie avec le bouton Actualiser.';if(navigator.onLine)catalogRetry=setTimeout(loadEvents,30000);
 
 }finally{
 
