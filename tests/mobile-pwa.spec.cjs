@@ -2,6 +2,9 @@ const {test,expect}=require('@playwright/test');
 test('mobile navigation and PWA assets',async({page,request})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/index.html');
+ await expect(page.locator('#rmWelcome471')).toBeVisible();
+ await page.locator('#rmWelcomeSkip471').click();
+ await expect(page.locator('#rmWelcome471')).not.toBeVisible();
  await expect(page.locator('#navMap')).toBeVisible();
  await page.locator('#navMap').click();
  await expect(page.locator('#mapSection')).toBeVisible();
