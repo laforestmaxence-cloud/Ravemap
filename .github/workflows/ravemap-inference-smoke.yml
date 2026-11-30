@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           prompt=$(cat <<'RAVEMAP_PROMPT'
-          Analyze this JavaScript function. For each input return the exact flags array, in order, and automaticCorrection value. A: city Lille, latitude 0, longitude 0, country_code FR, address 62000 Arras. B: city Évry, latitude 48.6, longitude 2.4, country_code FR, address 91000 Evry. C: city empty, latitude 91, longitude 2, country_code FR. Then name one limitation. Code:
+          Analyze this JavaScript function. Output ONLY four short lines: A: [flags], false/true; B: [flags], false/true; C: [flags], false/true; LIMIT: one sentence. Do not explain your reasoning. A: city Lille, latitude 0, longitude 0, country_code FR, address 62000 Arras. B: city Évry, latitude 48.6, longitude 2.4, country_code FR, address 91000 Evry. C: city empty, latitude 91, longitude 2, country_code FR. Then name one limitation. Code:
           // V49.3 — conservative geographic review, never modifies source records.
           export function normalizeCity(s) {
            return String(s??'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -52,7 +52,7 @@ jobs:
           for size in 0.5 1.5; do
             echo "BENCHMARK_MODEL=$size"
             start=$(date +%s%N)
-            timeout 180 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 6g --cpus 2 --pids-limit 128 --user 65534:65534 --tmpfs /tmp:rw,noexec,nosuid,size=64m -v "$RUNNER_TEMP/ravemap-model:/models:ro" ghcr.io/ggml-org/llama.cpp:full-b10362@sha256:1871727864bad992f9effb16103f1aa7dda3f59fb864cd55c9d90625dd175c74 --run -m "/models/$size.gguf" -p "$prompt" -n 256 -t 2 -c 2048 --temp 0 --no-display-prompt --single-turn > "$RUNNER_TEMP/ravemap-$size.txt"
+            timeout 180 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 6g --cpus 2 --pids-limit 128 --user 65534:65534 --tmpfs /tmp:rw,noexec,nosuid,size=64m -v "$RUNNER_TEMP/ravemap-model:/models:ro" ghcr.io/ggml-org/llama.cpp:full-b10362@sha256:1871727864bad992f9effb16103f1aa7dda3f59fb864cd55c9d90625dd175c74 --run -m "/models/$size.gguf" -p "$prompt" -n 512 -t 2 -c 2048 --temp 0 --no-display-prompt --single-turn > "$RUNNER_TEMP/ravemap-$size.txt"
             end=$(date +%s%N)
             echo "ELAPSED_MS=$(( (end-start)/1000000 ))"
             test -s "$RUNNER_TEMP/ravemap-$size.txt"
@@ -60,6 +60,15 @@ jobs:
             sha256sum "$RUNNER_TEMP/ravemap-$size.txt"
             python3 -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read(), ensure_ascii=True))' "$RUNNER_TEMP/ravemap-$size.txt"
           done
+          prompt=$(cat <<'RAVEMAP_FIX'
+          Propose a minimal JavaScript correction for RaveMap's public reviewVenue function. It currently accepts null only by throwing because it reads v.city immediately. Propose a guard for null and non-object input, preserving automaticCorrection:false. Return only a short proposed code fragment and two test cases. Never execute or publish code.
+          RAVEMAP_FIX
+          )
+          timeout 180 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 6g --cpus 2 --pids-limit 128 --user 65534:65534 --tmpfs /tmp:rw,noexec,nosuid,size=64m -v "$RUNNER_TEMP/ravemap-model:/models:ro" ghcr.io/ggml-org/llama.cpp:full-b10362@sha256:1871727864bad992f9effb16103f1aa7dda3f59fb864cd55c9d90625dd175c74 --run -m /models/1.5.gguf -p "$prompt" -n 384 -t 2 -c 2048 --temp 0 --no-display-prompt --single-turn > "$RUNNER_TEMP/ravemap-proposal.txt"
+          test -s "$RUNNER_TEMP/ravemap-proposal.txt"
+          test "$(wc -c < "$RUNNER_TEMP/ravemap-proposal.txt")" -le 32768
+          sha256sum "$RUNNER_TEMP/ravemap-proposal.txt"
+          python3 -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read(), ensure_ascii=True))' "$RUNNER_TEMP/ravemap-proposal.txt"
   evidence:
     if: always() && github.repository == 'laforestmaxence-cloud/Ravemap' && github.ref == 'refs/heads/design/v45-5' && github.event.repository.private == false
     needs: smoke
