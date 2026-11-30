@@ -1648,15 +1648,18 @@ const bySeries408=new Map(groups408.map(g=>[seriesKey408(g[0]),g]));
 
 let limit = 50;
 
+let rendered487=0,more487=null;
 function draw(){
-
+if(rendered487===0){
 list.textContent = '';
 renderTastePanel(visibleEvents,list);
 exploreBanner(list);
 renderJourneyBanner(list);
 const allHeading=document.createElement('h2');allHeading.id='upcomingHeading';allHeading.className='rmAllHeading445';allHeading.textContent='Toutes les sorties correspondant aux filtres';list.append(allHeading);
-
-for(const event of sorted.slice(0,limit)){
+}
+if(more487)more487.remove();
+const batch=sorted.slice(rendered487,limit);
+for(const event of batch){
 
 const cat = getCategory(event);
 
@@ -1732,16 +1735,19 @@ list.append(card);
 
 }
 
+rendered487+=batch.length;
 if(sorted.length>limit){
 
-const more = document.createElement('button');
+const more = document.createElement('button');more487=more;
 
 more.textContent = 'Afficher plus de sorties';
 more.style.width = '100%';
 
 more.onclick = ()=>{
+const firstNew=rendered487;
 limit+=50;
 draw();
+const first=list.querySelectorAll('.eventCard')[firstNew];first?.querySelector('.eventTitleButton')?.focus({preventScroll:true});
 };
 
 list.append(more);
