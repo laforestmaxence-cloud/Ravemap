@@ -1,0 +1,44 @@
+/* V46.7 — opt-in community and event groups, scoped presentation */
+html[data-rm-theme] :is(#socialSheet,#groupsSheet){width:min(100%,660px);max-height:94dvh;padding:0;border:1px solid var(--rm-border);border-radius:24px;background:var(--rm-bg);color:var(--rm-text);overflow:auto;overscroll-behavior:contain}
+:is(#socialSheet,#groupsSheet)::backdrop{background:#101b16b8}
+html[data-rm-theme] :is(#socialSheet,#groupsSheet) .tasteHead{position:sticky;top:0;z-index:5;padding:20px;background:var(--rm-bg);border-color:var(--rm-border)}
+:is(#socialSheet,#groupsSheet) .tasteHead h2{font:400 clamp(29px,7vw,38px)/1.08 Georgia,serif;letter-spacing:-.7px;margin:8px 45px 8px 0}
+:is(#socialSheet,#groupsSheet) .accountBody{padding:16px 18px 30px}
+:is(#socialSheet,#groupsSheet) .accountBody h3{font:400 24px/1.15 Georgia,serif;color:var(--rm-text);margin:8px 0}
+:is(#socialSheet,#groupsSheet) .accountBody p{color:var(--rm-muted);line-height:1.55}
+:is(#socialSheet,#groupsSheet) .tasteButton{background:var(--rm-accent);color:var(--rm-on);border:0;border-radius:12px;min-height:46px}
+#socialSheet #socialForm{padding:16px;border:1px solid var(--rm-border);border-radius:18px;background:var(--rm-card);margin-bottom:16px}
+#socialSheet #socialForm input:not([type=checkbox]){min-height:46px;font-size:16px;border-radius:12px}
+#socialSheet #socialForm input[type=checkbox]{accent-color:var(--rm-accent)}
+#socialSheet #socialForm a{color:var(--rm-text);text-decoration:underline}
+#socialSheet .rmCommunityIntro467 .tasteKicker{color:var(--rm-accent);font-size:10px;letter-spacing:.11em}
+#socialSheet #socialInterests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#socialSheet .rmSocialTile467{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:108px;padding:0;border:2px solid transparent;border-radius:13px;background:#203b32;color:#fff;text-align:left}
+#socialSheet .rmSocialTile467 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#socialSheet .rmSocialTile467:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#101d17ed,transparent)}
+#socialSheet .rmSocialTile467 span{padding:12px 8px;font-size:13px;font-weight:650;color:white}
+#socialSheet .rmSocialTile467 i{position:absolute;top:7px;right:7px;width:26px;height:26px;display:grid;place-items:center;background:#101d17d9;border:1px solid #fff8;border-radius:50%;font-style:normal;color:white;font-size:16px}
+#socialSheet .rmSocialTile467[aria-pressed=true]{border-color:var(--rm-accent);outline:1px solid var(--rm-accent);background:#203b32}
+#socialSheet .rmSocialTile467[aria-pressed=true] i{background:var(--rm-accent);color:var(--rm-on)}
+#socialSheet .rmMatch467,#groupsSheet .rmGroup467,#groupsSheet .rmGroupCreate467{border-radius:18px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-border)}
+#socialSheet .rmMatchIdentity467{display:flex;align-items:center;gap:12px}
+#socialSheet .rmMatchIdentity467>div{min-width:0;overflow-wrap:anywhere}
+#socialSheet .rmMatchAvatar467{display:grid;place-items:center;width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--rm-hero);color:var(--rm-text);font:400 25px Georgia,serif}
+#socialSheet .socialBadge{color:var(--rm-accent);font-size:12px;font-weight:650}
+#socialSheet .rmCommon467{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+#socialSheet .rmCommon467 span{background:var(--rm-hero);border-radius:999px;padding:6px 10px;color:var(--rm-text);font-size:12px}
+#socialSheet .rmSafety467{border-top:1px solid var(--rm-border);padding-top:6px}
+#socialSheet .rmSafety467 summary{min-height:44px;padding:12px 0;color:var(--rm-muted);cursor:pointer;font-size:13px}
+#socialSheet .rmSafety467 select{width:100%;margin:8px 0}
+:is(#socialSheet,#groupsSheet) :is(.socialCard button,.socialCard select,#socialHide){min-height:44px;background:var(--rm-bg);color:var(--rm-text);border:1px solid var(--rm-border);border-radius:10px;font-size:14px}
+:is(#socialSheet,#groupsSheet) select{font-size:16px}
+#groupsSheet .rmGroupKicker467{font-size:10px;color:var(--rm-accent);font-weight:750;letter-spacing:.1em}
+#groupsSheet .rmGroupState467{font-weight:650;color:var(--rm-text)}
+#groupsSheet .rmGroup467 progress{width:100%;height:8px;accent-color:var(--rm-accent)}
+#groupsSheet .rmGroupMember467{border-top:1px solid var(--rm-border);padding:10px 0;margin-top:8px}
+#groupsSheet .rmGroupCreate467 .rmMedia443{border-radius:12px;overflow:hidden}
+#groupsSheet .rmGroupCreate467 .rmPhoto443{width:100%;aspect-ratio:16/9;object-fit:cover}
+#socialSheet .rmCommunityGuest467{padding:20px;border:1px solid var(--rm-border);background:var(--rm-hero);border-radius:18px;margin-bottom:16px}
+#socialSheet #socialGroups{width:100%;margin:8px 0 16px}
+@media(min-width:700px){#socialSheet #socialInterests{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){html[data-rm-theme] :is(#socialSheet,#groupsSheet){position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0}html[data-rm-theme] :is(#socialSheet,#groupsSheet) .tasteHead{padding-top:calc(16px + env(safe-area-inset-top))}:is(#socialSheet,#groupsSheet) .accountBody{padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
