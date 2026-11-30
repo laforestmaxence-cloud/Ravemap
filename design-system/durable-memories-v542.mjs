@@ -37,6 +37,21 @@ export async function loadAvatar(db,owner){
 
 const socialDefaults565=()=>({people:[{name:'Camille',state:'ami'},{name:'Noa',state:'ami'},{name:'Lina',state:'aucun'},{name:'Sacha',state:'received'},{name:'Alex',state:'aucun'}],invitations:[]});
 const socialTransitions565={ami:['aucun','blocked'],aucun:['attente','blocked'],received:['ami','aucun','blocked'],attente:['aucun','blocked'],blocked:['aucun']};
+const noticeKinds568=['friend','invite','activity'];
+// Only the existing public/friend-visible demo activities are eligible; no private activity or arbitrary client notices.
+const activity568=[['Camille','A partagé un souvenir de festival'],['Noa','A découvert un marché artisanal'],['Sacha','Prépare une randonnée'],['Alex','A publié une sortie']];
+export function socialNotices568(s){
+ const friends=new Set(s.people.filter(p=>p.state==='ami').map(p=>p.name));
+ return [...s.people.filter(p=>p.state==='received').map(p=>({id:'friend:'+p.name,type:'friend',name:p.name})),...activity568.filter(([name])=>friends.has(name)).map(([name,title])=>({id:'activity:'+name+':'+title,type:'activity',name})),...s.invitations.flatMap(i=>i.names.map(name=>({id:'event-invite:'+i.eventId+':'+name,type:'invite',name})))];
+}
+function normalizeNotices568(s,value){
+ const preferences={friend:true,invite:true,activity:true};
+ if(value?.preferences!=null){for(const kind of noticeKinds568){const v=value.preferences[kind];if(typeof v!=='boolean')throw Error('Préférence invalide');preferences[kind]=v}}
+ const reads=value?.readIds??[];
+ if(!Array.isArray(reads)||reads.length>3000||reads.some(id=>typeof id!=='string'||id.length>600))throw Error('Lectures invalides');
+ const valid=new Set(socialNotices568(s).map(n=>n.id));
+ return {preferences,readIds:[...new Set(reads)].filter(id=>valid.has(id))};
+}
 export function normalizeSocial(owner,value){
  normalizeAvatar(owner,null);
  const input=value??socialDefaults565(),defaults=socialDefaults565().people;
@@ -44,7 +59,7 @@ export function normalizeSocial(owner,value){
  const people=defaults.map(p=>{const rows=input.people.filter(x=>x?.name===p.name);if(rows.length!==1||!Object.hasOwn(socialTransitions565,rows[0].state))throw Error('Relation invalide');return {name:p.name,state:rows[0].state}});
  const friends=new Set(people.filter(p=>p.state==='ami').map(p=>p.name)),seen=new Set(),invitations=[];
  for(const item of input.invitations){if(typeof item?.eventId!=='string'||!item.eventId.trim()||item.eventId.length>500||seen.has(item.eventId)||!Array.isArray(item.names)||item.names.length>defaults.length||item.names.some(n=>!defaults.some(p=>p.name===n)))throw Error('Invitation invalide');seen.add(item.eventId);const names=[...new Set(item.names)].filter(n=>friends.has(n));if(names.length)invitations.push({eventId:item.eventId,names})}
- return {owner,people,invitations};
+ const state={owner,people,invitations};state.notifications=normalizeNotices568(state,input.notifications);return state;
 }
 export function loadSocial(db,owner){
  normalizeAvatar(owner,null);return new Promise((resolve,reject)=>{const tx=db.transaction('social','readonly');let state;const req=tx.objectStore('social').get(owner);req.onsuccess=()=>{try{state=normalizeSocial(owner,req.result)}catch{tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(tx.error||Error('Lecture sociale interrompue'));tx.onerror=()=>{}});
@@ -55,6 +70,13 @@ export function changeSocial(db,owner,command){
  state=normalizeSocial(owner,req.result);
  if(command?.type==='relation'){const p=state.people.find(p=>p.name===command.name);if(!p||!socialTransitions565[p.state].includes(command.state))throw Error('Transition refusée');p.state=command.state;}
  else if(command?.type==='invite'||command?.type==='cancel'){const id=command.eventId;if(typeof id!=='string'||!id.trim()||id.length>500||!Array.isArray(command.names)||!command.names.length||command.names.length>5)throw Error('Invitation invalide');const friends=new Set(state.people.filter(p=>p.state==='ami').map(p=>p.name));if(command.names.some(n=>!friends.has(n)))throw Error('Invitation refusée');let row=state.invitations.find(x=>x.eventId===id);if(!row&&command.type==='invite'){row={eventId:id,names:[]};state.invitations.push(row)}if(row)row.names=command.type==='invite'?[...new Set([...row.names,...command.names])]:row.names.filter(n=>!command.names.includes(n));}
+ else if(command?.type==='notice-preference'){if(!noticeKinds568.includes(command.kind)||typeof command.enabled!=='boolean')throw Error('Préférence invalide');state.notifications.preferences[command.kind]=command.enabled;}
+ else if(command?.type==='notice-read'||command?.type==='notice-unread'||command?.type==='notice-read-all'){
+ const active=socialNotices568(state).filter(n=>state.notifications.preferences[n.type]);const valid=new Set(active.map(n=>n.id));const read=new Set(state.notifications.readIds);
+ if(command.type==='notice-read-all'){for(const id of valid)read.add(id)}
+ else {if(!valid.has(command.id))throw Error('Notification indisponible');if(command.type==='notice-read')read.add(command.id);else read.delete(command.id)}
+ state.notifications.readIds=[...read];
+ }
  else throw Error('Commande inconnue');
  state=normalizeSocial(owner,state);os.put(state);
  }catch(e){reason=e;tx.abort()}};tx.oncomplete=()=>resolve(state);tx.onabort=()=>reject(reason||tx.error||Error('Écriture sociale interrompue'));tx.onerror=()=>{}});
