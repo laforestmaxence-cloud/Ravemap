@@ -62,5 +62,21 @@ await social.locator('#close').click();await social.locator('#editor').waitFor({
 await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
 await page.evaluate(()=>{rmSetAvatar522=window.originalAvatarSet});
 console.log('PASS '+name+' nested avatar iframe close blocked during compression and commit, confirmed retry and close');
+await page.locator('#rmSocial498').click();await social.locator('#edit').click();
+await nested.locator('#file').setInputFiles({name:'nested-retry.png',mimeType:'image/png',buffer:png});
+await nested.locator('#save:enabled').waitFor();
+const oldAvatar=await page.evaluate(()=>rmAvatar522);
+await page.evaluate(async()=>{const db=await rmStorage543();window.avatarTxOriginal=db.transaction;db.transaction=function(name,...args){if(name==='avatars'&&args[0]==='readwrite')throw new DOMException('quota','QuotaExceededError');return window.avatarTxOriginal.call(this,name,...args)}});
+await nested.locator('#save').click();await nested.locator('#status').filter({hasText:'brouillon est conservé'}).waitFor();
+assert.equal(await page.evaluate(()=>rmAvatar522),oldAvatar);assert.equal(await nested.locator('#file').evaluate(e=>e.files.length),1);
+await page.evaluate(async()=>{const db=await rmStorage543();db.transaction=window.avatarTxOriginal});
+await nested.locator('#save').click();await nested.locator('#result').waitFor({state:'visible'});
+await page.evaluate(()=>loadAccount({id:'b'}));assert.equal(await page.evaluate(()=>rmAvatar522),null);
+await nested.locator('#remove').click();await nested.locator('#status').filter({hasText:'Suppression non confirmée'}).waitFor();assert.equal(await page.evaluate(()=>rmAvatar522),null);
+await social.locator('#close').click();await social.locator('#editor').waitFor({state:'hidden'});
+await page.locator('dialog > button').first().click();await page.locator('dialog').filter({has:page.locator('iframe')}).waitFor({state:'detached'});
+await page.evaluate(()=>loadAccount({id:'a'}));assert.ok(await page.evaluate(()=>rmAvatar522));
+console.log('PASS '+name+' nested avatar quota retry and stale-account deletion refusal');
+
 
 await ctx.close()}finally{await browser.close()}}}finally{await new Promise(ok=>server.close(ok))}
