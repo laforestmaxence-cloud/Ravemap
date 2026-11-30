@@ -424,6 +424,7 @@ grid-template-columns:repeat(5,1fr);
 .detailLink{display:block;text-align:center;margin:18px 0 6px;background:var(--purple);color:white!important;text-decoration:none;padding:14px;border-radius:12px;font-weight:bold}
 @media(max-width:600px){#eventDetail{position:fixed;bottom:0;top:auto;margin:0;width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:22px 22px 0 0;border-bottom:0}}
 
+ #genrePanel375{margin:16px 0;padding:12px;border:1px solid #a77b9955;border-radius:14px}#genrePanel375 summary{font-weight:700;cursor:pointer}#genrePanel375 h3{font-size:.85rem;margin:12px 0 6px}.genreChips375{display:flex;flex-wrap:wrap;gap:6px}.genreChips375 button{border:1px solid #a77b9988;border-radius:99px;padding:8px 12px;background:transparent;color:inherit}.genreChips375 button[aria-pressed=true]{background:#a34f82;color:white;border-color:#e49cbb}
 </style>
 <link rel="stylesheet" href="ravemap-v290.css?v=29.0">
 <link rel="stylesheet" href="ravemap-v291.css?v=29.1">
@@ -461,7 +462,7 @@ grid-template-columns:repeat(5,1fr);
 
 <header>
 
-<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V37.4</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
+<div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="m9 10 2 2 4-5"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V37.5</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="destinationBox">
 
@@ -554,7 +555,7 @@ Toute la France
 
 </div>
 
-<div id="categoryGrid" class="categoryGrid"></div>
+<div id="categoryGrid" class="categoryGrid"></div><details id="genrePanel375"><summary id="genreSummary375">Sous-genres</summary><p>Plusieurs choix possibles : au moins un sous-genre sélectionné. Les compteurs tiennent compte des autres filtres et du catalogue chargé.</p><button type="button" id="genreClear375">Effacer les sous-genres</button><div id="genreGrid375"></div></details>
 
 <h2>Tarifs</h2>
 
@@ -698,6 +699,12 @@ function getCategory(event){
 return CATEGORIES[categoryId(event)];
 }
 
+const genreRules375=[{"parent":"art","slug":"ceramics","label":"Céramique"},{"parent":"art","slug":"drawing","label":"Dessin"},{"parent":"art","slug":"exhibition","label":"Exposition"},{"parent":"art","slug":"painting","label":"Peinture"},{"parent":"art","slug":"photography","label":"Photographie"},{"parent":"art","slug":"sculpture","label":"Sculpture"},{"parent":"culture","slug":"cinema","label":"Cinéma"},{"parent":"culture","slug":"circus","label":"Cirque"},{"parent":"culture","slug":"dance","label":"Danse"},{"parent":"culture","slug":"comedy","label":"Humour"},{"parent":"culture","slug":"literature","label":"Littérature"},{"parent":"culture","slug":"theatre","label":"Théâtre"},{"parent":"family","slug":"board-games","label":"Jeux de société"},{"parent":"food","slug":"cooking","label":"Cuisine"},{"parent":"heritage","slug":"guided-tour","label":"Visite guidée"},{"parent":"market","slug":"flea-market","label":"Brocante"},{"parent":"music","slug":"ambient","label":"Ambient"},{"parent":"music","slug":"blues","label":"Blues"},{"parent":"music","slug":"disco","label":"Disco"},{"parent":"music","slug":"drum-bass","label":"Drum and bass"},{"parent":"music","slug":"dub","label":"Dub"},{"parent":"music","slug":"electro","label":"Électro"},{"parent":"music","slug":"folk","label":"Folk"},{"parent":"music","slug":"funk","label":"Funk"},{"parent":"music","slug":"hardcore","label":"Hardcore"},{"parent":"music","slug":"hip-hop","label":"Hip-hop"},{"parent":"music","slug":"house","label":"House"},{"parent":"music","slug":"jazz","label":"Jazz"},{"parent":"music","slug":"metal","label":"Metal"},{"parent":"music","slug":"classical","label":"Musique classique"},{"parent":"music","slug":"psytrance","label":"Psytrance"},{"parent":"music","slug":"reggae","label":"Reggae"},{"parent":"music","slug":"rock","label":"Rock"},{"parent":"music","slug":"soul","label":"Soul"},{"parent":"music","slug":"techno","label":"Techno"},{"parent":"music","slug":"trance","label":"Trance"},{"parent":"nature","slug":"gardening","label":"Jardinage"},{"parent":"nature","slug":"hiking","label":"Randonnée"},{"parent":"sport","slug":"running","label":"Course à pied"},{"parent":"sport","slug":"cycling","label":"Cyclisme"},{"parent":"sport","slug":"climbing","label":"Escalade"},{"parent":"sport","slug":"football","label":"Football"},{"parent":"sport","slug":"swimming","label":"Natation"},{"parent":"wellness","slug":"meditation","label":"Méditation"},{"parent":"wellness","slug":"yoga","label":"Yoga"},{"parent":"workshop","slug":"craft","label":"Artisanat"},{"parent":"workshop","slug":"woodwork","label":"Travail du bois"}];
+let selectedGenres375=new Set();
+function genreMatches375(event,selected=selectedGenres375){return !selected.size||subgenres374(event).some(g=>selected.has(g.slug));}
+function genreCounts375(pool){const counts=new Map();for(const e of pool)for(const slug of new Set(subgenres374(e).map(g=>g.slug)))counts.set(slug,(counts.get(slug)||0)+1);return counts;}
+function renderGenres375(){const root=$('genreGrid375');root.replaceChildren();const counts=genreCounts375((activeSearchResults||events).filter(e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories)));$('genreSummary375').textContent='Sous-genres'+(selectedGenres375.size?' · '+selectedGenres375.size+' sélectionné(s)':'');for(const parent of new Set(genreRules375.map(g=>g.parent))){const group=document.createElement('div');const h=document.createElement('h3');h.textContent=CATEGORIES[parent]?.label||parent;group.append(h);const chips=document.createElement('div');chips.className='genreChips375';for(const g of genreRules375.filter(x=>x.parent===parent)){const b=document.createElement('button');b.type='button';b.textContent=g.label+' · '+(counts.get(g.slug)||0);b.setAttribute('aria-pressed',String(selectedGenres375.has(g.slug)));b.onclick=()=>{if(selectedGenres375.has(g.slug))selectedGenres375.delete(g.slug);else selectedGenres375.add(g.slug);applyFilters();};chips.append(b);}group.append(chips);root.append(group);} $('genreClear375').onclick=()=>{selectedGenres375.clear();applyFilters();};}
+
 function loadPreferences(){
 
 try{
@@ -706,6 +713,7 @@ const prefs = JSON.parse(
 localStorage.getItem('ravemap_preferences_v18') || '{}'
 );
 
+if(Array.isArray(prefs.genres375))selectedGenres375=new Set(prefs.genres375.filter(x=>genreRules375.some(g=>g.slug===x)));
 if(Array.isArray(prefs.categories)){
 
 selectedCategories = new Set(
@@ -745,6 +753,7 @@ localStorage.setItem(
 'ravemap_preferences_v18',
 JSON.stringify({
 categories:[...selectedCategories],
+genres375:[...selectedGenres375],
 period:selectedPeriod,
 price:selectedPrice,
 radius
@@ -1037,7 +1046,7 @@ chip('Tous','✦',selectedCategories.size===categoryIds.length,()=>{selectedCate
 for(const [id,cat] of Object.entries(CATEGORIES))chip(cat.short,cat.icon,selectedCategories.size===1&&selectedCategories.has(id),()=>{selectedCategories=new Set([id]);applyFilters()},cat.color);
 }
 function renderCategories(){
-renderQuickCats();
+renderQuickCats();renderGenres375();
 
 const grid = $('categoryGrid');
 grid.textContent = '';
@@ -1046,7 +1055,7 @@ const counts = {};
 
 for(const event of (activeSearchResults||events)){
 
-if(!matchesOtherFilters(event))continue;
+if(!matchesOtherFilters(event)||!genreMatches375(event))continue;
 
 for(const id of allThemes373(event))counts[id]=(counts[id]||0)+1;
 
@@ -1546,6 +1555,7 @@ function applyFilters(){
 
 visibleEvents = (activeSearchResults||events).filter(event=>
 categoryMatches373(event,selectedCategories)
+&& genreMatches375(event)
 && matchesOtherFilters(event)
 );
 
