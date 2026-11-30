@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {attendanceVerifier} from './attendance-v504.mjs';
+function setup(){let t=1000;const v=attendanceVerifier({secret:Buffer.alloc(32,7),clock:()=>t,authorized:(o,e)=>o==='org'&&e==='event'});const record={organizer:'org',eventId:'event',accountId:'alice'};return {v,record,advance:()=>t+=300000}}
+test('valid once and duplicate issuance rejected',()=>{const {v,record}=setup();const token=v.issue(record);assert.equal(v.redeem(token,record),true);assert.equal(v.redeem(token,record),false);assert.equal(v.redeem(v.issue(record),record),false)});
+test('wrong user and event rejected',()=>{const {v,record}=setup();const token=v.issue(record);assert.equal(v.redeem(token,{...record,accountId:'bob'}),false);assert.equal(v.redeem(token,{...record,eventId:'other'}),false);assert.equal(v.redeem(token,record),true)});
+test('expiry and tampering rejected',()=>{const {v,record,advance}=setup();const token=v.issue(record);assert.equal(v.redeem('x'+token,record),false);advance();assert.equal(v.redeem(token,record),false)});
+test('unauthorized organizer cannot issue',()=>{const {v,record}=setup();assert.throws(()=>v.issue({...record,organizer:'other'}))});
