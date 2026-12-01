@@ -21,9 +21,13 @@ export function verifyGeo(review){
 export function verifyMedia(load){
  class Node{constructor(){this.children=[];this.handlers={};this.dataset={};this.classList={add:()=>{}};}append(...x){this.children.push(...x);}addEventListener(k,f){this.handlers[k]=f;}remove(){this.removed=true;}}
  const win={};load(win,{createElement:()=>new Node()});
- const w=win.RaveMap443.media('https://example.invalid/photo.webp','music');const [im,label]=w.children;
+ const url='https://example.invalid/photo.webp',now=Date.now();
+ const proof={status:'verified',image_url:url,commercial_reuse:true,license:'CC-BY-4.0',credit:'Fixture photographer',evidence_url:'https://example.invalid/rights',verified_at:new Date(now-86400000).toISOString(),valid_until:new Date(now+86400000).toISOString()};
+ const w=win.RaveMap443.eventMedia({image_url:url,attribute_provenance:{image_rights_v586:proof}},'music');const [im,label]=w.children;
+ requireOK(label.textContent==='Fixture photographer · CC-BY-4.0','specific credit');
+ const denied=win.RaveMap443.media(url,'music');requireOK(denied.dataset.imageKind==='illustration'&&denied.children[0].src.endsWith('/music.webp'),'unverified URL must not load');
  requireOK(w.dataset.imageKind==='source'&&im.loading==='lazy'&&!label.hidden,'source media');
  im.handlers.error();requireOK(w.dataset.imageKind==='illustration'&&label.hidden&&im.src.endsWith('/music.webp'),'generic fallback');
  im.handlers.error();requireOK(im.removed&&!label.hidden&&label.textContent==='Visuel indisponible','missing media');
- return {fixtures:3,checks:'simulated DOM and image errors; no external download'};
+ return {fixtures:5,checks:'simulated DOM and image errors; no external download'};
 }
