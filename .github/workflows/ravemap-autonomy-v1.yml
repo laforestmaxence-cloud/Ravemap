@@ -74,6 +74,9 @@ jobs:
           docker cp src/sql/ravemap_v354_datatourisme_raw.sql ravemap-geo-test:/tmp/ravemap_v354_datatourisme_raw.sql
           docker cp src/sql/ravemap_v355_datatourisme_changes.sql ravemap-geo-test:/tmp/ravemap_v355_datatourisme_changes.sql
           bash src/design-system/datatourisme-v588.integration.sh ravemap-geo-test
+          docker cp src/design-system/datatourisme-current-v589.sql ravemap-geo-test:/tmp/datatourisme-current-v589.sql
+          docker cp src/design-system/datatourisme-current-v589.test.sql ravemap-geo-test:/tmp/datatourisme-current-v589.test.sql
+          docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-current-v589.test.sql
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
           docker cp src/design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql

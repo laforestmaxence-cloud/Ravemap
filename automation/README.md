@@ -18,3 +18,18 @@ node --test automation/queue.test.mjs
 node automation/run.mjs ci
 
 Sources officielles : https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows ; https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+
+## Coordination des branches de travail
+
+Pour un changement préparé en parallèle, vérifier les commits et PR ouverts de
+`design/v45-5`, puis créer une branche dédiée et ouvrir une PR brouillon vers
+cette branche. Indiquer l’identifiant du backlog, le SHA de départ, les fichiers
+et les tests. Avant intégration, comparer la branche de développement et les
+autres PR aux fichiers proposés et résoudre tout recouvrement. Le coordinateur
+garde l’écriture exclusive sur `automation/state-v1`. Une PR rend le périmètre
+visible, le bail du coordinateur couvre uniquement son workflow.
+
+Le rapport de file affiche `failed_dependency` pour une tâche en attente dont
+une dépendance directe ou indirecte a épuisé ses tentatives. Une dépendance qui
+peut encore reprendre reste en attente normale. Les tâches indépendantes
+restent admissibles selon les règles de sélection existantes.
