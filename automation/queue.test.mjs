@@ -36,3 +36,18 @@ test('reports direct and indirect terminal dependencies without blocking unrelat
  assert.equal(reasons.independent,'ready');
  assert.equal(claim(graph,failed,{owner:'r3',now:300003}).task.id,'independent');
 });
+
+test('reports when the coordinator lease prevents otherwise eligible work', () => {
+ const graph=[
+  ...tasks,
+  {id:'independent',kind:'check',check:'media',priority:4,maxAttempts:1,deps:[]}
+ ];
+ const claimed=claim(graph,emptyState(),{owner:'r1',now:0,leaseMs:1000}).state;
+ const reasons=now=>Object.fromEntries(overview(graph,claimed,now).map(e=>[e.id,e.reason]));
+ assert.equal(reasons(999).independent,'awaiting_lease');
+ assert.equal(reasons(999).b,'awaiting_dependency');
+ assert.equal(reasons(999).a,'running');
+ assert.equal(reasons(1000).a,'lease_expired');
+ assert.equal(reasons(1000).independent,'ready');
+ assert.equal(claim(graph,claimed,{owner:'r2',now:1000}).recovered,'a');
+});

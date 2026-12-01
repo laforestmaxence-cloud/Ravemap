@@ -46,6 +46,7 @@ export function finish(tasks,state,{owner,id,ok,now}){
 }
 export function overview(tasks,state,now) {
  const taskById=validate(tasks,state);
+ const activeLease=state.lease?.until>now;
  const blocked=new Map();
  function hasFailedDependency(id) {
   if(!blocked.has(id)) {
@@ -58,13 +59,14 @@ export function overview(tasks,state,now) {
  return tasks.map(task=>{
   const e=entry(state,task.id);
   let reason=e.status;
+  if(e.status==='running'&&!activeLease) reason='lease_expired';
   if(e.status==='pending') {
    if(hasFailedDependency(task.id)) reason='failed_dependency';
    else if(task.kind==='agent') reason='awaiting_agent';
    else if(task.kind==='approval') reason='awaiting_approval';
    else if(task.deps.some(dep=>entry(state,dep).status!=='done')) reason='awaiting_dependency';
    else if(e.notBefore>now) reason='backoff';
-   else reason='ready';
+   else reason=activeLease?'awaiting_lease':'ready';
   }
   return {id:task.id,kind:task.kind,status:e.status,attempts:e.attempts,reason};
  });

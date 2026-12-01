@@ -32,7 +32,10 @@ visible, le bail du coordinateur couvre uniquement son workflow.
 Le rapport de file affiche `failed_dependency` pour une tâche en attente dont
 une dépendance directe ou indirecte a épuisé ses tentatives. Une dépendance qui
 peut encore reprendre reste en attente normale. Les tâches indépendantes
-restent admissibles selon les règles de sélection existantes.
+restent admissibles selon les règles de sélection existantes. Un contrôle
+par ailleurs admissible affiche `awaiting_lease` pendant un bail actif.
+Une tâche abandonnée affiche `lease_expired` jusqu’à sa récupération au
+prochain passage du coordinateur.
 
 ## Reprise planifiée avec ChatGPT Plus
 
