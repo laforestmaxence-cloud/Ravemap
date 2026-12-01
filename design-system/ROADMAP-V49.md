@@ -580,3 +580,9 @@ Validation du coordinateur dans des clones Git jetables et au total 150 tests No
 ## A07 — Préparation de l’écriture privée
 
 Le décodeur f822067 a passé quatre tests synthétiques sur fichiers réels et conserve uniquement un JPEG normalisé. Le test private-quota.integration.sh vérifie dans un PostgreSQL 17 jetable que deux réservations concurrentes d’un même compte respectent un plafond synthétique et que la suppression confirmée restitue les octets une seule fois. La prochaine étape est l’intégration des deux contrôles dans un chemin d’écriture isolé exclusif avec reprise après interruption. Le chemin direct de Storage et les limites produit restent à traiter. Le script automation/resume.sh vérifie GitHub, le bail et la file au démarrage.
+
+## V60.6 — ChatGPT, A07/A08 et G02/G03
+
+Branche isolée `chatgpt/v605-session-integrity`, PR #6, base Codex `d2f6a562` (PR #5, CI 46676487489 réussie). Le sélecteur G02/G03 refuse les preuves avec dépendances non terminées et les dépendances répétées; les blocages transitifs sont explicités (`99b3150`, tests `0927839`). CI 46679831706 encore en cours lors du contrôle; ne pas déclarer la suite validée.
+
+A07/A08 : lecture fragmentée bornée à 5 Mio + 1 octet et message d'échec sans chemin privé (`e5373fb`, tests `124f169`). Validation locale réelle avec Python/Pillow 12.3.0 : 6/6 tests réussis, dont les quatre existants, les deux nouveaux, et les sous-cas de format et refus. Les fichiers locaux reconstruits ont les mêmes hashes Git que les blobs distants (`daf042e86733e5605761db10ccc2baf81b4df937`, `17842357e6a97d0fc1fdb029b35eaa381d139f95`). DNS GitHub indisponible dans le conteneur, PostgreSQL/Docker absents; aucune validation de l'intégration quota/Storage, des tests navigateur, de l'import ni de l'archive dans ce cycle. A07-intégration, A08-import, B04, H01 et G03 restent ouverts. Aucun déploiement, fusion, Qwen, accès au Supabase actif ou dépense supplémentaire.
