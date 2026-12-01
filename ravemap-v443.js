@@ -16,7 +16,12 @@ function photoRights(event,now=Date.now()){
  if(!['CC0-1.0','CC-BY-4.0','etalab-2.0'].includes(p.license))return null;
  const credit=typeof p.credit==='string'?p.credit.trim():'';
  if(!credit||credit.length>300||/[\u0000-\u001f\u007f]/.test(credit)||!publicLink(p.evidence_url,true))return null;
- const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(x)?Date.parse(x):NaN;
+ const date=value=>{
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(value))return NaN;
+  const time=Date.parse(value);
+  // Date.parse can roll an impossible calendar date into the following month.
+  return Number.isFinite(time)&&new Date(time).toISOString().slice(0,19)===value.slice(0,19)?time:NaN;
+ };
  const checked=date(p.verified_at),until=date(p.valid_until);
  if(!Number.isFinite(now)||!Number.isFinite(checked)||!Number.isFinite(until)||checked>now||until<=now||until<=checked)return null;
  if(p.valid_from!=null&&(!Number.isFinite(date(p.valid_from))||date(p.valid_from)>now))return null;
