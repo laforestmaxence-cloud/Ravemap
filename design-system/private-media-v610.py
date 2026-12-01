@@ -66,3 +66,21 @@ def remove(path, account, object_id, *, before_commit=None):
         if before_commit is not None:
             before_commit()
         return "released" if cursor.rowcount else "no_active_receipt"
+
+
+def reconcile(path, account):
+    """Read-only consistency check after restart; never release an uncertain receipt."""
+    with transaction(path) as db:
+        row = db.execute("SELECT quota FROM accounts WHERE id=?", (account,)).fetchone()
+        if row is None:
+            return {"status": "account_missing"}
+        used = released = invalid = 0
+        for digest, size, data in db.execute("SELECT digest,size,data FROM objects WHERE account=?", (account,)):
+            if data is None:
+                released += 1
+                continue
+            used += size
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                invalid += 1
+        return {"status": "review" if invalid or used > row[0] else "consistent",
+                "used": used, "quota": row[0], "released": released, "invalid": invalid}
