@@ -6,10 +6,15 @@ BEGIN
   END IF;
 
   CREATE FUNCTION ravemap_quality_private.datatourisme_period_review_v593(p_uri text)
-  RETURNS TABLE(period_start date, period_end date, last_seen date, source_updated date)
+  RETURNS TABLE(
+    source_uri text, period_start date, period_end date, publication_status text,
+    last_seen date, observation_id bigint, source_updated date, producer text, reason text
+  )
   LANGUAGE sql STABLE SECURITY INVOKER SET search_path = ''
   AS $$
-    SELECT period.period_start, period.period_end, period.source_updated, observation.source_updated
+    SELECT observation.poi_uri, period.period_start, period.period_end, period.publication_status,
+      period.source_updated, observation.id, observation.source_updated, observation.producer,
+      'period_missing_from_newer_observation'::text
     FROM ravemap_quality_private.datatourisme_current_v589(p_uri) AS observation
     CROSS JOIN LATERAL (
       SELECT string_to_array(observation.payload->>'Periodes_regroupees', '|') AS listed

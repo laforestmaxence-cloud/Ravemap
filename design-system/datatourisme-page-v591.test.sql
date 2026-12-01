@@ -129,9 +129,30 @@ BEGIN
 
   IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) <> 2
     OR EXISTS (SELECT FROM ravemap_quality_private.datatourisme_period_review_v593('unknown'))
+    OR EXISTS (
+      SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI') AS flagged
+      LEFT JOIN ravemap_quality_private.datatourisme_raw_v354 AS evidence
+        ON evidence.id = flagged.observation_id AND evidence.payload = day_row
+      WHERE evidence.id IS NULL OR flagged.source_uri IS DISTINCT FROM evidence.poi_uri
+        OR flagged.producer IS DISTINCT FROM evidence.producer
+        OR flagged.source_updated IS DISTINCT FROM evidence.source_updated
+        OR flagged.reason IS DISTINCT FROM 'period_missing_from_newer_observation'
+        OR flagged.last_seen >= flagged.source_updated
+        OR flagged.publication_status IS DISTINCT FROM 'review'
+        OR flagged.period_start NOT IN ('2027-01-01', '2027-03-01')
+    )
     OR (SELECT count(*) FROM public.ravemap_v275_periods WHERE publication_status = 'review') <> 3 THEN
-    RAISE EXCEPTION 'unexpected review candidates or write side effects';
+    RAISE EXCEPTION 'unexpected review candidates, provenance or write side effects';
   END IF;
+
+  UPDATE public.ravemap_v275_periods
+    SET publication_status = 'archived' WHERE period_start = '2027-01-01';
+  IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) <> 1 THEN
+    RAISE EXCEPTION 'an archived period was sent back to review';
+  END IF;
+  UPDATE public.ravemap_v275_periods
+    SET publication_status = 'review' WHERE period_start = '2027-01-01';
+  RAISE NOTICE 'PASS B02 DATAtourisme review evidence includes exact raw observation and excludes archives';
 
   PERFORM public.ravemap_capture_datatourisme_v354(jsonb_build_array(
     day_row || jsonb_build_object('Date_de_mise_a_jour', '2026-06-01', 'Periodes_regroupees', '2027-02-31<->2027-03-01')

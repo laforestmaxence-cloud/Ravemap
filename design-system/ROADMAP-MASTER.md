@@ -332,3 +332,7 @@ La suite V59.2 couvre l’identité mono-jour et son rejeu à travers V276 et V2
 ### Suivi V59.3 — B02, revue des périodes qui divergent
 
 Un candidat en lecture seule repère les périodes locales absentes d’une liste source valide, issue d’une observation strictement plus récente. Les listes absentes, vides ou invalides restent sans effet. Le [jeu de données officiel](https://www.data.gouv.fr/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques) décrit le CSV comme une représentation simplifiée. Une omission ne suffit pas à établir une annulation. B02 reste EN COURS sur le contrat de retrait explicite, l’import terminal mono-jour et l’intégration à la revue. Prochaine tâche autonome : brancher ce signal privé à une revue isolée, avec motifs et provenance. Une transition de publication dépend de la politique validée et de preuves source.
+
+### Suivi V59.4 — B02, provenance de la revue
+
+Le résultat privé de revue d’une période inclut désormais l’URI, l’état de publication, le motif, le producteur et l’identifiant exact de l’observation justificative. Les périodes archivées restent exclues. B02 reste EN COURS. Pour avancer sur une transition de publication, il manque la définition versionnée de `import_source_event` et un signal source fiable de retrait. La lecture de revue peut être intégrée à un écran isolé après identification de son contrat d’autorisation admin.
