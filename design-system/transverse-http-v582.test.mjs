@@ -37,7 +37,7 @@ test('final page sends null cursor',async()=>{
 test('provider failure, malformed page, repeated cursor and oversize body fail closed',async()=>{
  const cases=[
  [()=>new Response('error',{status:503}),'provider_http'],
- [()=>new Response('invalid json'),'network_or_invalid_response'],
+ [()=>new Response('invalid json'),'invalid_page'],
  [()=>Response.json({events:[null],after:null}),'invalid_page'],
  [()=>Response.json({events:[event],after:['previous',1]}),'invalid_cursor'],
  [()=>Response.json({events:[event],after:[{}]}),'invalid_cursor'],
@@ -56,4 +56,33 @@ test('expired lease and ambiguous finish failure are not success and never retri
 });
 test('contradictory success after upstream failure is rejected',async()=>{
  const h=harness({upstream:()=>new Response('',{status:503}),finish:()=>({data:{status:'success',saved:0,received:0}})});assert.equal((await h.invoke()).status,502);
+});
+test('collects safe diagnostics from the failing stage and resumes on the next request',async()=>{
+ const failures=[
+  [()=>new Response(null),'invalid_page'],
+  [()=>new Response(new ReadableStream({cancel(){throw Error('fixture_private_marker')}}),
+    {status:503}),'provider_http'],
+  [()=>new Response(new ReadableStream({cancel(){throw Error('fixture_private_marker')}}),
+    {headers:{'content-length':String(MAX_BODY+1)}}),'response_too_large'],
+  [()=>new Response(Uint8Array.of(0xff)),'invalid_page'],
+  [()=>new Response('{"fixture_private_marker":}'),'invalid_page'],
+  [()=>{throw Error('response_too_large')},'network_or_invalid_response'],
+  [()=>new Response(new ReadableStream({start(controller){controller.error(Error('fixture_private_marker'))}})),
+   'network_or_invalid_response'],
+ ];
+ for(const [failure,expected] of failures){
+  let attempt=0;
+  const h=harness({upstream:()=>attempt++===0?failure():page()});
+  const failed=await h.invoke();
+  assert.equal(failed.status,502);
+  assert.deepEqual(await failed.json(),{status:'failed',error:expected});
+  const logged=h.calls[1].args;
+  assert.equal(logged.p_error,expected);
+  assert.deepEqual(logged.p_events,[]);
+  assert.equal(logged.p_after,null);
+  assert.doesNotMatch(JSON.stringify(logged),/fixture_private_marker/);
+  const retry=await h.invoke();
+  assert.equal(retry.status,200);
+  assert.equal((await retry.json()).status,'success');
+ }
 });

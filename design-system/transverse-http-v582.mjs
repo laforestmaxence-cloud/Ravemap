@@ -15,10 +15,18 @@ function buildUrl(job) {
  for(const v of job.cursor || []) u.searchParams.append('after[]',String(v));
  return u;
 }
+class PageError extends Error {}
+async function discard(body) {
+ try { await body?.cancel(); } catch { /* The response was already rejected. */ }
+}
+function decodePart(decoder, bytes, stream) {
+ try { return decoder.decode(bytes,{stream}); }
+ catch { throw new PageError('invalid_page'); }
+}
 async function boundedJSON(res) {
  const declared = res.headers.get('content-length');
- if(declared !== null && Number(declared)>MAX_BODY) { await res.body?.cancel(); throw new Error('response_too_large'); }
- if(!res.body) throw new Error('invalid_page');
+ if(declared !== null && Number(declared)>MAX_BODY) { await discard(res.body); throw new PageError('response_too_large'); }
+ if(!res.body) throw new PageError('invalid_page');
  const reader = res.body.getReader();
  let size=0; const decoder=new TextDecoder('utf-8',{fatal:true}); let text='';
  try {
@@ -26,11 +34,11 @@ async function boundedJSON(res) {
    const {done,value}=await reader.read();
    if(done) break;
    size+=value.byteLength;
-   if(size>MAX_BODY) { await reader.cancel(); throw new Error('response_too_large'); }
-   text+=decoder.decode(value,{stream:true});
+   if(size>MAX_BODY) { await discard(reader); throw new PageError('response_too_large'); }
+   text+=decodePart(decoder,value,true);
   }
-  text+=decoder.decode();
-  return JSON.parse(text);
+  text+=decodePart(decoder,undefined,false);
+  try { return JSON.parse(text); } catch { throw new PageError('invalid_page'); }
  } finally { reader.releaseLock(); }
 }
 export function createTransverseHandler({secret,key,rpc,fetchPage}) {
@@ -51,7 +59,7 @@ export function createTransverseHandler({secret,key,rpc,fetchPage}) {
   try {
    const res=await fetchPage(buildUrl(job),{headers:{key,Accept:'application/json'},signal:AbortSignal.timeout(20000),redirect:'error'});
    http=res.status;
-   if(http!==200) { await res.body?.cancel(); error='provider_http'; }
+   if(http!==200) { await discard(res.body); error='provider_http'; }
    else {
     const data=await boundedJSON(res);
     if(!object(data)||!Array.isArray(data.events)||data.events.length>100||!data.events.every(object)||!Object.hasOwn(data,'after')) error='invalid_page';
@@ -60,7 +68,7 @@ export function createTransverseHandler({secret,key,rpc,fetchPage}) {
      total=count(data.total)?data.total:null; events=data.events; after=data.after;
     }
    }
-  } catch(e) { error=e?.message==='response_too_large'?'response_too_large':'network_or_invalid_response'; }
+  } catch(e) { error=e instanceof PageError?e.message:'network_or_invalid_response'; }
   if(error) { total=null; events=[]; after=null; }
   let finish;
   // Exactly one finish attempt. An ambiguous transport failure is never reported as success.
