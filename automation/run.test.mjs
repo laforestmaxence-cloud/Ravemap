@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { emptyState } from './queue.mjs';
+
+test('a recovered invocation cannot complete with a result for a different revision', t => {
+  const root = mkdtempSync(join(tmpdir(), 'ravemap-queue-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const output = join(root, 'out');
+  const statePath = join(root, 'state.json');
+  const owner = 'test:1';
+  const original = 'a'.repeat(40);
+  const updated = 'b'.repeat(40);
+  const invoke = (mode, revision) => spawnSync(process.execPath, [
+    cli, mode, root, output, owner, revision,
+  ], { encoding: 'utf8' });
+  const readState = () => JSON.parse(readFileSync(statePath, 'utf8'));
+
+  writeFileSync(statePath, JSON.stringify(emptyState()));
+  for (const [mode, revision] of [['claim', original], ['run', original], ['claim', updated]]) {
+    const command = invoke(mode, revision);
+    assert.equal(command.status, 0, command.stderr);
+  }
+  const claimed = readState();
+  const rejected = invoke('finish', updated);
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /invalid result/);
+  assert.deepEqual(readState(), claimed);
+  assert.match(invoke('status', updated).stderr, /invalid result/);
+
+  for (const mode of ['run', 'finish', 'status']) {
+    const command = invoke(mode, updated);
+    assert.equal(command.status, 0, command.stderr);
+  }
+  assert.equal(readState().entries['frontend-baseline'].status, 'done');
+  const report = JSON.parse(readFileSync(join(root, 'latest.json'), 'utf8'));
+  assert.equal(report.result.commit, updated);
+});

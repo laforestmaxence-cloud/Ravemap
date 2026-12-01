@@ -23,6 +23,11 @@ if(mode==='ci'){
 }else{
  if(!stateDirArg||!outDirArg||!owner||!commit||!/^[a-zA-Z0-9:-]+$/.test(owner)||!/^[a-f0-9]{40}$/.test(commit))throw Error('invalid run parameters');
  const statePath=resolve(stateDirArg,'state.json'),decisionPath=resolve(outDirArg,'decision.json'),resultPath=resolve(outDirArg,'result.json'),state=read(statePath);validate(tasks,state);
+ function checkedResult(id){
+  const result=read(resultPath);
+  if(result.owner!==owner||result.commit!==commit||result.id!==id||typeof result.ok!=='boolean')throw Error('invalid result');
+  return result;
+ }
  if(mode==='claim'){
   const r=claim(tasks,state,{owner,now:Date.now()});write(statePath,r.state);write(decisionPath,{status:r.status,id:r.task?.id??null,recovered:r.recovered,owner,commit});
  }else if(mode==='run'){
@@ -30,15 +35,19 @@ if(mode==='ci'){
   if(d.status==='claimed'){
    if(state.lease?.owner!==owner||state.lease.id!==d.id||state.lease.until<=Date.now())throw Error('invalid execution lease');
    const t=tasks.find(t=>t.id===d.id);if(t?.kind!=='check')throw Error('not an allowed check');
-   try{write(resultPath,{owner,id:t.id,ok:true,details:await check(t.check)});}catch(e){write(resultPath,{owner,id:t.id,ok:false,error:String(e.message).slice(0,300)});}
+   try{write(resultPath,{owner,commit,id:t.id,ok:true,details:await check(t.check)});}catch(e){write(resultPath,{owner,commit,id:t.id,ok:false,error:String(e.message).slice(0,300)});}
   }
  }else if(mode==='finish'){
   const d=read(decisionPath);if(d.owner!==owner||d.commit!==commit)throw Error('foreign decision');
   let next=state,result=null;
-  if(d.status==='claimed'){result=read(resultPath);if(result.owner!==owner||result.id!==d.id||typeof result.ok!=='boolean')throw Error('invalid result');next=finish(tasks,state,{owner,id:d.id,ok:result.ok,now:Date.now()});write(statePath,next);}
+  if(d.status==='claimed'){result=checkedResult(d.id);next=finish(tasks,state,{owner,id:d.id,ok:result.ok,now:Date.now()});write(statePath,next);}
   const report={version:1,owner,commit,at:new Date().toISOString(),decision:d.status,recovered:d.recovered,task:d.id,result,queue:overview(tasks,next,Date.now()),aiEnabled:false};
   write(resolve(stateDirArg,'latest.json'),report);console.log(JSON.stringify(report,null,2));
  }else if(mode==='status'){
-  if(existsSync(resultPath)&&read(resultPath).ok===false)process.exitCode=1;
+  if(existsSync(resultPath)){
+   const d=read(decisionPath);
+   if(d.owner!==owner||d.commit!==commit||d.status!=='claimed')throw Error('foreign decision');
+   if(!checkedResult(d.id).ok)process.exitCode=1;
+  }
  }else throw Error('unknown mode');
 }

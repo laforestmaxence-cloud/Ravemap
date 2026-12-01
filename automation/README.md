@@ -38,6 +38,16 @@ par ailleurs admissible affiche `awaiting_lease` pendant un bail actif.
 Une tâche abandonnée affiche `lease_expired` jusqu’à sa récupération au
 prochain passage du coordinateur.
 
+Le résultat d’un contrôle est lié au propriétaire du bail, à la tâche et au
+SHA contrôlé. La reprise refuse de valider un résultat laissé par une autre
+révision. Le test `writer-fencing.test.mjs` utilise un dépôt Git jetable
+pour vérifier une acquisition simultanée, le rejet d'un ancien propriétaire
+après réattribution et l’écriture atomique du code et de la libération sur
+une même référence. Ce scénario suppose un coordinateur de confiance qui
+contrôle les échéances. Le dépôt distant et les autres agents utilisent
+leurs règles actuelles, décrites dans [PHASE8.md](PHASE8.md).
+
+
 ## Reprise planifiée avec ChatGPT Plus
 
 Codex Cloud exécute le développement sur les machines d’OpenAI. Les tâches
