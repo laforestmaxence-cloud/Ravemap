@@ -78,7 +78,7 @@ DO $$ DECLARE n int; BEGIN
  IF EXISTS(SELECT 1 FROM public.events e JOIN public.event_sources s ON s.event_id=e.id JOIN fixture_cases f ON s.source_url='https://openagenda.com/test/events/'||f.uid||'_fixture' WHERE NOT f.allowed) THEN RAISE EXCEPTION 'unsafe event published'; END IF;
  RAISE NOTICE 'PASS V578 actual publisher valid only, safe casts and provenance';
  IF (SELECT count(*) FROM ravemap_quality_private.publish_queue_v420 WHERE quarantined_at IS NOT NULL)<>13 OR EXISTS(SELECT 1 FROM fixture_cases f LEFT JOIN ravemap_quality_private.publish_queue_v420 q ON q.uid=f.uid WHERE NOT f.allowed AND q.quarantined_at IS NULL) THEN RAISE EXCEPTION 'quarantine lost'; END IF;
- IF EXISTS((SELECT * FROM before_payload EXCEPT SELECT * FROM ravemap_quality_private.transverse_raw_v400) UNION ALL (SELECT * FROM before_review EXCEPT SELECT * FROM ravemap_quality_private.transverse_review_v402)) THEN RAISE EXCEPTION 'raw/review changed'; END IF;
+ IF EXISTS(SELECT * FROM before_payload EXCEPT SELECT * FROM ravemap_quality_private.transverse_raw_v400) OR EXISTS(SELECT * FROM ravemap_quality_private.transverse_raw_v400 EXCEPT SELECT * FROM before_payload) OR EXISTS(SELECT * FROM before_review EXCEPT SELECT * FROM ravemap_quality_private.transverse_review_v402) OR EXISTS(SELECT * FROM ravemap_quality_private.transverse_review_v402 EXCEPT SELECT * FROM before_review) THEN RAISE EXCEPTION 'raw/review changed'; END IF;
  RAISE NOTICE 'PASS V578 quarantine preserves all raw and review payloads';
  IF ravemap_quality_private.publish_guarded_v422()<>0 THEN RAISE EXCEPTION 'repeat published'; END IF;
  RAISE NOTICE 'PASS V578 repeat is idempotent';
