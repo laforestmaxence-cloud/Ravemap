@@ -1,6 +1,7 @@
 """Run: python3 design-system/private-media-v610.test.py (synthetic only)."""
 import io
 import runpy
+import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -66,6 +67,29 @@ class MediaTest(unittest.TestCase):
     def test_missing_account(self):
         self.assertEqual(self.store(account="missing"),"account_missing")
         self.assertIsNone(self.read(account="missing"))
+
+    def test_reconcile_after_rollback_and_release(self):
+        def fail(): raise RuntimeError("interruption")
+        with self.assertRaises(RuntimeError):
+            self.store(before_commit=fail)
+        self.assertEqual(api["reconcile"](self.path,"a"),{"status":"consistent","used":0,"quota":self.size,"released":0,"invalid":0})
+        self.assertEqual(self.store(),"stored")
+        self.assertEqual(api["reconcile"](self.path,"a")["used"],self.size)
+        self.assertEqual(api["remove"](self.path,"a","1"),"released")
+        api["initialize"](self.path)
+        self.assertEqual(api["reconcile"](self.path,"a"),{"status":"consistent","used":0,"quota":self.size,"released":1,"invalid":0})
+
+    def test_reconcile_corruption_never_releases_quota(self):
+        self.assertEqual(self.store(),"stored")
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE objects SET data=? WHERE account='a'",(b"x"*self.size,))
+        result=api["reconcile"](self.path,"a")
+        self.assertEqual(result["status"],"review")
+        self.assertEqual(result["invalid"],1)
+        self.assertEqual(result["used"],self.size)
+        self.assertEqual(self.store("2"),"quota_exceeded")
+        self.assertEqual(api["reconcile"](self.path,"b")["status"],"consistent")
+        self.assertEqual(api["reconcile"](self.path,"missing"),{"status":"account_missing"})
 
 if __name__=="__main__":
     unittest.main()
