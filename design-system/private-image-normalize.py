@@ -22,7 +22,12 @@ MAX_OUTPUT = 600 * 1024
 
 
 def normalize(stream, mime):
-    payload = stream.read(MAX_INPUT + 1)
+    payload = bytearray()
+    while len(payload) <= MAX_INPUT:
+        chunk = stream.read(min(65536, MAX_INPUT + 1 - len(payload)))
+        if not chunk:
+            break
+        payload.extend(chunk)
     if len(payload) > MAX_INPUT:
         raise ValueError("input byte limit exceeded")
     with Image.open(io.BytesIO(payload), formats=[FORMATS[mime]]) as source:
@@ -61,8 +66,9 @@ def main():
     args = parser.parse_args()
     try:
         write_once(args.output, normalize(sys.stdin.buffer, args.mime))
-    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
-        parser.exit(1, f"Image unavailable: {error}\n")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        # Never expose caller paths, decoder input or metadata in diagnostics.
+        parser.exit(1, "Image unavailable\n")
 
 
 if __name__ == "__main__":
