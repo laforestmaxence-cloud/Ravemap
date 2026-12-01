@@ -52,3 +52,20 @@ test('offline fallback does not cache account data',async({page,context,browserN
  expect(keys.every(k=>!k.includes('supabase')&&!k.includes('index.html'))).toBe(true);
  await context.setOffline(true);await page.goto('/index.html?offline-test=1');await expect(page.getByRole('heading',{name:'Un instant hors réseau'})).toBeVisible();
 });
+
+for (const path of ['/index.html','/demo-v475.html']) {
+ test('event details tolerate partial date precision on '+path, async ({page})=>{
+  await page.goto(path);
+  const event = {id:'calendar-fixture',title:'Sortie de test',category_id:'culture',
+   start_at:'2026-05-01T22:30:00Z',end_at:'2026-05-02T00:00:00Z',venues:{timezone:'Europe/Paris'}};
+  const dialog = page.locator('#eventDetail');
+  for(const [precision,dayOnly] of [[{},false],[[null,{local_date:'2026-05-02'}],true]]){
+   await page.evaluate(row=>openEventDetail(row),{...event,ravemap_v274_date_precision:precision});
+   await expect(dialog).toBeVisible();
+   await expect(dialog.locator('.rmDetailHeadline462 span').first()).toHaveText(dayOnly
+    ? /2 mai 2026 · Horaire non communiqué/ : /00:30/);
+   await expect(dialog.getByText('Fin annoncée',{exact:true})).toHaveCount(dayOnly ? 0 : 1);
+   await dialog.evaluate(element=>element.close());
+  }
+ });
+}

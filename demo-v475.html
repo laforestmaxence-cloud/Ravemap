@@ -895,13 +895,31 @@ return [lat,lng];
 function localDay441(value,tz){try{if(!value||!tz)return null;return new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));}catch{return null;}}
 function wholeDay441(e){try{const tz=e.venues?.timezone;if(!tz||!e.start_at||!e.end_at)return false;const a=new Date(e.start_at),b=new Date(e.end_at);const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});return localDay441(e.start_at,tz)===localDay441(e.end_at,tz)&&fmt.format(a)==='00:00:00'&&fmt.format(b)==='23:59:59';}catch{return false;}}
 function eventPhoto441(event,parent,detail=false){parent.prepend(RaveMap443.media(event.image_url,categoryId(event),{detail}));}
+function validCalendarDay(value){
+  if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+function validEventPeriod(event){
+  return validCalendarDay(event.period_start) && validCalendarDay(event.period_end)
+    && event.period_start < event.period_end;
+}
+function formatDateWithoutTime(event){
+  const day = value => new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{
+    weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
+  });
+  if(event.period_start || event.period_end){
+    if(!validEventPeriod(event)) return 'Période inconnue';
+    return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
+  }
+  const localDay = localDay441(event.start_at,event.venues?.timezone);
+  if(!localDay) return null;
+  const precision = event.ravemap_v274_date_precision;
+  const dateOnly = Array.isArray(precision) && precision.some(row=>row?.local_date===localDay);
+  return dateOnly || wholeDay441(event) ? day(localDay)+' · Horaire non communiqué' : null;
+}
 function formatEventDate(event){
-const day=(value)=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-if(event.period_start && event.period_end)return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
-const precise=(event.ravemap_v274_date_precision||[]).find(p=>p.local_date===localDay441(event.start_at,event.venues?.timezone));
-if(precise)return day(precise.local_date)+' · Horaire non communiqué';
-if(wholeDay441(event))return day(localDay441(event.start_at,event.venues.timezone))+' · Horaire non communiqué';
-return formatDate(event.start_at,event.venues?.timezone);
+  return formatDateWithoutTime(event) || formatDate(event.start_at,event.venues?.timezone);
 }
 function formatDate(value,timezone){
 
@@ -1290,13 +1308,14 @@ function openEventDetail(event){
  const prior=rmInviteLedger513.get(String(event.id??'').trim());if(prior?.size)inviteStatus.textContent=prior.size+' invitation(s) simulée(s)';
  invite.onclick=()=>rmInviteSheet513(event,inviteStatus);share.onclick=()=>{inviteStatus.textContent='Partage simulé · aucun envoi'};
  const headline=node('div','rmDetailHeadline462',null,intro);
- node('span','',formatEventDate(event)||'Date non renseignée',headline);
+ const knownDay = formatDateWithoutTime(event);
+ const when = knownDay || formatDate(event.start_at,event.venues?.timezone) || 'Date non renseignée';
+ node('span','',when,headline);
  node('span','',isOnline407(event)?'Activité en ligne':(event.venues?.city||'Lieu non renseigné'),headline);
  node('strong','',RaveMap443.priceLabel(event),headline);
  const practical=node('section','rmPractical462');node('h3','','Informations essentielles',practical);const facts=node('div','detailFacts',null,practical);
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
- fact('Quand',formatEventDate(event)||'Date non renseignée');
- const knownDay=event.period_start||wholeDay441(event)||(event.ravemap_v274_date_precision||[]).some(d=>d.local_date===localDay441(event.start_at,event.venues?.timezone));
+ fact('Quand',when);
  if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at,event.venues?.timezone));
  const v=event.venues||{},place=[v.name,v.address,v.city].map(x=>String(x||'').trim()).filter(Boolean);
  fact('Où',isOnline407(event)?'Activité en ligne · aucun déplacement nécessaire':[...new Set(place)].join(' · '));
