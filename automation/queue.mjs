@@ -17,6 +17,7 @@ export function validate(tasks,state){
  function visit(id){if(visiting.has(id))throw Error('dependency cycle');if(visited.has(id))return;const t=map.get(id);if(!t)throw Error('unknown dependency');visiting.add(id);for(const d of t.deps)visit(d);visiting.delete(id);visited.add(id);}
  for(const id of map.keys())visit(id);
  if(!state||state.version!==1||!state.entries||typeof state.entries!=='object'||Array.isArray(state.entries))throw Error('invalid state');
+ if(own(state,'paused')&&typeof state.paused!=='boolean')throw Error('invalid pause');
  for(const [id,e] of Object.entries(state.entries)){
   if(!map.has(id)||!e||!statuses.has(e.status)||!Number.isInteger(e.attempts)||e.attempts<0||e.attempts>map.get(id).maxAttempts||!Number.isFinite(e.notBefore)||e.notBefore<0)throw Error('invalid state entry');
  }
@@ -34,6 +35,7 @@ export function claim(tasks,state,{owner,now,leaseMs=900000}){
   if(s.lease.until>now)return {state:s,status:s.lease.owner===owner?'claimed':'busy',task:s.lease.owner===owner?map.get(s.lease.id):null,recovered};
   const id=s.lease.id,e=entry(s,id);s.entries[id]={...e,status:e.attempts>=map.get(id).maxAttempts?'failed':'pending',notBefore:now,lastResult:'lease_expired'};s.lease=null;recovered=id;
  }
+ if(s.paused===true)return {state:s,status:'paused',task:null,recovered};
  const ready=tasks.filter(t=>{const e=entry(s,t.id);return t.kind==='check'&&e.status==='pending'&&e.attempts<t.maxAttempts&&e.notBefore<=now&&t.deps.every(d=>entry(s,d).status==='done');}).sort((a,b)=>a.priority-b.priority||a.id.localeCompare(b.id));
  if(!ready.length)return {state:s,status:'idle',task:null,recovered};
  const t=ready[0],e=entry(s,t.id);s.entries[t.id]={...e,status:'running',attempts:e.attempts+1};s.lease={id:t.id,owner,until:now+leaseMs};return {state:s,status:'claimed',task:t,recovered};
@@ -66,6 +68,7 @@ export function overview(tasks,state,now) {
    else if(task.kind==='approval') reason='awaiting_approval';
    else if(task.deps.some(dep=>entry(state,dep).status!=='done')) reason='awaiting_dependency';
    else if(e.notBefore>now) reason='backoff';
+   else if(state.paused===true) reason='paused';
    else reason=activeLease?'awaiting_lease':'ready';
   }
   return {id:task.id,kind:task.kind,status:e.status,attempts:e.attempts,reason};

@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   coordinate:
-    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.ref == 'refs/heads/design/v45-5'
+    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.ref == 'refs/heads/design/v45-5' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

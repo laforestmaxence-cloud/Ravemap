@@ -46,8 +46,8 @@ if(mode==='ci'){
  }else if(mode==='status'){
   if(existsSync(resultPath)){
    const d=read(decisionPath);
-   if(d.owner!==owner||d.commit!==commit||d.status!=='claimed')throw Error('foreign decision');
-   if(!checkedResult(d.id).ok)process.exitCode=1;
+   if(d.owner!==owner||d.commit!==commit)throw Error('foreign decision');
+   if(d.status==='claimed'&&!checkedResult(d.id).ok)process.exitCode=1;
   }
  }else throw Error('unknown mode');
 }

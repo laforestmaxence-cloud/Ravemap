@@ -51,3 +51,23 @@ test('reports when the coordinator lease prevents otherwise eligible work', () =
  assert.equal(reasons(1000).independent,'ready');
  assert.equal(claim(graph,claimed,{owner:'r2',now:1000}).recovered,'a');
 });
+
+test('manual pause stops new claims while allowing a leased run to finish', () => {
+ const paused={...emptyState(),paused:true};
+ assert.equal(c(paused).status,'paused');
+ assert.equal(overview(tasks,paused,0)[0].reason,'paused');
+ assert.throws(()=>validate(tasks,{...paused,paused:'true'}),/invalid pause/);
+
+ const active={...c().state,paused:true};
+ assert.equal(c(active,'r2',1).status,'busy');
+ const finished=f(active);
+ assert.equal(finished.entries.a.status,'done');
+ assert.equal(c(finished,'r2',2).status,'paused');
+ assert.equal(c({...finished,paused:false},'r2',2).task.id,'b');
+
+ const expired=c(active,'r2',1000);
+ assert.equal(expired.status,'paused');
+ assert.equal(expired.recovered,'a');
+ assert.equal(expired.state.entries.a.status,'pending');
+ assert.equal(expired.state.entries.a.attempts,1);
+});

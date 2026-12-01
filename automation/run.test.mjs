@@ -41,3 +41,26 @@ test('a recovered invocation cannot complete with a result for a different revis
   const report = JSON.parse(readFileSync(join(root, 'latest.json'), 'utf8'));
   assert.equal(report.result.commit, updated);
 });
+
+test('a paused invocation does not report a result left by a previous claim', t => {
+  const root = mkdtempSync(join(tmpdir(), 'ravemap-queue-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const output = join(root, 'out');
+  const statePath = join(root, 'state.json');
+  const invoke = mode => spawnSync(process.execPath, [
+    cli, mode, root, output, 'test:2', 'a'.repeat(40),
+  ], { encoding: 'utf8' });
+  writeFileSync(statePath, JSON.stringify(emptyState()));
+  assert.equal(invoke('claim').status, 0);
+  assert.equal(invoke('run').status, 0);
+
+  writeFileSync(statePath, JSON.stringify({ ...emptyState(), paused: true }));
+  for (const mode of ['claim', 'run', 'finish', 'status']) {
+    const command = invoke(mode);
+    assert.equal(command.status, 0, command.stderr);
+  }
+  const report = JSON.parse(readFileSync(join(root, 'latest.json'), 'utf8'));
+  assert.equal(report.decision, 'paused');
+  assert.equal(report.result, null);
+});
