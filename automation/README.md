@@ -18,6 +18,7 @@ node --test automation/queue.test.mjs
 node automation/run.mjs ci
 bash automation/verify-sql.sh
 bash automation/verify-sql.sh --postgrest
+bash design-system/private-media-v602.integration.sh
 
 L’option `--postgrest` ajoute la vérification des jetons signés et de la
 révocation administrateur via une API jetable sur le réseau loopback du

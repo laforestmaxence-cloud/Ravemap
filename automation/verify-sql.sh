@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 docker run --network none --rm --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine
-trap 'docker rm -f ravemap-geo-test >/dev/null 2>&1 || true' EXIT
+trap 'docker rm -fv ravemap-geo-test >/dev/null 2>&1 || true' EXIT
 # The image starts a temporary Unix-socket-only server during init.
 # Wait for the final TCP server, not that transient socket.
 ready=0

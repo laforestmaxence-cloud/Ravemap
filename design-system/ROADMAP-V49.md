@@ -536,3 +536,29 @@ locaux en attente. Prochaine preuve A07, éprouver l’API Storage jetable
 avec des fichiers synthétiques, notamment le refus MIME/taille et la
 suppression des octets. B01 et B02 gardent leurs prérequis fournisseur.
 Coût supplémentaire de 0 €.
+
+## 1er décembre 2026 — V60.2, médias privés via l’API Storage
+
+Le scénario A07 lance l’API Supabase Storage v1.25.7 et PostgreSQL 17
+dans un espace réseau Docker sans accès externe côté services. Il
+charge la politique V60.1 dans le catalogue migré par Storage. Les tests
+exercent l’upload et le téléchargement d’un PNG synthétique, les refus
+d’accès, de suppression et de signature pour un autre compte, ainsi que
+les limites de type déclaré et de taille. Le propriétaire récupère
+les octets par accès authentifié et via une URL signée, puis supprime
+le fichier par l’API. Le test vérifie la disparition des octets et de
+la ligne SQL et le refus de l’ancienne URL signée après suppression.
+
+Commande `bash design-system/private-media-v602.integration.sh`.
+L’image standard dépasse l’espace disponible avec le pilote Docker
+`vfs` de cet environnement. Avec `RAVEMAP_STORAGE_TEST_CRANE` pointant
+vers le binaire `crane`, le script transfère les fichiers d’origine de
+l’image amd64 épinglée directement dans le conteneur PostgreSQL jetable.
+La preuve locale utilise cette variante. Les volumes temporaires sont
+supprimés à la fin du scénario.
+
+A07 reste en cours sur la validation du contenu binaire, la compression
+et les quotas cumulés. La vérification MIME porte sur la déclaration
+HTTP. Aucun test de CDN. Les 134 tests Node et les contrôles du
+coordinateur passent. 0 € supplémentaire. Aucun push, accès au
+Supabase actif ou déploiement.

@@ -380,3 +380,12 @@ Storage simulé. Le prochain essai concerne les opérations sur les fichiers
 via l’API Storage, puis la compression et les quotas cumulés. G02 refuse
 les résultats d’un bail expiré même si la tâche, le SHA et son propriétaire
 sont identiques après reprise. [ROADMAP-V49.md](./ROADMAP-V49.md)
+
+### Suivi V60.2 — A07, stockage des fichiers vérifié en local
+
+L’API Storage v1.25.7 sur PostgreSQL jetable confirme l’isolation,
+les limites de type déclaré et de taille, la suppression des octets
+et l’invalidation d’une URL signée après cette suppression. Les tests
+utilisent un PNG synthétique et deux comptes de test. A07 reste en
+cours sur la validation binaire, la compression et les quotas cumulés.
+[ROADMAP-V49.md](./ROADMAP-V49.md)

@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Real Storage API and PostgreSQL on an isolated loopback namespace.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+database=ravemap_private_media_test
+source=supabase/storage-api@sha256:8734d40888f525191fd089619b726c756c05ead35b46b5f4abb3721b3469b9b6
+db=$(docker run --network none --rm -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine)
+api=
+cleanup() {
+  if [[ -n "$api" && "$api" != "$db" ]]; then docker rm -fv "$api" >/dev/null 2>&1 || true; fi
+  docker rm -fv "$db" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+for ((i=0;i<30;i++)); do
+  if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+docker exec "$db" createdb -U postgres "$database"
+docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" <<'SQL'
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
+$$;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
+  SELECT (auth.jwt()->>'sub')::uuid
+$$;
+GRANT USAGE ON SCHEMA auth TO PUBLIC;
+SQL
+
+export AUTH_JWT_SECRET
+AUTH_JWT_SECRET=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')
+storage_env=(
+  -e AUTH_JWT_SECRET -e DB_INSTALL_ROLES=true
+  -e "DATABASE_URL=postgres://postgres@127.0.0.1:5432/$database"
+  -e STORAGE_BACKEND=file -e FILE_STORAGE_BACKEND_PATH=/tmp/ravemap-objects
+  -e TENANT_ID=ravemap-fixture -e REGION=local -e GLOBAL_S3_BUCKET=ravemap-fixture
+  -e FILE_SIZE_LIMIT=10485760
+)
+runtime_node=node
+if [[ -n "${RAVEMAP_STORAGE_TEST_CRANE:-}" ]]; then
+  # The vfs driver can duplicate every image layer. Stream the pinned amd64
+  # runtime into the existing, network-isolated Alpine test container instead.
+  runtime=/tmp/ravemap-storage-runtime
+  docker exec "$db" mkdir -p "$runtime"
+  "$RAVEMAP_STORAGE_TEST_CRANE" export "$source" - |
+    docker exec -i "$db" tar -xf - -C "$runtime" app usr/local/bin/node
+  runtime_node="$runtime/usr/local/bin/node"
+  api=$db
+  docker exec -d -w "$runtime/app" "${storage_env[@]}" -e VERSION=1.25.7 "$api" \
+    sh -c 'exec "$1" dist/start/server.js >/tmp/ravemap-storage.log 2>&1' sh "$runtime_node"
+else
+  api=$(docker run --network "container:$db" -d "${storage_env[@]}" "$source")
+fi
+
+if ! docker exec "$api" "$runtime_node" -e '
+  (async () => {
+    for(let i=0;i<30;i++) {
+      try { if((await fetch("http://127.0.0.1:5000/status", { signal: AbortSignal.timeout(1000) })).ok) return; } catch {}
+      await new Promise(resolve => setTimeout(resolve,1000));
+    }
+    process.exitCode=1;
+  })()
+'; then
+  if [[ "$api" == "$db" ]]; then
+    docker exec "$api" tail -35 /tmp/ravemap-storage.log >&2
+  else
+    docker logs --tail 35 "$api" >&2
+  fi
+  exit 1
+fi
+docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-media-v601.sql
+docker exec -i -e AUTH_JWT_SECRET "$api" "$runtime_node" --input-type=module < design-system/private-media-v602.integration.mjs
+docker exec "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -Atqc \
+  "SELECT count(*) FROM storage.objects WHERE bucket_id = 'ravemap-private-media'" | grep -Fxq 0
