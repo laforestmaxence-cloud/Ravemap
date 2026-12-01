@@ -1,4 +1,31 @@
 const {test,expect}=require('@playwright/test');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+const leaflet = 'https://unpkg.com/leaflet@1.9.4/dist/';
+const clusters = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/';
+const browserAssets = new Map([
+ ...['leaflet.js', 'leaflet.css', 'images/layers.png', 'images/layers-2x.png', 'images/marker-icon.png',
+  'images/marker-icon-2x.png', 'images/marker-shadow.png'].map(file => [leaflet + file, 'leaflet/dist/' + file]),
+ ...['leaflet.markercluster.js', 'MarkerCluster.css', 'MarkerCluster.Default.css']
+  .map(file => [clusters + file, 'leaflet.markercluster/dist/' + file]),
+]);
+const demoSupabase = readFileSync(join(__dirname, '../demo-v475.js'), 'utf8') +
+ '\nwindow.supabase = { createClient: () => window.RaveMapDemo475.db };';
+
+test.beforeEach(async ({ context, baseURL }) => {
+ const localOrigin = new URL(baseURL).origin;
+ await context.route(url => url.origin !== localOrigin, async route => {
+  const url = route.request().url();
+  const asset = browserAssets.get(url);
+  if (asset) return route.fulfill({ path: join(__dirname, '../node_modules', asset) });
+  if (url === 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2') {
+   return route.fulfill({ contentType: 'application/javascript', body: demoSupabase });
+  }
+  return route.abort();
+ });
+});
+
 test('mobile navigation and PWA assets',async({page,request})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/index.html');
