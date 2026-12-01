@@ -9,6 +9,21 @@ function actions(e){const p=e?.attribute_provenance||{},out=new Map();const add=
 const tr=p.transverse_v402;if(tr?.license==='etalab-2.0'&&typeof tr.licensor==='string'&&tr.licensor.trim())add(tr.source_url,'Source OpenAgenda');
 for(const [k,m,label] of [['openagenda_details','openagenda_v371','Source OpenAgenda'],['nantes_details','nantes_v366','Source Nantes Métropole'],['bordeaux_details','bordeaux_v369','Source Bordeaux Métropole'],['toulouse_details','toulouse_v370','Source Toulouse Métropole']]){const d=p[k];if(d?.method===m&&typeof d.license==='string'&&d.license.trim())add(d.source_url,label);}
 const ticket=publicLink(e?.ticket_url);let primary=ticket?{url:ticket,label:out.has(ticket)?'Consulter la source':'Site / réservation'}:([...out.values()][0]||null);if(primary&&!ticket)primary={...primary,label:'Consulter la source originale'};if(primary)out.delete(primary.url);return {primary,secondary:[...out.values()]};}
-function media(imageUrl,id,options={}){const wrap=document.createElement('span');wrap.className='rmMedia443'+(options.detail?' rmMediaDetail443':'')+(options.compact?' rmMediaCompact443':'');const im=document.createElement('img');im.className='rmPhoto rmPhoto443';im.width=384;im.height=256;im.loading=options.detail||options.compact?'eager':'lazy';im.decoding='async';im.referrerPolicy='no-referrer';const label=document.createElement('span');label.className='rmMediaNote443';let fallback=false;const set=(src,ai)=>{fallback=ai;im.alt=ai?'Illustration IA de la catégorie, non représentative de cet événement':'Visuel fourni par la source';label.textContent=ai?'':'Visuel de la source';label.hidden=ai;wrap.dataset.imageKind=ai?'illustration':'source';im.src=src;};im.addEventListener('error',()=>{if(!fallback)set(categoryPath(id),true);else{im.remove();label.hidden=false;label.textContent='Visuel indisponible';wrap.classList.add('rmMediaMissing443');}});wrap.append(im,label);const original=publicLink(imageUrl,true);set(original||categoryPath(id),!original);return wrap;}
-g.RaveMap443=Object.freeze({categoryPath,publicLink,priceLabel,actions,media});
+// B01: only server-reviewed, image-specific provenance; never infer from event licence.
+function photoRights(event,now=Date.now()){
+ const url=publicLink(event?.image_url,true),p=event?.attribute_provenance?.image_rights_v586;
+ if(!url||!p||p.status!=='verified'||publicLink(p.image_url,true)!==url||p.commercial_reuse!==true)return null;
+ if(!['CC0-1.0','CC-BY-4.0','etalab-2.0'].includes(p.license))return null;
+ const credit=typeof p.credit==='string'?p.credit.trim():'';
+ if(!credit||credit.length>300||/[\u0000-\u001f\u007f]/.test(credit)||!publicLink(p.evidence_url,true))return null;
+ const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(x)?Date.parse(x):NaN;
+ const checked=date(p.verified_at),until=date(p.valid_until);
+ if(!Number.isFinite(now)||!Number.isFinite(checked)||!Number.isFinite(until)||checked>now||until<=now||until<=checked)return null;
+ if(p.valid_from!=null&&(!Number.isFinite(date(p.valid_from))||date(p.valid_from)>now))return null;
+ return {url,credit,license:p.license};
+}
+function eventMedia(event,id,options={}){const proof=photoRights(event);return renderMedia(proof?.url,id,{...options,photoProof:proof});}
+function renderMedia(imageUrl,id,options={}){const wrap=document.createElement('span');wrap.className='rmMedia443'+(options.detail?' rmMediaDetail443':'')+(options.compact?' rmMediaCompact443':'');const im=document.createElement('img');im.className='rmPhoto rmPhoto443';im.width=384;im.height=256;im.loading=options.detail||options.compact?'eager':'lazy';im.decoding='async';im.referrerPolicy='no-referrer';const label=document.createElement('span');label.className='rmMediaNote443';let fallback=false;const set=(src,ai)=>{fallback=ai;im.alt=ai?'Illustration IA de la catégorie, non représentative de cet événement':'Visuel fourni par la source';label.textContent=ai?'':options.photoProof.credit+' · '+options.photoProof.license;label.hidden=ai;wrap.dataset.imageKind=ai?'illustration':'source';im.src=src;};im.addEventListener('error',()=>{if(!fallback)set(categoryPath(id),true);else{im.remove();label.hidden=false;label.textContent='Visuel indisponible';wrap.classList.add('rmMediaMissing443');}});wrap.append(im,label);const original=options.photoProof&&options.photoProof.url===publicLink(imageUrl,true)?options.photoProof.url:null;set(original||categoryPath(id),!original);return wrap;}
+function media(imageUrl,id,options={}){return renderMedia(null,id,{...options,photoProof:null});}
+g.RaveMap443=Object.freeze({categoryPath,publicLink,priceLabel,actions,media,eventMedia,photoRights});
 })(typeof window!=='undefined'?window:globalThis);
