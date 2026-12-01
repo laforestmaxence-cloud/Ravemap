@@ -8,10 +8,10 @@ CREATE TABLE public.sync_settings(id integer PRIMARY KEY, enabled boolean);
 INSERT INTO public.sync_settings VALUES (1, true);
 CREATE SCHEMA auth;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
-  SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+  SELECT (nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'sub')::uuid
 $$;
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$
-  SELECT nullif(current_setting('request.jwt.claim.role', true), '')
+  SELECT nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'role'
 $$;
 CREATE TABLE public.admins(user_id uuid PRIMARY KEY);
 INSERT INTO public.admins VALUES ('ab000000-0000-0000-0000-000000000002');
@@ -246,7 +246,7 @@ BEGIN
 END $$;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 DO $$
 DECLARE
   uri constant text := 'https://data.datatourisme.fr/1/abcd-1234';
@@ -257,7 +257,7 @@ BEGIN
     RAISE EXCEPTION 'missing identity accepted';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  PERFORM set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000003', true);
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000003"}', true);
   BEGIN
     PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
     RAISE EXCEPTION 'ordinary account accepted';
@@ -268,7 +268,7 @@ BEGIN
     RAISE EXCEPTION 'direct private invocation accepted for ordinary account';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  PERFORM set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000002', true);
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000002"}', true);
   SELECT * INTO STRICT candidate FROM public.ravemap_datatourisme_admin_review_v595(uri)
     WHERE period_start = '2027-03-01';
   IF candidate.source_updated IS DISTINCT FROM DATE '2026-08-01'
@@ -277,7 +277,7 @@ BEGIN
     OR EXISTS (SELECT FROM public.ravemap_datatourisme_admin_review_v595('unknown')) THEN
     RAISE EXCEPTION 'unexpected review result: %', candidate;
   END IF;
-  PERFORM set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000003', true);
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000003"}', true);
   BEGIN
     PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
     RAISE EXCEPTION 'ordinary account accepted after administrator lookup';
@@ -287,7 +287,7 @@ END $$;
 RESET ROLE;
 DELETE FROM public.admins WHERE user_id = 'ab000000-0000-0000-0000-000000000002';
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000002', true);
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000002"}', true);
 DO $$
 BEGIN
   BEGIN
@@ -298,4 +298,11 @@ BEGIN
   RAISE NOTICE 'PASS B02 DATAtourisme administrator review preserves provenance and checks current rights';
 END $$;
 RESET ROLE;
-ROLLBACK;
+\if :{?postgrest_fixture}
+  INSERT INTO public.admins VALUES ('ab000000-0000-0000-0000-000000000002');
+  CREATE ROLE ravemap_test_authenticator NOINHERIT LOGIN;
+  GRANT anon, authenticated TO ravemap_test_authenticator;
+  COMMIT;
+\else
+  ROLLBACK;
+\endif

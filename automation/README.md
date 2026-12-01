@@ -17,6 +17,12 @@ Les tâches kind=agent restent en attente; kind=approval ne peut jamais être r�
 node --test automation/queue.test.mjs
 node automation/run.mjs ci
 bash automation/verify-sql.sh
+bash automation/verify-sql.sh --postgrest
+
+L’option `--postgrest` ajoute la vérification des jetons signés et de la
+révocation administrateur via une API jetable sur le réseau loopback du
+conteneur PostgreSQL. Le scénario utilise exclusivement des identités et
+des observations synthétiques.
 
 Sources officielles : https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows ; https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 

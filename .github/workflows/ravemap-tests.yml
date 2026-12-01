@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: npm install --no-save --no-package-lock @playwright/test@1.51.1 leaflet@1.9.4 leaflet.markercluster@1.5.3
+      - run: npm install --no-save --no-package-lock @playwright/test@1.58.2 leaflet@1.9.4 leaflet.markercluster@1.5.3
       - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
 
@@ -39,4 +39,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: bash automation/verify-sql.sh
+      - run: bash automation/verify-sql.sh --postgrest
