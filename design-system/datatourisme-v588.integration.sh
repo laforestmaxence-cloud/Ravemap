@@ -34,14 +34,19 @@ SQL
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 call="SELECT public.ravemap_capture_datatourisme_v354(public.fixture_v588('2026-01-04','concurrent'))"
-docker exec -e PGAPPNAME=dt588_first "$c" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq -c "BEGIN; $call; SELECT pg_sleep(8); COMMIT;" >"$tmp/a" &
+mkfifo "$tmp/writer"
+exec {writer}<>"$tmp/writer"
+docker exec -i -e PGAPPNAME=dt588_first "$c" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq <"$tmp/writer" >"$tmp/a" &
 a=$!
+printf '%s\n' "SET idle_in_transaction_session_timeout='90s';" 'BEGIN;' "$call;" 'SELECT 588 AS writer_ready;' >&"$writer"
 wait_for(){ for i in $(seq 1 60); do [[ "$(q "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND application_name='$1' AND $2)")" == t ]] && return 0; sleep 0.05; done; return 1; }
-wait_for dt588_first "wait_event='PgSleep'"
+wait_for dt588_first "state='idle in transaction' AND query='SELECT 588 AS writer_ready;'"
 docker exec -e PGAPPNAME=dt588_second "$c" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq -c "$call" >"$tmp/b" &
 b=$!
 wait_for dt588_second "wait_event_type='Lock'"
 [[ "$(q 'SELECT count(*) FROM ravemap_quality_private.datatourisme_raw_v354')" == 2 ]]
+printf '%s\n' 'COMMIT;' '\q' >&"$writer"
+exec {writer}>&-
 wait "$a";wait "$b"
 grep -Fxq 1 "$tmp/a";grep -Fxq 0 "$tmp/b"
 [[ "$(q 'SELECT count(*) FROM ravemap_quality_private.datatourisme_raw_v354')" == 3 ]]
