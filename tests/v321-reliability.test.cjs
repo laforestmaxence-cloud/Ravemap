@@ -100,3 +100,16 @@ test('festival fallback only accepts known physical categories in both interface
     assert.equal(ctx.categoryId({category_id:'festival',attribute_provenance:{online_v407:{mode:'online'}}}),'online');
   }
 });
+
+
+test('catalog failure diagnostics identify stage without leaking provider error', async () => {
+  const warnings=[];
+  const secret='synthetic-private-provider-token';
+  const db=fakeDb(async table=>{if(table==='events')return {data:[],error:null};throw Error(secret);});
+  const {ctx}=harness(catalog,{db,events:[],loading:false,capped:false,loadError:'',applyFilters(){},console:{warn:(...args)=>warnings.push(args)}});
+  await ctx.loadEvents();
+  assert.equal(warnings.length,1);
+  assert.equal(warnings[0][1].stage,'periods');
+  assert.equal(warnings[0][1].retainedCompleteCatalog,false);
+  assert.ok(!JSON.stringify(warnings).includes(secret));
+});
