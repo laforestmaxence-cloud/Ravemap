@@ -58,6 +58,7 @@ docker cp supabase/patches/v32.1-admin-wrapper.sql ravemap-geo-test:/tmp/v32.1-a
 docker cp design-system/datatourisme-admin-review-v595.sql ravemap-geo-test:/tmp/datatourisme-admin-review-v595.sql
 docker cp design-system/datatourisme-page-v591.test.sql ravemap-geo-test:/tmp/datatourisme-page-v591.test.sql
 docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-page-v591.test.sql
+bash design-system/datatourisme-restore-v598.integration.sh ravemap-geo-test
 docker cp design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
 docker cp design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
 docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql
