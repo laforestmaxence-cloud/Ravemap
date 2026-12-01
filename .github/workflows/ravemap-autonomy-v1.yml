@@ -49,6 +49,13 @@ jobs:
           docker cp src/design-system/geo-transverse-v495.sql ravemap-geo-test:/tmp/geo-transverse-v495.sql
           docker cp src/design-system/geo-transverse-v495.test.sql ravemap-geo-test:/tmp/geo-transverse-v495.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/geo-transverse-v495.test.sql
+          docker exec ravemap-geo-test createdb -U postgres ravemap_v578_test
+          docker cp src/sql/ravemap_v418_verified_location_without_deleted.sql ravemap-geo-test:/tmp/ravemap_v418_verified_location_without_deleted.sql
+          docker cp src/sql/ravemap_v424_reversible_queue_quarantine.sql ravemap-geo-test:/tmp/ravemap_v424_reversible_queue_quarantine.sql
+          docker cp src/sql/ravemap_v422_guarded_publication.sql ravemap-geo-test:/tmp/ravemap_v422_guarded_publication.sql
+          docker cp src/design-system/geo-publication-v578.sql ravemap-geo-test:/tmp/geo-publication-v578.sql
+          docker cp src/design-system/geo-publication-v578.test.sql ravemap-geo-test:/tmp/geo-publication-v578.test.sql
+          docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v578_test -f /tmp/geo-publication-v578.test.sql
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
           docker cp src/design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql
