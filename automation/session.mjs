@@ -51,7 +51,7 @@ export function planSession(rows, work) {
     if (blockers.has(id)) return blockers.get(id);
     const step = steps.get(id), row = rows.get(step.parent);
     const direct = step.done ? null : step.blocked || (/^(ACQUIS|BLOQUÉ|À ARBITRER)/.test(row.status) && row.status);
-    const roots = step.done ? [] : direct ? [id + ' — ' + direct] : [...new Set(step.depends.flatMap(rootBlockers))];
+    const roots = step.done ? [] : [...new Set([...(direct ? [id + ' — ' + direct] : []), ...step.depends.flatMap(rootBlockers)])];
     blockers.set(id, roots);
     return roots;
   }
