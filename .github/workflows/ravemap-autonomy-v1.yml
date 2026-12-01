@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test queue state machine
-        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs src/design-system/profile-photo-v496.test.mjs src/design-system/social-privacy-v50.test.mjs src/design-system/prestige-v502.test.mjs src/design-system/attendance-v504.test.mjs src/design-system/prestige-exports-v504.test.mjs src/design-system/social-api-v510.test.mjs src/design-system/event-invite-v513.test.mjs src/design-system/event-lifecycle-v523.test.mjs src/design-system/history-v527.test.mjs src/design-system/memory-store-v527.test.mjs src/design-system/gallery-recovery-v538.test.mjs src/design-system/durable-memories-v542.test.mjs
+        run: node --experimental-strip-types --test src/automation/queue.test.mjs src/design-system/geo-gate-v494.test.mjs src/design-system/openagenda-offline-v494.test.mjs src/design-system/profile-photo-v496.test.mjs src/design-system/social-privacy-v50.test.mjs src/design-system/prestige-v502.test.mjs src/design-system/attendance-v504.test.mjs src/design-system/prestige-exports-v504.test.mjs src/design-system/social-api-v510.test.mjs src/design-system/event-invite-v513.test.mjs src/design-system/event-lifecycle-v523.test.mjs src/design-system/history-v527.test.mjs src/design-system/memory-store-v527.test.mjs src/design-system/gallery-recovery-v538.test.mjs src/design-system/durable-memories-v542.test.mjs src/design-system/transverse-http-v582.test.mjs
       - name: Test geographic SQL in disposable PostgreSQL
         run: |
           set -euo pipefail
@@ -62,6 +62,11 @@ jobs:
           docker cp src/design-system/transverse-import-v579.test.sql ravemap-geo-test:/tmp/transverse-import-v579.test.sql
           docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v579_test -f /tmp/transverse-import-v579.test.sql
           bash src/design-system/transverse-concurrent-v581.sh ravemap-geo-test
+          docker exec ravemap-geo-test createdb -U postgres ravemap_v582_contract_test
+          docker cp src/design-system/transverse-finish-v582.sql ravemap-geo-test:/tmp/transverse-finish-v582.sql
+          docker cp src/design-system/transverse-finish-v582.rollback.sql ravemap-geo-test:/tmp/transverse-finish-v582.rollback.sql
+          docker cp src/design-system/transverse-finish-v582.test.sql ravemap-geo-test:/tmp/transverse-finish-v582.test.sql
+          docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v582_contract_test -f /tmp/transverse-finish-v582.test.sql
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
           docker cp src/design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql
