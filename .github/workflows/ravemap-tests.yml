@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/v321-reliability.test.cjs automation/session.test.mjs automation/writer-session.test.mjs
+      - run: node --test tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs
   mobile:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
