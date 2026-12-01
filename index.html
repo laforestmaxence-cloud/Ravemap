@@ -1897,6 +1897,7 @@ async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new P
 function catalogEvent488(e){return !!e&&typeof e==='object'&&(typeof e.id==='string'&&e.id.trim()!==''||typeof e.id==='number'&&Number.isFinite(e.id))&&typeof e.start_at==='string'&&Number.isFinite(Date.parse(e.start_at));}
 async function loadEvents(){
 if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events,wasComplete=catalogComplete,previousCapped=capped;
+let catalogStage='events';
 
 loading = true;
 loadError = '';
@@ -1962,6 +1963,7 @@ capped = true;
 
 }
 
+catalogStage='periods';
 const periods=[];
 for(let offset=0;offset<maxEvents;offset+=pageSize){
  const {data,error}=await retryRead(signal=>db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1).abortSignal(signal));
@@ -1975,6 +1977,7 @@ events = [...all,...periods];catalogComplete=true;
 
 }catch(error){
 
+console.warn('RaveMap catalog refresh failed', {stage:catalogStage, retainedCompleteCatalog:wasComplete});
 if(wasComplete){events=previous;capped=previousCapped;}catalogComplete=wasComplete;loadError='Connexion interrompue. '+(events.length?'Dernières sorties disponibles affichées. ':'')+'Réessaie avec le bouton Actualiser.';if(navigator.onLine)catalogRetry=setTimeout(loadEvents,30000);
 
 }finally{
