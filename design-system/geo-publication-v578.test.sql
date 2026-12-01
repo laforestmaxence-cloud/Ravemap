@@ -93,7 +93,7 @@ DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM ravemap_quality_private.publish_queue_v4
 END $$;
 UPDATE ravemap_quality_private.transverse_review_v402 q SET payload=a.payload FROM ravemap_quality_private.transverse_raw_v400 a WHERE q.uid='3' AND a.uid=q.uid;
 -- Same location/time but title differs, so valid source is not a duplicate.
-DO $ DECLARE n int; event_count int; quarantine_count int; BEGIN
+DO $$ DECLARE n int; event_count int; quarantine_count int; BEGIN
  n:=ravemap_quality_private.publish_guarded_v422();
  SELECT count(*) INTO event_count FROM public.events;
  SELECT count(*) INTO quarantine_count FROM ravemap_quality_private.publish_queue_v420 WHERE quarantined_at IS NOT NULL;
