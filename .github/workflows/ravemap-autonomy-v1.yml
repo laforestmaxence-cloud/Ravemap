@@ -61,6 +61,7 @@ jobs:
           docker cp src/sql/ravemap_v402_private_review_capture.sql ravemap-geo-test:/tmp/ravemap_v402_private_review_capture.sql
           docker cp src/design-system/transverse-import-v579.test.sql ravemap-geo-test:/tmp/transverse-import-v579.test.sql
           docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v579_test -f /tmp/transverse-import-v579.test.sql
+          bash src/design-system/transverse-concurrent-v581.sh ravemap-geo-test
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
           docker cp src/design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql
