@@ -580,3 +580,9 @@ Validation du coordinateur dans des clones Git jetables et au total 150 tests No
 ## A07 — Préparation de l’écriture privée
 
 Le décodeur f822067 a passé quatre tests synthétiques sur fichiers réels et conserve uniquement un JPEG normalisé. Le test private-quota.integration.sh vérifie dans un PostgreSQL 17 jetable que deux réservations concurrentes d’un même compte respectent un plafond synthétique et que la suppression confirmée restitue les octets une seule fois. La prochaine étape est l’intégration des deux contrôles dans un chemin d’écriture isolé exclusif avec reprise après interruption. Le chemin direct de Storage et les limites produit restent à traiter. Le script automation/resume.sh vérifie GitHub, le bail et la file au démarrage.
+
+## Reprise Cloud — A07, A08 et G03
+
+Le test private-write.integration.sh a comparé les octets JPEG enregistrés aux octets attendus. Un échec injecté après réservation annule à la fois le reçu et l’écriture. La suppression, la relance et le plafond par compte ont été vérifiés sur PostgreSQL jetable. Le prototype stocke les octets dans PostgreSQL et reçoit une identité synthétique de son appelant de confiance. Le raccordement à une identité vérifiée et au service de fichiers reste ouvert.
+
+Le candidat HTTP transverse conserve un code de diagnostic sans contenu fournisseur et reprend au prochain appel dans les huit tests du fichier transverse-http-v582.test.mjs. Le rapport de reprise G03 signale les contrôles échoués, les délais et les dépendances bloquées. Le plan local reste accessible si GitHub CLI est indisponible.

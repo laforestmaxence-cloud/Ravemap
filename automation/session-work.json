@@ -20,13 +20,15 @@
     "depends": [
       "A07-format-stockage",
       "A07-quota-cumule"
-    ]
+    ],
+    "done": "3c528d7 — bash design-system/private-write.integration.sh, JPEG et quota atomiques dans PostgreSQL jetable."
   },
   {
     "id": "A08-observabilite",
     "priority": 30,
     "next": "Auditer les erreurs et la reprise de l’import isolé. Tester le signalement d’un échec sans données personnelles.",
-    "depends": []
+    "depends": [],
+    "done": "5f2d9fc — 8 tests du candidat HTTP dont diagnostic expurgé et reprise après échec."
   },
   {
     "id": "B04-taxonomie",
@@ -44,7 +46,8 @@
     "id": "G03-echecs",
     "priority": 60,
     "next": "Vérifier que les échecs répétés apparaissent dans le rapport local de reprise du coordinateur.",
-    "depends": []
+    "depends": [],
+    "done": "3cbff27 — deux tests Node, lecture du rapport GitHub et vérification de la reprise locale en mode dégradé."
   },
   {
     "id": "B01-provenance",
@@ -59,5 +62,13 @@
     "next": "Tester le candidat mono-jour et la politique de retrait.",
     "depends": [],
     "blocked": "Définition versionnée de l’import terminal et signal de retrait explicite requis."
+  },
+  {
+    "id": "A07-identite-ecriture",
+    "priority": 26,
+    "next": "Relier le chemin isolé à une identité authentifiée synthétique et vérifier le refus des écritures intercomptes.",
+    "depends": [
+      "A07-integration-ecriture"
+    ]
   }
 ]
