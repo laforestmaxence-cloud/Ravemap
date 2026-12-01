@@ -1,0 +1,58 @@
+[
+  {
+    "id": "A07-format-stockage",
+    "priority": 10,
+    "next": "Vérifier sur un chemin d’écriture isolé que les octets décodés correspondent aux formats acceptés avant le stockage.",
+    "depends": []
+  },
+  {
+    "id": "A07-quota-cumule",
+    "priority": 20,
+    "next": "Tester la réservation concurrente d’octets par compte et la restitution après suppression dans un stockage jetable, avec un seuil synthétique.",
+    "depends": []
+  },
+  {
+    "id": "A07-integration-ecriture",
+    "priority": 25,
+    "next": "Vérifier que le chemin d’écriture isolé applique ensemble le contrôle du format et le quota.",
+    "depends": ["A07-format-stockage", "A07-quota-cumule"]
+  },
+  {
+    "id": "A08-observabilite",
+    "priority": 30,
+    "next": "Auditer les erreurs et la reprise de l’import isolé. Tester le signalement d’un échec sans données personnelles.",
+    "depends": []
+  },
+  {
+    "id": "B04-taxonomie",
+    "priority": 40,
+    "next": "Comparer les versions historiques 23.4–23.6 et 34.x puis couvrir un écart de classification par une fixture synthétique.",
+    "depends": []
+  },
+  {
+    "id": "H01-formats",
+    "priority": 50,
+    "next": "Vérifier la cohérence des dates affichées sur les parcours carte et agenda avec des lieux de fuseaux différents.",
+    "depends": []
+  },
+  {
+    "id": "G03-echecs",
+    "priority": 60,
+    "next": "Vérifier que les échecs répétés apparaissent dans le rapport local de reprise du coordinateur.",
+    "depends": []
+  },
+  {
+    "id": "B01-provenance",
+    "priority": 10,
+    "next": "Relier la preuve de droits photo à un écrivain serveur vérifié.",
+    "depends": [],
+    "blocked": "Écrivain serveur et contrat de provenance vérifiés requis."
+  },
+  {
+    "id": "B02-import-terminal",
+    "priority": 10,
+    "next": "Tester le candidat mono-jour et la politique de retrait.",
+    "depends": [],
+    "blocked": "Définition versionnée de l’import terminal et signal de retrait explicite requis."
+  }
+]
