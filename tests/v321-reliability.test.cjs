@@ -79,3 +79,24 @@ test('unknown venue timezone falls back to explicitly labelled UTC in both inter
     assert.match(ctx.formatEventDate(event), /1 mai.*22:30.*Fuseau du lieu non confirmé/);
   }
 });
+
+
+test('festival fallback only accepts known physical categories in both interfaces', () => {
+  const demo = fs.readFileSync(require('node:path').join(__dirname,'../demo-v475.html'),'utf8');
+  for(const source of [html,demo]) {
+    const a=source.indexOf('function isOnline407'),b=source.indexOf('function getCategory',a);
+    assert.ok(a>=0 && b>a);
+    let classification={include:false,fallback:'music'}, calls=0;
+    const {ctx}=harness(source.slice(a,b),{CATEGORIES:{festival:{},music:{},other:{},online:{}},RaveMap472:{classify(){calls++;return classification;}}});
+    assert.equal(ctx.categoryId({category_id:'music'}),'music');
+    assert.equal(calls,0);
+    assert.equal(ctx.categoryId({category_id:'festival'}),'music');
+    for(const fallback of ['online','festival','__proto__','unrecognized',null]) {
+      classification={include:false,fallback};
+      assert.equal(ctx.categoryId({category_id:'festival'}),'other');
+    }
+    classification={include:true};
+    assert.equal(ctx.categoryId({category_id:'festival'}),'festival');
+    assert.equal(ctx.categoryId({category_id:'festival',attribute_provenance:{online_v407:{mode:'online'}}}),'online');
+  }
+});
