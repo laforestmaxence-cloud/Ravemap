@@ -77,6 +77,11 @@ for fixture in supabase/patches/v29.4-private-profiles.sql supabase/patches/v30.
 done
 docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_private_account_test -f /tmp/private-account-v597.test.sql
 
+docker exec ravemap-geo-test createdb -U postgres ravemap_private_media_test
+docker cp design-system/private-media-v601.sql ravemap-geo-test:/tmp/private-media-v601.sql
+docker cp design-system/private-media-v601.test.sql ravemap-geo-test:/tmp/private-media-v601.test.sql
+docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_private_media_test -f /tmp/private-media-v601.test.sql
+
 if [[ "${1:-}" == --postgrest ]]; then
   docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -v postgrest_fixture=1 -U postgres \
     -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-page-v591.test.sql
