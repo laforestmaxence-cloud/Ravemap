@@ -3,19 +3,24 @@
     "id": "A07-format-stockage",
     "priority": 10,
     "next": "Vérifier sur un chemin d’écriture isolé que les octets décodés correspondent aux formats acceptés avant le stockage.",
-    "depends": []
+    "depends": [],
+    "done": "f822067 — quatre tests synthétiques du décodage et de la création privée atomique, python3 design-system/private-image-normalize.test.py. Raccordement à une entrée exclusive suivi dans A07-integration-ecriture."
   },
   {
     "id": "A07-quota-cumule",
     "priority": 20,
     "next": "Tester la réservation concurrente d’octets par compte et la restitution après suppression dans un stockage jetable, avec un seuil synthétique.",
-    "depends": []
+    "depends": [],
+    "done": "9e5b0f8 — bash design-system/private-quota.integration.sh, transactions PostgreSQL concurrentes, rollback, suppression confirmée et reprises idempotentes sur fixture."
   },
   {
     "id": "A07-integration-ecriture",
     "priority": 25,
     "next": "Vérifier que le chemin d’écriture isolé applique ensemble le contrôle du format et le quota.",
-    "depends": ["A07-format-stockage", "A07-quota-cumule"]
+    "depends": [
+      "A07-format-stockage",
+      "A07-quota-cumule"
+    ]
   },
   {
     "id": "A08-observabilite",
