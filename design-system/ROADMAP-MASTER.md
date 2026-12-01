@@ -371,3 +371,12 @@ et les preuves sont conservés dans le checkout isolé. Budget
 supplémentaire de 0 €. La prochaine preuve bloquante B02 est la
 définition versionnée de l’import terminal. B01 et A07 peuvent avancer
 sur des contrats isolés avec données synthétiques.
+
+### Suivi V60.1 — A07 et G02
+
+A07 passe au stade candidat isolé. Les politiques d’accès et de suppression
+du compartiment privé passent sur PostgreSQL jetable avec un catalogue
+Storage simulé. Le prochain essai concerne les opérations sur les fichiers
+via l’API Storage, puis la compression et les quotas cumulés. G02 refuse
+les résultats d’un bail expiré même si la tâche, le SHA et son propriétaire
+sont identiques après reprise. [ROADMAP-V49.md](./ROADMAP-V49.md)

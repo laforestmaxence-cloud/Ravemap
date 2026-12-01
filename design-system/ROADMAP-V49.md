@@ -501,3 +501,38 @@ la suppression et la révocation de médias A07, l’audit d’observabilité A0
 la taxonomie historique B04 ou les formats et fuseaux H01. Pour B02,
 conserver le RPC de revue en lecture seule jusqu’à l’obtention du contrat
 de l’import terminal et d’une preuve d’un retrait explicite.
+
+## 1er décembre 2026 — V60.1, médias privés et reprise du coordinateur
+
+Base locale `c052455`. Branche distante toujours sur `1b8cec0`.
+A07 `bec55c1` ajoute un candidat SQL limité à PostgreSQL jetable.
+La politique restrictive exige que le propriétaire de l’objet et le
+préfixe du chemin correspondent à l’identité de session. Elle protège
+le compartiment privé même en présence d’une politique permissive
+historique. Les tests exercent les refus invités, les sessions anonymes
+authentifiées, les chemins invalides, les accès entre comptes, le refus
+de modification et la suppression par le propriétaire. Un objet d’un
+autre compartiment conserve ses accès.
+
+La taille de 5 Mio et les trois types MIME sont des paramètres de
+la fixture. Les quotas cumulés, la compression, la vérification des
+octets à l’upload et le comportement de la vraie API Storage restent à
+tester. Pour un parcours privé par défaut, le téléchargement authentifié
+évite de diffuser une URL réutilisable. En cas d’URL signée, Supabase
+documente l’invalidation d’un lien individuel par retrait ou déplacement
+de l’objet. La suppression des octets doit passer par l’API Storage.
+[Suppression d’objets](https://supabase.com/docs/guides/storage/management/delete-objects)
+· [Téléchargements et révocation](https://supabase.com/docs/guides/storage/serving/downloads)
+
+G02 `d8ff0ad` associe aussi la décision et le résultat au numéro de
+tentative et à l’échéance du bail. La reprise refuse un ancien résultat
+lorsqu’une nouvelle tentative reprend le même SHA sous le même propriétaire.
+Le test vérifie que le refus préserve l’état et qu’un nouveau résultat
+permet la finalisation.
+
+La suite PostgreSQL et PostgREST et 134 tests Node passent. L’archive
+d’aperçu conserve le contenu vérifié en V60.0. CI distante des commits
+locaux en attente. Prochaine preuve A07, éprouver l’API Storage jetable
+avec des fichiers synthétiques, notamment le refus MIME/taille et la
+suppression des octets. B01 et B02 gardent leurs prérequis fournisseur.
+Coût supplémentaire de 0 €.
