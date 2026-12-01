@@ -49,3 +49,22 @@ test('chaque ligne de la roadmap réelle reste visible à la reprise', () => {
   assert.deepEqual(covered,new Set(actual.keys()));
   assert.ok(actual.has('H05'));
 });
+
+
+test('refuse une preuve terminée dont une dépendance reste en attente', () => {
+  assert.throws(() => planSession(rows,[step('A01-a'),step('A01-b',{depends:['A01-a'],done:'preuve'})]), /Preuve incohérente/);
+});
+test('refuse les dépendances répétées', () => {
+  assert.throws(() => planSession(rows,[step('A01-a'),step('A01-b',{depends:['A01-a','A01-a']})]), /Étape invalide/);
+});
+test('expose une cause racine transitive unique sans bloquer une tâche indépendante', () => {
+  const plan=planSession(rows,[step('A01-a',{blocked:'fixture absente'}),step('A01-b',{depends:['A01-a']}),step('A01-c',{depends:['A01-a','A01-b']}),step('A02-a')]);
+  assert.deepEqual(ids(plan.ready),['A02-a']);
+  assert.deepEqual(plan.waiting.find(x=>x.id==='A01-c').rootBlockers,['A01-a — fixture absente']);
+});
+
+
+test('reports both a direct blocker and upstream blockers', () => {
+  const plan=planSession(rows,[step('A01-a',{blocked:'fixture absente'}),step('A01-b',{blocked:'accès indisponible',depends:['A01-a']})]);
+  assert.deepEqual(plan.waiting.find(x=>x.id==='A01-b').rootBlockers,['A01-b — accès indisponible','A01-a — fixture absente']);
+});

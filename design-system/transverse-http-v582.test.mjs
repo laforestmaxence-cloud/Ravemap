@@ -57,3 +57,12 @@ test('expired lease and ambiguous finish failure are not success and never retri
 test('contradictory success after upstream failure is rejected',async()=>{
  const h=harness({upstream:()=>new Response('',{status:503}),finish:()=>({data:{status:'success',saved:0,received:0}})});assert.equal((await h.invoke()).status,502);
 });
+
+
+test('A08 observer receives only allowlisted stages and cannot interrupt finish',async()=>{
+ const observed=[],calls=[];
+ const handler=createTransverseHandler({secret:'fixture-secret',key:'fixture-key',observe:entry=>{observed.push(entry);throw Error('observer failure');},rpc:async(name,args)=>{calls.push(name);return {data:name==='ravemap_transverse_claim_v400'?job:{status:'failed'}};},fetchPage:async()=>{throw Error('synthetic private provider token');}});
+ const res=await handler(new Request('https://offline.invalid',{method:'POST',headers:{'x-sync-secret':'fixture-secret'}}));
+ assert.equal(res.status,502);assert.deepEqual(observed,[{stage:'provider',outcome:'network_or_invalid_response'}]);
+ assert.equal(calls.length,2);assert.ok(!JSON.stringify(observed).includes('fixture'));
+});
