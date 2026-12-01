@@ -748,7 +748,9 @@ function categoryId(event){
 if(isOnline407(event))return 'online';
 
 const raw=Object.prototype.hasOwnProperty.call(CATEGORIES,event.category_id)?event.category_id:'other';
-const f=RaveMap472.classify(event);return raw==='festival'&&!f.include?(f.fallback||'other'):raw;
+if(raw!=='festival')return raw;
+const f=RaveMap472.classify(event);
+return f.include?raw:(Object.prototype.hasOwnProperty.call(CATEGORIES,f.fallback)&&!['online','festival'].includes(f.fallback)?f.fallback:'other');
 
 }
 
