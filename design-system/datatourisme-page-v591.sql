@@ -22,10 +22,15 @@ BEGIN
     IF current_user <> 'service_role' THEN
       RAISE EXCEPTION 'Service only' USING ERRCODE = '42501';
     END IF;
-    IF p_page IS NULL OR p_page < 1 OR p_next IS NULL OR p_next < 1
-      OR jsonb_typeof(p_items) IS DISTINCT FROM 'array'
-      OR jsonb_array_length(p_items) > 500 OR octet_length(p_items::text) > 5000000 THEN
+    -- V362 retries the current page, advances one page or resets to page 1.
+    IF p_page IS NULL OR p_page < 1 OR p_next IS NULL
+      OR p_next NOT IN (1, p_page, p_page::bigint + 1)
+      OR jsonb_typeof(p_rows) IS DISTINCT FROM 'array'
+      OR jsonb_typeof(p_items) IS DISTINCT FROM 'array' THEN
       RAISE EXCEPTION 'Invalid DATAtourisme page' USING ERRCODE = '22023';
+    END IF;
+    IF jsonb_array_length(p_items) > 500 OR octet_length(p_items::text) > 5000000 THEN
+      RAISE EXCEPTION 'DATAtourisme item batch too large' USING ERRCODE = '22023';
     END IF;
 
     SELECT worker_until INTO deadline FROM public.ravemap_v273_feeds

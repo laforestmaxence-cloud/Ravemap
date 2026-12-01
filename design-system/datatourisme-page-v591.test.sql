@@ -73,8 +73,27 @@ DECLARE
     jsonb_build_object('Periodes_regroupees', '2027-04-01<->2027-04-01');
   day_item jsonb := jsonb_set(public.item_v591(day_row, '2027-04-01'), '{end}', '"2027-04-01"');
   good_batch jsonb;
+  invalid_page jsonb;
 BEGIN
   IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'claim page 1'; END IF;
+  FOREACH invalid_page IN ARRAY ARRAY[NULL::jsonb, 'null'::jsonb, '{}'::jsonb] LOOP
+    BEGIN
+      PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, invalid_page, '[]');
+      RAISE EXCEPTION 'invalid provider page accepted';
+    EXCEPTION WHEN invalid_parameter_value THEN NULL;
+    END;
+  END LOOP;
+  BEGIN
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 3, jsonb_build_array(fresh), '[]');
+    RAISE EXCEPTION 'skipped page accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = fresh)
+    OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token = worker) THEN
+    RAISE EXCEPTION 'invalid page modified raw observations or the cursor';
+  END IF;
+  RAISE NOTICE 'PASS B02 DATAtourisme malformed pages and cursor jumps preserve the lease and observations';
+
   BEGIN
     PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh),
       jsonb_build_array(public.item_v591(fresh, '2027-06-01')));
@@ -137,6 +156,19 @@ BEGIN
     RAISE EXCEPTION 'single-day identity or provenance did not survive replay';
   END IF;
   RAISE NOTICE 'PASS B02 DATAtourisme single-day occurrence identity and provenance with terminal import fixture';
+
+  IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 5 THEN RAISE EXCEPTION 'claim page 5'; END IF;
+  IF public.ravemap_datatourisme_page_v591(worker, 5, 5, '[]', '[]') IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'empty valid replay refused';
+  END IF;
+  IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 5 THEN RAISE EXCEPTION 'claim replayed page 5'; END IF;
+  IF public.ravemap_datatourisme_page_v591(worker, 5, 1, '[]', '[]') IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'cursor reset refused';
+  END IF;
+  IF NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token IS NULL) THEN
+    RAISE EXCEPTION 'valid page did not reset the cursor';
+  END IF;
+
 
   IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) <> 2
     OR EXISTS (SELECT FROM ravemap_quality_private.datatourisme_period_review_v593('unknown'))
