@@ -6,7 +6,17 @@ ALTER TABLE public.ravemap_v273_feeds ADD COLUMN next_page integer DEFAULT 1,
   ADD COLUMN license_url text DEFAULT 'https://example.invalid/license';
 CREATE TABLE public.sync_settings(id integer PRIMARY KEY, enabled boolean);
 INSERT INTO public.sync_settings VALUES (1, true);
-CREATE FUNCTION public.is_ravemap_admin() RETURNS boolean LANGUAGE sql AS 'SELECT false';
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
+  SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT nullif(current_setting('request.jwt.claim.role', true), '')
+$$;
+CREATE TABLE public.admins(user_id uuid PRIMARY KEY);
+INSERT INTO public.admins VALUES ('ab000000-0000-0000-0000-000000000002');
+CREATE SCHEMA ravemap_social_private;
+\i /tmp/v32.1-admin-wrapper.sql
 CREATE TABLE public.events(
   id uuid PRIMARY KEY, start_at timestamptz, publication_status text, visibility text, payload jsonb
 );
@@ -29,6 +39,7 @@ ALTER TABLE public.ravemap_v274_date_precision ENABLE ROW LEVEL SECURITY;
 \i /tmp/datatourisme-finish-v590.sql
 \i /tmp/datatourisme-page-v591.sql
 \i /tmp/datatourisme-period-review-v593.sql
+\i /tmp/datatourisme-admin-review-v595.sql
 
 GRANT USAGE ON SCHEMA ravemap_quality_private TO service_role;
 GRANT SELECT, UPDATE ON public.ravemap_v273_feeds TO service_role;
@@ -187,4 +198,72 @@ BEGIN
     RAISE EXCEPTION 'unexpected client permission';
   END IF;
 END $$;
+-- Give the administrator a current valid comparison after the invalid-list cases.
+SELECT public.ravemap_capture_datatourisme_v354(jsonb_build_array(
+  (public.fixture_v588('2026-08-01', 'administrator review')->0)
+    || jsonb_build_object('Periodes_regroupees', '2027-04-01<->2027-04-01')
+));
+SET LOCAL ROLE anon;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595('unknown');
+    RAISE EXCEPTION 'anonymous review accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+DO $$
+DECLARE
+  uri constant text := 'https://data.datatourisme.fr/1/abcd-1234';
+  candidate record;
+BEGIN
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
+    RAISE EXCEPTION 'missing identity accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000003', true);
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
+    RAISE EXCEPTION 'ordinary account accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM ravemap_datatourisme_review.periods(uri);
+    RAISE EXCEPTION 'direct private invocation accepted for ordinary account';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000002', true);
+  SELECT * INTO STRICT candidate FROM public.ravemap_datatourisme_admin_review_v595(uri)
+    WHERE period_start = '2027-03-01';
+  IF candidate.source_updated IS DISTINCT FROM DATE '2026-08-01'
+    OR candidate.producer IS DISTINCT FROM 'Fixture producer'
+    OR candidate.observation_id !~ '^[0-9]+$'
+    OR EXISTS (SELECT FROM public.ravemap_datatourisme_admin_review_v595('unknown')) THEN
+    RAISE EXCEPTION 'unexpected review result: %', candidate;
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000003', true);
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
+    RAISE EXCEPTION 'ordinary account accepted after administrator lookup';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+DELETE FROM public.admins WHERE user_id = 'ab000000-0000-0000-0000-000000000002';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'ab000000-0000-0000-0000-000000000002', true);
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595('https://data.datatourisme.fr/1/abcd-1234');
+    RAISE EXCEPTION 'revoked administrator accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  RAISE NOTICE 'PASS B02 DATAtourisme administrator review preserves provenance and checks current rights';
+END $$;
+RESET ROLE;
 ROLLBACK;

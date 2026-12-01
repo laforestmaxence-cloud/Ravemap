@@ -88,6 +88,8 @@ jobs:
           sed '/^select cron[.]schedule/,$d' src/supabase/patches/v27.6-public-periods-schedule.sql | docker exec -i ravemap-geo-test sh -c 'cat > /tmp/v27.6-period-policies.sql'
           docker cp src/design-system/datatourisme-page-v591.sql ravemap-geo-test:/tmp/datatourisme-page-v591.sql
           docker cp src/design-system/datatourisme-period-review-v593.sql ravemap-geo-test:/tmp/datatourisme-period-review-v593.sql
+          docker cp src/supabase/patches/v32.1-admin-wrapper.sql ravemap-geo-test:/tmp/v32.1-admin-wrapper.sql
+          docker cp src/design-system/datatourisme-admin-review-v595.sql ravemap-geo-test:/tmp/datatourisme-admin-review-v595.sql
           docker cp src/design-system/datatourisme-page-v591.test.sql ravemap-geo-test:/tmp/datatourisme-page-v591.test.sql
           docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-page-v591.test.sql
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
