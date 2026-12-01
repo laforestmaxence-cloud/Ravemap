@@ -28,6 +28,7 @@ ALTER TABLE public.ravemap_v274_date_precision ENABLE ROW LEVEL SECURITY;
 \i /tmp/v28.1-batched-import.sql
 \i /tmp/datatourisme-finish-v590.sql
 \i /tmp/datatourisme-page-v591.sql
+\i /tmp/datatourisme-period-review-v593.sql
 
 GRANT USAGE ON SCHEMA ravemap_quality_private TO service_role;
 GRANT SELECT, UPDATE ON public.ravemap_v273_feeds TO service_role;
@@ -125,6 +126,26 @@ BEGIN
     RAISE EXCEPTION 'single-day identity or provenance did not survive replay';
   END IF;
   RAISE NOTICE 'PASS B02 DATAtourisme single-day occurrence identity and provenance with terminal import fixture';
+
+  IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) <> 2
+    OR EXISTS (SELECT FROM ravemap_quality_private.datatourisme_period_review_v593('unknown'))
+    OR (SELECT count(*) FROM public.ravemap_v275_periods WHERE publication_status = 'review') <> 3 THEN
+    RAISE EXCEPTION 'unexpected review candidates or write side effects';
+  END IF;
+
+  PERFORM public.ravemap_capture_datatourisme_v354(jsonb_build_array(
+    day_row || jsonb_build_object('Date_de_mise_a_jour', '2026-06-01', 'Periodes_regroupees', '2027-02-31<->2027-03-01')
+  ));
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) THEN
+    RAISE EXCEPTION 'invalid provider period created a review candidate';
+  END IF;
+  PERFORM public.ravemap_capture_datatourisme_v354(jsonb_build_array(
+    (day_row - 'Periodes_regroupees') || jsonb_build_object('Date_de_mise_a_jour', '2026-07-01')
+  ));
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) THEN
+    RAISE EXCEPTION 'missing period list created a review candidate';
+  END IF;
+  RAISE NOTICE 'PASS B02 DATAtourisme advisory period review ignores missing or invalid source lists';
 END $$;
 RESET ROLE;
 SET LOCAL ROLE anon;
@@ -139,7 +160,9 @@ RESET ROLE;
 DO $$
 BEGIN
   IF has_function_privilege('anon', 'public.ravemap_datatourisme_page_v591(uuid,integer,integer,jsonb,jsonb)', 'EXECUTE')
-    OR has_function_privilege('authenticated', 'public.ravemap_datatourisme_page_v591(uuid,integer,integer,jsonb,jsonb)', 'EXECUTE') THEN
+    OR has_function_privilege('authenticated', 'public.ravemap_datatourisme_page_v591(uuid,integer,integer,jsonb,jsonb)', 'EXECUTE')
+    OR has_function_privilege('anon', 'ravemap_quality_private.datatourisme_period_review_v593(text)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'ravemap_quality_private.datatourisme_period_review_v593(text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'unexpected client permission';
   END IF;
 END $$;

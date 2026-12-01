@@ -328,3 +328,7 @@ Le candidat V59.1 associe dans PostgreSQL jetable la capture DATAtourisme, la s�
 ### Suivi V59.2 — B02, mono-jour et rollback entre lots
 
 La suite V59.2 couvre l’identité mono-jour et son rejeu à travers V276 et V273, avec une fixture à la frontière de `import_source_event` dont la définition ne figure pas dans le dépôt. Elle force une panne dans le deuxième lot après le premier lot de 25 et vérifie que la page reste entièrement rejouable. B02 reste EN COURS. Prochaine priorité isolée : vérifier le contrat source de correction ou retrait d’une période et construire un candidat de réconciliation soumis à revue. La publication éventuelle dépend de la définition réelle de l’import terminal et de la politique de validation.
+
+### Suivi V59.3 — B02, revue des périodes qui divergent
+
+Un candidat en lecture seule repère les périodes locales absentes d’une liste source valide, issue d’une observation strictement plus récente. Les listes absentes, vides ou invalides restent sans effet. Le [jeu de données officiel](https://www.data.gouv.fr/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques) décrit le CSV comme une représentation simplifiée. Une omission ne suffit pas à établir une annulation. B02 reste EN COURS sur le contrat de retrait explicite, l’import terminal mono-jour et l’intégration à la revue. Prochaine tâche autonome : brancher ce signal privé à une revue isolée, avec motifs et provenance. Une transition de publication dépend de la politique validée et de preuves source.
