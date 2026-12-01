@@ -62,3 +62,9 @@ test('expose une cause racine transitive unique sans bloquer une tâche indépen
   assert.deepEqual(ids(plan.ready),['A02-a']);
   assert.deepEqual(plan.waiting.find(x=>x.id==='A01-c').rootBlockers,['A01-a — fixture absente']);
 });
+
+
+test('reports both a direct blocker and upstream blockers', () => {
+  const plan=planSession(rows,[step('A01-a',{blocked:'fixture absente'}),step('A01-b',{blocked:'accès indisponible',depends:['A01-a']})]);
+  assert.deepEqual(plan.waiting.find(x=>x.id==='A01-b').rootBlockers,['A01-b — accès indisponible','A01-a — fixture absente']);
+});
