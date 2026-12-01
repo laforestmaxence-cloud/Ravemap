@@ -566,3 +566,7 @@ Supabase actif ou déploiement.
 ## V60.3 — H01, dates du catalogue
 
 Le catalogue écarte les périodes comportant un jour impossible et conserve les périodes valides de la même page. Les fiches tolèrent les métadonnées de précision incomplètes. Quatre nouveaux tests couvrent les années bissextiles, les passages à l’heure d’été et d’hiver à Paris et le franchissement de minuit. Validation locale sur données synthétiques, 138 tests Node réussis. Les 12 tests de fiabilité passent également avec les fuseaux système de Tokyo et Los Angeles. Vérification navigateur et téléphone en attente.
+
+## V60.4 — A07, formats de photo de profil
+
+L’éditeur local et ses deux copies embarquées vérifient la signature JPEG, PNG ou WebP avant le décodage. Le navigateur système Chromium a rejeté un PNG annoncé comme JPEG puis recadré et encodé la photo valide en JPEG de 512 × 512 pixels (3 Kio). Les 141 tests Node passent. La vérification à l’entrée du stockage, le quota cumulé et la validation WebKit de cette révision restent ouverts.

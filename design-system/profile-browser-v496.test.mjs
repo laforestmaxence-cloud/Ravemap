@@ -11,6 +11,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  await load('profile-photo-v496.html');
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');x.fillStyle='red';x.fillRect(0,0,400,600);x.fillStyle='blue';x.fillRect(400,0,400,600);return c.toDataURL('image/png').split(',')[1]});
  const buffer=Buffer.from(png,'base64'), fixture={name:'fixture.png',mimeType:'image/png',buffer};
+ await page.locator('#file').setInputFiles({name:'fixture.jpg',mimeType:'image/jpeg',buffer});
+ await page.waitForFunction(()=>document.getElementById('status').textContent.includes('contenu du fichier'));
+ assert.equal(await page.locator('#save').isDisabled(),true);
  await page.locator('#file').setInputFiles(fixture);
  await page.waitForFunction(()=>!document.getElementById('save').disabled);
  const original=await page.locator('#preview').evaluate(c=>c.toDataURL());
