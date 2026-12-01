@@ -1,5 +1,6 @@
 """Run with python3 design-system/private-image-normalize.test.py."""
 import io
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -67,6 +68,22 @@ class NormalizerTest(unittest.TestCase):
             with self.subTest(size=len(data), mime=mime):
                 self.assertNotEqual(self.convert(data, mime).returncode, 0)
                 self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_short_reads_are_not_treated_as_end_of_input(self):
+        class ShortReader(io.BytesIO):
+            def read(self, size=-1):
+                return super().read(min(size, 7))
+        normalize = runpy.run_path(str(SCRIPT))["normalize"]
+        png = encode(Image.new("RGB", (32, 32), "red"), "PNG")
+        with Image.open(io.BytesIO(normalize(ShortReader(png), "image/png"))) as result:
+            self.assertEqual(result.size, (32, 32))
+
+    def test_errors_do_not_disclose_private_paths(self):
+        data = encode(Image.new("RGB", (32, 32), "red"), "PNG")
+        run = self.convert(data, "image/png", "private-account-id/missing.jpg")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(run.stderr, b"Image unavailable\n")
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_simultaneous_writers_publish_one_complete_file(self):
         images = [encode(Image.new("RGB", (64, 32), color), "PNG") for color in ("red", "blue")]
