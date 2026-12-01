@@ -18,3 +18,58 @@ node --test automation/queue.test.mjs
 node automation/run.mjs ci
 
 Sources officielles : https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows ; https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+
+## Coordination des branches de travail
+
+Pour un changement préparé en parallèle, vérifier les commits et PR ouverts de
+`design/v45-5`, puis créer une branche dédiée et ouvrir une PR brouillon vers
+cette branche. Indiquer l’identifiant du backlog, le SHA de départ, les fichiers
+et les tests. Avant intégration, comparer la branche de développement et les
+autres PR aux fichiers proposés et résoudre tout recouvrement. Le coordinateur
+garde l’écriture exclusive sur `automation/state-v1`. Une PR rend le périmètre
+visible, le bail du coordinateur couvre uniquement son workflow.
+
+Le rapport de file affiche `failed_dependency` pour une tâche en attente dont
+une dépendance directe ou indirecte a épuisé ses tentatives. Une dépendance qui
+peut encore reprendre reste en attente normale. Les tâches indépendantes
+restent admissibles selon les règles de sélection existantes.
+
+## Reprise planifiée avec ChatGPT Plus
+
+Codex Cloud exécute le développement sur les machines d’OpenAI. Les tâches
+planifiées du web peuvent relire GitHub avec un connecteur autorisé, par exemple
+pour suivre une PR ou préparer une reprise dans un fil existant. Une tâche
+de bureau attachée à un projet local dépend de la machine et de l’application.
+Une planification web ne garantit pas à elle seule un environnement Codex
+Cloud persistant, les droits d’écriture Git ni la disponibilité de PostgreSQL.
+Vérifier ces capacités avec un premier cycle réel et garder le point de
+reprise dans GitHub. Les tâches Work peuvent aussi suivre des événements PR
+GitHub éligibles. Éviter les déclencheurs sur les commits de l’agent lui-même.
+
+Le projet dispose d’une tâche horaire « Développement autonome RaveMap ».
+Sa sélection d’environnement est héritée. Vérifier la destination et le
+résultat du dernier cycle dans **Planifié** avant de compter sur l’exécution
+ordinateur éteint. Utiliser une seule tâche d’écriture. La limite officielle
+de Plus est de cinq tâches planifiées actives. Les exécutions consomment
+l’usage du forfait. À la limite, attendre la réinitialisation. Consulter
+**Paramètres → Utilisation** pour le solde et l’échéance disponibles.
+
+### Consigne de reprise à utiliser dans la tâche existante
+
+> Relire les SHA distants de `design/v45-5` et de la branche de la PR
+> brouillon #4 dans `laforestmaxence-cloud/Ravemap`. Lire les deux roadmaps
+> au SHA de la PR et vérifier les CI. Si la PR a été fermée ou qu’un autre
+> cycle écrit sur la même branche, examiner le nouvel état avant de créer
+> des changements. Choisir la prochaine tâche admissible par dépendance.
+> Avec un environnement cloud et des droits Git vérifiés, tester hors
+> production, committer sur la branche de travail de la PR sans force push,
+> puis consigner SHA, CI, échecs et prochaine étape dans le journal. Si les
+> outils permettent uniquement la lecture, relever le SHA, les résultats
+> et le blocage exact. Arrêter au quota inclus. Budget additionnel zéro,
+> aucune API payante, aucun Qwen, aucune fusion, aucun déploiement et aucun
+> accès au Supabase actif.
+
+Sources officielles : https://help.openai.com/en/articles/20001545-using-codex-cloud ,
+https://developers.openai.com/codex/app/automations ,
+https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt ,
+https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits .

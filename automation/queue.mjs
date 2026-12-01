@@ -44,4 +44,28 @@ export function finish(tasks,state,{owner,id,ok,now}){
  const e=entry(s,id),status=ok?'done':e.attempts>=map.get(id).maxAttempts?'failed':'pending';
  s.entries[id]={...e,status,notBefore:status==='pending'?now+Math.min(3600000,300000*e.attempts):0,lastResult:ok?'passed':'failed'};s.lease=null;return s;
 }
-export function overview(tasks,state,now){validate(tasks,state);return tasks.map(t=>{const e=entry(state,t.id);let reason=e.status;if(e.status==='pending'){if(t.kind==='agent')reason='awaiting_agent';else if(t.kind==='approval')reason='awaiting_approval';else if(t.deps.some(d=>entry(state,d).status!=='done'))reason='awaiting_dependency';else if(e.notBefore>now)reason='backoff';else reason='ready';}return {id:t.id,kind:t.kind,status:e.status,attempts:e.attempts,reason};});}
+export function overview(tasks,state,now) {
+ const taskById=validate(tasks,state);
+ const blocked=new Map();
+ function hasFailedDependency(id) {
+  if(!blocked.has(id)) {
+   const hasFailure=taskById.get(id).deps.some(dep =>
+    entry(state,dep).status==='failed'||hasFailedDependency(dep));
+   blocked.set(id,hasFailure);
+  }
+  return blocked.get(id);
+ }
+ return tasks.map(task=>{
+  const e=entry(state,task.id);
+  let reason=e.status;
+  if(e.status==='pending') {
+   if(hasFailedDependency(task.id)) reason='failed_dependency';
+   else if(task.kind==='agent') reason='awaiting_agent';
+   else if(task.kind==='approval') reason='awaiting_approval';
+   else if(task.deps.some(dep=>entry(state,dep).status!=='done')) reason='awaiting_dependency';
+   else if(e.notBefore>now) reason='backoff';
+   else reason='ready';
+  }
+  return {id:task.id,kind:task.kind,status:e.status,attempts:e.attempts,reason};
+ });
+}

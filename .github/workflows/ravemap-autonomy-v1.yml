@@ -74,6 +74,22 @@ jobs:
           docker cp src/sql/ravemap_v354_datatourisme_raw.sql ravemap-geo-test:/tmp/ravemap_v354_datatourisme_raw.sql
           docker cp src/sql/ravemap_v355_datatourisme_changes.sql ravemap-geo-test:/tmp/ravemap_v355_datatourisme_changes.sql
           bash src/design-system/datatourisme-v588.integration.sh ravemap-geo-test
+          docker cp src/design-system/datatourisme-current-v589.sql ravemap-geo-test:/tmp/datatourisme-current-v589.sql
+          docker cp src/design-system/datatourisme-current-v589.test.sql ravemap-geo-test:/tmp/datatourisme-current-v589.test.sql
+          docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-current-v589.test.sql
+          docker cp src/supabase/patches/v28.1-batched-import.sql ravemap-geo-test:/tmp/v28.1-batched-import.sql
+          docker cp src/design-system/datatourisme-finish-v590.sql ravemap-geo-test:/tmp/datatourisme-finish-v590.sql
+          docker cp src/design-system/datatourisme-finish-v590.test.sql ravemap-geo-test:/tmp/datatourisme-finish-v590.test.sql
+          docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-finish-v590.test.sql
+          sed -n '/^create function public[.]ravemap_v273_import/,$p' src/supabase/patches/v27.3-provider-registry.sql | docker exec -i ravemap-geo-test sh -c 'cat > /tmp/v27.3-provider-import.sql'
+          docker cp src/supabase/patches/v27.5-periods.sql ravemap-geo-test:/tmp/v27.5-periods.sql
+          docker cp src/supabase/patches/v27.6-occurrence-identity.sql ravemap-geo-test:/tmp/v27.6-occurrence-identity.sql
+          # Load the historical RLS statements without the following provider cron registration.
+          sed '/^select cron[.]schedule/,$d' src/supabase/patches/v27.6-public-periods-schedule.sql | docker exec -i ravemap-geo-test sh -c 'cat > /tmp/v27.6-period-policies.sql'
+          docker cp src/design-system/datatourisme-page-v591.sql ravemap-geo-test:/tmp/datatourisme-page-v591.sql
+          docker cp src/design-system/datatourisme-period-review-v593.sql ravemap-geo-test:/tmp/datatourisme-period-review-v593.sql
+          docker cp src/design-system/datatourisme-page-v591.test.sql ravemap-geo-test:/tmp/datatourisme-page-v591.test.sql
+          docker exec ravemap-geo-test psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_v588_datatourisme_test -f /tmp/datatourisme-page-v591.test.sql
           docker cp src/design-system/attendance-transaction-v505.sql ravemap-geo-test:/tmp/attendance-transaction-v505.sql
           docker cp src/design-system/attendance-transaction-v505.test.sql ravemap-geo-test:/tmp/attendance-transaction-v505.test.sql
           docker exec ravemap-geo-test psql -U postgres -f /tmp/attendance-transaction-v505.test.sql

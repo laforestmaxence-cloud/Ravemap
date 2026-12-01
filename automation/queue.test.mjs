@@ -20,3 +20,19 @@ test('unknown dependency rejected',()=>assert.throws(()=>validate([{...tasks[0],
 test('arbitrary command rejected',()=>assert.throws(()=>validate([{...tasks[0],check:'curl'}],emptyState())));
 test('invalid state rejected',()=>assert.throws(()=>validate(tasks,{version:1,entries:{a:{status:'running',attempts:1,notBefore:0}},lease:null})));
 test('reports waiting reasons',()=>assert.deepEqual(overview(tasks,emptyState(),0).map(e=>e.reason),['ready','awaiting_dependency','awaiting_agent','awaiting_approval']));
+test('reports direct and indirect terminal dependencies without blocking unrelated work', () => {
+ const graph=[
+  ...tasks,
+  {id:'indirect',kind:'agent',priority:3,maxAttempts:1,deps:['b']},
+  {id:'independent',kind:'check',check:'media',priority:4,maxAttempts:1,deps:[]}
+ ];
+ const backingOff=f(c().state,false);
+ assert.equal(overview(graph,backingOff,2).find(e=>e.id==='b').reason,'awaiting_dependency');
+ const finalAttempt=c(backingOff,'r2',300001).state;
+ const failed=f(finalAttempt,false,300002,'r2');
+ const reasons=Object.fromEntries(overview(graph,failed,300003).map(e=>[e.id,e.reason]));
+ assert.equal(reasons.b,'failed_dependency');
+ assert.equal(reasons.indirect,'failed_dependency');
+ assert.equal(reasons.independent,'ready');
+ assert.equal(claim(graph,failed,{owner:'r3',now:300003}).task.id,'independent');
+});

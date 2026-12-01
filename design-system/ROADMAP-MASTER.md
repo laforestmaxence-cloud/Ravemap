@@ -310,3 +310,29 @@ CI 46607337956 sur afffd0a4 : coordinate 142503369406 et browser 142503369803 su
 
 ### Suivi B01/B02 — V58.8
 CI 46608086792 : coordinate failure en fin de job, verifyMedia exigeait une URL source sans preuve; browser success. CI 46608086882 browser success, 46608086835 mobile/regression success. cfe208b79f96611105e96080b60f462915bb1b8c adapte le contrôle historique avec preuve spécifique, ajoute refus sans preuve et crédit, conserve les erreurs/fallback; étend Chromium/WebKit avec URL autorisée, crédit, expiration, URL discordante et erreur image simulée. Nouvelle CI à confirmer. ZIP 15466787920 téléchargé, digest GitHub sha256:675a73289e8f5eb85f7bf61c1fe0513e7b203d1a4aa2cf4e63865e75e05fa368; vérification locale non attestée dans ce cycle. B02 : ajout d'un test PostgreSQL jetable utilisant V354/V355 réels, rejeu identique, observation ancienne conservée, distinction ordre arrivée/date source, historique, date invalide, ACL, concurrence réelle de doublon et visibilité transactionnelle. Résultats nouveaux non attestés; aucune modification de l'import actif. B01 provenance serveur non prouvée, pas de mapping inventé. 194 acquis historiques conservés. Aucun Qwen, dépense engagée, Supabase actif ou déploiement.
+
+### Suivi V58.9 — B02 et G02
+
+Base V58.8 `f5832e1`. Les workflows [autonomie](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46608771632) et [régression/mobile](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46608771530) sont verts sur cette révision. B02 reste EN COURS. Le candidat V58.9 sélectionne la version DATAtourisme par date source puis par identifiant d’observation en cas d’égalité, côté lecture privée. La suite jetable valide la conservation de l’historique, les droits et la correction datée du même jour. Le formulaire de publication et le chemin actif restent à vérifier. B01 reste EN COURS sur la provenance serveur des photos, B03 acquis sur le candidat isolé, A06 PROTO.
+
+G02 avance sur le signalement des dépendances en échec terminal et la coordination par branche et PR brouillon. Un bail commun reste à concevoir avec l’adoption par tous les agents. Suite prioritaire B02 : relier le contrat de lecture à un candidat de publication DATAtourisme isolé et vérifier reprise, annulation et refus de régression de la version source. Voir le journal V58.9 pour les preuves et limites.
+
+### Suivi V59.0 — B02, finalisation DATAtourisme
+
+La définition historique V281 peut avancer le curseur alors que le bail est expiré et avant qu’un autre travailleur le remplace. Le candidat V59.0 vérifie le jeton, la page et l’échéance après verrouillage de la ligne du flux. Le test PostgreSQL jetable confirme le refus des baux expirés ou remplacés et la reprise de la page après échec. B02 reste EN COURS. Prochaine priorité : intégrer capture, sélection de la date source et publication dans un scénario isolé, puis vérifier l’atomicité, annulations et reprise lors d’une panne en milieu de page. La publication réelle reste distincte de ces preuves.
+
+### Suivi V59.1 — B02, transaction de page jusqu’à la revue et G02, reprise
+
+Le candidat V59.1 associe dans PostgreSQL jetable la capture DATAtourisme, la sélection par date source, l’écriture des périodes multi-jours en revue et la finalisation du curseur. Les tests vérifient l’absence d’écriture pour une observation dépassée, le refus d’une période absente de la source, le rollback après une première écriture et la reprise de la page. Les politiques historiques gardent ces périodes invisibles au public. B02 reste EN COURS. Prochaine priorité : tester le chemin mono-jour et la réconciliation lors d’une modification ou suppression de période à partir d’un contrat source vérifié, puis le passage de la revue à la publication. G02 dispose d’une procédure de reprise et d’un prompt durable dans `automation/README.md`.
+
+### Suivi V59.2 — B02, mono-jour et rollback entre lots
+
+La suite V59.2 couvre l’identité mono-jour et son rejeu à travers V276 et V273, avec une fixture à la frontière de `import_source_event` dont la définition ne figure pas dans le dépôt. Elle force une panne dans le deuxième lot après le premier lot de 25 et vérifie que la page reste entièrement rejouable. B02 reste EN COURS. Prochaine priorité isolée : vérifier le contrat source de correction ou retrait d’une période et construire un candidat de réconciliation soumis à revue. La publication éventuelle dépend de la définition réelle de l’import terminal et de la politique de validation.
+
+### Suivi V59.3 — B02, revue des périodes qui divergent
+
+Un candidat en lecture seule repère les périodes locales absentes d’une liste source valide, issue d’une observation strictement plus récente. Les listes absentes, vides ou invalides restent sans effet. Le [jeu de données officiel](https://www.data.gouv.fr/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques) décrit le CSV comme une représentation simplifiée. Une omission ne suffit pas à établir une annulation. B02 reste EN COURS sur le contrat de retrait explicite, l’import terminal mono-jour et l’intégration à la revue. Prochaine tâche autonome : brancher ce signal privé à une revue isolée, avec motifs et provenance. Une transition de publication dépend de la politique validée et de preuves source.
+
+### Suivi V59.4 — B02, provenance de la revue
+
+Le résultat privé de revue d’une période inclut désormais l’URI, l’état de publication, le motif, le producteur et l’identifiant exact de l’observation justificative. Les périodes archivées restent exclues. B02 reste EN COURS. Pour avancer sur une transition de publication, il manque la définition versionnée de `import_source_event` et un signal source fiable de retrait. La lecture de revue peut être intégrée à un écran isolé après identification de son contrat d’autorisation admin.
