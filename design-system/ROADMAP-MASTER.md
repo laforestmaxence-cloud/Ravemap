@@ -74,11 +74,11 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 
 | ID | Jalon | État | Livraison / critère principal |
 |---|---|---|---|
-| A01 | J0 | EN COURS | Récupérer CI postérieures à 13f7d097, corriger échecs et préserver 182 contrôles acquis sans supprimer d'assertions. |
-| A02 | J0 | EN COURS | Carnet depuis déclarations explicites : exclure futur/en cours/annulé/online/statut ou GPS invalide; dédoublonner, retirer si dernière déclaration supprimée; confidentialité privée et isolation compte/invité. |
-| A03 | J0 | À FAIRE | Afficher les lieux dérivés à leurs coordonnées valides sur la carte, sans inventer de visites ni confondre fixtures et réels; tester reload, révocation, quota, concurrence. |
-| A04 | J0 | PROTO | Vérifier nouvel ZIP via téléchargement, CRC, SHA256, inventaire et aperçu autonome; synchroniser srcdoc; vérifier preuve de stockage selon contexte HTTP/file://. |
-| A05 | J1 | À FAIRE | Audit des composants existants, supprimer les duplications uniquement après tests; cartographier frontend, SQL, Edge Functions, jobs et secrets. |
+| A01 | J0 | ACQUIS | Récupérer CI postérieures à 13f7d097, corriger échecs et préserver 182 contrôles acquis sans supprimer d'assertions. |
+| A02 | J0 | ACQUIS | Carnet depuis déclarations explicites : exclure futur/en cours/annulé/online/statut ou GPS invalide; dédoublonner, retirer si dernière déclaration supprimée; confidentialité privée et isolation compte/invité. |
+| A03 | J0 | ACQUIS | Afficher les lieux dérivés à leurs coordonnées valides sur la carte, sans inventer de visites ni confondre fixtures et réels; tester reload, révocation, quota, concurrence. |
+| A04 | J0 | ACQUIS | Vérifier nouvel ZIP via téléchargement, CRC, SHA256, inventaire et aperçu autonome; synchroniser srcdoc; vérifier preuve de stockage selon contexte HTTP/file://. |
+| A05 | J1 | EN COURS | Audit des composants existants, supprimer les duplications uniquement après tests; cartographier frontend, SQL, Edge Functions, jobs et secrets. |
 | A06 | J1 | PROTO | Identité Supabase/Auth, séparation des comptes, sessions, RLS deny-by-default, contrôle d'accès serveur pour chaque opération; tests intercomptes. |
 | A07 | J1 | À FAIRE | Stockage médias sécurisé, quotas, compression, contrôle format/taille, suppression et révocation, accès privé et URLs signées; migration réversible. |
 | A08 | J1 | À FAIRE | Sauvegarde/restauration, observabilité, alertes erreurs, migrations testées en environnement isolé, secrets non exposés, limitation de débit. |
@@ -91,8 +91,8 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 | ID | Jalon | État | Livraison / critère principal |
 |---|---|---|---|
 | B01 | J1 | EN COURS | Inventorier sources, licences, crédits, quotas et droits commerciaux; OpenAgenda et DATAtourisme prioritaires, sites/Shotgun/Facebook seulement via accès et réutilisation autorisés. |
-| B02 | J1 | PROTO | Chaîne d'import réelle auditée, normalisation date/fuseau/adresse/GPS, provenance, source IDs, import idempotent et reprise sur erreur. |
-| B03 | J1 | PROTO | Garde géographique avant publication (ex. Arras/Lille, Seclin), mise en attente et revue des cas ambigus; aucune suppression excessive ni correction inventée. |
+| B02 | J1 | EN COURS | Chaîne d'import réelle auditée, normalisation date/fuseau/adresse/GPS, provenance, source IDs, import idempotent et reprise sur erreur. |
+| B03 | J1 | EN COURS | Garde géographique avant publication (ex. Arras/Lille, Seclin), mise en attente et revue des cas ambigus; aucune suppression excessive ni correction inventée. |
 | B04 | J1 | PROTO | Taxonomie catégories/genres/envies, reclassification des données existantes et nouvelles; vérifier versions 23.4–23.6 et 34.x avant modification. |
 | B05 | J2 | À FAIRE | Dédoublonnage conservateur, état annulé/reporté, liens, dates, renouvellement; mesure de couverture et fraîcheur par département. |
 | B06 | J2 | À FAIRE | Modèle distinct événement/lieu/activité permanente/expérience; intégrer nouveaux univers, prix et accessibilité selon source. |
@@ -278,3 +278,9 @@ Ordre de grandeur évoqué auparavant : première version publique 2–4 semaine
 Pour maintenir une référence unique, conserver les identifiants de ce document, mettre à jour les statuts à partir de preuves, enregistrer les décisions datées et relier les nouvelles entrées du journal technique à un ID backlog. Ne jamais réécrire l'historique. Toute nouvelle fonctionnalité non prévue passe par arbitrage ou ajout explicite et documenté.
 
 **Fin — ROADMAP-MASTER V1.0**
+
+## 13. Mise à jour opérationnelle V57.7 — 1er décembre 2026
+
+J0 A01–A04 acquis **sur périmètre local**, CI [46540580513](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46540580513) et [46540580520](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46540580520) réussies sur 59cc7df1; 194 contrôles cumulés (192+2). ZIP 15435867969 contrôlé effectivement, CRC OK, SHA256 1ccb7c1eab397aab472a85d0615d69b7d4b597520ea3f37d58092f021fc6cd55. Tests physiques A09 reportés; identité et données serveur non validées.
+
+[AUDIT-V577.md](./AUDIT-V577.md) ouvre A05/B01–B03, commit 477ed434. Prochaine priorité B03 : vérifier la chaîne de publication SQL et corriger hors production le contournement historique `deleted=false` de V418, sans assimiler le test pg_temp V495 à un correctif déployé. Préserver la file de revue. Ensuite A06 et poursuite A05/B01/B02; aucun Qwen, aucune dépense, aucun déploiement, aucun accès Supabase actif.
