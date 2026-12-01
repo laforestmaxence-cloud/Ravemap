@@ -1,12 +1,26 @@
 \set ON_ERROR_STOP on
 BEGIN;
 ALTER TABLE public.ravemap_v273_feeds ADD COLUMN next_page integer DEFAULT 1,
-  ADD COLUMN checked_at timestamptz;
+  ADD COLUMN checked_at timestamptz,
+  ADD COLUMN attribution text DEFAULT 'Fixture producer',
+  ADD COLUMN license_url text DEFAULT 'https://example.invalid/license';
 CREATE TABLE public.sync_settings(id integer PRIMARY KEY, enabled boolean);
 INSERT INTO public.sync_settings VALUES (1, true);
 CREATE FUNCTION public.is_ravemap_admin() RETURNS boolean LANGUAGE sql AS 'SELECT false';
-CREATE TABLE public.events(id uuid PRIMARY KEY, start_at timestamptz, publication_status text, visibility text);
-CREATE TABLE public.ravemap_v274_date_precision(event_id uuid, source_uri text, local_date date, precision text);
+CREATE TABLE public.events(
+  id uuid PRIMARY KEY, start_at timestamptz, publication_status text, visibility text, payload jsonb
+);
+-- The legacy terminal RPC is referenced by the repository but its definition is absent.
+CREATE FUNCTION public.import_source_event(p jsonb) RETURNS jsonb
+LANGUAGE plpgsql AS $$
+DECLARE
+  event_id uuid := gen_random_uuid();
+BEGIN
+  INSERT INTO public.events VALUES(event_id, (p->>'start_at')::timestamptz, 'review', 'private', p);
+  RETURN jsonb_build_object('status', 'imported', 'event_id', event_id);
+END $$;
+\i /tmp/v27.3-provider-import.sql
+CREATE TABLE public.ravemap_v274_date_precision(event_id uuid, source_uri text, local_date date, precision text, PRIMARY KEY (event_id, source_uri, local_date));
 ALTER TABLE public.ravemap_v274_date_precision ENABLE ROW LEVEL SECURITY;
 \i /tmp/v27.5-periods.sql
 \i /tmp/v27.6-occurrence-identity.sql
@@ -18,6 +32,7 @@ ALTER TABLE public.ravemap_v274_date_precision ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA ravemap_quality_private TO service_role;
 GRANT SELECT, UPDATE ON public.ravemap_v273_feeds TO service_role;
 GRANT SELECT ON public.sync_settings TO service_role;
+GRANT SELECT, INSERT ON public.events, public.ravemap_v274_date_precision TO service_role;
 ALTER ROLE service_role BYPASSRLS;
 
 CREATE FUNCTION public.item_v591(raw jsonb, first_day text) RETURNS jsonb
@@ -42,6 +57,10 @@ DECLARE
     jsonb_build_object('Periodes_regroupees', '2027-03-01<->2027-03-02');
   first_item jsonb := public.item_v591(fresh, '2027-01-01');
   next_item jsonb := public.item_v591(next_row, '2027-03-01');
+  day_row jsonb := (public.fixture_v588('2026-05-01', 'single day')->0) ||
+    jsonb_build_object('Periodes_regroupees', '2027-04-01<->2027-04-01');
+  day_item jsonb := jsonb_set(public.item_v591(day_row, '2027-04-01'), '{end}', '"2027-04-01"');
+  good_batch jsonb;
 BEGIN
   IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'claim page 1'; END IF;
   BEGIN
@@ -60,9 +79,10 @@ BEGIN
   END IF;
   IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 2 THEN RAISE EXCEPTION 'claim page 2'; END IF;
 
+  SELECT jsonb_agg(next_item) INTO good_batch FROM generate_series(1, 25);
   BEGIN
     PERFORM public.ravemap_datatourisme_page_v591(worker, 2, 3, jsonb_build_array(next_row),
-      jsonb_build_array(next_item, jsonb_set(next_item, '{event,latitude}', '"invalid"')));
+      good_batch || jsonb_build_array(jsonb_set(next_item, '{event,latitude}', '"invalid"')));
     RAISE EXCEPTION 'expected batch failure';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'DATAtourisme batch failed' THEN RAISE; END IF;
@@ -81,7 +101,30 @@ BEGIN
     OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 3 AND worker_token IS NULL) THEN
     RAISE EXCEPTION 'retry did not commit exactly one period and one observation';
   END IF;
-  RAISE NOTICE 'PASS B02 DATAtourisme atomic page: freshness, rollback after partial write and retry';
+  RAISE NOTICE 'PASS B02 DATAtourisme atomic page: freshness, rollback across batches and retry';
+
+  IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'claim page 3'; END IF;
+  IF public.ravemap_datatourisme_page_v591(worker, 3, 4, jsonb_build_array(day_row),
+    jsonb_build_array(day_item)) IS DISTINCT FROM 1 THEN
+    RAISE EXCEPTION 'single day did not reach import contract';
+  END IF;
+  IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 4 THEN RAISE EXCEPTION 'claim page 4'; END IF;
+  IF public.ravemap_datatourisme_page_v591(worker, 4, 5, jsonb_build_array(day_row),
+    jsonb_build_array(day_item)) IS DISTINCT FROM 1 THEN
+    RAISE EXCEPTION 'single-day replay failed';
+  END IF;
+  IF (SELECT count(*) FROM public.events) <> 1 OR NOT EXISTS (
+    SELECT FROM public.events e
+    JOIN public.ravemap_v276_occurrences o ON o.event_id = e.id
+    JOIN public.ravemap_v274_date_precision d ON d.event_id = e.id AND d.local_date = o.local_date
+    WHERE o.local_date = '2027-04-01' AND e.start_at = '2027-04-01T00:00:00Z'::timestamptz
+      AND e.payload->>'end_at' = '2027-04-01T23:59:59Z'
+      AND e.payload->>'ticket_url' = day_row->>'URI_ID_du_POI'
+      AND e.payload->>'description' LIKE '%Fixture producer%Etalab%'
+  ) THEN
+    RAISE EXCEPTION 'single-day identity or provenance did not survive replay';
+  END IF;
+  RAISE NOTICE 'PASS B02 DATAtourisme single-day occurrence identity and provenance with terminal import fixture';
 END $$;
 RESET ROLE;
 SET LOCAL ROLE anon;

@@ -324,3 +324,7 @@ La définition historique V281 peut avancer le curseur alors que le bail est exp
 ### Suivi V59.1 — B02, transaction de page jusqu’à la revue et G02, reprise
 
 Le candidat V59.1 associe dans PostgreSQL jetable la capture DATAtourisme, la sélection par date source, l’écriture des périodes multi-jours en revue et la finalisation du curseur. Les tests vérifient l’absence d’écriture pour une observation dépassée, le refus d’une période absente de la source, le rollback après une première écriture et la reprise de la page. Les politiques historiques gardent ces périodes invisibles au public. B02 reste EN COURS. Prochaine priorité : tester le chemin mono-jour et la réconciliation lors d’une modification ou suppression de période à partir d’un contrat source vérifié, puis le passage de la revue à la publication. G02 dispose d’une procédure de reprise et d’un prompt durable dans `automation/README.md`.
+
+### Suivi V59.2 — B02, mono-jour et rollback entre lots
+
+La suite V59.2 couvre l’identité mono-jour et son rejeu à travers V276 et V273, avec une fixture à la frontière de `import_source_event` dont la définition ne figure pas dans le dépôt. Elle force une panne dans le deuxième lot après le premier lot de 25 et vérifie que la page reste entièrement rejouable. B02 reste EN COURS. Prochaine priorité isolée : vérifier le contrat source de correction ou retrait d’une période et construire un candidat de réconciliation soumis à revue. La publication éventuelle dépend de la définition réelle de l’import terminal et de la politique de validation.
