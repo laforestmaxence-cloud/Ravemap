@@ -61,3 +61,21 @@ test('catalog retains a valid period beside a calendar error from the same sourc
   assert.equal(ctx.events.length,1);
   assert.equal(ctx.events[0].period_start,valid.period_start);
 });
+
+
+test('unknown venue timezone falls back to explicitly labelled UTC in both interfaces', () => {
+  const demo = fs.readFileSync(require('node:path').join(__dirname,'../demo-v475.html'),'utf8');
+  for (const source of [html,demo]) {
+    const a=source.indexOf('function localDay441'), b=source.indexOf('function getPrice',a);
+    assert.ok(a>=0 && b>a);
+    const {ctx}=harness(source.slice(a,b));
+    const event={start_at:'2026-05-01T22:30:00Z',venues:{timezone:'Unknown/Zone'}};
+    assert.match(ctx.formatEventDate(event), /1 mai.*22:30.*Fuseau du lieu non confirmé/);
+    event.venues.timezone='Asia/Tokyo';
+    assert.match(ctx.formatEventDate(event), /2 mai.*07:30/);
+    event.venues.timezone='America/Los_Angeles';
+    assert.match(ctx.formatEventDate(event), /1 mai.*15:30/);
+    event.venues.timezone=undefined;
+    assert.match(ctx.formatEventDate(event), /1 mai.*22:30.*Fuseau du lieu non confirmé/);
+  }
+});
