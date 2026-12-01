@@ -320,3 +320,7 @@ G02 avance sur le signalement des dépendances en échec terminal et la coordina
 ### Suivi V59.0 — B02, finalisation DATAtourisme
 
 La définition historique V281 peut avancer le curseur alors que le bail est expiré et avant qu’un autre travailleur le remplace. Le candidat V59.0 vérifie le jeton, la page et l’échéance après verrouillage de la ligne du flux. Le test PostgreSQL jetable confirme le refus des baux expirés ou remplacés et la reprise de la page après échec. B02 reste EN COURS. Prochaine priorité : intégrer capture, sélection de la date source et publication dans un scénario isolé, puis vérifier l’atomicité, annulations et reprise lors d’une panne en milieu de page. La publication réelle reste distincte de ces preuves.
+
+### Suivi V59.1 — B02, transaction de page jusqu’à la revue et G02, reprise
+
+Le candidat V59.1 associe dans PostgreSQL jetable la capture DATAtourisme, la sélection par date source, l’écriture des périodes multi-jours en revue et la finalisation du curseur. Les tests vérifient l’absence d’écriture pour une observation dépassée, le refus d’une période absente de la source, le rollback après une première écriture et la reprise de la page. Les politiques historiques gardent ces périodes invisibles au public. B02 reste EN COURS. Prochaine priorité : tester le chemin mono-jour et la réconciliation lors d’une modification ou suppression de période à partir d’un contrat source vérifié, puis le passage de la revue à la publication. G02 dispose d’une procédure de reprise et d’un prompt durable dans `automation/README.md`.
