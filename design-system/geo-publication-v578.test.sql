@@ -93,7 +93,11 @@ DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM ravemap_quality_private.publish_queue_v4
 END $$;
 UPDATE ravemap_quality_private.transverse_review_v402 q SET payload=a.payload FROM ravemap_quality_private.transverse_raw_v400 a WHERE q.uid='3' AND a.uid=q.uid;
 -- Same location/time but title differs, so valid source is not a duplicate.
-DO $$ BEGIN IF ravemap_quality_private.publish_guarded_v422()<>1 OR (SELECT count(*) FROM public.events)<>4 OR (SELECT count(*) FROM ravemap_quality_private.publish_queue_v420 WHERE quarantined_at IS NOT NULL)<>12 THEN RAISE EXCEPTION 'recovery failed'; END IF;
+DO $ DECLARE n int; event_count int; quarantine_count int; BEGIN
+ n:=ravemap_quality_private.publish_guarded_v422();
+ SELECT count(*) INTO event_count FROM public.events;
+ SELECT count(*) INTO quarantine_count FROM ravemap_quality_private.publish_queue_v420 WHERE quarantined_at IS NOT NULL;
+ IF n<>1 OR event_count<>4 OR quarantine_count<>12 THEN RAISE EXCEPTION 'recovery failed: published %, event count %, quarantined %',n,event_count,quarantine_count; END IF;
  IF ravemap_quality_private.publish_guarded_v422()<>0 THEN RAISE EXCEPTION 'duplicate recovery'; END IF;
  RAISE NOTICE 'PASS V578 corrected review published once, other quarantine retained';
  IF has_function_privilege('anon','ravemap_quality_private.publish_transverse_occurrences_v404()','EXECUTE') OR has_function_privilege('authenticated','ravemap_quality_private.location_allowed_v418(jsonb)','EXECUTE') THEN RAISE EXCEPTION 'client function exposed'; END IF;
