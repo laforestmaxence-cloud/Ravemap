@@ -570,3 +570,9 @@ Le catalogue écarte les périodes comportant un jour impossible et conserve les
 ## V60.4 — A07, formats de photo de profil
 
 L’éditeur local et ses deux copies embarquées vérifient la signature JPEG, PNG ou WebP avant le décodage. Le navigateur système Chromium a rejeté un PNG annoncé comme JPEG puis recadré et encodé la photo valide en JPEG de 512 × 512 pixels (3 Kio). Les 141 tests Node passent. La vérification à l’entrée du stockage, le quota cumulé et la validation WebKit de cette révision restent ouverts.
+
+## V60.5 — Reprise permanente et fiche événement
+
+La branche dédiée codex/continuous-development conserve les travaux V60.0 à V60.4. AGENTS.md décrit la reprise et la coordination. La sélection recalcule les étapes admissibles à partir du tableau maître et des dépendances versionnées. Le lot H01 cba1e08 corrige la fiche événement lorsque la précision de date est nulle ou mal structurée dans le catalogue et sa démo. Deux parcours Chromium Android émulé et douze tests Node réussis localement. Vérifier WebKit dans la CI du SHA publié. Prochains lots A07-format-stockage et A07-quota-cumule, puis intégration des deux contrôles.
+
+Validation du coordinateur dans des clones Git jetables et au total 150 tests Node réussis. Les scénarios couvrent la double acquisition, l’expiration, la reprise et le refus atomique côté serveur. Un bail réel a été acquis sur GitHub pour publier ce lot.

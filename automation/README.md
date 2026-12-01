@@ -55,42 +55,33 @@ contrôle les échéances. Le dépôt distant et les autres agents utilisent
 leurs règles actuelles, décrites dans [PHASE8.md](PHASE8.md).
 
 
-## Reprise planifiée avec ChatGPT Plus
+## Reprise semi-autonome sur GitHub
 
-Codex Cloud exécute le développement sur les machines d’OpenAI. Les tâches
-planifiées du web peuvent relire GitHub avec un connecteur autorisé, par exemple
-pour suivre une PR ou préparer une reprise dans un fil existant. Une tâche
-de bureau attachée à un projet local dépend de la machine et de l’application.
-Une planification web ne garantit pas à elle seule un environnement Codex
-Cloud persistant, les droits d’écriture Git ni la disponibilité de PostgreSQL.
-Vérifier ces capacités avec un premier cycle réel et garder le point de
-reprise dans GitHub. Les tâches Work peuvent aussi suivre des événements PR
-GitHub éligibles. Éviter les déclencheurs sur les commits de l’agent lui-même.
+La branche de développement semi-autonome est `codex/continuous-development`. La tâche horaire « Développer Today/RaveMap dans Codex Cloud » hérite de l’environnement du fil. La tâche de supervision existante suit les PR séparément. La branche de coordination des contrôles GitHub Actions conserve son rôle historique.
 
-Le projet dispose d’une tâche horaire « Développement autonome RaveMap ».
-Sa sélection d’environnement est héritée. Vérifier la destination et le
-résultat du dernier cycle dans **Planifié** avant de compter sur l’exécution
-ordinateur éteint. Utiliser une seule tâche d’écriture. La limite officielle
-de Plus est de cinq tâches planifiées actives. Les exécutions consomment
-l’usage du forfait. À la limite, attendre la réinitialisation. Consulter
-**Paramètres → Utilisation** pour le solde et l’échéance disponibles.
+Exécuter depuis un checkout de la branche dédiée avec Node, Git et un accès GitHub autorisé.
 
-### Consigne de reprise à utiliser dans la tâche existante
+```sh
+git fetch origin
+git status -sb
+node automation/session.mjs
+node automation/writer-session.mjs status
+node automation/writer-session.mjs acquire
+```
 
-> Relire les SHA distants de `design/v45-5` et de la branche de la PR
-> brouillon #4 dans `laforestmaxence-cloud/Ravemap`. Lire les deux roadmaps
-> au SHA de la PR et vérifier les CI. Si la PR a été fermée ou qu’un autre
-> cycle écrit sur la même branche, examiner le nouvel état avant de créer
-> des changements. Choisir la prochaine tâche admissible par dépendance.
-> Avec un environnement cloud et des droits Git vérifiés, tester hors
-> production, committer sur la branche de travail de la PR sans force push,
-> puis consigner SHA, CI, échecs et prochaine étape dans le journal. Si les
-> outils permettent uniquement la lecture, relever le SHA, les résultats
-> et le blocage exact. Arrêter au quota inclus. Budget additionnel zéro,
-> aucune API payante, aucun Qwen, aucune fusion, aucun déploiement et aucun
-> accès au Supabase actif.
+Le coordinateur exécute les lots sélectionnés selon AGENTS.md. Il renouvelle le bail de quinze minutes avant son expiration et avant un test long. Après les tests, il committe les fichiers du lot et son journal, puis utilise les commandes suivantes.
 
-Sources officielles : https://help.openai.com/en/articles/20001545-using-codex-cloud ,
-https://developers.openai.com/codex/app/automations ,
-https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt ,
-https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits .
+```sh
+node automation/writer-session.mjs renew
+node automation/writer-session.mjs publish
+git ls-remote origin refs/heads/codex/continuous-development
+node automation/session.mjs
+```
+
+À la fin de la session, exécuter `node automation/writer-session.mjs release`. Un arrêt brutal laisse expirer le bail. Un bail actif dans un autre checkout demande d’attendre sa libération pour intégrer du code. Un renouvellement refusé impose une nouvelle lecture du SHA et de la file. Le script exige la prise en charge du push Git atomique pour publier simultanément le code et son état de coordination. Les agents coopérants utilisent cet outil pour chaque publication. Une écriture Git directe par un tiers reste possible selon les droits du dépôt.
+
+Valider le sélecteur et la coordination sans GitHub avec `node --test automation/session.test.mjs automation/writer-session.test.mjs`. Les preuves des tâches métier restent dans les tests de l’application et le journal technique.
+
+La documentation officielle permet de programmer des tâches et de vérifier leur historique depuis le web. La configuration lue le 1er décembre 2026 confirme une récurrence horaire sans date de fin et un environnement Cloud hérité. Une exécution effective avec son résultat et son SHA apporte la preuve de reprise de bout en bout. Sur quota inclus épuisé, la session suivante reprend à partir du dépôt dès que l’usage est de nouveau disponible.
+
+[Planification officielle](https://developers.openai.com/codex/app/automations/) · [Codex Cloud](https://help.openai.com/en/articles/20001545-using-codex-cloud)

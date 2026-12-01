@@ -397,3 +397,7 @@ Le catalogue écarte les périodes comportant un jour impossible et conserve les
 ## V60.4 — A07, formats de photo de profil
 
 L’éditeur local et ses deux copies embarquées vérifient la signature JPEG, PNG ou WebP avant le décodage. Le navigateur système Chromium a rejeté un PNG annoncé comme JPEG puis recadré et encodé la photo valide en JPEG de 512 × 512 pixels (3 Kio). Les 141 tests Node passent. La vérification à l’entrée du stockage, le quota cumulé et la validation WebKit de cette révision restent ouverts.
+
+## Reprise permanente — V60.5
+
+Le développement semi-autonome se poursuit sur codex/continuous-development. AGENTS.md est le point d’entrée de chaque session. Le sélecteur dans automation/session.mjs relit le tableau des 78 tâches et la liste versionnée des étapes en cours. Les preuves, leurs limites et les prochains lots figurent dans ROADMAP-V49.md et automation/session-work.json. La correction H01 cba1e08 couvre la liste et la fiche événement face à une précision de date incomplète.
