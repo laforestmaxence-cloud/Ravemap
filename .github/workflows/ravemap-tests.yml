@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/v321-reliability.test.cjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs tests/classification-history-v613.test.mjs
+      - run: node --test tests/v321-reliability.test.cjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs tests/classification-history-v613.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs
   mobile:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
