@@ -41,16 +41,18 @@ async function boundedJSON(res) {
   try { return JSON.parse(text); } catch { throw new PageError('invalid_page'); }
  } finally { reader.releaseLock(); }
 }
-export function createTransverseHandler({secret,key,rpc,fetchPage}) {
+export function createTransverseHandler({secret,key,rpc,fetchPage,observe=()=>{}}) {
  if(typeof rpc!=='function'||typeof fetchPage!=='function') throw new TypeError('explicit offline dependencies required');
+ if(typeof observe!=='function') throw new TypeError('invalid observer');
+ const report=(stage,outcome)=>{try { Promise.resolve(observe(Object.freeze({stage,outcome}))).catch(()=>{}); } catch { /* diagnostics cannot change import state */ }};
  return async req => {
   if(req.method!=='POST') return response({error:'method'},405);
   if(!secret || req.headers.get('x-sync-secret')!==secret) return response({error:'unauthorized'},401);
   if(!key) return response({error:'missing_transverse_key'},503);
   let claim;
   try { claim=await rpc('ravemap_transverse_claim_v400'); }
-  catch { return response({error:'claim_failed'},500); }
-  if(claim?.error || !object(claim?.data)) return response({error:'claim_failed'},500);
+  catch { report('claim','failed'); return response({error:'claim_failed'},500); }
+  if(claim?.error || !object(claim?.data)) { report('claim','failed'); return response({error:'claim_failed'},500); }
   const job=claim.data;
   if(job.status==='busy') return response({status:'busy'});
   if(job.status==='quota') return response({status:'quota'},429);
@@ -69,16 +71,17 @@ export function createTransverseHandler({secret,key,rpc,fetchPage}) {
     }
    }
   } catch(e) { error=e instanceof PageError?e.message:'network_or_invalid_response'; }
-  if(error) { total=null; events=[]; after=null; }
+  if(error) { report('provider',error); total=null; events=[]; after=null; }
   let finish;
   // Exactly one finish attempt. An ambiguous transport failure is never reported as success.
   try { finish=await rpc('ravemap_transverse_finish_v582',{p_token:job.token,p_http:http,p_total:total,p_events:events,p_after:after,p_error:error}); }
-  catch { return response({error:'finish_failed'},500); }
-  if(finish?.error||!object(finish?.data)) return response({error:'finish_failed'},500);
+  catch { report('finish','failed'); return response({error:'finish_failed'},500); }
+  if(finish?.error||!object(finish?.data)) { report('finish','failed'); return response({error:'finish_failed'},500); }
   const result=finish.data;
   if(result.status==='invalid_lease') return response({status:'invalid_lease'},409);
   if(result.status==='failed') return response({status:'failed',error:error||'import_rejected'},502);
   if(result.status!=='success'||error||http!==200||!count(result.saved)||!count(result.received)||result.received!==events.length||result.saved>result.received) return response({error:'invalid_finish'},502);
+  report('finish','success');
   return response({version:'58.2-offline',status:'success',saved:result.saved,received:result.received,http});
  };
 }

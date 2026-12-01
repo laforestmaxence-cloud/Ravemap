@@ -86,3 +86,11 @@ test('collects safe diagnostics from the failing stage and resumes on the next r
   assert.equal((await retry.json()).status,'success');
  }
 });
+
+test('A08 observer receives only allowlisted stages and cannot interrupt finish',async()=>{
+ const observed=[],calls=[];
+ const handler=createTransverseHandler({secret:'fixture-secret',key:'fixture-key',observe:entry=>{observed.push(entry);throw Error('observer failure');},rpc:async(name,args)=>{calls.push(name);return {data:name==='ravemap_transverse_claim_v400'?job:{status:'failed'}};},fetchPage:async()=>{throw Error('synthetic private provider token');}});
+ const res=await handler(new Request('https://offline.invalid',{method:'POST',headers:{'x-sync-secret':'fixture-secret'}}));
+ assert.equal(res.status,502);assert.deepEqual(observed,[{stage:'provider',outcome:'network_or_invalid_response'}]);
+ assert.equal(calls.length,2);assert.ok(!JSON.stringify(observed).includes('fixture'));
+});
