@@ -69,3 +69,35 @@ for (const path of ['/index.html','/demo-v475.html']) {
   }
  });
 }
+
+test.describe('venue dates across the international date line',()=>{
+ test.use({timezoneId:'Europe/Paris'});
+ for(const path of ['/index.html','/demo-v475.html']){
+  test('agenda and map agree on venue and device days for '+path, async ({page})=>{
+   await page.clock.setFixedTime(new Date('2030-04-15T07:00:00Z'));
+   await page.goto(path);
+   await page.waitForFunction(()=>typeof showMapPreview==='function' && !loading);
+   const names=await page.evaluate(()=>{
+    const rows=['Pacific/Pago_Pago','Pacific/Kiritimati'].map((timezone,i)=>({
+     id:'time-zone-'+i,title:'Sortie fuseau '+i,category_id:'culture',
+     start_at:'2030-04-15T10:30:00Z',end_at:'2030-04-15T12:30:00Z',
+     venues:{name:'Salle',city:'Ville '+i,timezone,latitude:48,longitude:2}
+    }));
+    selectedPeriod='today';
+    visibleEvents=rows.filter(matchesDate);
+    if(available343(rows,'today').length!==2)throw Error('Le filtre de disponibilité diffère du calendrier de l’appareil');
+    renderAgenda();
+    return rows.map(row=>row.title);
+   });
+   for(const [i,day] of [[0,'14 avril'],[1,'16 avril']]){
+    const card=page.locator('#eventList article.eventCard').filter({has:page.getByRole('button',{name:names[i],exact:true,includeHidden:true})});
+    const agenda=await card.locator('.eventInfo span').first().textContent();
+    expect(agenda).toContain(day);
+    expect(agenda).toMatch(/15 avril.*sur ton appareil/);
+    await page.evaluate(index=>showMapPreview(visibleEvents[index]),i);
+    const map=await page.locator('#mapPreview .previewCopy small').first().textContent();
+    expect(map).toContain(agenda.replace(/^📅 /,''));
+   }
+  });
+ }
+});

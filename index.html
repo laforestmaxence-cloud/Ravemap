@@ -936,7 +936,17 @@ return 'Date inconnue';
 }
 
 const options={weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'};
-if(timezone){try{return date.toLocaleString('fr-FR',{...options,timeZone:timezone,timeZoneName:'short'});}catch{}}
+if(timezone){
+ try{
+  const parts=new Intl.DateTimeFormat('fr-FR',{...options,timeZone:timezone,timeZoneName:'short'}).formatToParts(date);
+  const venueTime=parts.map(part=>part.value).join('');
+  // A single instant spans at most two calendar boundaries between time zones.
+  const venueDay=Number(parts.find(part=>part.type==='day').value);
+  if(venueDay===date.getDate())return venueTime;
+  const deviceTime=date.toLocaleString('fr-FR',options);
+  return venueTime+' · '+deviceTime+' sur ton appareil';
+ }catch{}
+}
 return date.toLocaleString('fr-FR',{...options,timeZoneName:'short'})+' · Fuseau du lieu non confirmé';
 
 }

@@ -61,3 +61,19 @@ test('catalog retains a valid period beside a calendar error from the same sourc
   assert.equal(ctx.events.length,1);
   assert.equal(ctx.events[0].period_start,valid.period_start);
 });
+test('a remote calendar day shows the device date only for a precisely timed event', () => {
+  const {ctx}=harness(eventDates);
+  const date=new Date('2030-04-15T10:30:00Z');
+  const west='Pacific/Pago_Pago', east='Pacific/Kiritimati';
+  const event={start_at:date.toISOString(),venues:{timezone:west}};
+  const westLabel=ctx.formatEventDate(event);
+  event.venues.timezone=east;
+  const eastLabel=ctx.formatEventDate(event);
+  assert.match(westLabel,/14 avril/);
+  assert.match(eastLabel,/16 avril/);
+  const check=(text,venueDay)=>assert.equal(text.includes('sur ton appareil'),date.getDate()!==venueDay);
+  check(westLabel,14);
+  check(eastLabel,16);
+  event.ravemap_v274_date_precision=[{local_date:'2030-04-16'}];
+  assert.doesNotMatch(ctx.formatEventDate(event),/sur ton appareil|00:30/);
+});
