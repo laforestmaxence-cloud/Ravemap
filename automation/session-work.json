@@ -34,7 +34,8 @@
     "id": "B04-taxonomie",
     "priority": 40,
     "next": "Comparer les versions historiques 23.4–23.6 et 34.x puis couvrir un écart de classification par une fixture synthétique.",
-    "depends": []
+    "depends": [],
+    "done": "29bc2c8 — comparaison sur PostgreSQL 17 jetable et sept tests navigateur historiques sous Node. Divergence atelier/bien-être documentée."
   },
   {
     "id": "H01-formats",
@@ -70,5 +71,14 @@
     "depends": [
       "A07-integration-ecriture"
     ]
+  },
+  {
+    "id": "B04-priorite-yoga",
+    "priority": 41,
+    "next": "Définir la priorité atelier/bien-être entre sources avant une reclassification.",
+    "depends": [
+      "B04-taxonomie"
+    ],
+    "blocked": "Décision de taxonomie requise pour modifier les catégories existantes."
   }
 ]

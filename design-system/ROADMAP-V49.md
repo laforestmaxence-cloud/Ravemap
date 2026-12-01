@@ -586,3 +586,12 @@ Le décodeur f822067 a passé quatre tests synthétiques sur fichiers réels et 
 Le test private-write.integration.sh a comparé les octets JPEG enregistrés aux octets attendus. Un échec injecté après réservation annule à la fois le reçu et l’écriture. La suppression, la relance et le plafond par compte ont été vérifiés sur PostgreSQL jetable. Le prototype stocke les octets dans PostgreSQL et reçoit une identité synthétique de son appelant de confiance. Le raccordement à une identité vérifiée et au service de fichiers reste ouvert.
 
 Le candidat HTTP transverse conserve un code de diagnostic sans contenu fournisseur et reprend au prochain appel dans les huit tests du fichier transverse-http-v582.test.mjs. Le rapport de reprise G03 signale les contrôles échoués, les délais et les dépendances bloquées. Le plan local reste accessible si GitHub CLI est indisponible.
+
+## V61.6 — Récupération vérifiée et exécution réelle sur Codex Cloud
+
+Départ a636959 sur la branche dédiée. Les quatre blobs V614/V615 du SHA edaf39b49e2f57e0fc553301e3ec9a4f6182ad38 sont identiques dans 01c8d94. Node v24.22.3 a exécuté les 11 tests d’origine avec succès. Après intégration, la suite locale élargie passe 179 tests Node. Les deux suites Python passent 6 et 8 tests. Le test private-write.integration.sh passe sur PostgreSQL isolé.
+
+- A07, 6fabdba. Le registre exige une preuve liée au compte et à l’objet. Les plafonds invalides sont refusés. Les tests ajoutés couvrent la réutilisation d’une preuve d’absence pour un autre reçu de même génération. Les preuves du stockage distribué restent simulées.
+- A08 et G02, b26e1d6. L’observateur d’import transmet uniquement des étapes et résultats prédéfinis et préserve le diagnostic de la branche courante. Le sélecteur conserve les blocages transitifs et rejette une preuve terminée avant ses dépendances.
+- B04, 29bc2c8. Sur « Atelier yoga », le SQL historique V25 retourne wellness et V40.5 retourne workshop. La comparaison passe sur PostgreSQL 17 jetable avec protection des choix manuels, provenance et idempotence. L’ambiguïté V23 est documentée. La règle métier à adopter reste ouverte.
+- CI. Sur le SHA source, le run 46689246415 a échoué avant création des jobs. Le parseur YAML reproduit le défaut à la ligne 59 de la commande pip. Le correctif 9a2ea80 conserve les tests existants et ajoute les suites importées. Les runs 46739414213 et 46739428050 démarrent sur ce correctif. La branche source reste intacte.

@@ -401,3 +401,7 @@ L’éditeur local et ses deux copies embarquées vérifient la signature JPEG, 
 ## Reprise permanente — V60.5
 
 Le développement semi-autonome se poursuit sur codex/continuous-development. AGENTS.md est le point d’entrée de chaque session. Le sélecteur dans automation/session.mjs relit le tableau des 78 tâches et la liste versionnée des étapes en cours. Les preuves, leurs limites et les prochains lots figurent dans ROADMAP-V49.md et automation/session-work.json. La correction H01 cba1e08 couvre la liste et la fiche événement face à une précision de date incomplète.
+
+## V61.6 — État des lots A07, A08, B04 et G02
+
+Les preuves d’exécution figurent dans ROADMAP-V49.md, section V61.6. Le lien entre preuve de stockage et objet, les diagnostics d’import et les dépendances du coordinateur sont testés localement. B04 identifie une divergence vérifiée entre deux classificateurs historiques pour « Atelier yoga ». La décision de priorité précède une modification des données. Le raccordement du registre à des preuves authentifiées du service de fichiers reste ouvert.
