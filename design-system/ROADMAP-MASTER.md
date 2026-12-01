@@ -389,3 +389,7 @@ et l’invalidation d’une URL signée après cette suppression. Les tests
 utilisent un PNG synthétique et deux comptes de test. A07 reste en
 cours sur la validation binaire, la compression et les quotas cumulés.
 [ROADMAP-V49.md](./ROADMAP-V49.md)
+
+## V60.3 — H01, dates du catalogue
+
+Le catalogue écarte les périodes comportant un jour impossible et conserve les périodes valides de la même page. Les fiches tolèrent les métadonnées de précision incomplètes. Quatre nouveaux tests couvrent les années bissextiles, les passages à l’heure d’été et d’hiver à Paris et le franchissement de minuit. Validation locale sur données synthétiques, 138 tests Node réussis. Les 12 tests de fiabilité passent également avec les fuseaux système de Tokyo et Los Angeles. Vérification navigateur et téléphone en attente.

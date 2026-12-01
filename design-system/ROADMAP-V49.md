@@ -562,3 +562,7 @@ et les quotas cumulés. La vérification MIME porte sur la déclaration
 HTTP. Aucun test de CDN. Les 134 tests Node et les contrôles du
 coordinateur passent. 0 € supplémentaire. Aucun push, accès au
 Supabase actif ou déploiement.
+
+## V60.3 — H01, dates du catalogue
+
+Le catalogue écarte les périodes comportant un jour impossible et conserve les périodes valides de la même page. Les fiches tolèrent les métadonnées de précision incomplètes. Quatre nouveaux tests couvrent les années bissextiles, les passages à l’heure d’été et d’hiver à Paris et le franchissement de minuit. Validation locale sur données synthétiques, 138 tests Node réussis. Les 12 tests de fiabilité passent également avec les fuseaux système de Tokyo et Los Angeles. Vérification navigateur et téléphone en attente.

@@ -899,11 +899,24 @@ return [lat,lng];
 function localDay441(value,tz){try{if(!value||!tz)return null;return new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));}catch{return null;}}
 function wholeDay441(e){try{const tz=e.venues?.timezone;if(!tz||!e.start_at||!e.end_at)return false;const a=new Date(e.start_at),b=new Date(e.end_at);const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});return localDay441(e.start_at,tz)===localDay441(e.end_at,tz)&&fmt.format(a)==='00:00:00'&&fmt.format(b)==='23:59:59';}catch{return false;}}
 function eventPhoto441(event,parent,detail=false){parent.prepend(RaveMap443.eventMedia(event,categoryId(event),{detail}));}
+function validCalendarDay(value){
+  if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+function validEventPeriod(event){
+  return validCalendarDay(event.period_start) && validCalendarDay(event.period_end)
+    && event.period_start < event.period_end;
+}
 function formatEventDate(event){
 const day=(value)=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-if(event.period_start && event.period_end)return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
-const precise=(event.ravemap_v274_date_precision||[]).find(p=>p.local_date===localDay441(event.start_at,event.venues?.timezone));
-if(precise)return day(precise.local_date)+' · Horaire non communiqué';
+if(event.period_start || event.period_end){
+if(!validEventPeriod(event))return 'Période inconnue';
+return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
+}
+const localDay=localDay441(event.start_at,event.venues?.timezone);
+const precise=localDay && Array.isArray(event.ravemap_v274_date_precision) && event.ravemap_v274_date_precision.some(p=>p?.local_date===localDay);
+if(precise)return day(localDay)+' · Horaire non communiqué';
 if(wholeDay441(event))return day(localDay441(event.start_at,event.venues.timezone))+' · Horaire non communiqué';
 return formatDate(event.start_at,event.venues?.timezone);
 }
@@ -1946,7 +1959,7 @@ for(let offset=0;offset<maxEvents;offset+=pageSize){
  const {data,error}=await retryRead(signal=>db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1).abortSignal(signal));
  if(error)throw error;
  if(!Array.isArray(data))throw Error('Périodes : réponse invalide');
- for(const p of data){if(!p||!p.source_uri||!p.period_start||!p.period_end||!Number.isFinite(Date.parse(p.period_start))||!Number.isFinite(Date.parse(p.period_end))||p.period_start>=p.period_end)continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
+ for(const p of data){if(!p||!p.source_uri||!validEventPeriod(p))continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
  if(data.length<pageSize)break;
  if(offset+pageSize>=maxEvents)capped=true;
 }
