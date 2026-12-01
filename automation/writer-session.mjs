@@ -30,6 +30,9 @@ export function writer(action, target, {cwd=process.cwd(), now=Date.now}={}) {
   const active = Boolean(old?.owner && old.expires > now());
   if (action === 'status') return {active, lease:old};
   if (!['acquire','renew','release','publish'].includes(action)) throw Error('Action inconnue.');
+  if (['acquire','publish'].includes(action) && git(['branch','--show-current']) !== branch) {
+    throw Error('Sélectionner la branche locale de développement avant cette opération.');
+  }
   let lease, head;
   if (action === 'acquire') {
     if (active) throw Error('Bail actif jusqu’au ' + new Date(old.expires).toISOString());

@@ -89,3 +89,13 @@ test('server rejection on the code ref rolls back the lease update atomically',t
   assert.equal(git(origin,'rev-parse',lock),acquired.lock);
   assert.equal(git(origin,'rev-parse',branch),acquired.base);
 });
+test('a session cannot publish unrelated work after switching local branches', t=>{
+  const {a,origin,git,change}=fixture(t);
+  const acquired=writer('acquire',null,{cwd:a});
+  git(a,'switch','-c','unrelated');
+  change(a,'other project work');
+  assert.throws(()=>writer('publish',null,{cwd:a}),/branche locale/);
+  assert.equal(git(origin,'rev-parse',branch),acquired.base);
+  writer('release',null,{cwd:a});
+  assert.throws(()=>writer('acquire',null,{cwd:a}),/branche locale/);
+});
