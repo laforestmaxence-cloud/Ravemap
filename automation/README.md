@@ -16,6 +16,7 @@ Les tâches kind=agent restent en attente; kind=approval ne peut jamais être r�
 ## Commandes de vérification
 node --test automation/queue.test.mjs
 node automation/run.mjs ci
+bash automation/verify-sql.sh
 
 Sources officielles : https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows ; https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 
