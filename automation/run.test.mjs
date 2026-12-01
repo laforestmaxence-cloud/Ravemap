@@ -64,3 +64,34 @@ test('a paused invocation does not report a result left by a previous claim', t 
   assert.equal(report.decision, 'paused');
   assert.equal(report.result, null);
 });
+
+test('a reclaimed task requires a fresh result even on the same revision and owner', t => {
+  const root = mkdtempSync(join(tmpdir(), 'ravemap-queue-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const output = join(root, 'out');
+  const statePath = join(root, 'state.json');
+  const revision = 'a'.repeat(40);
+  const invoke = mode => spawnSync(process.execPath, [
+    cli, mode, root, output, 'test:3', revision,
+  ], { encoding: 'utf8' });
+  const readState = () => JSON.parse(readFileSync(statePath, 'utf8'));
+
+  writeFileSync(statePath, JSON.stringify(emptyState()));
+  assert.equal(invoke('claim').status, 0);
+  assert.equal(invoke('run').status, 0);
+
+  const expired = readState();
+  expired.lease.until = Date.now() - 1;
+  writeFileSync(statePath, JSON.stringify(expired));
+  assert.equal(invoke('claim').status, 0);
+  const reclaimed = readState();
+  assert.equal(reclaimed.entries['frontend-baseline'].attempts, 2);
+  const rejected = invoke('finish');
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /invalid result/);
+  assert.deepEqual(readState(), reclaimed);
+  assert.equal(invoke('run').status, 0);
+  assert.equal(invoke('finish').status, 0);
+  assert.equal(readState().entries['frontend-baseline'].status, 'done');
+});
