@@ -24,6 +24,7 @@ exec(['-f','-'], 'BEGIN;\n'+setup+'\n\\i /tmp/transverse-finish-v582.sql\nCOMMIT
 // Supabase service_role normally bypasses RLS. Reproduce this in the disposable container only.
 // Do not alter any real Supabase role. No superuser or login is granted.
 assert.equal(psql("SELECT NOT rolsuper AND NOT rolcanlogin FROM pg_roles WHERE rolname='service_role'"),'t');
+const priorBypass=psql("SELECT rolbypassrls FROM pg_roles WHERE rolname='service_role'");
 psql('ALTER ROLE service_role BYPASSRLS');
 assert.equal(psql("SELECT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname='service_role'"),'t');
 for(const role of ['anon','authenticated']) {
@@ -101,4 +102,7 @@ try {
  console.log('PASS B02 V583 actual SQL capture error rolls back, expired lease reclaimed and retry commits');
 } finally {
  await Promise.all([new Promise(resolve=>app.close(resolve)),new Promise(resolve=>provider.close(resolve))]);
+ if(priorBypass==='f') psql('ALTER ROLE service_role NOBYPASSRLS');
+ assert.equal(psql("SELECT rolbypassrls FROM pg_roles WHERE rolname='service_role'"),priorBypass);
+ console.log('PASS B02 V583 disposable role bypass setting restored');
 }
