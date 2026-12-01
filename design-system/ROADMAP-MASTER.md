@@ -336,3 +336,38 @@ Un candidat en lecture seule repère les périodes locales absentes d’une list
 ### Suivi V59.4 — B02, provenance de la revue
 
 Le résultat privé de revue d’une période inclut désormais l’URI, l’état de publication, le motif, le producteur et l’identifiant exact de l’observation justificative. Les périodes archivées restent exclues. B02 reste EN COURS. Pour avancer sur une transition de publication, il manque la définition versionnée de `import_source_event` et un signal source fiable de retrait. La lecture de revue peut être intégrée à un écran isolé après identification de son contrat d’autorisation admin.
+
+### Suivi V60.0 — J0/J1, vérifications locales du 1er décembre 2026
+
+Les deux CI de V59.4 `1b8cec0` sont réussies sur la PR brouillon #4.
+L’artefact GitHub V58.8 `15466119063` a été vérifié en téléchargement,
+CRC, SHA256, inventaire et contenu exact. Les candidats V60.0 sont
+vérifiés localement. Le journal répertorie les commits, les tests, les
+archives et la file de reprise. [ROADMAP-V49.md](./ROADMAP-V49.md)
+
+- **B02 EN COURS.** Revue privée en lecture seule avec provenance exacte,
+  vérification de l’autorisation serveur et de la révocation dans un
+  PostgREST jetable, observations concurrentes visibles après commit,
+  refus des pages mal formées et sauts de curseur. L’import terminal
+  `import_source_event` reste absent des définitions déployables
+  versionnées consultées. L’omission d’une période reste un motif de revue.
+- **B01 EN COURS.** Les dates impossibles provoquent un fallback local
+  sans requête photo externe. Chromium et WebKit confirment les cas
+  d’affichage autorisé, de crédit et de refus. Le producteur serveur
+  de la preuve par média reste à établir.
+- **B03 ACQUIS sur le candidat isolé.** Tests intégrés rejoués avec
+  conservation du brut, de la revue et de la quarantaine.
+- **A05/A06/G04.** Suite SQL réutilisable en local et depuis une PR
+  autorisée. Les DDL versionnés du profil, des favoris et du carnet
+  imposent la séparation de comptes dans PostgreSQL jetable.
+- **A08 EN COURS.** Restauration exacte du brut et de l’historique
+  DATAtourisme puis reprise de capture dans un cluster jetable.
+- **G02/G03 EN COURS.** Rapports de bail, pause des nouvelles tâches,
+  résultat lié au SHA, essai de mise à jour atomique en Git jetable.
+  Le protocole commun d’écriture reste soumis à adoption.
+
+La branche de développement distante reste sur V59.4. Les candidats
+et les preuves sont conservés dans le checkout isolé. Budget
+supplémentaire de 0 €. La prochaine preuve bloquante B02 est la
+définition versionnée de l’import terminal. B01 et A07 peuvent avancer
+sur des contrats isolés avec données synthétiques.

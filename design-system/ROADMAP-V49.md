@@ -397,3 +397,107 @@ La reprise est documentée dans `automation/README.md`. B02 reste EN COURS. Proc
 1er décembre 2026. Base du lot `409b9ab`, PR brouillon #4. Le résultat de `datatourisme-period-review-v593.sql` inclut l’URI, l’état, le motif explicite, le producteur et l’identifiant de l’observation brute. Le test vérifie la jointure vers le payload exact et qu’une période archivée ne revient pas en revue. Les cinq contrôles ciblés PostgreSQL réussissent, ainsi que 107 tests Node du coordinateur et 8 régressions Node sur le périmètre de la PR. Le bloc SQL intégral est vérifiable via le workflow, dont les DDL sont rejoués dans un PostgreSQL jetable. Les quatre commits de la session couvrent le candidat atomique, le mono-jour et la panne inter-lots, la détection privée et la provenance de revue.
 
 Reprise : relire cette PR et ses CI selon `automation/README.md`. B02 reste EN COURS. Pour la publication, obtenir la définition versionnée de `import_source_event` et établir un signal explicite de retrait. B01 et A06 restent ouverts. La planification existante est horaire et le dernier cycle observé a terminé dans un fil ChatGPT. Le prompt de reprise est prêt dans le dépôt. Budget 0 €. Aucun accès au Supabase actif, déploiement ou Qwen exécuté.
+
+## 1er décembre 2026 — V59.5 à V60.0, candidats locaux J0/J1
+
+Base distante V59.4 `1b8cec0cacfe2cdc86d000b2727b24aa75b66942`, branche
+`codex/v589-datatourisme` et [PR brouillon #4](https://github.com/laforestmaxence-cloud/Ravemap/pull/4)
+vers `design/v45-5` (`f5832e1`). Les deux CI de la base
+[46622599110](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46622599110)
+et [46622588907](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46622588907)
+ont réussi les jobs régression et mobile. Elles ne contiennent aucun job SQL
+ni artefact. Les changements suivants sont des commits locaux. Le contrôle
+du SHA distant ne garantit pas l’exclusivité vis-à-vis de la tâche horaire.
+
+| Backlog | Preuve et portée | Commits locaux |
+|---|---|---|
+| B02 | RPC et panneau isolés en lecture seule. La fonction utilise le prédicat administrateur V32.1. PostgreSQL vérifie l’accès de l’administrateur, le rejet invité/intercomptes et la révocation. Chromium et WebKit vérifient le rendu de l’identifiant exact, du motif, des données hostiles traitées comme texte et l’effacement lors d’une recherche remplacée ou du démontage du panneau. | `e9092ea` |
+| B02 | Refus des pages mal formées et des sauts de curseur avant écriture. Les tests exercent la reprise du bail, la page suivante, le rejeu explicite et le retour à la page 1. La suite couvre aussi la provenance brute, l’exclusion des périodes archivées, les observations anciennes, le rollback inter-lots et la conservation de la revue. | `33c304c` |
+| B01 | Refus des dates de preuve impossibles normalisées par JavaScript. Les tests Chromium et WebKit confirment l’affichage autorisé avec crédit, le fallback local, l’absence de requête photo pour une preuve expirée, discordante ou invalide. Les garde-fous de licence et les illustrations restent en place. | `09c31f6` |
+| B03 | Rejeu de la garde géographique V578 et de l’intégration HTTP/SQL V584. Publication des seules lignes admises et conservation du brut, de la revue et de la quarantaine dans les cas de refus. | Vérification locale |
+| A05/A06/G04 | La suite PostgreSQL est reproductible via `bash automation/verify-sql.sh`. Le nouveau job PR est en lecture seule et teste le SHA de la tête. Les DDL V29.4/V30.0/V31.1 vérifient deux comptes synthétiques, un invité, les lectures et écritures refusées, la non-transférabilité du profil et les agrégats privés du carnet. | `0caa004` |
+| A08 | `pg_dump` et `pg_restore` dans le même conteneur PostgreSQL jetable. Comparaison exacte des observations, de l’historique et du résultat courant, contrôle des droits restaurés, rejeu identique et nouvelle capture. Les rôles du cluster existaient déjà. | `a0c06d8` |
+| J0 | Régression PWA exécutée avec Leaflet versionné et client fictif de démonstration. Les requêtes externes du navigateur sont bloquées. Le vrai service worker est testé sur loopback. | `3f6d04b` |
+| G02/G03 | Diagnostic du bail actif/expiré et preuve liée au SHA. Dans un dépôt Git jetable, acquisition simultanée avec un seul gagnant, rejet d’un écrivain remplacé et écriture atomique du code et de la libération sur une référence. Pause des nouvelles acquisitions avec fin normale des travaux déjà loués. Le coordinateur d’autonomie fonctionne sur le dépôt public. L’adoption du verrou par chaque agent reste à établir. | `8e6b664`, `ba11753`, `2921d8d` |
+
+Vérifications locales sur données synthétiques. 133 tests Node réussis et
+contrôles statiques du coordinateur réussis. Suite PostgreSQL 17.12 et PostgREST 12.2.3 réussie via
+`bash automation/verify-sql.sh --postgrest`, dont l’échec attendu d’une relation après blocage concurrent. 58 lignes PASS
+dans la suite navigateur d’autonomie sur les deux moteurs. Suite mobile
+Playwright 1.58.2, 7 tests réussis et 1 skip WebKit hors ligne préexistant.
+Une relance SQL sous charge a montré que le test historique pouvait
+manquer une attente de verrou entre deux sessions. Le commit `ca5198e`
+maintient la transaction ouverte jusqu’à la vérification explicite.
+La première tentative mobile sur cet hôte a échoué avant isolation des
+dépendances et par absence de bibliothèques WebKit. La relance réussie a
+chargé ces bibliothèques dans l’espace de travail. Aucun iPhone physique.
+
+L’artefact GitHub `15466119063`, sur `f5832e1`, a été téléchargé via le
+connecteur GitHub puis vérifié localement. CRC valide, 560 664 octets,
+56 entrées dont 16 WebP, inventaire et contenu de chaque entrée égaux au
+commit. SHA256 `f45ee5d5f2ed31eb7e56afdbc3676989810bd4bfce8c5711f1abc57be9e6f900`.
+
+L’archive locale V60.0 a été reconstruite depuis `9e5595e` selon le
+périmètre du workflow. CRC valide, 559 125 octets, 56 entrées dont 16 WebP,
+contenu exact du commit. SHA256
+`442a39a9d08a1c27cad6ebe9d93e4a77523ba1d43ba0ead242fa6114db70bd4f`.
+
+V60.0 `9e5595e` exerce le candidat dans PostgREST sur loopback.
+Le test utilise des jetons signés synthétiques et vérifie l’accès de
+l’administrateur, le rejet invité, membre, signature invalide et
+administrateur révoqué avec un jeton encore valide. Une observation
+concurrente ne change le résultat qu’après le commit de la capture.
+Les tests du panneau restent séparés de cette preuve HTTP.
+
+### Contrats et points de reprise
+
+- B02. Recherche dans les huit branches distantes et leur historique.
+  `import_source_event` est appelé par les fonctions historiques et défini
+  uniquement par la fixture V59.2 dans ce périmètre. Pour une intégration
+  finale, fournir une définition serveur versionnée issue d’une source
+  autorisée. Le support DATAtourisme indique que l’API v1 ne liste pas les
+  POI retirés depuis une date. La date de mise à jour producteur est distincte
+  du retraitement technique du diffuseur. Le flux CSV V362 ne fournit pas de
+  signal explicite vérifié d’annulation de période. Une omission ouvre une
+  revue humaine. [Réponse du support](https://support.datatourisme.fr/t/api-v1-mises-a-jour-massives-de-lastupdatedatatourisme-et-poi-retires/3174)
+- B01. Le lecteur `image_rights_v586` est versionné. Aucun producteur serveur
+  de cette preuve n’a été identifié dans les Edge Functions ou les SQL.
+  La documentation du diffuseur décrit les crédits et dates des médias de
+  l’API. Il faut une provenance vérifiable par média avant de l’associer
+  au rendu de catalogue. [FAQ DATAtourisme](https://www.datatourisme.fr/faq/)
+- G02. L’historique `automation/lock-test-v1` prouve des mises à jour
+  conditionnelles sur une branche de test. L’essai distinct
+  `automation/atomic-code-test-v1` est un arbre de fixture. Pour activer un
+  protocole partagé il faut un point d’écriture unique, un contrôle fiable
+  de l’échéance lors de l’écriture et l’adoption par chaque écrivain.
+- La CI des commits locaux reste à exécuter sur GitHub si l’exclusivité
+  d’écriture est établie. Coût supplémentaire 0 €. Supabase actif,
+  production, planification et branches distantes intacts.
+
+### File de reprise J0/J1
+
+| # | Backlog | Travail | État ou condition |
+|---|---|---|---|
+| 1 | J0 | Vérifier les CI de V59.4 sur la PR #4 | Passé |
+| 2 | A04 | Vérifier CRC, SHA256, inventaire et contenu du ZIP GitHub récent | Passé sur V58.8 |
+| 3 | B02 | Identifier et exercer la règle administrateur V32.1 | Passé en PostgreSQL jetable |
+| 4 | B02 | Présenter les motifs et la provenance exacte | Passé en navigateur avec RPC simulé |
+| 5 | B02 | Rejouer concurrence, observations anciennes et historique | Passé en PostgreSQL jetable |
+| 6 | B02 | Rejouer pages invalides, rollback et reprise | Passé en PostgreSQL jetable |
+| 7 | B03 | Rejouer refus de publication et conservation de la quarantaine | Passé en PostgreSQL jetable |
+| 8 | B01 | Tester preuve positive, expiration, URL et dates discordantes | Passé sur Chromium et WebKit |
+| 9 | A06 | Vérifier RLS du profil, des favoris et du carnet | Passé avec deux identités synthétiques |
+| 10 | A08 | Restaurer l’historique DATAtourisme et reprendre la capture | Passé dans le même cluster jetable |
+| 11 | G02 | Vérifier qu’un résultat obsolète ou un écrivain déplacé est refusé | Passé localement |
+| 12 | J0/G04 | Isoler la régression navigateur et rendre les tests SQL rejouables sur PR | Passé localement, CI à observer après publication autorisée |
+| 13 | B02/A06 | Tester la revue avec JWT vérifié sur PostgREST jetable | Passé sur PostgREST 12.2.3 loopback |
+| 14 | B02 | Vérifier l’import terminal mono-jour et la politique de retrait explicite | Définition versionnée et signal fournisseur requis |
+| 15 | B01 | Relier la preuve de droits photo à un écrivain serveur vérifié | Contrat de provenance par média requis |
+| 16 | G02 | Faire adopter le protocole de verrouillage par chaque écrivain réel | Coordination des automatisations requise |
+| 17 | A09 | Tester Safari sur iPhone physique | Reporté à la demande du fondateur |
+
+Le travail suivant peut avancer localement sur la provenance photo B01,
+la suppression et la révocation de médias A07, l’audit d’observabilité A08,
+la taxonomie historique B04 ou les formats et fuseaux H01. Pour B02,
+conserver le RPC de revue en lecture seule jusqu’à l’obtention du contrat
+de l’import terminal et d’une preuve d’un retrait explicite.
