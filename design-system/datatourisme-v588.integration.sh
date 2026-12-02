@@ -13,7 +13,7 @@ CREATE TABLE public.ravemap_v273_feeds(id text primary key,enabled boolean,licen
 INSERT INTO public.ravemap_v273_feeds VALUES('datatourisme-public',true,'etalab-2.0','https://tabular-api.data.gouv.fr/api/resources/2c6023f2-ffce-4c1a-9728-bdc020e463b5/data/');
 \i /tmp/ravemap_v354_datatourisme_raw.sql
 \i /tmp/ravemap_v355_datatourisme_changes.sql
-CREATE FUNCTION public.fixture_v588(d text,t text) RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_array(jsonb_build_object('URI_ID_du_POI','https://data.datatourisme.fr/1/abcd-1234','Createur_de_la_donnee','Fixture producer','Date_de_mise_a_jour',d,'Nom_du_POI',t)) $$;
+CREATE FUNCTION public.fixture_v588(d text,t text) RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_array(jsonb_build_object('URI_ID_du_POI','https://data.datatourisme.fr/1/abcd-1234','Createur_de_la_donnee','Fixture producer','Date_de_mise_a_jour',d,'Nom_du_POI',t,'Code_postal_et_commune','00000#Fixture')) $$;
 DO $$ DECLARE n int; BEGIN
  n:=public.ravemap_capture_datatourisme_v354(public.fixture_v588('2026-01-03','new'));
  IF n<>1 THEN RAISE EXCEPTION 'initial capture'; END IF;

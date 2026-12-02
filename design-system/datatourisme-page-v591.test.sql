@@ -100,6 +100,18 @@ BEGIN
     RAISE EXCEPTION 'expected mismatched period to fail';
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
   END;
+  BEGIN
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh),
+      jsonb_build_array(jsonb_set(first_item, '{event,city}', '"Other fixture city"')));
+    RAISE EXCEPTION 'rewritten city accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = fresh)
+    OR EXISTS (SELECT FROM public.ravemap_v275_periods WHERE title = 'fresh')
+    OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token = worker) THEN
+    RAISE EXCEPTION 'invalid city changed raw observations, periods or cursor';
+  END IF;
+  RAISE NOTICE 'PASS B02 mismatched city rolls back and preserves the page for retry';
   IF public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh, old),
     jsonb_build_array(first_item, public.item_v591(old, '2027-02-01'))) IS DISTINCT FROM 1 THEN
     RAISE EXCEPTION 'expected one accepted period';

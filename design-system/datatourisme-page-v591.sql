@@ -52,6 +52,9 @@ BEGIN
         OR item->>'updated' IS DISTINCT FROM observation->>'Date_de_mise_a_jour'
         OR item->>'producer' IS DISTINCT FROM btrim(observation->>'Createur_de_la_donnee')
         OR item#>>'{event,title}' IS DISTINCT FROM btrim(observation->>'Nom_du_POI')
+        -- Match the versioned importer: city is the trimmed second component, never the postal code.
+        OR nullif(btrim(split_part(observation->>'Code_postal_et_commune', '#', 2)), '') IS NULL
+        OR item#>>'{event,city}' IS DISTINCT FROM btrim(split_part(observation->>'Code_postal_et_commune', '#', 2))
         OR coalesce(
           ((item->>'start') || '<->' || (item->>'end')) = ANY(
             string_to_array(observation->>'Periodes_regroupees', '|')
