@@ -113,7 +113,8 @@ test('a reclaimed task requires a fresh result even on the same revision and own
   assert.equal(readState().entries['frontend-baseline'].status, 'done');
 });
 
-test('finish repairs a missing report after committing state, until another claim', t => {
+for (const ok of [true, false]) {
+test(`finish repairs a missing report after a ${ok ? 'successful' : 'failed'} check, until another claim`, t => {
   const root = mkdtempSync(join(tmpdir(), 'ravemap-repair-'));
   t.after(() => rmSync(root, { recursive:true, force:true }));
   const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
@@ -131,21 +132,32 @@ test('finish repairs a missing report after committing state, until another clai
   writeFileSync(statePath, JSON.stringify(emptyState()));
   succeed('claim');
   succeed('run');
+  const resultPath = join(root,'first','result.json');
+  if (!ok) {
+    const result = JSON.parse(readFileSync(resultPath,'utf8'));
+    delete result.details;
+    writeFileSync(resultPath,JSON.stringify({...result,ok:false,error:'temporary fixture failure'}));
+  }
   mkdirSync(reportPath + '.tmp');
   const interrupted = invoke('finish');
   assert.notEqual(interrupted.status, 0);
   assert.match(interrupted.stderr, /EISDIR/);
   const committed = readFileSync(statePath,'utf8');
-  assert.equal(JSON.parse(committed).entries['frontend-baseline'].status, 'done');
+  const entry = JSON.parse(committed).entries['frontend-baseline'];
+  assert.equal(entry.status, ok ? 'done' : 'pending');
+  assert.equal(entry.attempts, 1);
+  if (!ok) assert.ok(entry.notBefore > Date.now());
   rmSync(reportPath + '.tmp', { recursive:true });
   succeed('finish');
   assert.equal(readFileSync(statePath,'utf8'), committed);
   const report = readFileSync(reportPath,'utf8');
   assert.deepEqual(JSON.parse(report).result, JSON.parse(readFileSync(join(root,'first','result.json'),'utf8')));
-  assert.equal(JSON.parse(report).queue.find(row => row.id === 'frontend-baseline').status, 'done');
+  const task = JSON.parse(report).queue.find(row => row.id === 'frontend-baseline');
+  assert.equal(task.status, entry.status);
+  assert.equal(task.reason, ok ? 'done' : 'backoff');
+  assert.equal(invoke('status').status, ok ? 0 : 1);
 
   rmSync(reportPath);
-  const resultPath = join(root,'first','result.json');
   const oldResult = readFileSync(resultPath);
   rmSync(resultPath);
   succeed('claim','second');
@@ -156,3 +168,4 @@ test('finish repairs a missing report after committing state, until another clai
   assert.equal(readFileSync(statePath,'utf8'), newState);
   assert.equal(readFileSync(reportPath,'utf8'), report);
 });
+}
