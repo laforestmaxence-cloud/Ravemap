@@ -55,7 +55,7 @@ LANGUAGE sql AS $$
     'observation', raw, 'start', first_day, 'end', (first_day::date + 1)::text,
     'updated', raw->>'Date_de_mise_a_jour', 'producer', raw->>'Createur_de_la_donnee',
     'event', jsonb_build_object('source_url', raw->>'URI_ID_du_POI',
-      'title', raw->>'Nom_du_POI', 'city', 'Fixture', 'latitude', raw->'Latitude', 'longitude', raw->'Longitude')
+      'title', raw->>'Nom_du_POI', 'city', btrim(split_part(raw->>'Code_postal_et_commune','#',2)), 'latitude', raw->'Latitude', 'longitude', raw->'Longitude')
   )
 $$;
 
@@ -253,6 +253,44 @@ BEGIN
     RAISE EXCEPTION 'missing period list created a review candidate';
   END IF;
   RAISE NOTICE 'PASS B02 DATAtourisme advisory period review ignores missing or invalid source lists';
+END $$;
+-- Exercise an independent POI through the page, then replay an accepted correction.
+DO $$
+DECLARE
+  worker constant uuid := 'ab000000-0000-0000-0000-000000000003';
+  uri constant text := 'https://data.datatourisme.fr/1/abcd-1000';
+  baseline jsonb := (public.fixture_v588('2026-03-01','Geography fixture')->0) ||
+    jsonb_build_object('URI_ID_du_POI',uri,'Periodes_regroupees','2027-01-01<->2027-01-02');
+  corrected jsonb := baseline || '{"Date_de_mise_a_jour":"2026-03-02","Code_postal_et_commune":"#Elsewhere","Latitude":45,"Longitude":3}';
+  evidence_id bigint;
+BEGIN
+  PERFORM public.ravemap_v281_claim(worker);
+  PERFORM public.ravemap_datatourisme_page_v591(worker,1,1,jsonb_build_array(baseline),
+    jsonb_build_array(public.item_v591(baseline,'2027-01-01')));
+  IF EXISTS(SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(uri)) THEN
+    RAISE EXCEPTION 'matching geography flagged';
+  END IF;
+  FOR pass IN 1..2 LOOP
+    PERFORM public.ravemap_v281_claim(worker);
+    PERFORM public.ravemap_datatourisme_page_v591(worker,1,1,jsonb_build_array(corrected),
+      jsonb_build_array(public.item_v591(corrected,'2027-01-01')));
+    IF pass=1 THEN SELECT id INTO STRICT evidence_id FROM ravemap_quality_private.datatourisme_current_v589(uri); END IF;
+    IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(uri)
+      WHERE reason='period_location_differs_from_observation' AND observation_id=evidence_id) <> 1
+      OR NOT EXISTS (SELECT FROM public.ravemap_v275_periods WHERE source_uri=uri
+        AND city='Fixture' AND latitude=48 AND longitude=2 AND source_updated='2026-03-02') THEN
+      RAISE EXCEPTION 'coordinate correction lost its evidence or overwrote the stored location';
+    END IF;
+  END LOOP;
+  UPDATE public.ravemap_v275_periods SET producer='Other fixture' WHERE source_uri=uri;
+  IF EXISTS(SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(uri)) THEN
+    RAISE EXCEPTION 'foreign producer flagged for geographic correction';
+  END IF;
+  UPDATE public.ravemap_v275_periods SET producer='Fixture producer',city='Elsewhere',latitude=45,longitude=3 WHERE source_uri=uri;
+  IF EXISTS(SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(uri)) THEN
+    RAISE EXCEPTION 'resolved geographic difference still flagged';
+  END IF;
+  RAISE NOTICE 'PASS B02 stable geographic review on corrected page replay; other producers and stored location preserved';
 END $$;
 RESET ROLE;
 SET LOCAL ROLE anon;

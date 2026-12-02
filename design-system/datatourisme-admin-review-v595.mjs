@@ -10,6 +10,7 @@ const columns = [
 ];
 
 const reasons = new Map([
+  ['period_location_differs_from_observation', 'Lieu enregistré différent de l’observation source'],
   ['period_missing_from_newer_observation', 'Période absente d’une observation plus récente'],
 ]);
 
