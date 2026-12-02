@@ -226,24 +226,45 @@
     "next": "Vérifier sur copie synthétique que la restauration préserve la révocation d’une confirmation et la perte du seuil depuis la sauvegarde, sans réactiver une approbation opérateur.",
     "depends": [
       "E08-effacement-renouvellement"
-    ]
+    ],
+    "done": "58eb8e4 — restauration après confirmation, retrait et perte du seuil ; identifiant de proposition retirée jamais réattribué."
   },
   {
     "id": "B02-revue-geo-paginee",
     "priority": 25,
     "next": "Tester dans la revue administrateur isolée plusieurs corrections de lieu et plusieurs périodes pour le même POI, y compris pagination et visibilité des preuves après rejeu.",
-    "depends": []
+    "depends": [],
+    "done": "8fd01aa et c53bb79 — trois parcours Chromium et étape SQL/PostgREST réussie dans le job GitHub 143608707383."
   },
   {
     "id": "D09-partage-mobile",
     "priority": 40,
     "next": "Tester depuis le carnet un partage natif accepté puis annulé et un changement de compte pendant la préparation, en utilisant des API de partage simulées et des données fictives.",
-    "depends": []
+    "depends": [],
+    "done": "beec577 — partage agrégé accepté ou annulé, double appui et déconnexion pendant le partage vérifiés sur Chromium."
   },
   {
     "id": "B01-expiration-changement",
     "priority": 45,
     "next": "Tester en contexte navigateur le remplacement d’une preuve photo pendant une navigation et la remise en veille simultanée, avec requêtes interceptées.",
-    "depends": []
+    "depends": [],
+    "done": "c3a451f — image sans preuve refusée et nouvelle preuve relue au pageshow, crédit actualisé."
+  },
+  {
+    "id": "A08-restauration-sequence-vide",
+    "priority": 18,
+    "next": "Vérifier après restauration sans demandes survivantes que les identifiants historiques restent réservés puis tester une deuxième sauvegarde du registre restauré.",
+    "depends": [
+      "A08-restauration-accord"
+    ],
+    "done": "adbdadf — seconde restauration d’un registre vidé puis réutilisé, contrôle de la lignée et des identifiants."
+  },
+  {
+    "id": "D09-carnet-historique-incomplet",
+    "priority": 41,
+    "next": "Vérifier dans les parcours mobiles le carnet lorsque les dates ou les coordonnées de certaines déclarations manquent ; conserver les autres sorties valides sans déduire une présence.",
+    "depends": [
+      "D09-partage-mobile"
+    ]
   }
 ]
