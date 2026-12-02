@@ -12,7 +12,7 @@ trap cleanup EXIT
 a=00000000-0000-0000-0000-000000000001
 b=00000000-0000-0000-0000-000000000002
 python3 "$base/private-write.fixture-identity.py" "$scratch" "$a" "$b"
-container=$(docker run --pull=never --rm -d --network none --label org.ravemap.private-write=synthetic --label "org.ravemap.private-write-key=$(cat "$scratch/verification-key")" \
+container=$(docker run --pull=never --rm -d --network none --tmpfs /var/lib/postgresql/data:rw,size=128m --label org.ravemap.private-write=synthetic --label "org.ravemap.private-write-key=$(cat "$scratch/verification-key")" \
   -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
 for _ in {1..100}; do
   if docker exec "$container" psql -h 127.0.0.1 -U postgres -Atqc 'SELECT 1' >/dev/null 2>&1; then break; fi

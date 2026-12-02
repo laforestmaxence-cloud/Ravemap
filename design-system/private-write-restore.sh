@@ -5,20 +5,9 @@
 set -euo pipefail
 source_container=$container
 public_key=$(cat "$scratch/verification-key")
-restore_admin=ravemap_restore_fixture_admin
-target=$(docker run --pull=never --rm -d --network none \
-  --label org.ravemap.private-write=synthetic --label "org.ravemap.private-write-key=$public_key" \
-  -e "POSTGRES_USER=$restore_admin" -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
-trap 'docker rm -fv "$target" >/dev/null 2>&1 || true' EXIT
-for _ in {1..100}; do
-  if docker exec "$target" psql -h 127.0.0.1 -U "$restore_admin" -d postgres -Atqc 'SELECT 1' >/dev/null 2>&1; then break; fi
-  sleep 0.1
-done
 # Only the disposable cluster is backed up. Roles are cluster-level, the image rows and ACLs database-level.
 docker exec "$source_container" pg_dumpall -U postgres --roles-only --no-role-passwords >"$scratch/roles.sql"
 docker exec "$source_container" pg_dump -U postgres -d "$db" -Fc -n "$q" -n "$w" >"$scratch/private.dump"
-docker exec -i "$target" psql -Xq -v ON_ERROR_STOP=1 -U "$restore_admin" -d postgres <"$scratch/roles.sql"
-docker exec "$target" createdb -U "$restore_admin" --owner postgres "$db"
 snapshot(){
   local instance=$1
   docker exec "$instance" "${sql[@]}" -c "SELECT account_id,byte_limit,used_bytes FROM $q.accounts ORDER BY account_id;
@@ -26,6 +15,20 @@ snapshot(){
     SELECT account_id,object_id,encode(jpeg,'hex') FROM $w.images ORDER BY account_id,object_id;"
 }
 snapshot "$source_container" >"$scratch/before"
+# The source is this runner's disposable container. Release its image copy only
+# after all three reads succeed, before starting the independent target cluster.
+docker rm -fv "$source_container" >/dev/null
+restore_admin=ravemap_restore_fixture_admin
+target=$(docker run --pull=never --rm -d --network none --tmpfs /var/lib/postgresql/data:rw,size=128m \
+  --label org.ravemap.private-write=synthetic --label "org.ravemap.private-write-key=$public_key" \
+  -e "POSTGRES_USER=$restore_admin" -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
+trap 'docker rm -fv "$target" >/dev/null 2>&1 || true' EXIT
+for _ in {1..100}; do
+  if docker exec "$target" psql -h 127.0.0.1 -U "$restore_admin" -d postgres -Atqc 'SELECT 1' >/dev/null 2>&1; then break; fi
+  sleep 0.1
+done
+docker exec -i "$target" psql -Xq -v ON_ERROR_STOP=1 -U "$restore_admin" -d postgres <"$scratch/roles.sql"
+docker exec "$target" createdb -U "$restore_admin" --owner postgres "$db"
 restore=(pg_restore -U "$restore_admin" -d "$db" --exit-on-error --single-transaction)
 # Loss of archive data must leave the fresh target empty and safe to retry.
 python3 - "$scratch/private.dump" "$scratch/incomplete.dump" <<'PY'
