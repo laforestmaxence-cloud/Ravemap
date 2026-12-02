@@ -460,3 +460,7 @@ Dans la démo, fermer la session masque immédiatement le panneau. Une réponse 
 
 ### V66.9 — preuve isolée D01/D02/D03
 Montage du laboratoire dans TodayTravelUI, reset simulé, périodes multijours et fuseaux mixtes validés sur fixtures avec Node et Chromium. D01/D02/D03 restent PROTO : enveloppe UTC à affiner par fuseau événementiel, callbacks historiques simulés, identité réelle, données et routage non validés.
+
+
+### V67.0 — preuve isolée D01/D02/D03
+Filtre civil événementiel et commandes historiques sur catalogue fictif, reset sur événements identité/effacement simulés. Node et Chromium validés. D01/D02/D03 restent PROTO : durcir doublons et enveloppe UTC, identité réelle, sources géographiques, routage et validation Safari à traiter.

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {civilFilter} from './travel-civil-v670.mjs';
+const event=(timezone,start_at,end_at)=>({venues:{timezone},start_at,end_at});
+test('civil filter respects event zone, rejects missing zones and crossing midnight',()=>{const a=event('Europe/Paris','2027-03-27T23:10:00Z','2027-03-28T00:10:00Z'),b=event('Europe/London',a.start_at,a.end_at),c=event(undefined,a.start_at,a.end_at),d=event('Europe/Paris','2027-03-28T21:59:00Z','2027-03-28T22:01:00Z');assert.deepEqual(civilFilter(e=>e,'2027-03-28','2027-03-28')([a,b,c,d],[],{}),[a]);});
