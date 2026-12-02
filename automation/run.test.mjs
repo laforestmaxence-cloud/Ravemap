@@ -138,7 +138,13 @@ test('finish repairs a missing report after committing state, until another clai
   assert.deepEqual(JSON.parse(report).result, JSON.parse(readFileSync(join(root,'first','result.json'),'utf8')));
   assert.equal(JSON.parse(report).queue.find(row => row.id === 'frontend-baseline').status, 'done');
 
+  rmSync(reportPath);
+  const resultPath = join(root,'first','result.json');
+  const oldResult = readFileSync(resultPath);
+  rmSync(resultPath);
   succeed('claim','second');
+  assert.equal(readFileSync(reportPath,'utf8'), report);
+  writeFileSync(resultPath,oldResult);
   const newState = readFileSync(statePath,'utf8');
   assert.notEqual(invoke('finish').status, 0);
   assert.equal(readFileSync(statePath,'utf8'), newState);
