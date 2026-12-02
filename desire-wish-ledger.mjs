@@ -60,7 +60,7 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
     const initial = {...identity()};
     const id = accountId(initial.id) ? initial.id.toLowerCase() : null;
     let closed = false;
-    function run(action, geoId, category, consent, activity = '') {
+    function run(action, geoId, category, consent, activity = '', replacement) {
       return transact(t => {
         if (closed || !validSession(identity, initial)
             || query('SELECT 1 FROM wish_retired WHERE fence=?').get(accountFence(id))) return rejected('session');
@@ -93,6 +93,21 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
         purge(t);
         if (expired) group = undefined;
         const entry = group && query('SELECT stage FROM wish_member WHERE proposal=? AND owner=?').get(group.id, id);
+        if (action === 'replace') {
+          const target = subject(geoId, category, replacement);
+          if (!target || !target.activity || !entry || entry.stage !== 'interest') return rejected('invalid');
+          if (target.key === topic.key) return rejected('duplicate');
+          let dest = lookup(geoId, category, target.key);
+          if (dest && query('SELECT 1 FROM wish_member WHERE proposal=? AND owner=?').get(dest.id,id)) return rejected('duplicate');
+          if (!dest) {
+            query('INSERT INTO wish_proposal(geo,category,topic,deadline,minimum) VALUES (?,?,?,?,?)').run(geoId,category,target.key,group.deadline,minimum);
+            dest = lookup(geoId,category,target.key);
+          }
+          query("INSERT INTO wish_member(proposal,owner,label,stage) VALUES (?,?,?,'interest')").run(dest.id,id,target.activity);
+          query('DELETE FROM wish_member WHERE proposal=? AND owner=?').run(group.id,id);
+          clean();
+          return {ok:true};
+        }
         if (action === 'withdraw') {
           if (!entry) return rejected(wasMine ? 'expired' : 'missing');
           query('DELETE FROM wish_member WHERE proposal=? AND owner=?').run(group.id, id);
@@ -120,6 +135,7 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
       propose: (g, c, consent, activity) => run('propose', g, c, consent, activity),
       vote: (g, c, consent, activity) => run('vote', g, c, consent, activity),
       confirm: (g, c, consent, activity) => run('confirm', g, c, consent, activity),
+      replace: (g, c, consent, activity, replacement) => run('replace', g, c, consent, activity, replacement),
       withdraw: (g, c, activity) => run('withdraw', g, c, false, activity),
       revoke: () => run('revoke'),
       erase: () => run('erase'),
