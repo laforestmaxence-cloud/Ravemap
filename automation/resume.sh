@@ -16,9 +16,18 @@ queue_report() {
   gh api -H 'Accept: application/vnd.github.raw+json' \
     "repos/$repo/contents/automation-state/latest.json?ref=automation/state-v1" | node automation/resume-queue.mjs
 }
-probe git ls-remote --exit-code origin "refs/heads/$branch"
+remote_sha=
+if remote_ref=$(git ls-remote --exit-code origin "refs/heads/$branch"); then
+  printf '%s\n' "$remote_ref"
+  remote_sha=${remote_ref%%$'\t'*}
+else
+  echo "Tête distante indisponible. Diagnostic de reprise incomplet." >&2
+  incomplete=1
+fi
 probe gh pr list --repo "$repo" --state open --json number,headRefName,baseRefName,title,url
-probe gh run list --repo "$repo" --branch "$branch" --limit 6 --json headSha,status,conclusion,url
+if [[ -n "$remote_sha" ]]; then
+  probe gh run list --repo "$repo" --branch "$branch" --commit "$remote_sha" --limit 100 --json headSha,status,conclusion,url
+fi
 probe queue_report
 probe node automation/writer-session.mjs status
 node automation/session.mjs
