@@ -5,14 +5,16 @@ try {
   const response=await fetch('/demo-session',{method:'POST',credentials:'omit'});
   if(!response.ok) throw Error();
   let {id,token,refresh}=await response.json();
-  const identity=()=>({known:true,id,epoch:1});
+  let closing=false;
+  const identity=()=>({known:!closing,id,epoch:1});
   let pending;
   async function renew() {
+    if (closing) return null;
     if (!pending) pending = fetch('/demo-renew',{method:'POST',credentials:'omit',redirect:'error',
       headers:{authorization:'Bearer '+refresh}}).then(async response=>{
       if (!response.ok) return null;
       const next = await response.json();
-      if (next.id!==id || !/^[a-f0-9]{64}$/.test(next.token)) return null;
+      if (closing || next.id!==id || !/^[a-f0-9]{64}$/.test(next.token)) return null;
       token = next.token;
       return token;
     }).finally(()=>{pending=null;});
@@ -27,12 +29,17 @@ try {
   main.append(end);
   end.onclick=async()=>{
     end.disabled=true;
+    if (!closing) {
+      closing=true;
+      panel.close();
+      token=null;
+      id=null;
+    }
     try {
       const result=await fetch('/demo-end',{method:'POST',credentials:'omit',redirect:'error',
         headers:{authorization:'Bearer '+refresh}});
       if (!result.ok && result.status!==401) throw Error();
-      panel.close();
-      id=null;token=null;refresh=null;
+      refresh=null;
       main.textContent='Session fictive fermée.';
     } catch {end.disabled=false;end.textContent='Réessayer de fermer la session fictive';}
   };

@@ -67,3 +67,45 @@ test('fermer la session invalide les deux jetons de la démo',async({page})=>{
     expect(statuses).toEqual([401,401]);
   } finally {await demo.close();}
 });
+
+for (const close of [false,true]) {
+  test(close ? 'une fermeture neutralise une réponse de renouvellement retardée' :
+    'une réponse de renouvellement perdue permet une reprise sans doublon',async({page})=>{
+    const {startWishDemo}=await import('../automation/wish-demo.mjs');
+    let clock=Date.now();
+    const demo=await startWishDemo({now:()=>clock});
+    const issued=Promise.withResolvers(), release=Promise.withResolvers();
+    try {
+      await page.goto(demo.origin);
+      await page.getByLabel('Rechercher une commune par nom ou code INSEE').fill('69123');
+      await page.getByLabel('Commune de la demande').selectOption('FR-69123');
+      await page.getByLabel('Type d’activité').selectOption('art');
+      await page.getByLabel('Nom de l’activité souhaitée').fill('Vannerie');
+      await page.getByLabel('J’accepte').check();
+      const save=page.getByRole('button',{name:'Enregistrer mon envie'});
+      clock+=300001;
+      await page.route('**/demo-renew',async route=>{
+        const response=await route.fetch();
+        issued.resolve((await response.json()).token);
+        if(close){await release.promise;await route.fulfill({response});}
+        else await route.abort('failed');
+      },{times:1});
+      await save.click();
+      const stale=await issued.promise;
+      if(close){
+        const late=page.waitForResponse(r=>r.url()===demo.origin+'/demo-renew');
+        await page.getByRole('button',{name:'Fermer la session fictive'}).click();
+        await expect(page.getByText('Session fictive fermée.')).toBeVisible();
+        release.resolve();await late;
+        await expect(save).toHaveCount(0);
+      }else{
+        await expect(page.getByRole('button',{name:'Actualiser mes demandes'})).toBeVisible();
+        await save.click();
+        await expect(page.getByRole('heading',{name:'Vannerie'})).toHaveCount(1);
+        await expect(page.getByText('Envie enregistrée',{exact:true})).toBeVisible();
+      }
+      expect(await page.evaluate(async token=>(await fetch('/private/wishes',{method:'POST',
+        headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{"action":"list"}'})).status,stale)).toBe(401);
+    } finally {release.resolve();await demo.close();}
+  });
+}
