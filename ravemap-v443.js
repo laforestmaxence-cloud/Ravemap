@@ -51,7 +51,7 @@ if(g.customElements && !g.customElements.get(reviewedTag)){
  });
 }
 function eventMedia(event,id,options={}){
- return renderMedia(id,options,photoRights(event) ? event : null);
+ return renderMedia(id,options,event && typeof event==='object' ? event : null);
 }
 function renderMedia(id,options,event){
  const reviewed=!!(event && g.customElements?.get(reviewedTag));
