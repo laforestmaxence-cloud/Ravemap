@@ -2911,6 +2911,7 @@ async function loadExplore(){
  if(known){const pr=exploreNode('progress',null,copy,'exploreMeter');pr.max=exploreBadges.length;pr.value=done;pr.setAttribute('aria-label','Badges débloqués');exploreNode('small',done+' / '+exploreBadges.length+' badges débloqués',copy);}
  else exploreNode('small','Certaines statistiques ne sont pas renseignées.',copy);
  
+ if(window.TodayMemoriesUI){window.TodayMemoriesUI.mount(document,root,d,()=>active()&&authKnown&&accountUser?.id===user.id,typeof navigator.share==='function'?text=>{if(active()&&authKnown&&accountUser?.id===user.id)navigator.share({text}).catch(()=>{});}:undefined);}
  exploreNode('h3','Mes sorties déclarées',root);exploreNode('p','Déclare uniquement une activité que tu as réellement faite. Aucune géolocalisation ou preuve de présence n’est demandée.',root);
  if(!Array.isArray(d.entries)){exploreNode('p','Historique non renseigné.',root,'rmExploreEmpty466');}
  else if(!d.entries.length){const empty=exploreNode('section',null,root,'rmExploreEmpty466');exploreNode('h4','Ton carnet commence ici',empty);exploreNode('p','Après une sortie vécue, utilise « J’ai participé » sur sa fiche lorsqu’elle est disponible.',empty);}
@@ -2972,6 +2973,7 @@ loadEvents();
 <script src="desire-d07.js"></script>
 <script src="desire-d07-guard.js"></script>
 <script src="desire-d07-async-ui.js"></script>
+<script src="desire-memories-ui.js"></script>
 <script src="search-v290.js?v=d07-review2"></script>
 
 <script>
