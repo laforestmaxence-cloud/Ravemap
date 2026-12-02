@@ -16,14 +16,15 @@ trap cleanup EXIT
 if [[ "${1:-}" == --postgrest && "${RAVEMAP_SQL_SINGLE_CONTAINER:-}" == 1 ]]; then
   api_tmp=$(mktemp -d)
   api_image_container=$(docker create --network none postgrest/postgrest:v12.2.3)
-  docker cp "$api_image_container:/bin/postgrest" "$api_tmp/postgrest"
+  docker cp -L "$api_image_container:/bin/postgrest" "$api_tmp/postgrest"
   docker rm -v "$api_image_container" >/dev/null
   api_image_container=
 fi
 database_container=$(docker run --network none --rm --tmpfs /var/lib/postgresql/data:rw,size=256m \
   --tmpfs /opt/ravemap-fixture:rw,exec,size=32m --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine)
 if [[ -n "$api_tmp" ]]; then
-  docker cp "$api_tmp/postgrest" "$database_container:/opt/ravemap-fixture/postgrest"
+  docker exec -i "$database_container" sh -ec 'cat > /opt/ravemap-fixture/postgrest && chmod 755 /opt/ravemap-fixture/postgrest' < "$api_tmp/postgrest"
+  docker exec --user postgres "$database_container" /opt/ravemap-fixture/postgrest --version
 fi
 # The image starts a temporary Unix-socket-only server during init.
 # Wait for the final TCP server, not that transient socket.
