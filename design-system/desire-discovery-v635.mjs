@@ -1,3 +1,4 @@
+import {surpriseCycle} from './desire-surprise-cycle-v636.mjs';
 // Isolated discovery panel: no account, invitation, storage or network side effects.
 export function mountDiscovery(parent, events, options, prefs={}) {
   const doc=parent.ownerDocument;
@@ -11,6 +12,7 @@ export function mountDiscovery(parent, events, options, prefs={}) {
   const surprise=node('button','Surprends-moi');surprise.type='button';
   const status=node('p');status.setAttribute('role','status');const output=node('div');output.setAttribute('aria-live','polite');
   form.append(query,group,intensity,find,surprise);parent.replaceChildren(heading,form,status,output);
+  const cycle=surpriseCycle();
   function clear(){output.replaceChildren();status.textContent='';}
   for(const field of [query,group,intensity])field.addEventListener('input',clear);
   function run(random){
@@ -22,7 +24,7 @@ export function mountDiscovery(parent, events, options, prefs={}) {
       const result=globalThis.TodayC08.collective(events,members.filter(Boolean).concat(members.some(Boolean)?[]:['']).map(query=>({query})),options);
       if(result.reason){status.textContent=result.reason==='unsupported'?'Précisez les contraintes non reconnues.':result.reason==='origin_required'?'Choisissez un point de départ pour la distance.':'Recherche indisponible.';return;}
       let rows=result.rows;
-      if(random){const choice=globalThis.TodayC09.surprise(rows.map(r=>r.event),Number(intensity.value),prefs);rows=choice?[choice]:[];}
+      if(random){const choice=cycle.next(rows.map(r=>r.event),JSON.stringify(members),Number(intensity.value),prefs);rows=choice?[choice]:[];}
       if(!rows.length){status.textContent='Aucune sortie compatible. Vos contraintes sont conservées.';return;}
       status.textContent=random?'Une suggestion compatible.':`${rows.length} sortie(s) compatible(s).`;
       for(const row of rows){const article=node('article');article.append(node('h3',row.event.title||'Titre non renseigné'));const reasons=node('ul');for(const reason of row.reasons)reasons.append(node('li',reason));article.append(reasons);output.append(article);}
