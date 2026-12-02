@@ -1,3 +1,4 @@
+import {entryLink} from './discovery-entry-v653.mjs';
 import {categoryIntent, linkCityIntents} from './seo-city-taxonomy-v651.mjs';
 import {applyGroupQuality} from './seo-quality-v649.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
@@ -40,7 +41,7 @@ function groupLabels(events, key, label) {
 const cityId = event => event.country.toLowerCase() + '-' + event.geoId.toLowerCase();
 const byDateAndId = (a, b) => a.start - b.start || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-export function generateV2(rows, {base, now, previous = [], complete = false, minGroupSize = 1, cityDesires = false, cityCategoryDesires = false}) {
+export function generateV2(rows, {base, now, previous = [], complete = false, minGroupSize = 1, cityDesires = false, cityCategoryDesires = false, discoveryUrl = null}) {
   const origin = new URL(base);
   if (origin.protocol !== 'https:' || origin.username || origin.password || origin.hash ||
       origin.search || !validDate(now)) throw Error('Invalid configuration');
@@ -145,6 +146,23 @@ export function generateV2(rows, {base, now, previous = [], complete = false, mi
   }
   applyGroupQuality(pages, groups, {minGroupSize});
   linkCityIntents(pages, groups);
+  if (discoveryUrl !== null) {
+    const target = new URL(discoveryUrl);
+    if (target.origin !== origin.origin) throw Error('Discovery origin mismatch');
+    for (const [path, group] of groups) {
+      if (!pages.has(path) || !group.events.length) continue;
+      const e = group.events[0], city = cityId(e);
+      if (!group.events.every(row => cityId(row) === city)) continue;
+      let category = null;
+      if (path === '/villes/' + city + '.html') { /* city only */ }
+      else if (path === '/envies-villes/' + city + '-creatif.html') category = 'creatif';
+      else if (path === '/envies-villes/' + city + '-categorie-' + e.category + '.html' && group.events.every(row => row.category === e.category)) category = e.category;
+      else continue;
+      const url = entryLink(target.href, {city, category});
+      const p = pages.get(path);
+      pages.set(path, {...p, html: p.html.replace('</main>', '<p><a href="' + escape(url) + '">Personnaliser ma découverte</a></p></main>')});
+    }
+  }
   const active = [...pages.keys()].sort();
   const remove = snapshotComplete ? [...new Set(previous.filter(p => isPagePath(p) && !pages.has(p)))].sort() : [];
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
