@@ -1,0 +1,8 @@
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':390,'height':844},offline=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(Path(sys.argv[1]).read_text())
+ page.get_by_label('Mode de voyage').select_option('route');page.get_by_role('button',name='Choisir Commune fictive 1').click();page.get_by_role('button',name='Choisir Commune fictive 2').click();page.get_by_role('button',name='Valider le corridor').click()
+ for i,d in enumerate(['2027-03-28','2027-03-28','2027-03-29','2027-03-30']):page.locator('#stage-dates input').nth(i).fill(d)
+ page.locator('#total').fill('10');page.locator('#recommend').click();assert 'Atelier fictif' in page.locator('#plan').inner_text();page.get_by_role('button',name='Retirer de mon programme — étape 2').click();assert 'Balade fictive' in page.locator('#plan').inner_text();assert 'Concert fictif' in page.locator('#plan').inner_text();assert 'restant : 10' in page.locator('#plan').inner_text();page.get_by_role('button',name='Retirer de mon programme — étape 1').click();assert 'aucune activité compatible' in page.locator('#plan').inner_text();assert 'Concert fictif' not in page.locator('#plan').inner_text();page.locator('#reset-demo').click();page.locator('summary').click();assert page.locator('#plan').inner_text()=='';assert not errors,errors;assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');print('PASS Chromium living trip replacement and reset');b.close()

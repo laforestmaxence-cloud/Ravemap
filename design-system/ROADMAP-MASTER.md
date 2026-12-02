@@ -496,3 +496,7 @@ Workflow manuel isolé, garde dépôt public, vérification SHA256, conversion G
 
 ### V67.8 — préparation D01
 35 tests Node et 4 Python réussis; 159 contrôles documentés. Comparaison spatiale synthétique et liens officiels documentés. Acquisition et import réels encore bloqués; D01/D02/D03 restent PROTO.
+
+
+### V67.9 — preuve D02 voyage vivant
+Retrait manuel et recalcul des activités restantes, préservation des choix compatibles, budget et envies, UI Ember Noir. 38 tests Node et 4 parcours Chromium réussis, 163 contrôles documentés. D02 reste PROTO : actualisation catalogue réelle, persistance, identité réelle, routage et Safari non validés. Acquisition géographique en attente DNS.
