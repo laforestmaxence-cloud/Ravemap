@@ -27,3 +27,5 @@ jobs:
         run: |
           python design-system/private-image-normalize.test.py
           python design-system/private-entry-http.test.py -v
+      - name: A07 persistent reconciliation
+        run: python design-system/private-reconcile.test.py -v
