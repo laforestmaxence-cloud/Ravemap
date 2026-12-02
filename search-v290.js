@@ -336,11 +336,11 @@ result_limit:100
 
 if(request!==requestNumber)return;
 
-if(error)throw error;
+if(error || !Array.isArray(data))throw Error('search_unavailable');
 
 const lookup=new Map();for(const e of events){const key=String(e.id);if(!lookup.has(key))lookup.set(key,e);}
 const seen = new Set();
-lastResults = (Array.isArray(data)?data:[]).filter(row=>{
+lastResults = data.filter(row=>{
  if(!row||row.id==null||String(row.id).trim()==='')return false;
  const id=String(row.id);
  if(seen.has(id))return false;
@@ -435,7 +435,7 @@ message(
 
 }
 
-}catch(error){
+}catch{
 
 if(request!==requestNumber)return;
 
@@ -443,9 +443,13 @@ panel.textContent = '';
 
 renderSuggestions(query);
 
-message(
-'Erreur de recherche : '+error.message
-);
+message('La recherche est momentanément indisponible.');
+const retry = document.createElement('button');
+retry.type = 'button';
+retry.className = 'smartAction';
+retry.textContent = 'Réessayer';
+retry.onclick = ()=>search(input.value);
+panel.append(retry);
 
 }
 
@@ -519,7 +523,7 @@ if(
 
 event.target!==input
 
-&& !panel.contains(event.target)
+&& !event.composedPath().includes(panel)
 
 ){
 

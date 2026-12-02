@@ -101,3 +101,28 @@ test.describe('venue dates across the international date line',()=>{
   });
  }
 });
+
+test('activity suggestion and retry keep the search open until the response arrives',async({page})=>{
+ await page.goto('/index.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.evaluate(()=>{
+  const rpc=db.rpc.bind(db);
+  let calls=0;
+  db.rpc=async(name,args)=>{
+   if(name!=='ravemap_v290_search')return rpc(name,args);
+   if(args.search_query!=='Yoga')return {data:[],error:null};
+   const attempt=++calls;
+   // Confirm handling after the click has bubbled and the suggestion was replaced.
+   await new Promise(resolve=>setTimeout(resolve,30));
+   return attempt===1 ? {data:{},error:null} : {data:[],error:null};
+  };
+ });
+ const input=page.locator('#smartSearch');
+ await input.fill('yog');
+ await page.getByRole('button',{name:/Yoga.*Rechercher cette activité/}).click();
+ await expect(input).toHaveValue('Yoga');
+ await expect(page.getByText('La recherche est momentanément indisponible.')).toBeVisible();
+ await page.getByRole('button',{name:'Réessayer',exact:true}).click();
+ await expect(page.getByText('Aucun événement publié ne correspond à cette recherche et aux filtres actifs.')).toBeVisible();
+ await expect(input).toHaveValue('Yoga');
+});
