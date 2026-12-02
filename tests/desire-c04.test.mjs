@@ -4,7 +4,7 @@ import '../desire-c04.js';
 const {parse,match}=globalThis.TodayC04;
 const ctx={inDay:(e,d)=>e.day===d,inSlot:(e,s)=>e.slot===s};
 const event={priceMax:0,currency:null,distanceKm:12,day:'tomorrow',slot:'evening',text:'Atelier peinture',categories:['workshop']};
-test('natural combined constraints',()=>{const p=parse('Je voudrais faire une activité créative gratuite demain à moins de 30 km');assert.deepEqual(p,{budget:0,distance:30,day:'tomorrow',slot:null,terms:['creative'],issues:[],structured:true});assert.ok(match(p,event,ctx));});
+test('natural combined constraints',()=>{const p=parse('Je voudrais faire une activité créative gratuite demain à moins de 30 km');assert.deepEqual(p,{budget:0,distance:30,day:'tomorrow',slot:null,terms:['creative'],issues:[],structured:true,budgetStrict:false,distanceStrict:true});assert.ok(match(p,event,ctx));});
 test('unknown price rejected',()=>assert.equal(match(parse('gratuit'),{...event,priceMax:null},ctx),false));
 test('unknown distance rejected',()=>assert.equal(match(parse('moins de 30 km'),{...event,distanceKm:null},ctx),false));
 test('currency must be confirmed',()=>assert.equal(match(parse('budget 10 euros'),{...event,priceMax:5,currency:null},ctx),false));
