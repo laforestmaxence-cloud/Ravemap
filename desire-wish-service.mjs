@@ -2,15 +2,24 @@
 import {randomBytes, createHash} from 'node:crypto';
 import {accountId} from './desire-wish-model.mjs';
 
-export function wishService(ledger, {now = Date.now} = {}) {
-  const sessions = new Map();
+export function wishService(ledger, db, {now = Date.now} = {}) {
+  db.exec(`CREATE TABLE IF NOT EXISTS wish_session (
+    digest TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL
+  ) WITHOUT ROWID;
+  CREATE INDEX IF NOT EXISTS wish_session_owner ON wish_session(owner);
+  CREATE INDEX IF NOT EXISTS wish_session_expiry ON wish_session(expires);`);
+  const lookup = db.prepare('SELECT owner, expires FROM wish_session WHERE digest=?');
+  const purge = db.prepare('DELETE FROM wish_session WHERE expires<=?');
+  const insert = db.prepare('INSERT INTO wish_session VALUES (?,?,?)');
+  const removeOwner = db.prepare('DELETE FROM wish_session WHERE owner=?');
+  const invalidate = db.prepare('DELETE FROM wish_session WHERE digest=?');
   const digest = token => createHash('sha256').update(token).digest('hex');
   function issue(owner, expires) {
     if (!accountId(owner) || !Number.isSafeInteger(expires) || expires <= now())
       throw new TypeError('Invalid session');
-    for (const [key, session] of sessions) if (session.expires <= now()) sessions.delete(key);
+    purge.run(now());
     const token = randomBytes(32).toString('hex');
-    sessions.set(digest(token), {owner: owner.toLowerCase(), expires});
+    insert.run(digest(token), owner.toLowerCase(), expires);
     return token;
   }
   function reply(status, body) {
@@ -22,7 +31,7 @@ export function wishService(ledger, {now = Date.now} = {}) {
     const match = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('authorization') ?? '');
     const key = match && digest(match[1]);
     const identity = () => {
-      const session = sessions.get(key);
+      const session = key && lookup.get(key);
       if (session && session.expires > now()) return {known:true, id:session.owner, epoch:0};
       return {known:false};
     };
@@ -51,16 +60,16 @@ export function wishService(ledger, {now = Date.now} = {}) {
     const fields = scoped ? ['action','geoId','category','activity',...(action === 'withdraw' ? [] : ['consent'])] : ['action'];
     if ((!scoped && !['list','erase','revoke'].includes(action)) || Object.keys(body).some(k => !fields.includes(k)))
       return reply(400, {ok:false});
+    const owner = identity().id;
     const member = ledger.open(identity);
     try {
       const result = action === 'withdraw' ? member.withdraw(geoId, category, activity)
         : scoped ? member[action](geoId, category, consent, activity) : member[action]();
       if (result.ok && action === 'erase') {
-        const owner = identity().id;
-        for (const [k,v] of sessions) if (v.owner === owner) sessions.delete(k);
+        removeOwner.run(owner);
       }
       return reply(result.ok ? 200 : result.reason === 'storage' ? 503 : result.reason === 'session' ? 401 : 409, result);
     } finally { member.close(); }
   }
-  return {issue, invalidate(token) { sessions.delete(digest(token)); }, handle};
+  return {database:db, issue, invalidate(token) { invalidate.run(digest(token)); }, handle};
 }

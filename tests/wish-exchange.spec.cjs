@@ -9,9 +9,9 @@ test('le navigateur renouvelle sa session signée puis change de compte', async 
   const {wishService} = await import('../desire-wish-service.mjs');
   const {wishExchange} = await import('../desire-wish-identity.mjs');
   const db = new DatabaseSync(':memory:');
-  const service = wishService(wishLedger(db,{territories:['FR-69123'],categories:['art']}));
+  const service = wishService(wishLedger(db,{territories:['FR-69123'],categories:['art']}),db);
   const issuer = generateKeyPairSync('ed25519');
-  const exchange = wishExchange(service,issuer.publicKey,db);
+  const exchange = wishExchange(service,issuer.publicKey);
   function grant(owner) {
     const iat = Date.now();
     const raw = JSON.stringify({aud:'today-wish-isolated',sub:owner,jti:randomUUID(),iat,exp:iat+60000});

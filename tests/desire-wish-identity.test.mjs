@@ -12,9 +12,9 @@ test('signed identity exchange rotates accounts, rejects repeated grants and exp
   let clock = 100;
   const now = () => clock;
   const ledger = wishLedger(db,{territories:['FR-69123'],categories:['art'],now});
-  const service = wishService(ledger,{now});
+  const service = wishService(ledger,db,{now});
   const issuer = generateKeyPairSync('ed25519');
-  const exchange = wishExchange(service,issuer.publicKey,db,now);
+  const exchange = wishExchange(service,issuer.publicKey,now);
   const a = randomUUID(), b = randomUUID();
   function grant(sub, overrides={}, key=issuer.privateKey) {
     const raw = JSON.stringify({sub,jti:randomUUID(),aud:'today-wish-isolated',iat:100,exp:500,...overrides});
@@ -50,8 +50,8 @@ test('two instances consume once, and a restarted instance purges only expired g
   let clock = 50;
   function instance() {
     const db = new DatabaseSync(file);
-    const service = wishService(wishLedger(db,{territories:[],categories:[]}),{now:()=>clock});
-    return {db, exchange:wishExchange(service,issuer.publicKey,db,()=>clock)};
+    const service = wishService(wishLedger(db,{territories:[],categories:[]}),db,{now:()=>clock});
+    return {db, service, exchange:wishExchange(service,issuer.publicKey,()=>clock)};
   }
   function grant(expires) {
     const raw = JSON.stringify({aud:'today-wish-isolated',sub:randomUUID(),jti:randomUUID(),iat:clock,exp:expires});
@@ -59,9 +59,18 @@ test('two instances consume once, and a restarted instance purges only expired g
   }
   const first = instance(), second = instance(), original = grant(100), longer = grant(150);
   try {
-    assert.ok(first.exchange(...original));
+    const previous = first.exchange(...original);
+    assert.ok(previous);
+    const list = token => new Request('http://localhost/private/wishes',{method:'POST',
+      headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{"action":"list"}'});
+    assert.equal((await second.service.handle(list(previous))).status,200);
     assert.equal(second.exchange(...original),null);
-    assert.ok(second.exchange(...longer));
+    first.db.exec("CREATE TRIGGER fail_rotation BEFORE DELETE ON wish_session BEGIN SELECT RAISE(ABORT,'fixture'); END");
+    assert.equal(second.exchange(...longer,previous),null);
+    assert.equal((await first.service.handle(list(previous))).status,200);
+    first.db.exec('DROP TRIGGER fail_rotation');
+    assert.ok(second.exchange(...longer,previous));
+    assert.equal((await first.service.handle(list(previous))).status,401);
   } finally {first.db.close();second.db.close();}
   const restarted = instance();
   try {

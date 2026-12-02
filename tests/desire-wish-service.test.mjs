@@ -11,7 +11,7 @@ test('private service authenticates concurrent votes, isolates rows and fences e
   let time = 100;
   const geoId = 'FR-69123', category = 'art';
   const ledger = wishLedger(db, {territories:[geoId], categories:[category], now:()=>time});
-  const host = wishService(ledger,{now:()=>time});
+  const host = wishService(ledger,db,{now:()=>time});
   const owner = randomUUID(), a = host.issue(owner,500), b = host.issue(randomUUID(),500);
   const post = (token,body) => host.handle(new Request('http://localhost/private/wishes',{
     method:'POST', headers:{authorization:'Bearer '+token,'content-type':'application/json'}, body:JSON.stringify(body)
@@ -39,7 +39,7 @@ test('loopback HTTP rechecks a revoked session when a delayed request finishes',
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
   const ledger = wishLedger(db, {territories:['FR-69123'], categories:['art']});
-  const host = wishService(ledger);
+  const host = wishService(ledger,db);
   const token = host.issue(randomUUID(), Date.now()+60000);
   const started = Promise.withResolvers();
   const server = createServer(async (req,res) => {
@@ -74,7 +74,7 @@ test('the private review threshold is recalculated when a member withdraws', asy
   t.after(() => db.close());
   const geoId = 'FR-69123', category = 'art';
   const ledger = wishLedger(db, {territories:[geoId], categories:[category], minimum:2});
-  const host = wishService(ledger);
+  const host = wishService(ledger,db);
   const tokens = Array.from({length:10},()=>host.issue(randomUUID(),Date.now()+60000));
   function submit(token, action) {
     const body = {action,geoId,category,activity:'Gravure'};

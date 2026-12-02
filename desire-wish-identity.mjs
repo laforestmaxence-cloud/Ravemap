@@ -2,7 +2,8 @@
 import {verify} from 'node:crypto';
 import {accountId} from './desire-wish-model.mjs';
 
-export function wishExchange(service, publicKey, db, now = Date.now) {
+export function wishExchange(service, publicKey, now = Date.now) {
+  const db = service.database;
   if (publicKey?.type !== 'public' || publicKey.asymmetricKeyType !== 'ed25519')
     throw new TypeError('Expected a pinned Ed25519 public key');
   db.exec(`CREATE TABLE IF NOT EXISTS wish_used_grant (
@@ -22,14 +23,28 @@ export function wishExchange(service, publicKey, db, now = Date.now) {
         || !Number.isSafeInteger(claims.iat) || !Number.isSafeInteger(claims.exp)
         || claims.iat > time || claims.exp <= time || claims.exp - claims.iat > 300000) return null;
     if (!Number.isSafeInteger(time)) return null;
-    // Commit the single-use grant before exposing a capability to the caller.
+    if (db.isTransaction) return null;
+    let started = false;
     try {
-      if (db.isTransaction) return null;
-      purge.run(time);
-      if (!consume.run(claims.jti.toLowerCase(), claims.exp).changes) return null;
-    } catch { return null; }
-    const token = service.issue(claims.sub, claims.exp);
-    if (typeof previous === 'string' && /^[a-f0-9]{64}$/.test(previous)) service.invalidate(previous);
-    return token;
+      db.exec('BEGIN IMMEDIATE');
+      started = true;
+      const lockedTime = now();
+      if (!Number.isSafeInteger(lockedTime) || lockedTime < claims.iat || lockedTime >= claims.exp) {
+        db.exec('ROLLBACK');
+        return null;
+      }
+      purge.run(lockedTime);
+      if (!consume.run(claims.jti.toLowerCase(), claims.exp).changes) {
+        db.exec('ROLLBACK');
+        return null;
+      }
+      const token = service.issue(claims.sub, claims.exp);
+      if (typeof previous === 'string' && /^[a-f0-9]{64}$/.test(previous)) service.invalidate(previous);
+      db.exec('COMMIT');
+      return token;
+    } catch {
+      if (started && db.isTransaction) db.exec('ROLLBACK');
+      return null;
+    }
   };
 }
