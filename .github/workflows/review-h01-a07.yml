@@ -37,3 +37,5 @@ jobs:
         run: python design-system/private-secure-entry.test.py -v
       - name: A07 descriptor and deletion races
         run: python design-system/private-fd.test.py -v
+      - name: C04 deterministic desire and catalog checks
+        run: node --test tests/desire-c04.test.mjs tests/desire-c04-catalog.test.mjs
