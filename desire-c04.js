@@ -1,20 +1,22 @@
 (function(root){
 'use strict';
-const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const fold=s=>String(s??'').normalize('NFD').toLowerCase().replace(/(\p{Script=Latin})\p{M}+/gu,'$1').normalize('NFC').replace(/[’‘]/g,"'");
 const number=s=>Number(s.replace(',','.'));
 function parse(input){
  let q=fold(input), budget=null, distance=null, day=null, slot=null;
  const issues=[];
+ if(/\b(?:apres-demain|pas|sauf|hors|ou)\b/.test(q))issues.push('contrainte non reconnue');
  const take=(re,fn)=>{q=q.replace(re,(...a)=>{fn(...a);return ' ';});};
  const set=(key,v)=>{if(key==='budget')budget=budget===null?v:Math.min(budget,v);else if(key==='distance')distance=distance===null?v:Math.min(distance,v);else if(key==='day'){if(day&&day!==v)issues.push('dates contradictoires');day=v;}else{if(slot&&slot!==v)issues.push('horaires contradictoires');slot=v;}};
  take(/\b(?:gratuit(?:e|es|s)?|sans payer)\b/g,()=>set('budget',0));
  take(/(?:\b(?:moins de|maximum|max|budget(?: de)?|jusqu'a)\s*)(\d+(?:[.,]\d+)?)\s*(?:€|euros?\b)/g,(_,n)=>set('budget',number(n)));
  take(/\b(?:moins de|dans un rayon de|a maximum|maximum|jusqu'a)\s*(\d+(?:[.,]\d+)?)\s*km\b/g,(_,n)=>set('distance',number(n)));
  take(/\b(aujourd'hui|demain|ce week-end|ce weekend)\b/g,(_,d)=>set('day',d==='demain'?'tomorrow':d.startsWith('ce')?'weekend':'today'));
- take(/\b(?:ce |cet |le |en )?(matin|apres-midi|soir(?:ee)?)\b/g,(_,s)=>set('slot',s==='matin'?'morning':s==='apres-midi'?'afternoon':'evening'));
+ take(/\b(?:(ce|cet|le|en)\s+)?(matin|apres-midi|soir(?:ee)?)\b/g,(_,prefix,s)=>{set('slot',s==='matin'?'morning':s==='apres-midi'?'afternoon':'evening');});
  if(/\d\s*(?:€|km\b|euros?\b)|\b(?:pas|sans|sauf|hors|ou|apres-demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/.test(q))issues.push('contrainte non reconnue');
  q=q.replace(/\b(?:je|voudrais|aimerais|veux|faire|une?|des|du|de|la|le|les|activites?|sorties?|a|dans|pour|et)\b/g,' ').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().replace(/\s+/g,' ');
  const terms=q.split(' ').filter(Boolean);
+ if(!Number.isFinite(budget??0)||!Number.isFinite(distance??0))issues.push('nombre invalide');
  return {budget,distance,day,slot,terms,issues,structured:budget!==null||distance!==null||day!==null||slot!==null};
 }
 function match(intent,event,ctx){
