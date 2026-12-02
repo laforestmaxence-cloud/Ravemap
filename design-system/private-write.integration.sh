@@ -87,3 +87,6 @@ query "CREATE ROLE fixture_client"
   has_table_privilege('ravemap_private_write_bridge','$w.images','INSERT') OR
   has_function_privilege('ravemap_private_write_bridge','$q.release(uuid,uuid)','EXECUTE')") == f ]]
 echo 'PASS private writer: verified synthetic identity, denied cross-account deletion, normalized bytes, same-size conflict, exact retry, quota, account isolation, rollback, delete, stale retry and private privileges.'
+if [[ ${1:-} == --restore ]]; then
+  source "$base/private-write-restore.sh"
+fi
