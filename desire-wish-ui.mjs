@@ -163,7 +163,7 @@ export function bindWishPanel(doc, host, {identity, storage, locks, categories, 
    name.maxLength = 80;
    name.autocomplete = 'off';
    name.value = suggestion;
-   const consent = inputWithLabel('J’accepte de conserver cette demande sur cet appareil pendant 30 jours', 'input', form);
+   const consent = inputWithLabel(transport ? 'J’accepte de conserver cette demande dans le service privé de démonstration jusqu’à son échéance' : 'J’accepte de conserver cette demande sur cet appareil pendant 30 jours', 'input', form);
    consent.type = 'checkbox';
    const submit = element('button', 'Enregistrer mon envie', form);
    submit.type = 'submit';
@@ -203,7 +203,7 @@ export function bindWishPanel(doc, host, {identity, storage, locks, categories, 
     if (!current() || pending) return;
     wipe.disabled = true;
     const prompt = element('div', '', body);
-    element('p', 'Effacer définitivement toutes tes demandes RaveWish de cet appareil ?', prompt);
+    element('p', transport ? 'Effacer définitivement toutes tes demandes de ce compte de démonstration ?' : 'Effacer définitivement toutes tes demandes RaveWish de cet appareil ?', prompt);
     button('Annuler', prompt, () => { if (current()) { prompt.remove(); wipe.disabled = false; wipe.focus(); } });
     button('Confirmer l’effacement', prompt, () => act(() => s.revoke(), 'Toutes tes demandes ont été effacées.'));
    });

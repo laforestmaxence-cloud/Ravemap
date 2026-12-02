@@ -188,6 +188,15 @@
     "next": "Brancher le panneau RaveWish à un transport HTTP optionnel dans la démo isolée et vérifier la reprise après perte réseau sans dupliquer une demande.",
     "depends": [
       "E08-rejeu-redemarrage"
+    ],
+    "done": "tests/wish-panel-http.spec.cjs — réponse HTTP interrompue après écriture réelle, nouvelle tentative, une demande affichée puis vote confirmé."
+  },
+  {
+    "id": "E08-session-demo-renouvellement",
+    "priority": 15,
+    "next": "Renouveler la session du même compte synthétique après expiration dans la démo, sans exposer de jeton dans le stockage navigateur.",
+    "depends": [
+      "E08-panneau-isole"
     ]
   }
 ]

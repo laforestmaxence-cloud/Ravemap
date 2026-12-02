@@ -435,3 +435,7 @@ Le service échange une assertion Ed25519 pour une session privée. Le renouvell
 ## V62.3 — protection des sessions RaveWish entre instances
 
 Deux connexions au même fichier SQLite privé partagent les assertions consommées et les empreintes des jetons. Une assertion consommée reste refusée après fermeture et réouverture. Le renouvellement enregistre la nouvelle session et révoque l’ancienne dans une transaction. Une panne injectée pendant cette révocation conserve la session initiale et permet une nouvelle tentative. Les vérifications locales ont réussi : 213 tests Node et un parcours Chromium Android. Le panneau applicatif reste à raccorder au service isolé.
+
+## V62.4 — reprise d’une demande RaveWish après coupure réseau
+
+La commande `node automation/wish-demo.mjs` ouvre un serveur sur loopback et affiche son adresse. Le panneau utilise un compte synthétique, le répertoire officiel des communes et une base SQLite en mémoire. Le test Chromium interrompt la réponse après l’écriture côté serveur puis réessaie la demande : une seule ligne apparaît et le vote aboutit. Les 213 tests Node passent. L’application habituelle conserve son stockage local. La démo crée un nouveau compte synthétique à chaque chargement de page.
