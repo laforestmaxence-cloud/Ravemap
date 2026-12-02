@@ -5,6 +5,8 @@ const {readFileSync} = require('node:fs');
 const accountId = 'c0000000-0000-4000-8000-000000000001';
 const key = 'today:wish:v1:' + accountId;
 const demo = readFileSync(join(__dirname, '../demo-v475.js'), 'utf8');
+// The synthetic account and libraries must stay intercepted after reload on WebKit.
+test.use({serviceWorkers:'block'});
 test.beforeEach(async ({context, baseURL}) => {
  const local = new URL(baseURL).origin;
  await context.route(url => url.origin !== local, async route => {
