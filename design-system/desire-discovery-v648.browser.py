@@ -21,4 +21,6 @@ with sync_playwright() as pw:
     q.fill('concert gratuit');find.click();page.get_by_role('button',name='Préparer une demande RaveWish').click();assert page.evaluate('panel.getDraft()') is None
     page.get_by_role('button',name='Annuler').click();assert page.evaluate('panel.getDraft()') is None
     find.click();page.get_by_role('button',name='Préparer une demande RaveWish').click();page.get_by_role('button',name='Confirmer le brouillon').click();assert page.evaluate('panel.getDraft()')=={'query':'concert gratuit','state':'draft'}
+    q.fill('Art');find.click();assert page.get_by_role('region',name='Mon brouillon RaveWish').inner_text().find('concert gratuit')>=0
+    page.get_by_role('button',name='Supprimer mon brouillon').click();assert page.evaluate('panel.getDraft()') is None
     assert external==[];browser.close();print('PASS discovery preferences, hard budget, unsupported constraints, explicit private draft')
