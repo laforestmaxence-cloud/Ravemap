@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
+import { openLedger } from './private-media-ledger-v615.mjs';
+import { createHash, createHmac } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 
 const owner = '00000000-0000-0000-0000-000000000001';
@@ -34,7 +35,25 @@ const memberToken = token(member);
 const object = '/object/' + bucket + '/' + key;
 const privateDownload = '/object/authenticated/' + bucket + '/' + key;
 const upload = { method: 'POST', bearer: ownerToken, type: 'image/png', body: image };
+const ledger = openLedger('/tmp/storage-integration-ledger.sqlite');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const objectName = key.slice(owner.length+1);
+async function observe(account, bearer, generation) {
+  const path = '/object/authenticated/' + bucket + '/' + account + '/' + objectName;
+  const result = await request(path, {bearer});
+  const proof = {account, id:objectName, generation};
+  if (result.status === 200) {
+    return {...proof, kind:'present', authoritative:true, bytes:result.bytes.length, digest:hash(result.bytes)};
+  }
+  // Storage masks missing and inaccessible objects. Neither proves that a delayed writer is fenced.
+  return {...proof, kind:'unknown', authoritative:false};
+}
+ledger.account(owner,image.length);
+assert.equal(ledger.reserve(owner,objectName,image.length,hash(image)),'reserved');
+const uploading = ledger.begin(owner,objectName,1,'upload');
 expectStatus(await request(object, upload), [200, 201]);
+assert.equal(ledger.reconcile(owner,objectName,await observe(owner,memberToken,uploading.generation)),'review');
+assert.equal(ledger.reconcile(owner,objectName,await observe(owner,ownerToken,uploading.generation)),'mark_stored');
 const own = await request(privateDownload, { bearer: ownerToken });
 expectStatus(own, [200]);
 assert.deepEqual(own.bytes, image);
@@ -63,9 +82,13 @@ assert.ok(signedPath.startsWith('/object/sign/'));
 const signedDownload = await request(signedPath);
 expectStatus(signedDownload, [200]);
 assert.deepEqual(signedDownload.bytes, image);
+const deleting = ledger.begin(owner,objectName,ledger.get(owner,objectName).generation,'delete');
 expectStatus(await request(object, { method: 'DELETE', bearer: ownerToken }), [200, 204]);
 expectStatus(await request(privateDownload, { bearer: ownerToken }), [400, 404]);
 expectStatus(await request(signedPath), [400, 404]);
+assert.equal(ledger.reconcile(owner,objectName,await observe(owner,ownerToken,deleting.generation)),'review');
+assert.equal(ledger.usage(owner),image.length);
+ledger.close();
 const remaining = await readdir('/tmp/ravemap-objects', { recursive: true, withFileTypes: true });
 assert.equal(remaining.filter(entry => entry.isFile()).length, 0);
 console.log('PASS A07 Storage HTTP private upload/download, MIME and size limits, deletion and signed URL invalidation');

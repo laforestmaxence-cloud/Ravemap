@@ -69,6 +69,9 @@ if ! docker exec "$api" "$runtime_node" -e '
   exit 1
 fi
 docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-media-v601.sql
-docker exec -i -e AUTH_JWT_SECRET "$api" "$runtime_node" --input-type=module < design-system/private-media-v602.integration.mjs
+for module in private-media-reconcile-v614.mjs private-media-ledger-v615.mjs private-media-v602.integration.mjs; do
+  docker cp "design-system/$module" "$api:/tmp/$module"
+done
+docker exec -e AUTH_JWT_SECRET "$api" "$runtime_node" /tmp/private-media-v602.integration.mjs
 docker exec "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -Atqc \
   "SELECT count(*) FROM storage.objects WHERE bucket_id = 'ravemap-private-media'" | grep -Fxq 0
