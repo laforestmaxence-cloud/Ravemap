@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':390,'height':844}); external=[]
     def route(r):
         name=r.request.url.rsplit('/',1)[-1]
-        if r.request.url.startswith('https://fixture.invalid/') and name in ['desire-discovery-v648.mjs','desire-preferences-v647.mjs','desire-surprise-cycle-v636.mjs','discovery-entry-v653.mjs']:
+        if r.request.url.startswith('https://fixture.invalid/') and name in ['desire-discovery-v648.mjs','desire-preferences-v647.mjs','desire-surprise-cycle-v636.mjs','wish-discovery-v655.mjs','discovery-entry-v653.mjs']:
             r.fulfill(content_type='application/javascript',body=(root/name if name=='discovery-entry-v653.mjs' else root/'design-system'/name).read_text(),headers={'Access-Control-Allow-Origin':'*'})
         else: external.append(r.request.url);r.abort()
     page.route('**/*',route);page.set_content('<main></main>')
