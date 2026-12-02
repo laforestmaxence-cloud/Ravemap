@@ -484,3 +484,7 @@ Jointure point représentatif/fuseau par Polygon/MultiPolygon et grille spatiale
 
 ### V67.5 — preuve géographique D01
 Validation topologique GEOS, 31 tests Node ciblés réussis, benchmark 35000 recherches synthétiques. Protocole d'acquisition et licences documentés. D01/D02/D03 restent PROTO : archives réelles, volumes complexes, droits de redistribution, identité et routage à valider.
+
+
+### V67.6 — préparation acquisition D01
+Convertisseur COG CSV/ZIP et GeoJSON normalisé avec SHA256, test Python synthétique réussi et 31 tests Node réexécutés. Acquisition officielle bloquée par DNS local. 152 contrôles documentés; D01/D02/D03 restent PROTO.
