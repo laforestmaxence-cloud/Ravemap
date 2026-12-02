@@ -304,10 +304,10 @@ window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d
 // RaveWish stays unavailable until an authorized territory export is supplied.
 const wishHost=document.createElement('div');panel.before(wishHost);
 wishHost.textContent='RaveWish : chargement du prototype privé.';
-import('./desire-wish-account.mjs').then(wish=>{
- const ui=wish.bind(document,wishHost,groupAuth,[],[]);
+import('./desire-wish-async.mjs').then(wish=>{
+ const ui=wish.bind(document,wishHost,groupAuth,groupStorage,navigator.locks,[],[]);
  window.addEventListener('today-c06-identity',()=>ui.refresh());
- window.addEventListener('today-c06-erased',()=>ui.close());
+ window.addEventListener('today-c06-erased',e=>ui.erase(e.detail));
 }).catch(()=>{wishHost.textContent='RaveWish indisponible.';});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
