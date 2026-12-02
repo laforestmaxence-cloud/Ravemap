@@ -10,6 +10,8 @@ with sync_playwright() as pw:
         def route(r):
             if r.request.url == 'https://fixture.invalid/discovery.mjs':
                 r.fulfill(content_type='application/javascript', body=(root/'design-system/desire-discovery-v635.mjs').read_text(),headers={'Access-Control-Allow-Origin':'*'})
+            elif r.request.url == 'https://fixture.invalid/desire-surprise-cycle-v636.mjs':
+                r.fulfill(content_type='application/javascript', body=(root/'design-system/desire-surprise-cycle-v636.mjs').read_text(),headers={'Access-Control-Allow-Origin':'*'})
             else:
                 external.append(r.request.url);r.abort()
         page.route('**/*',route)
@@ -34,6 +36,8 @@ with sync_playwright() as pw:
             assert page.locator('article h3').all_text_contents()==['Atelier peinture']
         group.fill('');page.locator('select').select_option('1');surprise.click()
         assert page.locator('article h3').all_text_contents()==['Concert']
+        surprise.click();assert page.locator('article h3').all_text_contents()==['Atelier peinture']
+        surprise.click();assert page.locator('article h3').all_text_contents()==['Concert']
         group.fill('sans alcool');surprise.click();assert page.locator('article').count()==0
         assert 'contraintes non reconnues' in page.get_by_role('status').inner_text()
         group.fill('');query.fill('moins de 10 km');find.click()
