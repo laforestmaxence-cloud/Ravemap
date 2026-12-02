@@ -98,10 +98,21 @@ test('les déclarations incomplètes préservent les souvenirs datés et les lie
  await expect(journal.getByRole('progressbar',{name:'Défi des 30 expériences déclarées'})).toHaveJSProperty('value',2);
  await expect(journal.getByText(/Souvenir sans coordonnées · participation déclarée/)).toBeVisible();
  await expect(journal.getByText(/Souvenir sans date · participation déclarée/)).toHaveCount(0);
+ await page.evaluate(()=>{
+   const create=URL.createObjectURL;
+   URL.createObjectURL=function(){
+     URL.createObjectURL=create;
+     throw Error('fixture');
+   };
+ });
+ const exportButton=journal.getByRole('button',{name:'Exporter mes souvenirs de cette année'});
+ await exportButton.click();
+ await expect(journal.getByRole('status').filter({hasText:'Export indisponible'})).toBeVisible();
  const [download]=await Promise.all([
    page.waitForEvent('download'),
    journal.getByRole('button',{name:'Exporter mes souvenirs de cette année'}).click(),
  ]);
+ await expect(journal.getByText('Export indisponible. Tu peux réessayer.')).toHaveCount(0);
  expect(download.suggestedFilename()).toBe(`today-souvenirs-${year}.json`);
  const exported=JSON.parse(await readFile(await download.path(),'utf8'));
  expect(exported).toEqual({anneeUTC:year,partiel:true,souvenirs:expect.any(Array)});

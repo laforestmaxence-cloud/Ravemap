@@ -283,6 +283,15 @@
     "next": "Sélectionner deux années de déclarations différentes dans le carnet et contrôler les deux fichiers téléchargés sur mobile.",
     "depends": [
       "D09-export-historique-incomplet"
+    ],
+    "done": "5553da7 — tests/d09-carnet.spec.cjs, fichiers JSON de deux années UTC lus depuis le disque ; sortie du 31 décembre déclarée en janvier."
+  },
+  {
+    "id": "D09-export-session-fermee",
+    "priority": 43,
+    "next": "Vérifier que la fermeture du compte entre la consultation du bilan et le clic sur un ancien bouton empêche la création du fichier.",
+    "depends": [
+      "D09-export-changement-annee"
     ]
   }
 ]

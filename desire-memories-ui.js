@@ -148,6 +148,8 @@
       const browser = doc.defaultView;
       if (browser?.URL?.createObjectURL && browser.Blob) {
         const download = element(doc, 'button', 'Exporter mes souvenirs de cette année');
+        const exportStatus = element(doc, 'span');
+        exportStatus.setAttribute('role', 'status');
         download.type = 'button';
         download.onclick = () => {
           if (!active()) return;
@@ -155,15 +157,21 @@
           if (!years.includes(selected)) return;
           const memories = journal.records.filter(r => new Date(r.endedAt).getUTCFullYear() === selected)
             .map(r => ({dateFinUTC: new Date(r.endedAt).toISOString(), titre: r.title, participation: 'déclarée'}));
-          const file = new browser.Blob([JSON.stringify({anneeUTC: selected, partiel: Boolean(journal.uncertain || journal.partial), souvenirs: memories}, null, 2)], {type: 'application/json'});
-          const url = browser.URL.createObjectURL(file), link = element(doc, 'a');
+          exportStatus.textContent = '';
+          const link = element(doc, 'a');
+          let url;
           try {
+            const file = new browser.Blob([JSON.stringify({anneeUTC: selected, partiel: Boolean(journal.uncertain || journal.partial), souvenirs: memories}, null, 2)], {type: 'application/json'});
+            url = browser.URL.createObjectURL(file);
             link.href = url; link.download = `today-souvenirs-${selected}.json`; section.append(link); link.click();
+          } catch {
+            exportStatus.textContent = 'Export indisponible. Tu peux réessayer.';
           } finally {
-            link.remove(); browser.setTimeout(() => browser.URL.revokeObjectURL(url), 1000);
+            link.remove();
+            if (url) browser.setTimeout(() => browser.URL.revokeObjectURL(url), 1000);
           }
         };
-        section.append(download);
+        section.append(download, exportStatus);
       }
       map(doc, section, journal.places);
       collection(doc, section, journal.ranks);

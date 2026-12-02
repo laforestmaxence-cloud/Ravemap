@@ -800,3 +800,9 @@ D09 conserve les souvenirs datés lorsque la déclaration voisine a perdu son é
 G03 sélectionne les CI du SHA distant exact. Le diagnostic signale une liste de CI vide et poursuit la lecture de la file. Essais avec les trois CI réussies de d29da4c et une réponse GitHub vide simulée.
 
 D09 export. Le contrôle des liens de la démo interceptait aussi le téléchargement local. Après correction, le navigateur enregistre le JSON annuel. La lecture du fichier confirme deux souvenirs déclarés, le marqueur de bilan partiel et aucun identifiant de compte ni coordonnées. Test mobile du carnet reproduit en échec puis réussi (3/3 sous Chromium).
+
+## Carnet annuel et contrôle de reprise du 2 décembre
+
+D09. Deux exports consécutifs isolent les années UTC, y compris une sortie du 31 décembre déclarée en janvier. Après un échec simulé de création du fichier, la démo affiche un message puis permet un nouvel export. Les quatre scénarios de tests/d09-carnet.spec.cjs passent sur Chromium mobile et la suite Node passe 401/401.
+
+G03. La liste des workflows renvoyait un tableau vide pour ea784e3 alors que neuf contrôles existaient. La reprise lit désormais les contrôles du commit avec pagination compatible avec le CLI Cloud. Huit contrôles réussis et un ignoré sur ce SHA.
