@@ -5,23 +5,33 @@ export function wishHttpStore(identity, credential, renew) {
     const initial = {...identity()};
     let token = credential();
     let closed = false;
+    let renewal = null;
     const valid = () => !closed && validSession(identity, initial) && credential() === token;
     async function send(action, fields = {}) {
       if (!valid()) return {ok:false, reason:'session'};
       try {
+        let sent = token;
         const request = () => fetch('/private/wishes', {method:'POST', redirect:'error', cache:'no-store',
-          credentials:'omit', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+          credentials:'omit', headers:{authorization:'Bearer '+sent,'content-type':'application/json'},
           body:JSON.stringify({action,...fields})});
         let response = await request();
-        if (response.status === 401 && renew && valid()) {
-          const next = await renew();
-          if (!next || closed || !validSession(identity, initial) || credential() !== next)
-            return {ok:false, reason:'session'};
-          token = next;
+        if (response.status === 401 && renew && !closed && validSession(identity, initial)) {
+          if (sent === token) {
+            if (!renewal && valid()) {
+              renewal = Promise.resolve().then(renew).then(next => {
+                if (!next || closed || !validSession(identity, initial) || credential() !== next) return false;
+                token = next;
+                return true;
+              }).finally(() => { renewal = null; });
+            }
+            if (renewal && !await renewal) return {ok:false, reason:'session'};
+          }
+          if (!valid() || sent === token) return {ok:false, reason:'session'};
+          sent = token;
           response = await request();
         }
         const data = await response.json();
-        if (!valid() || response.status === 401) return {ok:false, reason:'session'};
+        if (!valid() || sent !== token || response.status === 401) return {ok:false, reason:'session'};
         if (response.status >= 500 || !data || typeof data.ok !== 'boolean') return {ok:false, reason:'network'};
         return data;
       } catch { return {ok:false, reason:valid()?'network':'session'}; }
