@@ -810,3 +810,9 @@ G03. La liste des workflows renvoyait un tableau vide pour ea784e3 alors que neu
 ## Reprise du carnet privé et diagnostic CI
 
 D09 : cinq scénarios Chromium mobile réussis. Après déconnexion, une référence conservée au bouton d’export ne peut plus créer de fichier. Le double clic sur Réessayer déclenche une seule nouvelle lecture (624348f). La suite Node passe 401/401. G03 : un contrôle terminé en échec est signalé avec son lien et la file reste consultable. Vérifié en simulant un délai dépassé dans bash automation/resume.sh (2b23bce).
+
+## Diagnostic des contrôles GitHub et preuves du coordinateur
+
+G03. Les contrôles de plusieurs pages restent associés au SHA demandé ; une interruption ou un SHA étranger invalide la lecture entière. Quatre tests hors ligne dans tests/resume-ci.test.mjs. Au commit 8ada91c, huit contrôles GitHub réussis et un ignoré, 406 tests Node réussis localement.
+
+G02. Le diagnostic consigne les pauses et les baux récupérés. Une exécution revendiquée sans fichier de résultat échoue désormais au contrôle final. Une décision inconnue ne peut pas écraser le dernier rapport. Après 62ce887, 29 tests ciblés réussis avec node --test automation/{run,queue,resume-queue}.test.mjs tests/resume-ci.test.mjs. La suite porte sur une interruption entre les deux écritures de finalisation.

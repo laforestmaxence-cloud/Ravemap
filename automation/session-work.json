@@ -299,6 +299,15 @@
     "id": "G03-reprise-ci-mixte",
     "priority": 20,
     "next": "Tester hors ligne le diagnostic de reprise sur un mélange de contrôles terminés, ignorés, en échec et encore en cours, ainsi que sur une erreur de pagination.",
-    "depends": []
+    "depends": [],
+    "done": "8ada91c : quatre scénarios hors ligne, pagination interrompue et contrôle de SHA étranger inclus. CI distante du commit vérifiée."
+  },
+  {
+    "id": "G02-preuve-apres-reprise",
+    "priority": 20,
+    "next": "Tester la reprise des commandes du coordinateur après interruption entre la mise à jour du registre des tâches et l’écriture du rapport latest.json.",
+    "depends": [
+      "G03-reprise-ci-mixte"
+    ]
   }
 ]
