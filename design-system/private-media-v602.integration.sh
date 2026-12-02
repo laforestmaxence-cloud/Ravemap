@@ -37,6 +37,10 @@ storage_env=(
   -e FILE_SIZE_LIMIT=10485760
 )
 runtime_node=node
+start_embedded() {
+  docker exec -d -w "$runtime/app" "${storage_env[@]}" -e VERSION=1.25.7 "$api" \
+    sh -c 'echo $$ >/tmp/ravemap-storage.pid; exec "$1" dist/start/server.js >/tmp/ravemap-storage.log 2>&1' sh "$runtime_node"
+}
 if [[ -n "${RAVEMAP_STORAGE_TEST_CRANE:-}" ]]; then
   # The vfs driver can duplicate every image layer. Stream the pinned amd64
   # runtime into the existing, network-isolated Alpine test container instead.
@@ -46,13 +50,13 @@ if [[ -n "${RAVEMAP_STORAGE_TEST_CRANE:-}" ]]; then
     docker exec -i "$db" tar -xf - -C "$runtime" app usr/local/bin/node
   runtime_node="$runtime/usr/local/bin/node"
   api=$db
-  docker exec -d -w "$runtime/app" "${storage_env[@]}" -e VERSION=1.25.7 "$api" \
-    sh -c 'exec "$1" dist/start/server.js >/tmp/ravemap-storage.log 2>&1' sh "$runtime_node"
+  start_embedded
 else
   api=$(docker run --network "container:$db" -d "${storage_env[@]}" "$source")
 fi
 
-if ! docker exec "$api" "$runtime_node" -e '
+ready() {
+  docker exec "$api" "$runtime_node" -e '
   (async () => {
     for(let i=0;i<30;i++) {
       try { if((await fetch("http://127.0.0.1:5000/status", { signal: AbortSignal.timeout(1000) })).ok) return; } catch {}
@@ -60,7 +64,9 @@ if ! docker exec "$api" "$runtime_node" -e '
     }
     process.exitCode=1;
   })()
-'; then
+'
+}
+if ! ready; then
   if [[ "$api" == "$db" ]]; then
     docker exec "$api" tail -35 /tmp/ravemap-storage.log >&2
   else
@@ -69,9 +75,38 @@ if ! docker exec "$api" "$runtime_node" -e '
   exit 1
 fi
 docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-media-v601.sql
+docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-media-retire-v618.sql
 for module in private-media-reconcile-v614.mjs private-media-ledger-v615.mjs private-media-v602.integration.mjs; do
   docker cp "design-system/$module" "$api:/tmp/$module"
 done
 docker exec -e AUTH_JWT_SECRET "$api" "$runtime_node" /tmp/private-media-v602.integration.mjs
 docker exec "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -Atqc \
   "SELECT count(*) FROM storage.objects WHERE bucket_id = 'ravemap-private-media'" | grep -Fxq 0
+# Restart the API but retain its file backend, metadata and fixture ledger.
+if [[ "$api" == "$db" ]]; then
+  # Simulate abrupt process loss in the shared namespace. A zombie can retain
+  # its PID after exit, so check that the old listener actually disappeared.
+  docker exec "$api" sh -ec 'kill -KILL "$(cat /tmp/ravemap-storage.pid)"'
+  docker exec "$api" "$runtime_node" -e '
+    (async()=>{
+      for(let i=0;i<50;i++){
+        try{await fetch("http://127.0.0.1:5000/status",{signal:AbortSignal.timeout(200)});}
+        catch{return;}
+        await new Promise(resolve=>setTimeout(resolve,100));
+      }
+      process.exitCode=1;
+    })();'
+  start_embedded
+else
+  docker restart "$api" >/dev/null
+fi
+ready
+RETIRED_EMPTY_KEYS=$(docker exec "$db" psql -XAtq -v ON_ERROR_STOP=1 -U postgres -d "$database" -c "
+  SELECT names.name FROM ravemap_private_names.names
+  WHERE retired AND NOT EXISTS (SELECT 1 FROM storage.objects o
+    WHERE o.bucket_id='ravemap-private-media' AND o.name=names.name)")
+export RETIRED_EMPTY_KEYS
+docker exec -e RETIRED_EMPTY_KEYS -e AUTH_JWT_SECRET "$api" "$runtime_node" /tmp/private-media-v602.integration.mjs --after-restart
+docker exec "$db" psql -XAtq -U postgres -d "$database" -c \
+  "SELECT count(*) FROM ravemap_private_names.names WHERE retired" | grep -Fxq 2
+bash design-system/private-media-retire-v618.test.sh "$db"
