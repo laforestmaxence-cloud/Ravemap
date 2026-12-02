@@ -12,7 +12,11 @@ import communes from '../assets/ravewish-communes-fr.mjs';
 
 export async function startWishDemo({now = Date.now} = {}) {
   const db = new DatabaseSync(':memory:');
-  const service = wishService(wishLedger(db,{territories:communes.map(c=>'FR-'+c.code),categories:['art'],now}),db,{now});
+  const service = wishService(wishLedger(db,{territories:communes.map(c=>'FR-'+c.code),categories:['art'],now}),db,{now,onErase(owner){
+    db.prepare('DELETE FROM demo_erased WHERE expires<=?').run(now());
+    db.prepare('INSERT INTO demo_erased SELECT digest,expires FROM demo_refresh WHERE owner=? AND expires>?').run(owner,now());
+    db.prepare('DELETE FROM demo_refresh WHERE owner=?').run(owner);
+  }});
   const keys = generateKeyPairSync('ed25519');
   const exchange = wishExchange(service,keys.publicKey,now);
   const digest = value => createHash('sha256').update(value).digest('hex');
@@ -23,6 +27,7 @@ export async function startWishDemo({now = Date.now} = {}) {
   CREATE TRIGGER demo_refresh_rotated AFTER UPDATE OF access_digest ON demo_refresh BEGIN
     DELETE FROM wish_session WHERE digest=OLD.access_digest;
   END;`);
+  db.exec('CREATE TABLE demo_erased (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
   function issue(id,deadline=Infinity) {
     const iat=now();
     const raw=JSON.stringify({sub:id,jti:randomUUID(),aud:'today-wish-isolated',iat,exp:Math.min(iat+300000,deadline)});
@@ -50,6 +55,11 @@ export async function startWishDemo({now = Date.now} = {}) {
         db.prepare('DELETE FROM demo_refresh WHERE expires<=?').run(now());
         db.prepare('INSERT INTO demo_refresh VALUES (?,?,?,?)').run(digest(refresh),id,now()+1800000,digest(token));
         res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id,token,refresh}));
+      }
+      if(req.method==='POST' && req.url==='/demo-erased') {
+        const match=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '');
+        const receipt=match && db.prepare('SELECT 1 FROM demo_erased WHERE digest=? AND expires>?').get(digest(match[1]),now());
+        res.writeHead(receipt?204:404);return res.end();
       }
       if(req.method==='POST' && ['/demo-renew','/demo-end'].includes(req.url)) {
         const match=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '');

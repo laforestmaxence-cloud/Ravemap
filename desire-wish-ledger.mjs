@@ -52,7 +52,7 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
     }
   }
   const purge = t => query('DELETE FROM wish_proposal WHERE deadline <= ?').run(t);
-  function open(identity) {
+  function open(identity, onErase) {
     const initial = {...identity()};
     const id = accountId(initial.id) ? initial.id.toLowerCase() : null;
     let closed = false;
@@ -61,7 +61,10 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
         if (closed || !validSession(identity, initial)
             || query('SELECT 1 FROM wish_retired WHERE fence=?').get(fence(id))) return rejected('session');
         if (action === 'erase' || action === 'revoke') {
-          if (action === 'erase') query('INSERT INTO wish_retired(fence) VALUES (?)').run(fence(id));
+          if (action === 'erase') {
+            query('INSERT INTO wish_retired(fence) VALUES (?)').run(fence(id));
+            onErase?.(id);
+          }
           query('DELETE FROM wish_member WHERE owner=?').run(id);
           purge(t);
           clean();

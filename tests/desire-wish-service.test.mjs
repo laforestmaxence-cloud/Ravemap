@@ -92,3 +92,21 @@ test('the private review threshold is recalculated when a member withdraws', asy
   assert.equal((await submit(tokens[0],'withdraw')).status,200);
   assert.deepEqual(ledger.operator.review().rows,[]);
 });
+
+test('a failed account cleanup preserves the vote and both active sessions until retry',async t=>{
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  const ledger=wishLedger(db,{territories:['FR-69123'],categories:['art']});
+  let fail=true;
+  const host=wishService(ledger,db,{onErase(){if(fail)throw Error('fixture');}});
+  const owner=randomUUID(), first=host.issue(owner,Date.now()+60000), second=host.issue(owner,Date.now()+60000);
+  const post=(token,body)=>host.handle(new Request('http://localhost/private/wishes',{method:'POST',
+    headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body)}));
+  assert.equal((await post(first,{action:'vote',geoId:'FR-69123',category:'art',consent:true})).status,200);
+  assert.equal((await post(first,{action:'erase'})).status,503);
+  assert.equal((await (await post(second,{action:'list'})).json()).rows.length,1);
+  fail=false;
+  assert.equal((await post(first,{action:'erase'})).status,200);
+  assert.equal((await post(second,{action:'list'})).status,401);
+  assert.equal(db.prepare('SELECT count(*) n FROM wish_member').get().n,0);
+});

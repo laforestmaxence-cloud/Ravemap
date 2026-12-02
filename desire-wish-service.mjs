@@ -2,7 +2,7 @@
 import {randomBytes, createHash} from 'node:crypto';
 import {accountId} from './desire-wish-model.mjs';
 
-export function wishService(ledger, db, {now = Date.now} = {}) {
+export function wishService(ledger, db, {now = Date.now, onErase} = {}) {
   db.exec(`CREATE TABLE IF NOT EXISTS wish_session (
     digest TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL
   ) WITHOUT ROWID;
@@ -60,14 +60,13 @@ export function wishService(ledger, db, {now = Date.now} = {}) {
     const fields = scoped ? ['action','geoId','category','activity',...(action === 'withdraw' ? [] : ['consent'])] : ['action'];
     if ((!scoped && !['list','erase','revoke'].includes(action)) || Object.keys(body).some(k => !fields.includes(k)))
       return reply(400, {ok:false});
-    const owner = identity().id;
-    const member = ledger.open(identity);
+    const member = ledger.open(identity, owner => {
+      onErase?.(owner);
+      removeOwner.run(owner);
+    });
     try {
       const result = action === 'withdraw' ? member.withdraw(geoId, category, activity)
         : scoped ? member[action](geoId, category, consent, activity) : member[action]();
-      if (result.ok && action === 'erase') {
-        removeOwner.run(owner);
-      }
       return reply(result.ok ? 200 : result.reason === 'storage' ? 503 : result.reason === 'session' ? 401 : 409, result);
     } finally { member.close(); }
   }

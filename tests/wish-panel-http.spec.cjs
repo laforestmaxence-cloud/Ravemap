@@ -128,3 +128,42 @@ test('la fermeture reste récupérable après la perte de son accusé de récept
     await expect(page.getByText('Session fictive fermée.')).toBeVisible();
   } finally {await demo.close();}
 });
+
+test('effacement confirmé malgré une réponse perdue, accès voisin préservé',async({page,context})=>{
+  const {startWishDemo}=await import('../automation/wish-demo.mjs');
+  const demo=await startWishDemo();
+  const neighbor=await context.newPage();
+  async function login(p){
+    const session=p.waitForResponse(r=>r.url()===demo.origin+'/demo-session');
+    await p.goto(demo.origin);
+    return (await session).json();
+  }
+  async function post(p,path,bearer,body){
+    return p.evaluate(async({path,bearer,body})=>{
+      const r=await fetch(path,{method:'POST',headers:{authorization:'Bearer '+bearer,'content-type':'application/json'},body:JSON.stringify(body)});
+      return {status:r.status,data:await r.json().catch(()=>null)};
+    },{path,bearer,body});
+  }
+  try{
+    const a=await login(page), b=await login(neighbor);
+    for(const [p,account] of [[page,a],[neighbor,b]]){
+      const vote=await post(p,'/private/wishes',account.token,{action:'vote',geoId:'FR-69123',category:'art',activity:'Gravure',consent:true});
+      expect(vote.status).toBe(200);
+    }
+    await page.route('**/private/wishes',async route=>{
+      if(route.request().postDataJSON().action!=='erase')return route.continue();
+      expect((await route.fetch()).status()).toBe(200);
+      await route.abort('failed');
+    });
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Supprimer le compte fictif'}).click();
+    await expect(page.getByText('Compte fictif supprimé.')).toBeVisible();
+    expect((await post(page,'/private/wishes',a.token,{action:'list'})).status).toBe(401);
+    expect((await post(page,'/demo-renew',a.refresh)).status).toBe(401);
+    expect((await post(neighbor,'/demo-erased',b.refresh)).status).toBe(404);
+    const renewed=await post(neighbor,'/demo-renew',b.refresh);
+    expect(renewed.status).toBe(200);
+    const retained=await post(neighbor,'/private/wishes',renewed.data.token,{action:'list'});
+    expect(retained.data.rows.map(r=>r.activity)).toEqual(['Gravure']);
+  }finally{await neighbor.close();await demo.close();}
+});
