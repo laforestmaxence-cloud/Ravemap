@@ -24,3 +24,15 @@ for(const [name,event,include,fallback] of cases){
   assert.equal(JSON.stringify(event),before);
  });
 }
+
+test('open air describes a setting; independent festivals can establish their format through programming',()=>{
+  const outdoors=sandbox.RaveMap472.classify({title:'Séance de yoga open air',category_id:'wellness'});
+  assert.equal(outdoors.include,false);
+  const collective=sandbox.RaveMap472.classify({title:'Open air du collectif',
+    description:'Programmation indépendante sur plusieurs scènes.',category_id:'festival'});
+  assert.equal(collective.include,true);
+  assert.equal(collective.kind,'alternative');
+  const small=sandbox.RaveMap472.classify({title:'Micro-festival indépendant',category_id:'festival'});
+  assert.equal(small.include,true);
+  assert.equal(small.kind,'alternative');
+});
