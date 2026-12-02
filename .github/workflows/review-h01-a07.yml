@@ -31,3 +31,5 @@ jobs:
         run: python design-system/private-reconcile.test.py -v
       - name: A08 bounded finalization diagnostics
         run: python design-system/private-finalize-diagnostics.test.py -v
+      - name: A07 full HTTP lifecycle and forced process stops
+        run: python design-system/private-delete.test.py -v
