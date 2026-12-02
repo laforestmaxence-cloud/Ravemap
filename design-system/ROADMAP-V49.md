@@ -761,3 +761,7 @@ Le service privé associe des jetons opaques révocables aux comptes fournis par
 ## V62.2 — identité RaveWish signée en environnement isolé
 
 Le service échange une assertion Ed25519 pour une session privée. Le renouvellement invalide le jeton précédent et préserve les votes du même compte. Le changement de compte masque les votes précédents. Les assertions expirées, rejouées, mal signées ou destinées à un autre service sont refusées. Tests locaux : 212 contrôles Node et un parcours Chromium Android sur serveur HTTP loopback. Le registre de rejeu et les sessions résident dans le processus du serveur de test. Le panneau applicatif utilise encore son stockage local.
+
+## V62.3 — protection des sessions RaveWish entre instances
+
+Deux connexions au même fichier SQLite privé partagent les assertions consommées et les empreintes des jetons. Une assertion consommée reste refusée après fermeture et réouverture. Le renouvellement enregistre la nouvelle session et révoque l’ancienne dans une transaction. Une panne injectée pendant cette révocation conserve la session initiale et permet une nouvelle tentative. Les vérifications locales ont réussi : 213 tests Node et un parcours Chromium Android. Le panneau applicatif reste à raccorder au service isolé.

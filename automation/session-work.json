@@ -179,6 +179,15 @@
     "next": "Conserver en base privée la consommation des assertions signées sur redémarrage et entre deux instances isolées, avec purge après expiration.",
     "depends": [
       "E08-session-isolee"
+    ],
+    "done": "b296e63 — deux connexions SQLite, réouverture et panne injectée pendant la rotation ; tests/desire-wish-identity.test.mjs."
+  },
+  {
+    "id": "E08-panneau-isole",
+    "priority": 15,
+    "next": "Brancher le panneau RaveWish à un transport HTTP optionnel dans la démo isolée et vérifier la reprise après perte réseau sans dupliquer une demande.",
+    "depends": [
+      "E08-rejeu-redemarrage"
     ]
   }
 ]
