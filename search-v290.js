@@ -297,6 +297,13 @@ d06Identity();
 const d06UI=window.TodayD06Private.mount(document,d06Host,d06Session);
 window.addEventListener('today-c06-identity',()=>{d06Identity();d06UI.reset();});
 window.addEventListener('today-c06-erased',()=>{d06Session.activate(null);d06UI.reset();});
+const safetyHost=document.createElement('div');panel.before(safetyHost);
+const safety=window.TodayD06Safety.bind({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch}));
+const safetyUI=window.TodayD06Safety.mount(document,safetyHost,safety);
+const groupHost=document.createElement('div');panel.before(groupHost);
+const groupUI=window.TodayD07.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
+window.addEventListener('today-c06-identity',()=>{safetyUI.reset();groupUI.reset();});
+window.addEventListener('today-c06-erased',e=>{safety.erase(e.detail);safetyUI.reset();groupUI.reset();});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
