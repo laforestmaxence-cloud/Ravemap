@@ -18,6 +18,22 @@ try {
     }).finally(()=>{pending=null;});
     return pending;
   }
-  bindWishPanel(document,main,{identity,transport:wishHttpStore(identity,()=>token,renew),
-    categories:[{id:'art',label:'Art'}],loadCommunes:async()=>(await import('../assets/ravewish-communes-fr.mjs')).default}).open();
+  const panel=bindWishPanel(document,main,{identity,transport:wishHttpStore(identity,()=>token,renew),
+    categories:[{id:'art',label:'Art'}],loadCommunes:async()=>(await import('../assets/ravewish-communes-fr.mjs')).default});
+  panel.open();
+  const end=document.createElement('button');
+  end.type='button';
+  end.textContent='Fermer la session fictive';
+  main.append(end);
+  end.onclick=async()=>{
+    end.disabled=true;
+    try {
+      const result=await fetch('/demo-end',{method:'POST',credentials:'omit',redirect:'error',
+        headers:{authorization:'Bearer '+refresh}});
+      if (!result.ok && result.status!==401) throw Error();
+      panel.close();
+      id=null;token=null;refresh=null;
+      main.textContent='Session fictive fermée.';
+    } catch {end.disabled=false;end.textContent='Réessayer de fermer la session fictive';}
+  };
 } catch {main.textContent='Compte fictif indisponible. Recharge la démonstration.';}

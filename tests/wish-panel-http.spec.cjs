@@ -50,3 +50,20 @@ test('le compte fictif retrouve sa demande après expiration et refuse un renouv
     await expect(page.getByText('Intérêt confirmé',{exact:true})).toHaveCount(0);
   } finally {await demo.close();}
 });
+
+test('fermer la session invalide les deux jetons de la démo',async({page})=>{
+  const {startWishDemo}=await import('../automation/wish-demo.mjs');
+  const demo=await startWishDemo();
+  try{
+    const issued=page.waitForResponse(r=>r.url()===demo.origin+'/demo-session');
+    await page.goto(demo.origin);
+    const credentials=await (await issued).json();
+    await page.getByRole('button',{name:'Fermer la session fictive'}).click();
+    await expect(page.getByText('Session fictive fermée.')).toBeVisible();
+    const statuses=await page.evaluate(async({refresh,token})=>{
+      const post=(path,bearer)=>fetch(path,{method:'POST',headers:{authorization:'Bearer '+bearer,'content-type':'application/json'},body:'{"action":"list"}'});
+      return [(await post('/demo-renew',refresh)).status,(await post('/private/wishes',token)).status];
+    },credentials);
+    expect(statuses).toEqual([401,401]);
+  } finally {await demo.close();}
+});

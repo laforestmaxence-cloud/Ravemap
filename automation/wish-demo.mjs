@@ -17,9 +17,15 @@ export async function startWishDemo({now = Date.now} = {}) {
   const exchange = wishExchange(service,keys.publicKey,now);
   const digest = value => createHash('sha256').update(value).digest('hex');
   db.exec('CREATE TABLE demo_refresh (digest TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL, access_digest TEXT NOT NULL)');
-  function issue(id) {
+  db.exec(`CREATE TRIGGER demo_refresh_removed AFTER DELETE ON demo_refresh BEGIN
+    DELETE FROM wish_session WHERE digest=OLD.access_digest;
+  END;
+  CREATE TRIGGER demo_refresh_rotated AFTER UPDATE OF access_digest ON demo_refresh BEGIN
+    DELETE FROM wish_session WHERE digest=OLD.access_digest;
+  END;`);
+  function issue(id,deadline=Infinity) {
     const iat=now();
-    const raw=JSON.stringify({sub:id,jti:randomUUID(),aud:'today-wish-isolated',iat,exp:iat+300000});
+    const raw=JSON.stringify({sub:id,jti:randomUUID(),aud:'today-wish-isolated',iat,exp:Math.min(iat+300000,deadline)});
     return exchange(raw,sign(null,Buffer.from(raw),keys.privateKey).toString('base64url'));
   }
   const files = new Set(['/desire-wish-ui.mjs','/desire-wish-model.mjs','/desire-wish-store.mjs','/desire-wish-http.mjs','/assets/ravewish-communes-fr.mjs','/automation/wish-demo-client.mjs']);
@@ -45,13 +51,16 @@ export async function startWishDemo({now = Date.now} = {}) {
         db.prepare('INSERT INTO demo_refresh VALUES (?,?,?,?)').run(digest(refresh),id,now()+1800000,digest(token));
         res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id,token,refresh}));
       }
-      if(req.method==='POST' && req.url==='/demo-renew') {
+      if(req.method==='POST' && ['/demo-renew','/demo-end'].includes(req.url)) {
         const match=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '');
         const key=match && digest(match[1]);
         const row=key && db.prepare('SELECT * FROM demo_refresh WHERE digest=? AND expires>?').get(key,now());
         if(!row){res.writeHead(401);return res.end();}
-        const token=issue(row.owner);
-        db.prepare('DELETE FROM wish_session WHERE digest=?').run(row.access_digest);
+        if(req.url==='/demo-end'){
+          db.prepare('DELETE FROM demo_refresh WHERE digest=?').run(key);
+          res.writeHead(204);return res.end();
+        }
+        const token=issue(row.owner,row.expires);
         db.prepare('UPDATE demo_refresh SET access_digest=? WHERE digest=?').run(digest(token),key);
         res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id:row.owner,token}));
       }
