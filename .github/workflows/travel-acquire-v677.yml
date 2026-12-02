@@ -1,0 +1,32 @@
+name: Travel geographic acquisition (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      cog_url: {required: true, type: string}
+      ign_url: {required: true, type: string}
+      cog_sha: {required: true, type: string}
+      ign_sha: {required: true, type: string}
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/chatgpt/v664-travel'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin python3-venv
+          python3 -m venv "$RUNNER_TEMP/travel-venv"
+          "$RUNNER_TEMP/travel-venv/bin/pip" install -r travel-requirements-v677.txt
+          echo "$RUNNER_TEMP/travel-venv/bin" >> "$GITHUB_PATH"
+          ogrinfo --formats | grep -i parquet
+      - run: bash travel-acquire-v677.sh
+        env:
+          COG_URL: ${{ inputs.cog_url }}
+          IGN_URL: ${{ inputs.ign_url }}
+          COG_SHA: ${{ inputs.cog_sha }}
+          IGN_SHA: ${{ inputs.ign_sha }}

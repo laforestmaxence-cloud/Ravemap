@@ -488,3 +488,7 @@ Validation topologique GEOS, 31 tests Node ciblés réussis, benchmark 35000 rec
 
 ### V67.6 — préparation acquisition D01
 Convertisseur COG CSV/ZIP et GeoJSON normalisé avec SHA256, test Python synthétique réussi et 31 tests Node réexécutés. Acquisition officielle bloquée par DNS local. 152 contrôles documentés; D01/D02/D03 restent PROTO.
+
+
+### V67.7 — acquisition D01 préparée
+Workflow manuel isolé, garde dépôt public, vérification SHA256, conversion GDAL prévue, optimisation validation topologique; 35 tests Node et 1 Python réussis localement. 156 contrôles documentés. Aucun lancement distant ni archive réelle; D01/D02/D03 restent PROTO.
