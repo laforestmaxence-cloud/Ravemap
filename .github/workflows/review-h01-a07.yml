@@ -35,3 +35,5 @@ jobs:
         run: python design-system/private-delete.test.py -v
       - name: A07 mandatory secure entry and process contention
         run: python design-system/private-secure-entry.test.py -v
+      - name: A07 descriptor and deletion races
+        run: python design-system/private-fd.test.py -v
