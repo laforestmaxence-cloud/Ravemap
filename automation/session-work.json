@@ -197,6 +197,15 @@
     "next": "Renouveler la session du même compte synthétique après expiration dans la démo, sans exposer de jeton dans le stockage navigateur.",
     "depends": [
       "E08-panneau-isole"
+    ],
+    "done": "f4c0b17 — tests/wish-panel-http.spec.cjs, renouvellement dans la même page, refus après échéance absolue et invalidation des deux jetons."
+  },
+  {
+    "id": "E08-renouvellement-interrompu",
+    "priority": 15,
+    "next": "Tester une réponse perdue pendant le renouvellement et une fermeture concurrente dans le panneau, avec reprise et vérification des anciens jetons.",
+    "depends": [
+      "E08-session-demo-renouvellement"
     ]
   }
 ]

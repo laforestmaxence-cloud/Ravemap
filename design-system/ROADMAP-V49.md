@@ -769,3 +769,7 @@ Deux connexions au même fichier SQLite privé partagent les assertions consomm�
 ## V62.4 — reprise d’une demande RaveWish après coupure réseau
 
 La commande `node automation/wish-demo.mjs` ouvre un serveur sur loopback et affiche son adresse. Le panneau utilise un compte synthétique, le répertoire officiel des communes et une base SQLite en mémoire. Le test Chromium interrompt la réponse après l’écriture côté serveur puis réessaie la demande : une seule ligne apparaît et le vote aboutit. Les 213 tests Node passent. L’application habituelle conserve son stockage local. La démo crée un nouveau compte synthétique à chaque chargement de page.
+
+## V62.5 — renouvellement et fermeture de la session fictive
+
+La démo renouvelle le jeton de cinq minutes pour le même compte après un refus HTTP 401, dans une fenêtre maximale de trente minutes. Les deux jetons restent en mémoire dans la page. Fermer la session rend les deux inutilisables. Un rechargement ouvre un nouveau compte synthétique. Preuves locales : 213 tests Node et quatre parcours Chromium Android, dont expiration simulée, conservation de la demande, vote et fermeture.
