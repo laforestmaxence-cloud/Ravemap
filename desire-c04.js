@@ -9,10 +9,10 @@ function parse(input){
  if(/\b(?:apres-demain|pas|sauf|hors|ou|jamais|ni|non)\b/.test(q))issues.push('contrainte non reconnue');
  const take=(re,fn)=>{q=q.replace(re,(...a)=>{fn(...a);return ' ';});};
  const set=(key,v,strict=false)=>{if(key==='budget'){if(budget===null||v<budget){budget=v;budgetStrict=strict;}else if(v===budget)budgetStrict||=strict;}else if(key==='distance'){if(distance===null||v<distance){distance=v;distanceStrict=strict;}else if(v===distance)distanceStrict||=strict;}else if(key==='day'){if(day&&day!==v)issues.push('dates contradictoires');day=v;}else{if(slot&&slot!==v)issues.push('horaires contradictoires');slot=v;}};
- take(/\b(?:gratuit(?:e|es|s)?|sans payer)\b/g,()=>set('budget',0));
- take(/(?:\b(moins de|maximum|max|budget(?: de)?|jusqu'a)\s*)(\d+(?:[.,]\d+)?)\s*(?:€|euros?\b)/g,(_,op,n)=>set('budget',number(n),op==='moins de'));
- take(/\b(moins de|dans un rayon de|a maximum|maximum|jusqu'a)\s*(\d+(?:[.,]\d+)?)\s*km\b/g,(_,op,n)=>set('distance',number(n),op==='moins de'));
- take(/\b(aujourd'hui|demain|ce week-end|ce weekend)\b/g,(_,d)=>set('day',d==='demain'?'tomorrow':d.startsWith('ce')?'weekend':'today'));
+ take(/\b(?:gratuit(?:e|es|s)?|sans payer|sans frais)\b/g,()=>set('budget',0));
+ take(/(?:\b(moins de|maximum|max|au plus|budget(?: de)?|jusqu'a)\s*)(\d+(?:[.,]\d+)?)\s*(?:€|euros?\b)/g,(_,op,n)=>set('budget',number(n),op==='moins de'));
+ take(/\b(moins de|dans un rayon de|a maximum|maximum|au plus|jusqu'a)\s*(\d+(?:[.,]\d+)?)\s*km\b/g,(_,op,n)=>set('distance',number(n),op==='moins de'));
+ take(/\b(aujourd'hui|demain|ce week-end|ce weekend|ce week end)\b/g,(_,d)=>set('day',d==='demain'?'tomorrow':d.startsWith('ce')?'weekend':'today'));
  // A soirée is an event type, not a time unless explicitly introduced by "en".
  take(/\b(ce matin|cet apres-midi|ce soir|en matinee|en apres-midi|en soiree|le matin|le soir)\b/g,(_,s)=>set('slot',s.includes('matin')?'morning':s.includes('apres-midi')?'afternoon':'evening'));
  if(day)take(/\b(matin|apres-midi|soir)\b/g,(_,s)=>set('slot',s==='matin'?'morning':s==='apres-midi'?'afternoon':'evening'));

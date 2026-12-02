@@ -51,7 +51,7 @@ if(g.customElements && !g.customElements.get(reviewedTag)){
  });
 }
 function eventMedia(event,id,options={}){
- return renderMedia(id,options,photoRights(event) ? event : null);
+ return renderMedia(id,options,event && typeof event==='object' ? event : null);
 }
 function renderMedia(id,options,event){
  const reviewed=!!(event && g.customElements?.get(reviewedTag));
@@ -77,6 +77,7 @@ function renderMedia(id,options,event){
   document.removeEventListener('visibilitychange',check);
  }
  function check(){
+  if(!wrap.isConnected)return;
   const proof=photoRights(event);
   clearTimeout(timer);
   // Navigation may bring updated rights for this retained event. Keep the lifecycle
@@ -93,12 +94,13 @@ function renderMedia(id,options,event){
   wrap.activate=()=>{
    // The observer owns lazy loading so that rights are checked immediately before src.
    if(!options.detail && !options.compact && g.IntersectionObserver){
-    observer=new g.IntersectionObserver(entries=>{
-     if(observer && wrap.isConnected && entries.some(e=>e.isIntersecting)){
-      observer.disconnect();observer=null;check();
+    const current=new g.IntersectionObserver(entries=>{
+     if(observer===current && wrap.isConnected && entries.some(e=>e.isIntersecting)){
+      current.disconnect();observer=null;check();
      }
     });
-    observer.observe(wrap);
+    observer=current;
+    current.observe(wrap);
    }
    g.addEventListener('pageshow',check);
    document.addEventListener('visibilitychange',check);

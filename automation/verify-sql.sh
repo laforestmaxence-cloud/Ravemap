@@ -22,9 +22,6 @@ if [[ "${1:-}" == --postgrest && "${RAVEMAP_SQL_SINGLE_CONTAINER:-}" == 1 ]]; th
 fi
 database_container=$(docker run --network none --rm --tmpfs /var/lib/postgresql/data:rw,size=256m \
   --tmpfs /opt/ravemap-fixture:rw,exec,size=32m --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine)
-if [[ -n "$api_tmp" ]]; then
-  docker cp "$api_tmp/postgrest" "$database_container:/opt/ravemap-fixture/postgrest"
-fi
 # The image starts a temporary Unix-socket-only server during init.
 # Wait for the final TCP server, not that transient socket.
 ready=0
@@ -33,6 +30,9 @@ for i in $(seq 1 30); do
   sleep 1
 done
 if [ "$ready" != 1 ]; then docker logs ravemap-geo-test; exit 1; fi
+if [[ -n "$api_tmp" ]]; then
+  bash automation/install-fixture-postgrest.sh "$api_tmp/postgrest" "$database_container"
+fi
 docker cp design-system/geo-transverse-v495.sql ravemap-geo-test:/tmp/geo-transverse-v495.sql
 docker cp design-system/geo-transverse-v495.test.sql ravemap-geo-test:/tmp/geo-transverse-v495.test.sql
 docker exec ravemap-geo-test psql -U postgres -f /tmp/geo-transverse-v495.test.sql
