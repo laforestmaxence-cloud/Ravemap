@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../desire-memories-ui.js';
+const now=Date.parse('2026-12-02T10:00:00Z'),entry={event_id:'e',created_at:'2026-11-01T10:00:00Z'};
+test('counts declaration dates only and flags incomplete history',()=>{assert.deepEqual(TodayMemoriesUI.declarations({entries:[entry,entry],visits:101},2026,now),{year:2026,count:1,partial:true});assert.equal(TodayMemoriesUI.declarations({entries:[{...entry,created_at:'2027-01-01T00:00:00Z'}],visits:1},2026,now).count,0)});
+class N{constructor(){this.children=[];}append(...x){this.children.push(...x)}}
+test('private display and voluntary sharing guarded against account transition',()=>{let active=true;const calls=[],p=new N();TodayMemoriesUI.mount({createElement:()=>new N()},p,{entries:[entry],visits:1},()=>active,t=>calls.push(t),now);const nodes=p.children[0].children;assert.match(nodes[2].textContent,/non calculable/);assert.deepEqual(calls,[]);nodes[3].onclick();assert.equal(calls.length,1);active=false;nodes[3].onclick();assert.equal(calls.length,1)});
