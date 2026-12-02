@@ -99,3 +99,27 @@ test('a revoked confirmation and lost threshold survive restore; retired proposa
   assert.ok(open(recovered,f.neighbor).propose('FR-69123','art',true,'Aquarelle').ok);
   assert.ok(db.prepare("SELECT id FROM wish_proposal WHERE topic='aquarelle'").get().id>retired);
 });
+
+test('an empty restored ledger can become the authority for a second recovery drill',t=>{
+  const f=fixture(t);
+  const expired=f.now+31*86400000;
+  assert.equal(restoreSnapshot({...f,now:expired}).members,0);
+  const db=new DatabaseSync(f.destination);
+  let firstId;
+  const backup=join(f.dir,'second-backup.sqlite');
+  const options={territories:['FR-69123'],categories:['art'],now:()=>expired};
+  const as=ledger=>ledger.open(()=>({known:true,id:f.neighbor,epoch:1}));
+  try {
+    assert.ok(as(wishLedger(db,options)).propose('FR-69123','art',true,'Collage').ok);
+    firstId=db.prepare('SELECT id FROM wish_proposal').get().id;
+    assert.ok(firstId>1);
+    db.prepare('VACUUM INTO ?').run(backup);
+  }finally{db.close();}
+  const destination=join(f.dir,'second-recovery.sqlite');
+  assert.equal(restoreSnapshot({authority:f.destination,snapshot:backup,checkpoint:f.checkpoint,destination,now:expired}).members,1);
+  const second=new DatabaseSync(destination);
+  try{
+    assert.equal(as(wishLedger(second,options)).list().rows[0].activity,'Collage');
+    assert.equal(second.prepare('SELECT id FROM wish_proposal').get().id,firstId);
+  }finally{second.close();}
+});

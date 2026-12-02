@@ -51,6 +51,8 @@ export function restoreSnapshot({snapshot,authority,destination,checkpoint,now=D
     chmodSync(stagedFile,0o600);
     initialize(target,()=>now);
     target.exec('BEGIN');
+    target.exec('CREATE TABLE synthetic_restore_fixture(lineage TEXT PRIMARY KEY)');
+    target.prepare('INSERT INTO synthetic_restore_fixture VALUES (?)').run(actual.lineage);
     const addFence=target.prepare('INSERT INTO wish_retired VALUES (?)');
     for (const fence of retired) addFence.run(fence);
     const addGrant=target.prepare('INSERT INTO wish_used_grant VALUES (?,?)');
