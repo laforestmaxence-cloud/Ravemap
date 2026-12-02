@@ -747,3 +747,9 @@ Exécution réelle Node v22.16.0 : 171/171 avant (900.388044 ms), 175/175 après
 ## F03 — raccordement JSON Lines à la CI PostgreSQL
 
 Conteneur Node v22.16.0 : `node --test tests/*.test.mjs` 175/175, 898.791832 ms. `node --check tests/seo-export-ci.mjs` réussi puis `node tests/seo-export-ci.mjs /tmp/today-export-fixture.jsonl` code 0 sur fichier JSON Lines synthétique généré localement (pas de PostgreSQL). Commits a9771e1/f9a0dc2, blobs locaux et distants identiques 8d766cba1842d1a2fb28e574d9996445025611b4 et 755432f47afc12135d1bcf6e29fe2a10d6b5a0a5. 3913874 raccorde SQL JSON Lines et génération physique à CI jetable, e7b20e4 ajoute quatre tests antérieurs au workflow ciblé. PostgreSQL et Docker absents, CI non confirmée. 38 Python historiques non réexécutés ici. E09 persistance et révocation post-confirmation non réalisées. Aucun achat, Qwen, fusion, modification Supabase actif ou déploiement.
+
+## V62.0 — reprise depuis la revue 13e7dab
+
+E08/E09, D09, F03 et A07 ont été intégrés sur la branche Codex. La base de revue a reproduit 175 tests Node ciblés et 38 Python. À la révision 7ee6e5b, 208 tests Node (tests/*.test.mjs et fiabilité V321), trois parcours Chromium RaveWish et le scénario PostgreSQL vers cinq pages HTML ont réussi. Le scénario de retrait vérifie le manifeste sur deux instantanés. La passerelle Storage isolée a réussi cinq scénarios supplémentaires. Aucun parcours de réservation ni service public activé.
+
+Reprise : vérifier les contrôles GitHub exacts de la tête, notamment WebKit, et le comportement du carnet sur navigateur. Poursuivre la liaison multi-compte RaveWish à un service isolé avec identité vérifiée et valider les limites statistiques avant toute diffusion. Les preuves locales ne couvrent pas Safari sur appareil ni une restauration complète du système déployé.

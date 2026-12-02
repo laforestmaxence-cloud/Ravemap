@@ -125,7 +125,7 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 | D06 | J2 | À FAIRE | Groupes de sorties spontanées, communautés locales et rencontres par envies communes, avec accord, signalements, règles de sécurité et sans localisation en temps réel automatique. |
 | D07 | J3 | PROTO | Carnet, photos et carte de vie privée par défaut; distinction déclaration/participation vérifiée; partage volontaire et suppression. |
 | D08 | J3 | PROTO | Insignes B Prestige, niveau général toutes catégories, progression; finaliser barème et design avec fondateur, ne pas récompenser une fausse visite. |
-| D09 | J3 | À FAIRE | Défi des 30 expériences et récapitulatif « Mon année avec Today » fondés sur des données réelles ou explicitement déclarées; partage optionnel et export. |
+| D09 | J3 | EN COURS | Défi des 30 expériences et récapitulatif « Mon année avec Today » fondés sur des données réelles ou explicitement déclarées; partage optionnel et export. |
 | D10 | J4 | À ARBITRER | Organisation fine des communautés, groupes temporaires, passions, voyageurs : choix restants à préciser sans supposer leur validation. |
 
 ## 5. Modèle économique et backlog commercial
@@ -148,8 +148,8 @@ Le détail des droits reste à valider avant implémentation. Adaptation tarifai
 | E05 | J5 | VALIDÉ | Today Creator : inscription gratuite, publication d'activités gratuites sans frais, commissions dégressives pour réguliers, réduction associations. Taux exacts à définir. |
 | E06 | J5 | À FAIRE | Créateurs majeurs éligibles, identité/activité/qualifications/assurances selon cas, conditions, réputation, avis après expérience vérifiable. |
 | E07 | J5 | À FAIRE | Réservation et paiement marketplace via prestataire adapté, remboursements, annulation, versements, litiges, support humain et fiscalité; pas de fonds gérés artisanalement. |
-| E08 | J5 | VALIDÉ | RaveWish / demandes non satisfaites : regrouper envies similaires, recueillir votes, contacter prestataires volontaires après validation, proposer dates/prix, permettre création utilisateur. |
-| E09 | J5 | À FAIRE | Distinguer intérêt/vote/réservation; seuil minimum explicite, confirmation et expiration, activité créée sans promesse de résultat. |
+| E08 | J5 | EN COURS | RaveWish / demandes non satisfaites : regrouper envies similaires, recueillir votes, contacter prestataires volontaires après validation, proposer dates/prix, permettre création utilisateur. |
+| E09 | J5 | EN COURS | Distinguer intérêt/vote/réservation; seuil minimum explicite, confirmation et expiration, activité créée sans promesse de résultat. |
 | E10 | J6 | VALIDÉ | Today Pro : détection de demande et opportunités organisateurs; tester volonté de payer, données fiables et résultats mesurables. |
 | E11 | J6 | VALIDÉ | Today Territoires / Insights : observatoire agrégé des envies, offre/demande et rapports collectivités; seuils d'anonymisation, faible volume masqué, aucun export individuel. |
 | E12 | J6 | À ARBITRER | Tarifs Pro/Territoires, commissions, licences, offres promotionnelles. Pistes historiques : Pro 29,90 € HT/mois, Territoires dès 99 € HT/mois, commissions 5–12 %; non approuvés ni validés par le marché. |
@@ -160,7 +160,7 @@ Le détail des droits reste à valider avant implémentation. Adaptation tarifai
 |---|---|---|---|
 | F01 | J2 | VALIDÉ | Today provisoire; vérifier antériorités INPI/EUIPO, domaines et stores; identité universelle; aucun changement définitif sans décision. |
 | F02 | J3 | VALIDÉ | Quatre campagnes : sorties, voyage, couples/amis, rencontres; communication exclusivement marque. |
-| F03 | J3 | À FAIRE | Pages SEO utiles par événement/ville/envie, données structurées pertinentes, indexation, sitemap, canonical, gestion expirés et Search Console; éviter pages pauvres ou trompeuses. |
+| F03 | J3 | EN COURS | Pages SEO utiles par événement/ville/envie, données structurées pertinentes, indexation, sitemap, canonical, gestion expirés et Search Console; éviter pages pauvres ou trompeuses. |
 | F04 | J3 | VALIDÉ | Contenus Instagram/TikTok : insolite, festivals, gratuit, voyage, rencontres, nouvelles expériences; démos, animations, montages musicaux autorisés, voix off IA, témoignages volontaires. |
 | F05 | J3 | À FAIRE | Chaîne contenu : sélectionner données réelles, scripts, droits images/musiques, montage, validation humaine, programmation et analyse. Vérifier permissions API et conditions avant automatisation publique. |
 | F06 | J6 | VALIDÉ | Monter progressivement à plusieurs publications nationales/jour, contenus régionaux et par public, comptes régionaux à terme; augmenter uniquement si qualité et conversion démontrées. |
@@ -417,3 +417,9 @@ Les tests isolés couvrent désormais le refus d’une écriture tardive après 
 ## V61.9 — A07, A08 et H01
 
 La preuve de suppression par objet est validée sur un Storage fichier non vide. Le rejeu d’une correction DATAtourisme conserve la provenance des autres fiches. L’affichage des prix tient compte des unités monétaires fournies. Les preuves, limites et commits figurent dans le journal V61.9.
+
+## V62.0 — reprise depuis la revue 13e7dab
+
+E08/E09, D09, F03 et A07 ont été intégrés sur la branche Codex. La base de revue a reproduit 175 tests Node ciblés et 38 Python. À la révision 7ee6e5b, 208 tests Node (tests/*.test.mjs et fiabilité V321), trois parcours Chromium RaveWish et le scénario PostgreSQL vers cinq pages HTML ont réussi. Le scénario de retrait vérifie le manifeste sur deux instantanés. La passerelle Storage isolée a réussi cinq scénarios supplémentaires. Aucun parcours de réservation ni service public activé.
+
+Reprise : vérifier les contrôles GitHub exacts de la tête, notamment WebKit, et le comportement du carnet sur navigateur. Poursuivre la liaison multi-compte RaveWish à un service isolé avec identité vérifiée et valider les limites statistiques avant toute diffusion. Les preuves locales ne couvrent pas Safari sur appareil ni une restauration complète du système déployé.
