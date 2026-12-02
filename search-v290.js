@@ -275,9 +275,11 @@ input.addEventListener('input',()=>discoveryUI.reset());
 document.getElementById('resetButton').addEventListener('click',()=>discoveryUI.reset());
 
 const travelHost=document.createElement('div');panel.before(travelHost);
+function travelPlan(stages,mystery,budget){return budget===null?window.TodayTravelV2[mystery?'mystery':'plan'](events,stages,discoveryOptions()):window.TodayTripBudget.plan(events,stages,discoveryOptions(),budget);}
 const travelUI=window.TodayTravelUI.mount(document,travelHost,{
- plan:(stages,mystery)=>window.TodayTravelV2[mystery?'mystery':'plan'](events,stages,discoveryOptions()),
- valid:(event,stage)=>window.TodayTravelV2.revalidate(event,events,stage,discoveryOptions()),
+ plan:travelPlan,
+ destinations:query=>window.TodayDestinations.destinations(events,query,discoveryOptions()),
+ valid:(event,stage,stages,budget,i,mystery)=>{if(!window.TodayTravelV2.revalidate(event,events,stage,discoveryOptions()))return false;const fresh=travelPlan(stages,mystery,budget);return !fresh.reason&&fresh.stages[i]?.choice?.event===event;},
  open:openEvent
 });
 window.addEventListener('today-c06-identity',()=>travelUI.reset());
