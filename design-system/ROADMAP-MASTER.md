@@ -500,3 +500,7 @@ Workflow manuel isolé, garde dépôt public, vérification SHA256, conversion G
 
 ### V67.9 — preuve D02 voyage vivant
 Retrait manuel et recalcul des activités restantes, préservation des choix compatibles, budget et envies, UI Ember Noir. 38 tests Node et 4 parcours Chromium réussis, 163 contrôles documentés. D02 reste PROTO : actualisation catalogue réelle, persistance, identité réelle, routage et Safari non validés. Acquisition géographique en attente DNS.
+
+
+### V68.0 — preuve D02
+Réconciliation catalogue synthétique, annulation et restauration testées par Node. 41 tests Node, quatre parcours Chromium historiques; 166 contrôles documentés. Persistance IndexedDB expérimentale : nouveau test inter-onglets bloqué par restriction de navigation locale, à exécuter en environnement autorisé. D02 reste PROTO.
