@@ -26,7 +26,16 @@ else
 fi
 probe gh pr list --repo "$repo" --state open --json number,headRefName,baseRefName,title,url
 if [[ -n "$remote_sha" ]]; then
-  probe gh run list --repo "$repo" --branch "$branch" --commit "$remote_sha" --limit 100 --json headSha,status,conclusion,url
+  if runs=$(gh run list --repo "$repo" --branch "$branch" --commit "$remote_sha" --limit 100 --json headSha,status,conclusion,url); then
+    printf '%s\n' "$runs"
+    if [[ "$runs" == "[]" ]]; then
+      echo "Aucune CI visible au SHA $remote_sha ; revérifier au prochain cycle." >&2
+      incomplete=1
+    fi
+  else
+    echo "Lecture des CI indisponible au SHA $remote_sha." >&2
+    incomplete=1
+  fi
 fi
 probe queue_report
 probe node automation/writer-session.mjs status
