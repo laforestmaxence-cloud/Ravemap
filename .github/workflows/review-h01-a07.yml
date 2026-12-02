@@ -33,3 +33,5 @@ jobs:
         run: python design-system/private-finalize-diagnostics.test.py -v
       - name: A07 full HTTP lifecycle and forced process stops
         run: python design-system/private-delete.test.py -v
+      - name: A07 mandatory secure entry and process contention
+        run: python design-system/private-secure-entry.test.py -v
