@@ -27,5 +27,5 @@ export function travelFilter(events,geography,{points,radiusKm,from,to,budget=nu
   const distanceKm=R*(path.length===1?angle(p,path[0]):Math.min(...path.slice(1).map((b,i)=>segment(p,path[i],b))));
   if(distanceKm<=radiusKm+1e-9)rows.push({event,distanceKm});
  }
- return rows.sort((a,b)=>a.distanceKm-b.distanceKm||a.event.start_at.localeCompare(b.event.start_at)||a.event.id.localeCompare(b.event.id));
+ return rows.sort((a,b)=>a.distanceKm-b.distanceKm||Date.parse(a.event.start_at)-Date.parse(b.event.start_at)||a.event.id.localeCompare(b.event.id));
 }
