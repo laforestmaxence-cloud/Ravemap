@@ -476,3 +476,7 @@ Révocation des recommandations du laboratoire, trois parcours Chromium et 19 te
 
 ### V67.3 — preuve D01 import géographique
 Contrôle SHA256 des exports normalisés et doublons bruts avant jointure; contrat spatial injecté validé sur fixtures, 22 tests Node et trois parcours Chromium de régression réussis. D01/D02/D03 restent PROTO : moteur spatial réel, archives officielles, chaîne de provenance, licence de redistribution et identité réelle non validés.
+
+
+### V67.4 — preuve géographique D01
+Jointure point représentatif/fuseau par Polygon/MultiPolygon et grille spatiale, avec rejet des frontières ambiguës à l'import et vérification SHA256. 27 tests Node ciblés réussis, 5 nouveaux, données synthétiques. D01/D02/D03 restent PROTO : topologie et volumes réels, droits de redistribution, identité et routage à valider.
