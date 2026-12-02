@@ -214,6 +214,41 @@ panel.append(button);
 
 }
 
+const c06Store=window.TodayC06Store.store({
+ getItem:k=>window.localStorage.getItem(k),
+ setItem:(k,v)=>window.localStorage.setItem(k,v),
+ removeItem:k=>window.localStorage.removeItem(k)
+});
+const c06Controls=document.createElement('details');
+const c06Summary=document.createElement('summary');
+c06Summary.textContent='Mes préférences de découverte';
+c06Controls.append(c06Summary);
+const c06Body=document.createElement('div');c06Controls.append(c06Body);
+panel.before(c06Controls);
+function c06Sync(){return c06Store.activate(authKnown,accountUser?.id??null);}
+function c06Render(){
+ const state=c06Sync();c06Body.replaceChildren();
+ const note=document.createElement('p');
+ note.textContent=!state.available?'Identification en cours.':state.persistent?'Préférences locales à ce compte sur cet appareil.':'Stockage indisponible : préférences temporaires.';
+ c06Body.append(note);
+ function toggle(label,checked,disabled,patch){
+  const wrap=document.createElement('label'),box=document.createElement('input');
+  box.type='checkbox';box.checked=checked;box.disabled=disabled;
+  wrap.append(box,document.createTextNode(label));c06Body.append(wrap);
+  box.onchange=()=>{c06Sync();if(c06Store.update(state.generation,patch(box.checked))){c06Render();if(!panel.hidden&&searchableQuery(input.value))search(input.value);}};
+ }
+ toggle('Personnaliser les recommandations',state.prefs.enabled,!state.available,v=>({enabled:v}));
+ for(const [id,cat] of Object.entries(CATEGORIES)){
+  toggle(cat.label,state.prefs.categories.includes(id),!state.available||!state.prefs.enabled,v=>({categories:v?[...state.prefs.categories,id]:state.prefs.categories.filter(k=>k!==id)}));
+ }
+ toggle('Diversifier les catégories',state.prefs.diversity,!state.available||!state.prefs.enabled,v=>({diversity:v}));
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Réinitialiser mes préférences';reset.disabled=!state.available;
+ reset.onclick=()=>{c06Sync();if(c06Store.reset(state.generation)){c06Render();if(!panel.hidden&&searchableQuery(input.value))search(input.value);}};
+ c06Body.append(reset);
+}
+window.addEventListener('today-c06-identity',()=>{c06Sync();closeResults();input.value='';lastResults=[];activeSearchResults=null;c06Render();});
+c06Render();
+
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
@@ -382,7 +417,7 @@ let results = lastResults.filter(event=>
 matchesOtherFilters(event)&&categoryMatches373(event,selectedCategories)&&genreMatches375(event)&&(!festivalOnly||RaveMap472.classify(event).include)
 );
 
-const ranked=structured&&window.TodayC05?window.TodayC05.rank(results):null;
+const ranked=structured&&window.TodayC05?window.TodayC06.rank(results,c06Sync().prefs):null;
 const reasons=new Map(ranked?.map(x=>[x.event,x])||[]);
 if(ranked)results=ranked.map(x=>x.event);
 if(structured&&(!catalogComplete||capped||loading))message('Catalogue incomplet ou en cours de chargement : d’autres sorties peuvent exister.');
