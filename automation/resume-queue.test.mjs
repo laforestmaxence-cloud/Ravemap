@@ -19,3 +19,13 @@ test('an absent report cannot be presented as a healthy queue', () => {
   assert.throws(()=>queueWarnings({}));
   assert.match(queueWarnings(report([]))[1],/Aucun échec/);
 });
+
+test('un arrêt manuel reste visible après récupération du bail expiré', () => {
+  const stopped = {...report([]), decision:'paused', recovered:'geo'};
+  const summary = queueWarnings(stopped).join('\n');
+  assert.match(summary,/Arrêt manuel actif/);
+  assert.match(summary,/Bail expiré récupéré pour geo/);
+  assert.doesNotMatch(summary,/Aucun échec/);
+  const expired = report([{id:'media', status:'running', reason:'lease_expired', attempts:1}]);
+  assert.match(queueWarnings(expired).join('\n'),/media — lease_expired/);
+});

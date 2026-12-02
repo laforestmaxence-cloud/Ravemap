@@ -6,8 +6,10 @@ export function queueWarnings(report) {
     throw Error('Rapport du coordinateur invalide.');
   }
   const lines = ['Contrôles du coordinateur au commit ' + report.commit];
+  if (report.decision === 'paused') lines.push('Arrêt manuel actif au moment du rapport.');
+  if (report.recovered) lines.push('Bail expiré récupéré pour ' + report.recovered + '.');
   for (const row of report.queue) {
-    if (row.status === 'failed' || row.reason === 'failed_dependency' || row.reason === 'backoff') {
+    if (row.status === 'failed' || row.reason === 'failed_dependency' || row.reason === 'backoff' || row.reason === 'lease_expired') {
       lines.push(row.id + ' — ' + row.reason + ' (' + row.attempts + ' tentative(s))');
     }
   }
