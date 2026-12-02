@@ -1,0 +1,29 @@
+name: H01 and A07 isolated review
+on:
+  push:
+    branches: ['review/h01-unicode-20261202']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: H01 actual application and historical reliability
+        run: node --test tests/search-unicode.test.mjs tests/v321-reliability.test.cjs
+      - name: Install pinned image decoder
+        run: python -m pip install Pillow==12.3.0
+      - name: A07 normalizer and HTTP entry
+        run: |
+          python design-system/private-image-normalize.test.py
+          python design-system/private-entry-http.test.py -v
