@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {readFile}=require('node:fs/promises');
 
 test('le carnet fictif retrouve sa balade déclarée et conserve le carnet voisin privé',async({page,baseURL})=>{
  const origin=new URL(baseURL).origin;
@@ -97,6 +98,19 @@ test('les déclarations incomplètes préservent les souvenirs datés et les lie
  await expect(journal.getByRole('progressbar',{name:'Défi des 30 expériences déclarées'})).toHaveJSProperty('value',2);
  await expect(journal.getByText(/Souvenir sans coordonnées · participation déclarée/)).toBeVisible();
  await expect(journal.getByText(/Souvenir sans date · participation déclarée/)).toHaveCount(0);
+ const [download]=await Promise.all([
+   page.waitForEvent('download'),
+   journal.getByRole('button',{name:'Exporter mes souvenirs de cette année'}).click(),
+ ]);
+ expect(download.suggestedFilename()).toBe(`today-souvenirs-${year}.json`);
+ const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+ expect(exported).toEqual({anneeUTC:year,partiel:true,souvenirs:expect.any(Array)});
+ expect(exported.souvenirs).toHaveLength(2);
+ for(const souvenir of exported.souvenirs){
+   expect(souvenir).toEqual({dateFinUTC:expect.any(String),titre:expect.any(String),participation:'déclarée'});
+   expect(new Date(souvenir.dateFinUTC).getUTCFullYear()).toBe(year);
+ }
+ expect(exported.souvenirs.map(souvenir=>souvenir.titre)).toContain('Souvenir sans coordonnées');
  await journal.getByText('Ma carte de vie · privée',{exact:true}).click();
  await expect(journal.getByRole('img',{name:'Lieux de mes sorties déclarées, toutes années confondues'}).locator('circle')).toHaveCount(1);
 });

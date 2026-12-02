@@ -468,3 +468,5 @@ B02 ajoute un parcours de revue administrateur paginé par POI et lié à la ré
 D09 conserve les souvenirs datés lorsque la déclaration voisine a perdu son événement associé. Une sortie sans coordonnées reste dans les souvenirs et seule une position documentée figure sur la carte. Les 401 tests Node et les trois parcours Chromium du carnet sont passés. La prochaine vérification porte sur le fichier exporté depuis un bilan partiel.
 
 G03 sélectionne les CI du SHA distant exact. Le diagnostic signale une liste de CI vide et poursuit la lecture de la file. Essais avec les trois CI réussies de d29da4c et une réponse GitHub vide simulée.
+
+D09 export. Le contrôle des liens de la démo interceptait aussi le téléchargement local. Après correction, le navigateur enregistre le JSON annuel. La lecture du fichier confirme deux souvenirs déclarés, le marqueur de bilan partiel et aucun identifiant de compte ni coordonnées. Test mobile du carnet reproduit en échec puis réussi (3/3 sous Chromium).

@@ -274,6 +274,15 @@
     "next": "Vérifier le téléchargement du carnet partiel sur mobile, l’année sélectionnée et le contenu privé minimal du fichier JSON.",
     "depends": [
       "D09-carnet-historique-incomplet"
+    ],
+    "done": "Téléchargement bloqué reproduit, puis 3/3 tests/d09-carnet.spec.cjs sous Chromium. Fichier JSON lu sur disque, année et contenu minimal vérifiés."
+  },
+  {
+    "id": "D09-export-changement-annee",
+    "priority": 42,
+    "next": "Sélectionner deux années de déclarations différentes dans le carnet et contrôler les deux fichiers téléchargés sur mobile.",
+    "depends": [
+      "D09-export-historique-incomplet"
     ]
   }
 ]

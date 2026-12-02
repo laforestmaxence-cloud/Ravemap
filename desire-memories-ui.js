@@ -155,7 +155,7 @@
           if (!years.includes(selected)) return;
           const memories = journal.records.filter(r => new Date(r.endedAt).getUTCFullYear() === selected)
             .map(r => ({dateFinUTC: new Date(r.endedAt).toISOString(), titre: r.title, participation: 'déclarée'}));
-          const file = new browser.Blob([JSON.stringify({anneeUTC: selected, souvenirs: memories}, null, 2)], {type: 'application/json'});
+          const file = new browser.Blob([JSON.stringify({anneeUTC: selected, partiel: Boolean(journal.uncertain || journal.partial), souvenirs: memories}, null, 2)], {type: 'application/json'});
           const url = browser.URL.createObjectURL(file), link = element(doc, 'a');
           try {
             link.href = url; link.download = `today-souvenirs-${selected}.json`; section.append(link); link.click();

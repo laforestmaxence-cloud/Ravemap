@@ -667,7 +667,12 @@ Afficher les résultats
 const demoStorage475=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};})();
 const db = RaveMapDemo475.db;
 // The laboratory must never navigate to real account or event pages.
-document.addEventListener('click',e=>{const link=e.target.closest?.('a[href]');if(link&&!link.getAttribute('href').startsWith('#')){e.preventDefault();e.stopImmediatePropagation();alert('Lien externe désactivé dans le laboratoire.');}},true);
+document.addEventListener('click',e=>{
+ const link=e.target.closest?.('a[href]');
+ if(!link || link.getAttribute('href').startsWith('#'))return;
+ if(link.hasAttribute('download') && link.protocol==='blob:' && new URL(link.href).origin===location.origin)return;
+ e.preventDefault();e.stopImmediatePropagation();alert('Lien externe désactivé dans le laboratoire.');
+},true);
 
 
 const $ = id => document.getElementById(id);
