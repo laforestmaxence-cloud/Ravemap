@@ -196,7 +196,13 @@
       } catch {
         if (!active()) return;
         slot.replaceChildren(); mount(doc, slot, data, active, share, now);
-        const retry = element(doc, 'button', 'Réessayer de charger les souvenirs'); retry.type = 'button'; retry.onclick = refresh; slot.append(retry);
+        const retry = element(doc, 'button', 'Réessayer de charger les souvenirs'); retry.type = 'button';
+        retry.onclick = () => {
+          if (retry.disabled || !active()) return;
+          retry.disabled = true;
+          return refresh();
+        };
+        slot.append(retry);
       }
     };
     await refresh();

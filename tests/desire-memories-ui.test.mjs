@@ -45,6 +45,11 @@ test('panne après une première page, aucune carte partielle publiée, nouvelle
   const db=fakeDatabase(rows,(page,n)=>n===2?{error:'private-provider-detail'}:{data:page});
   await TodayMemoriesUI.show(documentMock,parent,{entries:[entry],visits:104},()=>true,null,db,owner,now);
   assert.match(parent.text(),/non calculable/);assert.doesNotMatch(parent.text(),/provider-detail|Sortie privée/);
-  await parent.all().find(n=>n.tag==='button'&&n.textContent.startsWith('Réessayer')).onclick();
+  const retry=parent.all().find(n=>n.tag==='button'&&n.textContent.startsWith('Réessayer'));
+  const loading=retry.onclick();
+  await retry.onclick();
+  await loading;
+  assert.deepEqual(db.calls,[undefined,'099',undefined,'099']);
+  assert.equal(retry.disabled,true);
   assert.match(parent.text(),/30 \/ 30/);assert.match(parent.text(),/104 sortie\(s\) déclarée\(s\)/);
 });
