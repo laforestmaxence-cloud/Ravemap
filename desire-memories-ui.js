@@ -48,10 +48,16 @@
     const status = element(doc, 'span');
     status.setAttribute?.('role', 'status');
     button.onclick = async () => {
-      if (!active()) return;
+      if (!active() || button.disabled) return;
+      button.disabled = true;
       status.textContent = '';
-      try { await share(getText()); }
-      catch (error) { if (active() && error?.name !== 'AbortError') status.textContent = 'Partage indisponible.'; }
+      try {
+        await share(getText());
+      } catch (error) {
+        if (active() && error?.name !== 'AbortError') status.textContent = 'Partage indisponible.';
+      } finally {
+        if (active()) button.disabled = false;
+      }
     };
     section.append(button, status);
   }
