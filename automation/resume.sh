@@ -26,7 +26,9 @@ else
 fi
 probe gh pr list --repo "$repo" --state open --json number,headRefName,baseRefName,title,url
 if [[ -n "$remote_sha" ]]; then
-  if runs=$(gh api --paginate "repos/$repo/commits/$remote_sha/check-runs?per_page=100" | jq -cs '[.[].check_runs[] | {name, headSha: .head_sha, status, conclusion, url: .html_url}]'); then
+  if runs=$(gh api --paginate "repos/$repo/commits/$remote_sha/check-runs?per_page=100" | jq -cs --arg sha "$remote_sha" '
+      [.[].check_runs[] | {name, headSha: .head_sha, status, conclusion, url: .html_url}]
+      | if all(.[]; .headSha == $sha) then . else error("SHA de contrôle inattendu") end'); then
     printf '%s\n' "$runs"
     if [[ "$runs" == "[]" ]]; then
       echo "Aucune CI visible au SHA $remote_sha ; revérifier au prochain cycle." >&2
