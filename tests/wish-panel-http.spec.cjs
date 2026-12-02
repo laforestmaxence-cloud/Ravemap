@@ -109,3 +109,22 @@ for (const close of [false,true]) {
     } finally {release.resolve();await demo.close();}
   });
 }
+
+test('la fermeture reste récupérable après la perte de son accusé de réception',async({page})=>{
+  const {startWishDemo}=await import('../automation/wish-demo.mjs');
+  const demo=await startWishDemo();
+  try {
+    await page.goto(demo.origin);
+    await page.route('**/demo-end',async route=>{
+      const response=await route.fetch();
+      expect(response.status()).toBe(204);
+      await route.abort('failed');
+    },{times:1});
+    await page.getByRole('button',{name:'Fermer la session fictive'}).click();
+    await expect(page.getByLabel('Nom de l’activité souhaitée')).toHaveCount(0);
+    const denied=page.waitForResponse(r=>r.url()===demo.origin+'/demo-end');
+    await page.getByRole('button',{name:'Réessayer de fermer la session fictive'}).click();
+    expect((await denied).status()).toBe(401);
+    await expect(page.getByText('Session fictive fermée.')).toBeVisible();
+  } finally {await demo.close();}
+});

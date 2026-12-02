@@ -206,6 +206,15 @@
     "next": "Tester une réponse perdue pendant le renouvellement et une fermeture concurrente dans le panneau, avec reprise et vérification des anciens jetons.",
     "depends": [
       "E08-session-demo-renouvellement"
+    ],
+    "done": "aac3c3e et tests/wish-panel-http.spec.cjs — réponse perdue après rotation, fermeture pendant la rotation, ancien jeton refusé et fermeture rejouée."
+  },
+  {
+    "id": "E08-effacement-renouvellement",
+    "priority": 15,
+    "next": "Vérifier sur le serveur de démo que l’effacement définitif retire aussi la capacité de renouvellement et que le compte voisin conserve son accès.",
+    "depends": [
+      "E08-renouvellement-interrompu"
     ]
   }
 ]

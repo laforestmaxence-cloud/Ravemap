@@ -773,3 +773,7 @@ La commande `node automation/wish-demo.mjs` ouvre un serveur sur loopback et aff
 ## V62.5 — renouvellement et fermeture de la session fictive
 
 La démo renouvelle le jeton de cinq minutes pour le même compte après un refus HTTP 401, dans une fenêtre maximale de trente minutes. Les deux jetons restent en mémoire dans la page. Fermer la session rend les deux inutilisables. Un rechargement ouvre un nouveau compte synthétique. Preuves locales : 213 tests Node et quatre parcours Chromium Android, dont expiration simulée, conservation de la demande, vote et fermeture.
+
+## V62.6 — reprise après perte de réponse et fermeture simultanée
+
+Dans la démo, fermer la session masque immédiatement le panneau. Une réponse de renouvellement retardée ne peut plus réinstaller le jeton. Si la réponse est perdue après renouvellement, une nouvelle tentative réussit et crée une seule demande. Si l’accusé de fermeture est perdu, la fermeture peut être confirmée à la tentative suivante. Vérifications locales : 213 tests Node et dix parcours Chromium Android. Prochaine vérification : effacement complet du compte fictif et invalidation du droit de renouvellement.
