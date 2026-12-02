@@ -792,3 +792,9 @@ Dans la démo, fermer la session masque immédiatement le panneau. Une réponse 
 A08 conserve les identifiants déjà attribués même si leur proposition a disparu. Les cinq tests de restauration couvrent le retrait d’une confirmation, la perte du seuil opérateur et un deuxième cycle de sauvegarde puis de restauration. D09 empêche un double partage du même bilan et ignore une réponse tardive après déconnexion. B01 revalide les droits et le crédit au retour sur une carte dont la preuve a changé.
 
 B02 ajoute un parcours de revue administrateur paginé par POI et lié à la révision des preuves. L’ancien RPC reste disponible. Le banc SQL local a rencontré la limite du disque VFS au démarrage de PostgREST. La première CI mono-conteneur a confirmé que le binaire manquait dans le tmpfs. Le correctif c53bb79 le copie par l’entrée standard dans le montage actif et vérifie sa version sous le rôle système postgres avant les tests HTTP. Les parcours mobiles locaux utilisent des données synthétiques, y compris le partage natif simulé. Le SHA c53bb79 a passé les 400 tests Node locaux et les trois parcours Chromium de revue. L’étape SQL/PostgREST a réussi dans le [job GitHub 143608707383](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46922752431/job/143608707383).
+
+## V62.9 — carnet partiel et reprise
+
+D09 conserve les souvenirs datés lorsque la déclaration voisine a perdu son événement associé. Une sortie sans coordonnées reste dans les souvenirs et seule une position documentée figure sur la carte. Les 401 tests Node et les trois parcours Chromium du carnet sont passés. La prochaine vérification porte sur le fichier exporté depuis un bilan partiel.
+
+G03 sélectionne les CI du SHA distant exact. Le diagnostic signale une liste de CI vide et poursuit la lecture de la file. Essais avec les trois CI réussies de d29da4c et une réponse GitHub vide simulée.

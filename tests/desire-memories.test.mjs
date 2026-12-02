@@ -36,3 +36,13 @@ test('la carte exclut activité en ligne, coordonnées ambiguës, lieux incomple
   assert.equal(view.records.length, invalid.length);
   assert.deepEqual(view.places,[]);
 });
+test('une jointure absente rend le bilan partiel sans masquer les sorties datées', () => {
+  const missing = {...row('unknown'), events:null};
+  const view = notebook([missing, missing, {...missing,user_id:'other',event_id:'private'},
+    row('unmapped',{venues:null}), row('dated')]);
+  assert.equal(view.uncertain,1);
+  assert.deepEqual(view.records.map(record=>record.eventId),['dated','unmapped']);
+  assert.equal(view.places.length,1);
+  assert.equal(TodayMemories.recap(view.records,'a',2026,clock).verified,0);
+  assert.equal(notebook([missing,row('unknown')]).uncertain,0);
+});

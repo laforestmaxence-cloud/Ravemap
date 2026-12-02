@@ -67,3 +67,36 @@ test('partage volontaire du bilan annuel, annulation et fermeture pendant le par
  await expect(journal.getByText('Partage indisponible.')).toHaveCount(0);
  await expect(button).toHaveCount(0);
 });
+
+test('les déclarations incomplètes préservent les souvenirs datés et les lieux documentés', async ({page,baseURL})=>{
+ const origin=new URL(baseURL).origin;
+ await page.route(url=>url.origin!==origin,route=>route.abort());
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.getByRole('button',{name:'Compte fictif',exact:true}).click();
+ await page.waitForFunction(()=>accountReady&&accountUser?.id==='demo-user');
+ const year=await page.evaluate(async()=>{
+   const date=hours=>new Date(Date.now()-hours*3600000).toISOString();
+   for(const [id,changes] of [
+     ['demo-0',{title:'Souvenir sans coordonnées',start_at:date(6),end_at:date(4),venues:null}],
+     ['demo-1',{title:'Souvenir sans date',start_at:date(6),end_at:null}],
+   ]){
+     const changed=await db.from('events').update(changes).eq('id',id);
+     if(changed.error)throw Error(changed.error.message);
+     const added=await db.from('ravemap_exploration_log').insert({user_id:'demo-user',event_id:id,created_at:date(2)});
+     if(added.error)throw Error(added.error.message);
+   }
+   return new Date(date(4)).getUTCFullYear();
+ });
+ if(await page.locator('#rmWelcome471').isVisible())await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#navAgenda').click();
+ await page.getByRole('button',{name:'Ouvrir mon carnet',exact:true}).click();
+ const journal=page.locator('#exploreBody');
+ await journal.getByLabel('Année du carnet (UTC)').selectOption(String(year));
+ await expect(journal.getByText(/Au moins 2 sortie\(s\) déclarée\(s\) avec une date de fin documentée/)).toBeVisible();
+ await expect(journal.getByRole('progressbar',{name:'Défi des 30 expériences déclarées'})).toHaveJSProperty('value',2);
+ await expect(journal.getByText(/Souvenir sans coordonnées · participation déclarée/)).toBeVisible();
+ await expect(journal.getByText(/Souvenir sans date · participation déclarée/)).toHaveCount(0);
+ await journal.getByText('Ma carte de vie · privée',{exact:true}).click();
+ await expect(journal.getByRole('img',{name:'Lieux de mes sorties déclarées, toutes années confondues'}).locator('circle')).toHaveCount(1);
+});

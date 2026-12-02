@@ -46,7 +46,11 @@
     for (const row of rows) {
       const id = text(row?.event_id), event = row?.events;
       if (!id || row.user_id !== owner || memories.has(id)) continue;
-      if (!event || event.id !== id || event.publication_status !== 'published' || event.visibility !== 'public' || event.event_status !== 'scheduled') continue;
+      if (event == null) {
+        undated.add(id);
+        continue;
+      }
+      if (event.id !== id || event.publication_status !== 'published' || event.visibility !== 'public' || event.event_status !== 'scheduled') continue;
       const declared = instant(row.created_at), started = instant(event.start_at), ended = instant(event.end_at);
       if (![declared, started, ended].every(Number.isFinite) || ended < started || ended > declared || declared > now || started < 0) {
         undated.add(id);

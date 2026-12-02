@@ -265,6 +265,15 @@
     "next": "Vérifier dans les parcours mobiles le carnet lorsque les dates ou les coordonnées de certaines déclarations manquent ; conserver les autres sorties valides sans déduire une présence.",
     "depends": [
       "D09-partage-mobile"
+    ],
+    "done": "node --test tests/desire-memories.test.mjs : 7/7 ; tests/d09-carnet.spec.cjs : 3/3 sous Chromium Android, deux souvenirs datés et un seul lieu documenté."
+  },
+  {
+    "id": "D09-export-historique-incomplet",
+    "priority": 41,
+    "next": "Vérifier le téléchargement du carnet partiel sur mobile, l’année sélectionnée et le contenu privé minimal du fichier JSON.",
+    "depends": [
+      "D09-carnet-historique-incomplet"
     ]
   }
 ]
