@@ -14,7 +14,7 @@ test('signed identity exchange rotates accounts, rejects repeated grants and exp
   const ledger = wishLedger(db,{territories:['FR-69123'],categories:['art'],now});
   const service = wishService(ledger,{now});
   const issuer = generateKeyPairSync('ed25519');
-  const exchange = wishExchange(service,issuer.publicKey,now);
+  const exchange = wishExchange(service,issuer.publicKey,db,now);
   const a = randomUUID(), b = randomUUID();
   function grant(sub, overrides={}, key=issuer.privateKey) {
     const raw = JSON.stringify({sub,jti:randomUUID(),aud:'today-wish-isolated',iat:100,exp:500,...overrides});
@@ -37,4 +37,41 @@ test('signed identity exchange rotates accounts, rejects repeated grants and exp
   clock = 500;
   assert.equal((await post(switched,{action:'list'})).status,401);
   assert.equal(exchange(...first),null);
+});
+
+test('two instances consume once, and a restarted instance purges only expired grants', async t => {
+  const {mkdtempSync,rmSync} = await import('node:fs');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(),'wish-grants-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,'private.sqlite');
+  const issuer = generateKeyPairSync('ed25519');
+  let clock = 50;
+  function instance() {
+    const db = new DatabaseSync(file);
+    const service = wishService(wishLedger(db,{territories:[],categories:[]}),{now:()=>clock});
+    return {db, exchange:wishExchange(service,issuer.publicKey,db,()=>clock)};
+  }
+  function grant(expires) {
+    const raw = JSON.stringify({aud:'today-wish-isolated',sub:randomUUID(),jti:randomUUID(),iat:clock,exp:expires});
+    return [raw,sign(null,Buffer.from(raw),issuer.privateKey).toString('base64url')];
+  }
+  const first = instance(), second = instance(), original = grant(100), longer = grant(150);
+  try {
+    assert.ok(first.exchange(...original));
+    assert.equal(second.exchange(...original),null);
+    assert.ok(second.exchange(...longer));
+  } finally {first.db.close();second.db.close();}
+  const restarted = instance();
+  try {
+    assert.equal(restarted.exchange(...original),null);
+    clock = 100;
+    assert.ok(restarted.exchange(...grant(200)));
+    assert.deepEqual(restarted.db.prepare('SELECT expires FROM wish_used_grant ORDER BY expires').all().map(row=>row.expires),[150,200]);
+    assert.equal(restarted.exchange(...longer),null);
+    restarted.db.exec('BEGIN');
+    assert.equal(restarted.exchange(...grant(200)),null);
+    restarted.db.exec('ROLLBACK');
+  } finally {restarted.db.close();}
 });
