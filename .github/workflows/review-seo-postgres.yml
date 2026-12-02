@@ -24,6 +24,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Execute actual export against disposable database
         env:
           PGPASSWORD: fixture_only
@@ -42,3 +45,5 @@ jobs:
           geo = [r for r in rows if '|matched|' in r]
           assert len(geo) == 1 and '|69123|matched|' in geo[0], geo
           PY
+          psql -X -h 127.0.0.1 -p 5432 -U postgres -d seo_fixture -v ON_ERROR_STOP=1 -qAt -f design-system/seo-export-jsonl.sql > "$RUNNER_TEMP/seo-export.jsonl"
+          node tests/seo-export-ci.mjs "$RUNNER_TEMP/seo-export.jsonl"
