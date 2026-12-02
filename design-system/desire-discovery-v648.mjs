@@ -1,4 +1,4 @@
-import {entryPool} from '../discovery-entry-v653.mjs';
+import {entryPool,categoryLabel} from '../discovery-entry-v653.mjs';
 import {surpriseCycle} from './desire-surprise-cycle-v636.mjs';
 import {mountPreferences} from './desire-preferences-v647.mjs';
 // Isolated panel: RaveWish is a confirmed, session-local draft, never a publication.
@@ -12,7 +12,7 @@ export function mountDiscovery(parent,events,options,prefs={}){
  const scopeBox=node('section');scopeBox.setAttribute('aria-label','Zone de découverte');
  const saved=node('section');saved.setAttribute('aria-label','Mon brouillon RaveWish');
  parent.replaceChildren(node('h2','Mes envies'),scopeBox,form,preferences,status,output,wish,saved);let current=prefs,draft=null,cycle=surpriseCycle(),scope=options.entryContext||null;
- function scopeText(c){const label=events.find(e=>e.cityKey===c.city)?.cityLabel||c.city;return label+(c.category?' · '+c.category:'');}
+ function scopeText(c){const label=events.find(e=>e.cityKey===c.city)?.cityLabel||c.city;return label+(c.category?' · '+categoryLabel(c.category):'');}
  function setContext(c){scope=c;scopeBox.replaceChildren();if(scope){const reset=node('button','Élargir la recherche');reset.type='button';reset.onclick=()=>setContext(null);scopeBox.append(node('p','Zone sélectionnée : '+scopeText(scope)),reset);}clear();}
  setContext(scope);
  function renderDraft(){saved.replaceChildren();if(!draft)return;const remove=node('button','Supprimer mon brouillon');remove.type='button';remove.onclick=()=>{draft=null;renderDraft();};saved.append(node('h3','Mon brouillon privé'),node('p',draft.query),...(draft.context?[node('p',scopeText(draft.context))]:[]),remove);}
