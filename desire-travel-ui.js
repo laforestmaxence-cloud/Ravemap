@@ -1,0 +1,13 @@
+(function(root){
+'use strict';
+function mount(doc,parent,api){
+ const d=doc.createElement('details'),summary=doc.createElement('summary');summary.textContent='Voyage vivant — prototype';d.append(summary);parent.append(d);
+ const stages=[],list=doc.createElement('div'),result=doc.createElement('div');let revision=0;
+ function button(label,fn){const b=doc.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
+ function add(){if(stages.length>=12)return;const row=doc.createElement('fieldset'),fields={};for(const [key,label,type] of [['lat','Latitude','number'],['lng','Longitude','number'],['from','Début (heure appareil)','datetime-local'],['to','Fin (heure appareil)','datetime-local'],['query','Envies et distance','text'],['budget','Budget maximal par sortie (€)','number']]){const l=doc.createElement('label'),f=doc.createElement('input');l.textContent=label;f.type=type;if(type==='number')f.step='any';l.append(f);row.append(l);fields[key]=f;f.oninput=()=>{revision++;result.replaceChildren();};}stages.push({row,fields});list.append(row);row.append(button('Retirer cette étape',()=>{stages.splice(stages.findIndex(x=>x.row===row),1);row.remove();revision++;result.replaceChildren();}));}
+ function read(){return stages.map(({fields:f})=>{const val=k=>f[k].value.trim();const n=k=>val(k)===''?NaN:Number(val(k));const budget=val('budget');return {origin:[n('lat'),n('lng')],from:Date.parse(val('from')),to:Date.parse(val('to')),query:val('query')+(budget!==''?' budget '+budget+' euros':'')};});}
+ function run(mystery){const current=read(),v=++revision;result.replaceChildren();if(stages.some(({fields:f})=>f.budget.value.trim()!==''&&(!Number.isFinite(Number(f.budget.value))||Number(f.budget.value)<0))){result.textContent='Budget invalide';return;}const r=api.plan(current,mystery);if(r.reason){result.textContent='Étapes ou contraintes invalides : '+r.reason;return;}r.stages.forEach((s,i)=>{const line=doc.createElement('p');line.textContent='Étape '+(i+1)+' : '+(s.choice?(mystery?'Révéler la sortie':s.choice.event.title):'Aucune sortie compatible');if(s.choice)line.append(button('Ouvrir',()=>{if(v===revision&&api.valid(s.choice.event,current[i]))api.open(s.choice.event);else result.textContent='Suggestion à recalculer.';}));result.append(line);});}
+ d.append(list,button('Ajouter une étape',add),button('Calculer le voyage',()=>run(false)),button('Voyage mystère',()=>run(true)),result);add();return {reset(){revision++;stages.splice(0);list.replaceChildren();result.replaceChildren();add();d.open=false;}};
+}
+root.TodayTravelUI=Object.freeze({mount});
+})(typeof window==='undefined'?globalThis:window);
