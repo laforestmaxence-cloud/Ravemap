@@ -378,15 +378,18 @@ else message('Recherche par contraintes dans le catalogue chargé. Les informati
 heading('ÉVÉNEMENTS TROUVÉS');
 
 const festivalOnly=/^festivals?$/.test(normalize(query));
-const results = lastResults.filter(event=>
+let results = lastResults.filter(event=>
 matchesOtherFilters(event)&&categoryMatches373(event,selectedCategories)&&genreMatches375(event)&&(!festivalOnly||RaveMap472.classify(event).include)
 );
 
+const ranked=structured&&window.TodayC05?window.TodayC05.rank(results):null;
+const reasons=new Map(ranked?.map(x=>[x.event,x])||[]);
+if(ranked)results=ranked.map(x=>x.event);
+if(structured&&(!catalogComplete||capped||loading))message('Catalogue incomplet ou en cours de chargement : d’autres sorties peuvent exister.');
 if(!results.length){
 
-message(
-'Aucun événement publié ne correspond à cette recherche et aux filtres actifs.'
-);
+message(structured?'Aucun résultat correspondant dans le catalogue actuellement chargé.':'Aucun événement publié ne correspond à cette recherche et aux filtres actifs.');
+if(structured&&window.TodayC05)for(const alternative of window.TodayC05.alternatives(intent))message(alternative);
 
 return;
 
@@ -405,7 +408,9 @@ event.title,
 [
 event.venues?.city,
 formatEventDate(event),
-cat.label
+cat.label,
+...(reasons.get(event)?.reasons||[]),
+reasons.get(event)?.rare?'Catégorie peu représentée dans ces résultats (fréquentation inconnue)':null
 
 ].filter(Boolean).join(' • '),
 
