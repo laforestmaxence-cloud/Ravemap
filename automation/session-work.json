@@ -165,5 +165,11 @@
     "priority": 45,
     "next": "Vérifier que la normalisation des recherches locales préserve les titres non latins et que les recherches accentuées existantes fonctionnent toujours.",
     "depends": []
+  },
+  {
+    "id": "E08-session-isolee",
+    "priority": 15,
+    "next": "Raccorder en environnement jetable la délivrance de session à une identité signée et vérifier le renouvellement et le changement de compte depuis le navigateur.",
+    "depends": []
   }
 ]

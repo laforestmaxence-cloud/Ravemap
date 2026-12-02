@@ -423,3 +423,7 @@ La preuve de suppression par objet est validée sur un Storage fichier non vide.
 E08/E09, D09, F03 et A07 ont été intégrés sur la branche Codex. La base de revue a reproduit 175 tests Node ciblés et 38 Python. À la révision 7ee6e5b, 208 tests Node (tests/*.test.mjs et fiabilité V321), trois parcours Chromium RaveWish et le scénario PostgreSQL vers cinq pages HTML ont réussi. Le scénario de retrait vérifie le manifeste sur deux instantanés. La passerelle Storage isolée a réussi cinq scénarios supplémentaires. Aucun parcours de réservation ni service public activé.
 
 Reprise : vérifier les contrôles GitHub exacts de la tête, notamment WebKit, et le comportement du carnet sur navigateur. Poursuivre la liaison multi-compte RaveWish à un service isolé avec identité vérifiée et valider les limites statistiques avant toute diffusion. Les preuves locales ne couvrent pas Safari sur appareil ni une restauration complète du système déployé.
+
+## V62.1 — vote multi-compte RaveWish en environnement isolé
+
+Le service privé associe des jetons opaques révocables aux comptes fournis par son hôte. Les trois scénarios vérifient les votes simultanés, l’effacement d’un compte, la révocation pendant une requête HTTP sur loopback et le retrait après le seuil de dix votants. Le registre conserve une empreinte de blocage après effacement. Les tests utilisent des comptes synthétiques. Le fournisseur d’identité et le navigateur restent à raccorder. Commande vérifiée : `node --test tests/*.test.mjs tests/v321-reliability.test.cjs`, 211 réussites.
