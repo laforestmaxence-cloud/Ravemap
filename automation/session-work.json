@@ -292,6 +292,13 @@
     "next": "Vérifier que la fermeture du compte entre la consultation du bilan et le clic sur un ancien bouton empêche la création du fichier.",
     "depends": [
       "D09-export-changement-annee"
-    ]
+    ],
+    "done": "Chromium Android : 5/5 dans tests/d09-carnet.spec.cjs. Après déconnexion, un clic sur le bouton détaché ne crée aucune URL de fichier."
+  },
+  {
+    "id": "G03-reprise-ci-mixte",
+    "priority": 20,
+    "next": "Tester hors ligne le diagnostic de reprise sur un mélange de contrôles terminés, ignorés, en échec et encore en cours, ainsi que sur une erreur de pagination.",
+    "depends": []
   }
 ]

@@ -159,3 +159,32 @@ test('deux exports successifs suivent le changement d’année du carnet', async
    expect(new Date(data.souvenirs[0].dateFinUTC).getUTCFullYear()).toBe(selected);
  }
 });
+
+test('le bouton conservé du carnet ne crée plus de fichier après la déconnexion', async ({page,baseURL})=>{
+ const origin=new URL(baseURL).origin;
+ await page.route(url=>url.origin!==origin,route=>route.abort());
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.getByRole('button',{name:'Compte fictif',exact:true}).click();
+ await page.waitForFunction(()=>accountReady&&accountUser?.id==='demo-user');
+ if(await page.locator('#rmWelcome471').isVisible())await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#navAgenda').click();
+ await page.getByRole('button',{name:'Ouvrir mon carnet',exact:true}).click();
+ const button=page.getByRole('button',{name:'Exporter mes souvenirs de cette année'});
+ await expect(button).toBeVisible();
+ const previous=await button.elementHandle();
+ await page.evaluate(async()=>{await db.auth.signOut();});
+ await page.waitForFunction(()=>!accountUser&&authKnown);
+ await expect(button).toHaveCount(0);
+ const result=await previous.evaluate(element=>{
+   const create=URL.createObjectURL;
+   let created=0;
+   URL.createObjectURL=function(file){created++;return create.call(URL,file);};
+   try{
+     element.click();
+     return {created,connected:element.isConnected};
+   }finally{URL.createObjectURL=create;}
+ });
+ expect(result).toEqual({created:0,connected:false});
+ await previous.dispose();
+});

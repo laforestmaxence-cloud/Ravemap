@@ -476,3 +476,7 @@ D09 export. Le contrôle des liens de la démo interceptait aussi le télécharg
 D09. Deux exports consécutifs isolent les années UTC, y compris une sortie du 31 décembre déclarée en janvier. Après un échec simulé de création du fichier, la démo affiche un message puis permet un nouvel export. Les quatre scénarios de tests/d09-carnet.spec.cjs passent sur Chromium mobile et la suite Node passe 401/401.
 
 G03. La liste des workflows renvoyait un tableau vide pour ea784e3 alors que neuf contrôles existaient. La reprise lit désormais les contrôles du commit avec pagination compatible avec le CLI Cloud. Huit contrôles réussis et un ignoré sur ce SHA.
+
+## Reprise du carnet privé et diagnostic CI
+
+D09 : cinq scénarios Chromium mobile réussis. Après déconnexion, une référence conservée au bouton d’export ne peut plus créer de fichier. Le double clic sur Réessayer déclenche une seule nouvelle lecture (624348f). La suite Node passe 401/401. G03 : un contrôle terminé en échec est signalé avec son lien et la file reste consultable. Vérifié en simulant un délai dépassé dans bash automation/resume.sh (2b23bce).
