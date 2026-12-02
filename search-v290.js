@@ -247,6 +247,8 @@ function c06Render(){
  c06Body.append(reset);
 }
 window.addEventListener('today-c06-identity',()=>{c06Sync();closeResults();input.value='';lastResults=[];activeSearchResults=null;c06Render();});
+window.addEventListener('storage',e=>{c06Sync();if(c06Store.external(e.key)){closeResults();lastResults=[];activeSearchResults=null;c06Render();applyFilters();}});
+window.addEventListener('today-c06-erased',e=>{c06Store.eraseAccount(e.detail);closeResults();lastResults=[];activeSearchResults=null;c06Body.replaceChildren();});
 c06Render();
 
 function convertResult(result,lookup){
