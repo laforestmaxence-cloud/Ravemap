@@ -22,7 +22,9 @@ test('a recovered invocation cannot complete with a result for a different revis
   const readState = () => JSON.parse(readFileSync(statePath, 'utf8'));
 
   writeFileSync(statePath, JSON.stringify(emptyState()));
-  for (const [mode, revision] of [['claim', original], ['run', original], ['claim', updated]]) {
+  assert.equal(invoke('claim', original).status, 0);
+  assert.notEqual(invoke('status', original).status, 0, 'claimed check requires its result');
+  for (const [mode, revision] of [['run', original], ['claim', updated]]) {
     const command = invoke(mode, revision);
     assert.equal(command.status, 0, command.stderr);
   }

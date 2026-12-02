@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,renameSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
@@ -55,10 +55,8 @@ if(mode==='ci'){
   const report={version:1,owner,commit,at:new Date().toISOString(),decision:d.status,recovered:d.recovered,task:d.id,result,queue:overview(tasks,next,Date.now()),aiEnabled:false};
   write(resolve(stateDirArg,'latest.json'),report);console.log(JSON.stringify(report,null,2));
  }else if(mode==='status'){
-  if(existsSync(resultPath)){
-   const d=read(decisionPath);
-   if(d.owner!==owner||d.commit!==commit)throw Error('foreign decision');
-   if(d.status==='claimed'&&!checkedResult(d).ok)process.exitCode=1;
-  }
+  const d=read(decisionPath);
+  if(d.owner!==owner||d.commit!==commit)throw Error('foreign decision');
+  if(d.status==='claimed'&&!checkedResult(d).ok)process.exitCode=1;
  }else throw Error('unknown mode');
 }
