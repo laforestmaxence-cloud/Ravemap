@@ -1,0 +1,10 @@
+(function(root){
+'use strict';
+function store(storage, tokenFactory){
+ let account=null,epoch=0;
+ function activate(id){account=typeof id==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)?id:null;return ++epoch;}
+ function run(g,fn){if(!account||g!==epoch)return {ok:false,reason:'identity'};try{const key='today:groups:v1:'+account;const raw=storage.getItem(key);const data=raw===null||raw===undefined?{groups:[]}:JSON.parse(raw);if(!Array.isArray(data.groups))throw Error();const result=fn(data.groups);if(result.ok&&result.write)storage.setItem(key,JSON.stringify(data));return result;}catch{return {ok:false,reason:'storage'};}}
+ return Object.freeze({activate,list:g=>run(g,groups=>({ok:true,groups:structuredClone(groups)})),create(g,id,events){return run(g,groups=>{if(typeof id!=='string'||!id||groups.some(x=>x.id===id)||!Array.isArray(events)||events.some(x=>typeof x!=='string'||!x))return {ok:false};groups.push({id,events:[...new Set(events)],members:[account],invites:[],votes:[]});return {ok:true,write:true};});},invite(g,id,now){return run(g,groups=>{const x=groups.find(x=>x.id===id);if(!x||!Number.isFinite(now))return {ok:false};const token=tokenFactory();if(typeof token!=='string'||!token||x.invites.some(i=>i.token===token))return {ok:false};x.invites.push({token,expires:now+86400000,used:false});return {ok:true,write:true,token};});},join(g,id,token,member,now){return run(g,groups=>{const x=groups.find(x=>x.id===id),i=x?.invites.find(i=>i.token===token);if(!i||i.used||!Number.isFinite(now)||now>=i.expires||typeof member!=='string'||!member||x.members.includes(member))return {ok:false};i.used=true;x.members.push(member);return {ok:true,write:true};});},vote(g,id,member,event,value){return run(g,groups=>{const x=groups.find(x=>x.id===id);if(!x||!x.members.includes(member)||!x.events.includes(event)||typeof value!=='boolean')return {ok:false};x.votes=x.votes.filter(v=>v.member!==member||v.event!==event);x.votes.push({member,event,value});return {ok:true,write:true};});}});
+}
+root.TodayGroupStore=Object.freeze({store});
+})(typeof window==='undefined'?globalThis:window);
