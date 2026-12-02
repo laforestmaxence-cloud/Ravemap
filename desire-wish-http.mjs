@@ -1,0 +1,27 @@
+import {validSession} from './desire-wish-model.mjs';
+
+export function wishHttpStore(identity, credential) {
+  function open() {
+    const initial = {...identity()};
+    const token = credential();
+    let closed = false;
+    const valid = () => !closed && validSession(identity, initial) && credential() === token;
+    async function send(action, fields = {}) {
+      if (!valid()) return {ok:false, reason:'session'};
+      try {
+        const response = await fetch('/private/wishes', {method:'POST', redirect:'error', cache:'no-store',
+          credentials:'omit', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+          body:JSON.stringify({action,...fields})});
+        const data = await response.json();
+        if (!valid() || response.status === 401) return {ok:false, reason:'session'};
+        if (response.status >= 500 || !data || typeof data.ok !== 'boolean') return {ok:false, reason:'network'};
+        return data;
+      } catch { return {ok:false, reason:valid()?'network':'session'}; }
+    }
+    const change = action => (geoId,category,consent,activity) => send(action,{geoId,category,consent,activity});
+    return {list:()=>send('list'),propose:change('propose'),vote:change('vote'),confirm:change('confirm'),
+      withdraw:(geoId,category,activity)=>send('withdraw',{geoId,category,activity}), revoke:()=>send('revoke'),
+      erase:()=>send('erase'),close(){closed=true;}};
+  }
+  return {open, async erase(id){return identity()?.id === id && (await open().erase()).ok;}};
+}

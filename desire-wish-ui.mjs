@@ -37,12 +37,13 @@ const errors = {
  missing: 'Cette demande a été retirée ou a expiré.',
  stage: 'Cette étape demande d’abord un vote.',
  session: 'La session a changé. Recharge tes envies.',
+ network: 'Réponse du service indisponible. Actualise tes demandes pour vérifier leur enregistrement.',
  storage: 'Le stockage privé de cet appareil est indisponible.',
  unavailable: 'Le stockage privé nécessite un navigateur compatible.'
 };
 
-export function bindWishPanel(doc, host, {identity, storage, locks, categories, loadCommunes, now = Date.now}) {
- const store = bindStore(storage, identity, locks, now);
+export function bindWishPanel(doc, host, {identity, storage, locks, categories, loadCommunes, now = Date.now, transport}) {
+ const store = transport || bindStore(storage, identity, locks, now);
  const allowed = new Map(categories.map(item => [item.id, item.label]));
  function element(tag, label, parent) {
   const node = doc.createElement(tag);
@@ -129,9 +130,10 @@ export function bindWishPanel(doc, host, {identity, storage, locks, categories, 
     pending = false;
     body.setAttribute('aria-busy', 'false');
     status.textContent = errors[result.reason] || errors.storage;
+    if (result.reason === 'network') button('Actualiser mes demandes', body, () => current() && refresh());
    }
   }
-  element('p', 'Tes demandes restent sur cet appareil pendant 30 jours. Un vote et sa confirmation expriment ton intérêt. Aucune réservation ni prise de contact.', body);
+  element('p', transport ? 'Tes demandes restent privées dans le service de démonstration jusqu’à leur échéance. Aucune réservation ni prise de contact.' : 'Tes demandes restent sur cet appareil pendant 30 jours. Un vote et sa confirmation expriment ton intérêt. Aucune réservation ni prise de contact.', body);
   if (geo && allowed.size) {
    const form = element('form', '', body);
    const term = inputWithLabel('Rechercher une commune par nom ou code INSEE', 'input', form);
@@ -194,7 +196,7 @@ export function bindWishPanel(doc, host, {identity, storage, locks, categories, 
    if (row.stage === 'voted') button('Confirmer mon intérêt', item, () =>
     act(() => s.confirm(row.geoId, row.category, true, row.activity), 'Ton intérêt est confirmé.'));
    button(row.stage === 'confirmed' ? 'Révoquer mon intérêt et effacer la demande' : 'Retirer cette demande', item, () =>
-    act(() => s.withdraw(row.geoId, row.category, row.activity), 'Demande et vote éventuel effacés de cet appareil.'));
+    act(() => s.withdraw(row.geoId, row.category, row.activity), 'Demande et vote éventuel effacés.'));
   }
   if (list.rows.length) {
    const wipe = button('Effacer toutes mes demandes', body, () => {
@@ -226,7 +228,7 @@ export function bindWishPanel(doc, host, {identity, storage, locks, categories, 
    if (version === generation && details.open) {
     if (ok) await refresh();
     else {
-     statusLine('Effacement local non confirmé.', body);
+     statusLine('Effacement non confirmé.', body);
      button('Réessayer l’effacement', body, () => this.erase(id));
     }
    }
