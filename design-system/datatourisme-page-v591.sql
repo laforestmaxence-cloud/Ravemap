@@ -55,6 +55,13 @@ BEGIN
         -- Match the versioned importer: city is the trimmed second component, never the postal code.
         OR nullif(btrim(split_part(observation->>'Code_postal_et_commune', '#', 2)), '') IS NULL
         OR item#>>'{event,city}' IS DISTINCT FROM btrim(split_part(observation->>'Code_postal_et_commune', '#', 2))
+        OR jsonb_typeof(observation->'Latitude') IS DISTINCT FROM 'number'
+        OR jsonb_typeof(observation->'Longitude') IS DISTINCT FROM 'number'
+        OR item#>'{event,latitude}' IS DISTINCT FROM observation->'Latitude'
+        OR item#>'{event,longitude}' IS DISTINCT FROM observation->'Longitude'
+        OR observation->'Latitude' NOT BETWEEN '-90'::jsonb AND '90'::jsonb
+        OR observation->'Longitude' NOT BETWEEN '-180'::jsonb AND '180'::jsonb
+        OR (observation->'Latitude' = '0'::jsonb AND observation->'Longitude' = '0'::jsonb)
         OR coalesce(
           ((item->>'start') || '<->' || (item->>'end')) = ANY(
             string_to_array(observation->>'Periodes_regroupees', '|')

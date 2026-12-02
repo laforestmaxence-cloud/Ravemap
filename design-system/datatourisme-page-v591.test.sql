@@ -33,6 +33,8 @@ END $$;
 CREATE TABLE public.ravemap_v274_date_precision(event_id uuid, source_uri text, local_date date, precision text, PRIMARY KEY (event_id, source_uri, local_date));
 ALTER TABLE public.ravemap_v274_date_precision ENABLE ROW LEVEL SECURITY;
 \i /tmp/v27.5-periods.sql
+-- Fault reached only by the 26th valid item in the multi-batch rollback scenario.
+ALTER TABLE public.ravemap_v275_periods ADD CHECK (source_uri <> 'https://data.datatourisme.fr/1/ffff-0001');
 \i /tmp/v27.6-occurrence-identity.sql
 \i /tmp/v27.6-period-policies.sql
 \i /tmp/v28.1-batched-import.sql
@@ -53,7 +55,7 @@ LANGUAGE sql AS $$
     'observation', raw, 'start', first_day, 'end', (first_day::date + 1)::text,
     'updated', raw->>'Date_de_mise_a_jour', 'producer', raw->>'Createur_de_la_donnee',
     'event', jsonb_build_object('source_url', raw->>'URI_ID_du_POI',
-      'title', raw->>'Nom_du_POI', 'city', 'Fixture', 'latitude', 48, 'longitude', 2)
+      'title', raw->>'Nom_du_POI', 'city', 'Fixture', 'latitude', raw->'Latitude', 'longitude', raw->'Longitude')
   )
 $$;
 
@@ -72,8 +74,11 @@ DECLARE
   day_row jsonb := (public.fixture_v588('2026-05-01', 'single day')->0) ||
     jsonb_build_object('Periodes_regroupees', '2027-04-01<->2027-04-01');
   day_item jsonb := jsonb_set(public.item_v591(day_row, '2027-04-01'), '{end}', '"2027-04-01"');
+  fault_row jsonb := jsonb_set(next_row, '{URI_ID_du_POI}', '"https://data.datatourisme.fr/1/ffff-0001"');
   good_batch jsonb;
   invalid_page jsonb;
+  coordinates jsonb;
+  bad_geo jsonb;
 BEGIN
   IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'claim page 1'; END IF;
   FOREACH invalid_page IN ARRAY ARRAY[NULL::jsonb, 'null'::jsonb, '{}'::jsonb] LOOP
@@ -112,6 +117,32 @@ BEGIN
     RAISE EXCEPTION 'invalid city changed raw observations, periods or cursor';
   END IF;
   RAISE NOTICE 'PASS B02 mismatched city rolls back and preserves the page for retry';
+  BEGIN
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh),
+      jsonb_build_array(jsonb_set(jsonb_set(first_item, '{event,latitude}', '2'), '{event,longitude}', '48')));
+    RAISE EXCEPTION 'swapped coordinates accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  FOR coordinates IN SELECT value FROM jsonb_array_elements(
+    '[{"Latitude":"48"},{"Longitude":null},{"Latitude":91},{"Longitude":-181},{"Latitude":0,"Longitude":0}]'
+  ) LOOP
+    bad_geo := fresh || coordinates;
+    BEGIN
+      PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(bad_geo),
+        jsonb_build_array(public.item_v591(bad_geo, '2027-01-01')));
+      RAISE EXCEPTION 'invalid geographic coordinates accepted';
+    EXCEPTION WHEN invalid_parameter_value THEN NULL;
+    END;
+    IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = bad_geo) THEN
+      RAISE EXCEPTION 'invalid geographic observation left partial changes';
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = fresh)
+    OR EXISTS (SELECT FROM public.ravemap_v275_periods WHERE title = 'fresh')
+    OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token = worker) THEN
+    RAISE EXCEPTION 'invalid coordinates changed raw observations, periods or cursor';
+  END IF;
+  RAISE NOTICE 'PASS B02 coordinates bound to provider observation, no partial write';
   IF public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh, old),
     jsonb_build_array(first_item, public.item_v591(old, '2027-02-01'))) IS DISTINCT FROM 1 THEN
     RAISE EXCEPTION 'expected one accepted period';
@@ -124,8 +155,8 @@ BEGIN
 
   SELECT jsonb_agg(next_item) INTO good_batch FROM generate_series(1, 25);
   BEGIN
-    PERFORM public.ravemap_datatourisme_page_v591(worker, 2, 3, jsonb_build_array(next_row),
-      good_batch || jsonb_build_array(jsonb_set(next_item, '{event,latitude}', '"invalid"')));
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 2, 3, jsonb_build_array(next_row, fault_row),
+      good_batch || jsonb_build_array(public.item_v591(fault_row, '2027-03-01')));
     RAISE EXCEPTION 'expected batch failure';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'DATAtourisme batch failed' THEN RAISE; END IF;
