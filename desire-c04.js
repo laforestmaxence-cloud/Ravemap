@@ -4,6 +4,9 @@ const fold=s=>String(s??'').normalize('NFD').toLowerCase().replace(/(\p{Script=L
 const number=s=>Number(s.replace(',','.'));
 function parse(input){
  let q=fold(input), budget=null, distance=null, day=null, slot=null;
+ // Strip only explicit introductory phrases; preserve every remaining constraint.
+ q=q.replace(/^\s*(?:j'ai envie de|j'aimerais|je cherche|je recherche|je voudrais|on aimerait|nous aimerions)\s+(?:(?:sortir|faire|trouver|decouvrir)\s+)?/,'');
+ q=q.replace(/^\s*(?:j'ai envie d'|j'aimerais d')(?=\p{L})/u,'');
  const issues=[];
  let budgetStrict=false,distanceStrict=false;
  if(/\b(?:apres-demain|pas|sauf|hors|ou|jamais|ni|non)\b/.test(q))issues.push('contrainte non reconnue');
