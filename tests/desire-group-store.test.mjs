@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../desire-group-store.js';
+const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002';
+function setup(){const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};let i=0;return {storage,s:TodayGroupStore.store(storage,()=>String(++i))};}
+test('account isolation and stale generation',()=>{const {s}=setup(),g=s.activate(a);assert.ok(s.create(g,'g',['x']).ok);const h=s.activate(b);assert.deepEqual(s.list(h).groups,[]);assert.equal(s.create(g,'other',[]).ok,false);assert.equal(s.list(s.activate(a)).groups.length,1)});
+test('persisted invite replay and vote replacement after reload',()=>{const {s,storage}=setup(),g=s.activate(a);s.create(g,'g',['x']);const t=s.invite(g,'g',0).token;assert.ok(s.join(g,'g',t,'m',1).ok);const n=TodayGroupStore.store(storage,()=> 'new'),h=n.activate(a);assert.equal(n.join(h,'g',t,'n',2).ok,false);assert.ok(n.vote(h,'g','m','x',true).ok);assert.ok(n.vote(h,'g','m','x',false).ok);assert.deepEqual(n.list(h).groups[0].votes,[{member:'m',event:'x',value:false}])});
+test('expiration and unknown member rejected',()=>{const {s}=setup(),g=s.activate(a);s.create(g,'g',['x']);const t=s.invite(g,'g',0).token;assert.equal(s.join(g,'g',t,'m',86400000).ok,false);assert.equal(s.vote(g,'g','m','x',true).ok,false)});
