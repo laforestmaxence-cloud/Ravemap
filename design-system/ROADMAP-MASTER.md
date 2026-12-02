@@ -456,3 +456,7 @@ Dans la démo, fermer la session masque immédiatement le panneau. Une réponse 
 - B02. La page DATAtourisme contrôle la ville et la paire de coordonnées contre l’observation source. Une contradiction annule la page entière. La revue administrateur signale une modification de lieu sur une période existante lorsque le schéma historique ne permet pas de trancher son origine. Les essais SQL/PostgREST sont réalisés en environnement jetable.
 - D09/G04. Le carnet fictif affiche une sortie déclarée, un lieu, un défi à 1/30 et zéro point Prestige. Le ZIP embarque les bibliothèques et licences cartographiques. Depuis `apercu-hors-ligne.html`, la carte présente 175 géométries de pays Natural Earth, 16 sorties géolocalisées et une sortie en ligne dans l’agenda. Démarrage vérifié avec toutes les requêtes externes bloquées.
 - Reprise. Consulter `automation/session-work.json`, vérifier les CI du SHA distant et prendre le bail. Le réveil horaire de développement a été réactivé et relu le 2 décembre. Les critères de production et le test sur iPhone physique restent ouverts.
+
+
+### V66.9 — preuve isolée D01/D02/D03
+Montage du laboratoire dans TodayTravelUI, reset simulé, périodes multijours et fuseaux mixtes validés sur fixtures avec Node et Chromium. D01/D02/D03 restent PROTO : enveloppe UTC à affiner par fuseau événementiel, callbacks historiques simulés, identité réelle, données et routage non validés.
