@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 const root=new URL('../',import.meta.url);
-const files=['desire-c04.js','desire-c04-catalog.js','desire-c05.js','desire-c06.js','desire-c08.js','desire-c09.js','discovery-entry-v653.mjs','design-system/desire-surprise-cycle-v636.mjs','design-system/desire-preferences-v647.mjs','design-system/desire-discovery-v648.mjs'];
+const files=['desire-c04.js','desire-c04-catalog.js','desire-c05.js','desire-c06.js','desire-c08.js','desire-c09.js','discovery-entry-v653.mjs','design-system/desire-surprise-cycle-v636.mjs','design-system/desire-preferences-v647.mjs','design-system/wish-discovery-v655.mjs','design-system/desire-discovery-v648.mjs'];
 const code=files.map(f=>readFileSync(new URL(f,root),'utf8').replace(/^import .*;\n/gm,'').replace(/^export function /gm,'function ')).join('\n');
 if(/<\/script/i.test(code))throw Error('Unsafe embedded source');
 const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>Today — Ember Noir V65.3</title><style>
