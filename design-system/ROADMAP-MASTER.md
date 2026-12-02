@@ -468,3 +468,7 @@ Filtre civil événementiel et commandes historiques sur catalogue fictif, reset
 
 ### V67.1 — preuve D01
 Catalogue intégral validé avant filtre civil, enveloppe UTC tenant compte des fuseaux événementiels; trois nouveaux tests Node réels, 15/15 ciblés. D01/D02/D03 restent PROTO. Isolation/révocation et qualification des sources géographiques à poursuivre.
+
+
+### V67.2 — preuve D01/D02/D03
+Révocation des recommandations du laboratoire, trois parcours Chromium et 19 tests Node réussis. Sources INSEE/IGN/IANA/TBB documentées; import normalisé synthétique. D01/D02/D03 restent PROTO : données réelles, droits de redistribution, identité réelle, routage et Safari non validés.
