@@ -41,7 +41,8 @@
     "id": "H01-formats",
     "priority": 50,
     "next": "Vérifier la cohérence des dates affichées sur les parcours carte et agenda avec des lieux de fuseaux différents.",
-    "depends": []
+    "depends": [],
+    "done": "bbfe627 — dates lieu/appareil sur carte, agenda et fiche vérifiées sur Chromium, lieux Pago Pago et Kiritimati."
   },
   {
     "id": "G03-echecs",
@@ -70,7 +71,8 @@
     "next": "Relier le chemin isolé à une identité authentifiée synthétique et vérifier le refus des écritures intercomptes.",
     "depends": [
       "A07-integration-ecriture"
-    ]
+    ],
+    "done": "6ee96b5 — JWT synthétique signé, refus intercomptes et cinq refus d’identité dans le test PostgreSQL."
   },
   {
     "id": "B04-priorite-yoga",
@@ -80,5 +82,46 @@
       "B04-taxonomie"
     ],
     "blocked": "Décision de taxonomie requise pour modifier les catégories existantes."
+  },
+  {
+    "id": "A07-preuve-storage",
+    "priority": 27,
+    "next": "Rapprocher le reçu avec les octets lus par HTTP sous identité synthétique.",
+    "depends": [
+      "A07-identite-ecriture"
+    ],
+    "done": "159382a — Storage API 1.25.7 isolé et registre SQLite. Une lecture refusée ou une absence HTTP laisse le quota réservé."
+  },
+  {
+    "id": "A07-neutralisation-storage",
+    "priority": 28,
+    "next": "Tester dans Storage isolé la neutralisation durable des écritures tardives avant libération de quota, y compris après redémarrage.",
+    "depends": [
+      "A07-preuve-storage"
+    ]
+  },
+  {
+    "id": "A08-restauration-medias",
+    "priority": 30,
+    "next": "Restaurer les images privées, reçus, compteurs et permissions sur un cluster vierge.",
+    "depends": [
+      "A07-identite-ecriture"
+    ],
+    "done": "d3fc748 — pg_dump, archive tronquée refusée et restauration transactionnelle complète sur un second PostgreSQL 17 isolé."
+  },
+  {
+    "id": "A08-restauration-sources",
+    "priority": 32,
+    "next": "Vérifier sur une archive synthétique que restauration et relance d’import préservent l’historique de provenance, sans doublon.",
+    "depends": [
+      "A08-observabilite"
+    ]
+  },
+  {
+    "id": "C03-recherche-reprise",
+    "priority": 45,
+    "next": "Vérifier suggestion, réponse invalide et nouvelle tentative sur appareil mobile.",
+    "depends": [],
+    "done": "b7d6bf4 — un clic sur une suggestion et une relance conservent la recherche jusqu’à la réponse asynchrone."
   }
 ]

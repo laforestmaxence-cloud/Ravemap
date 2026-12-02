@@ -405,3 +405,7 @@ Le développement semi-autonome se poursuit sur codex/continuous-development. AG
 ## V61.6 — État des lots A07, A08, B04 et G02
 
 Les preuves d’exécution figurent dans ROADMAP-V49.md, section V61.6. Le lien entre preuve de stockage et objet, les diagnostics d’import et les dépendances du coordinateur sont testés localement. B04 identifie une divergence vérifiée entre deux classificateurs historiques pour « Atelier yoga ». La décision de priorité précède une modification des données. Le raccordement du registre à des preuves authentifiées du service de fichiers reste ouvert.
+
+## V61.7 — Progression sur A07, A08, H01, C03 et G04
+
+Les preuves détaillées sont consignées dans le journal V61.7. Le rapprochement A07 utilise désormais des octets lus par HTTP dans un Storage jetable. La libération du quota après une suppression distante nécessite encore une preuve de neutralisation des écritures tardives. Les parcours mobiles distinguent les jours du lieu et de l’appareil et permettent de relancer une recherche interrompue.
