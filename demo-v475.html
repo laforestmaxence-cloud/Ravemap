@@ -3009,6 +3009,7 @@ async function loadExplore(){
  if(known){const pr=exploreNode('progress',null,copy,'exploreMeter');pr.max=exploreBadges.length;pr.value=done;pr.setAttribute('aria-label','Badges débloqués');exploreNode('small',done+' / '+exploreBadges.length+' badges débloqués',copy);}
  else exploreNode('small','Certaines statistiques ne sont pas renseignées.',copy);
  
+ if(window.TodayMemoriesUI){await window.TodayMemoriesUI.show(document,root,d,()=>active()&&authKnown&&accountUser?.id===user.id,typeof navigator.share==='function'?text=>navigator.share({text}):undefined,db,user.id);if(!active())return;}
  exploreNode('h3','Mes sorties déclarées',root);exploreNode('p','Déclare uniquement une activité que tu as réellement faite. Aucune géolocalisation ou preuve de présence n’est demandée.',root);
  if(!Array.isArray(d.entries)){exploreNode('p','Historique non renseigné.',root,'rmExploreEmpty466');}
  else if(!d.entries.length){const empty=exploreNode('section',null,root,'rmExploreEmpty466');exploreNode('h4','Ton carnet commence ici',empty);exploreNode('p','Après une sortie vécue, utilise « J’ai participé » sur sa fiche lorsqu’elle est disponible.',empty);}
