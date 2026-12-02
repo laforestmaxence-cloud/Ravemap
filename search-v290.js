@@ -301,14 +301,27 @@ const groupHost=document.createElement('div');panel.before(groupHost);
 const groupUI=window.TodayD07AsyncUI.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
 window.addEventListener('today-c06-identity',()=>{groupIdentity.sync();d06Identity();d06UI.reset();safetyUI.reset();groupUI.reset();});
 window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d06UI.reset();safetyUI.reset();groupUI.reset();const erased=await groupIdentity.erase(e.detail);safetyUI.reset();await groupUI.reset();if(!erased)groupUI.error('Effacement local non confirmé : réessaie sur cet appareil.');});
-// RaveWish stays unavailable until an authorized territory export is supplied.
-const wishHost=document.createElement('div');panel.before(wishHost);
-wishHost.textContent='RaveWish : chargement du prototype privé.';
-import('./desire-wish-async.mjs').then(wish=>{
- const ui=wish.bind(document,wishHost,groupAuth,groupStorage,navigator.locks,[],[]);
- window.addEventListener('today-c06-identity',()=>ui.refresh());
- window.addEventListener('today-c06-erased',e=>ui.erase(e.detail));
-}).catch(()=>{wishHost.textContent='RaveWish indisponible.';});
+const wishHost=document.createElement('div');
+panel.before(wishHost);
+let wishUI=null;
+wishHost.textContent='Chargement de RaveWish…';
+import('./desire-wish-ui.mjs').then(({bindWishPanel})=>{
+ wishHost.replaceChildren();
+ wishUI=bindWishPanel(document,wishHost,{
+  identity:groupAuth,storage:groupStorage,locks:navigator.locks,
+  categories:Object.entries(CATEGORIES).map(([id,entry])=>({id,label:entry.label})),
+  async loadCommunes(){
+   const directory=await import('./assets/ravewish-communes-fr.mjs');
+   return directory.default;
+  }
+ });
+ window.addEventListener('today-c06-identity',()=>wishUI.refresh());
+ window.addEventListener('today-c06-erased',e=>wishUI.erase(e.detail));
+ window.addEventListener('storage',e=>{
+  const id=groupAuth().id;
+  if(!e.key||id&&(e.key==='today:wish:v1:'+id||e.key==='today:c06:retired:'+id))wishUI.refresh();
+ });
+}).catch(()=>{wishHost.textContent='RaveWish indisponible. Recharge la page pour réessayer.';});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
@@ -485,6 +498,9 @@ if(!results.length){
 
 message(structured?'Aucun résultat correspondant dans le catalogue actuellement chargé.':'Aucun événement publié ne correspond à cette recherche et aux filtres actifs.');
 if(structured&&window.TodayC05)for(const alternative of window.TodayC05.alternatives(intent))message(alternative);
+if(wishUI)createItem('','Demander cette activité avec RaveWish','Enregistrer une envie privée sur cet appareil',()=>{
+ closeResults();wishUI.open(query);
+});
 
 return;
 
