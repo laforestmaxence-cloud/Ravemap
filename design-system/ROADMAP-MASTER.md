@@ -464,3 +464,7 @@ Montage du laboratoire dans TodayTravelUI, reset simulé, périodes multijours e
 
 ### V67.0 — preuve isolée D01/D02/D03
 Filtre civil événementiel et commandes historiques sur catalogue fictif, reset sur événements identité/effacement simulés. Node et Chromium validés. D01/D02/D03 restent PROTO : durcir doublons et enveloppe UTC, identité réelle, sources géographiques, routage et validation Safari à traiter.
+
+
+### V67.1 — preuve D01
+Catalogue intégral validé avant filtre civil, enveloppe UTC tenant compte des fuseaux événementiels; trois nouveaux tests Node réels, 15/15 ciblés. D01/D02/D03 restent PROTO. Isolation/révocation et qualification des sources géographiques à poursuivre.
