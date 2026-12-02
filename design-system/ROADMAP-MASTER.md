@@ -472,3 +472,7 @@ Catalogue intégral validé avant filtre civil, enveloppe UTC tenant compte des 
 
 ### V67.2 — preuve D01/D02/D03
 Révocation des recommandations du laboratoire, trois parcours Chromium et 19 tests Node réussis. Sources INSEE/IGN/IANA/TBB documentées; import normalisé synthétique. D01/D02/D03 restent PROTO : données réelles, droits de redistribution, identité réelle, routage et Safari non validés.
+
+
+### V67.3 — preuve D01 import géographique
+Contrôle SHA256 des exports normalisés et doublons bruts avant jointure; contrat spatial injecté validé sur fixtures, 22 tests Node et trois parcours Chromium de régression réussis. D01/D02/D03 restent PROTO : moteur spatial réel, archives officielles, chaîne de provenance, licence de redistribution et identité réelle non validés.
