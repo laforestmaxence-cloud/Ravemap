@@ -1,3 +1,4 @@
+import {mountWishRequests} from './wish-discovery-v655.mjs';
 import {entryPool,categoryLabel} from '../discovery-entry-v653.mjs';
 import {surpriseCycle} from './desire-surprise-cycle-v636.mjs';
 import {mountPreferences} from './desire-preferences-v647.mjs';
@@ -23,6 +24,8 @@ export function mountDiscovery(parent,events,options,prefs={}){
   const pool=result.rows.map(r=>r.event);if(!pool.length){status.textContent='Aucune sortie compatible.';if(!q||members.length!==1)return;const prepare=node('button','Préparer une demande RaveWish');wish.append(prepare);prepare.onclick=()=>{wish.replaceChildren(node('p',q),node('p','Brouillon privé, sans publication.'),...(scope?[node('p',scopeText(scope))]:[]),...(draft?[node('p','La confirmation remplacera le brouillon précédent.')]:[]));const confirm=node('button','Confirmer le brouillon'),cancel=node('button','Annuler');wish.append(confirm,cancel);cancel.onclick=()=>wish.replaceChildren();confirm.onclick=()=>{draft=Object.freeze({query:q,state:'draft',...(scope?{context:Object.freeze({...scope})}:{})});renderDraft();wish.replaceChildren(node('p','Brouillon RaveWish confirmé pour cette session.'));};};return;}
   const rows=random?[cycle.next(pool,JSON.stringify([members,current,scope,Number(intensity.value)]),Number(intensity.value),current)].filter(Boolean):TodayC06.rank(pool,current);status.textContent=`${rows.length} sortie(s) compatible(s).`;for(const row of rows){const a=node('article');a.append(node('h3',row.event.title||'Titre non renseigné'));for(const reason of row.reasons)a.append(node('p',reason));output.append(a);}
   }catch{clear();status.textContent='Recherche indisponible.';}}
+ const privatePanel=node('section');parent.append(privatePanel);
+ const privateWish=options.wishStore?mountWishRequests(privatePanel,options.wishStore,options.wishTerritories||[],options.wishCategories||[],()=>draft):null;
  form.onsubmit=e=>{e.preventDefault();run(false);};surprise.onclick=()=>run(true);
- return Object.freeze({getDraft:()=>draft,setContext,dispose(){draft=null;parent.replaceChildren();}});
+ return Object.freeze({getDraft:()=>draft,setContext,dispose(){privateWish?.dispose();draft=null;parent.replaceChildren();}});
 }
