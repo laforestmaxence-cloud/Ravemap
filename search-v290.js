@@ -301,6 +301,14 @@ const groupHost=document.createElement('div');panel.before(groupHost);
 const groupUI=window.TodayD07AsyncUI.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
 window.addEventListener('today-c06-identity',()=>{groupIdentity.sync();d06Identity();d06UI.reset();safetyUI.reset();groupUI.reset();});
 window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d06UI.reset();safetyUI.reset();groupUI.reset();const erased=await groupIdentity.erase(e.detail);safetyUI.reset();await groupUI.reset();if(!erased)groupUI.error('Effacement local non confirmé : réessaie sur cet appareil.');});
+// RaveWish stays unavailable until an authorized territory export is supplied.
+const wishHost=document.createElement('div');panel.before(wishHost);
+wishHost.textContent='RaveWish : chargement du prototype privé.';
+import('./desire-wish-account.mjs').then(wish=>{
+ const ui=wish.bind(document,wishHost,groupAuth,[],[]);
+ window.addEventListener('today-c06-identity',()=>ui.refresh());
+ window.addEventListener('today-c06-erased',()=>ui.close());
+}).catch(()=>{wishHost.textContent='RaveWish indisponible.';});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
