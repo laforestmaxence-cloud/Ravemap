@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyGroupQuality} from '../seo-quality-v649.mjs';
+function fixture(){const paths=['/evenements/a.html','/evenements/b.html','/villes/fr-123.html','/envies/creatif.html'];const pages=new Map(paths.map(p=>[p,{url:'https://example.test'+p,html:'<main>Fixture</main>'}]));const groups=new Map([[paths[2],{labels:new Set(['Ville <test>']),events:[{id:'a'},{id:'b'}]}],[paths[3],{labels:new Set(['Créatif']),events:[{id:'a'},{id:'a'}]}]]);return {pages,groups};}
+test('quality counts distinct events and links only retained groups',()=>{const {pages,groups}=fixture();applyGroupQuality(pages,groups,{minGroupSize:2});assert.equal(pages.size,3);assert.ok(!pages.has('/envies/creatif.html'));for(const id of ['a','b']){const html=pages.get('/evenements/'+id+'.html').html;assert.match(html,/villes\/fr-123.html/);assert.match(html,/Ville &lt;test&gt;/);assert.ok(!html.includes('/envies/'));}});
+test('default preserves singleton groups and rejects invalid threshold',()=>{const {pages,groups}=fixture();assert.throws(()=>applyGroupQuality(pages,groups,{minGroupSize:0}));applyGroupQuality(pages,groups);assert.equal(pages.size,4);assert.match(pages.get('/evenements/a.html').html,/envies\/creatif.html/);});
