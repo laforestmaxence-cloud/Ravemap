@@ -13,4 +13,6 @@ def finalize(ledger, account, object_id, normalized, fault=lambda stage: None):
         result = ledger.upload(account, object_id, normalized, fault)
     except Exception:
         return 503, 'reconciliation_required'
+    if type(result) is not str:
+        return 503, 'reconciliation_required'
     return RESULTS.get(result, (503, 'reconciliation_required'))
