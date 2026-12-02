@@ -106,4 +106,63 @@ BEGIN
 END $$;
 SQL
 
-echo 'PASS A08 synthetic DATAtourisme dump restored with exact provenance, unchanged multi-POI page replay, permissions and resumed capture'
+# An upstream title correction may arrive with the same provider date. The
+# current observation then uses the new arrival ID and preserves its predecessor.
+docker exec -i "$container" psql -X -U postgres -d "$restored_db" -v ON_ERROR_STOP=1 -Atq <<'SQL'
+SET ROLE service_role;
+DO $$
+DECLARE
+  original jsonb := public.fixture_restore_page();
+  amended jsonb := jsonb_set(original, '{0,Nom_du_POI}', '"Fête du soir"');
+  changed_uri text := original#>>'{0,URI_ID_du_POI}';
+  sibling_uri text := original#>>'{1,URI_ID_du_POI}';
+  old_row ravemap_quality_private.datatourisme_raw_v354%ROWTYPE;
+  new_row ravemap_quality_private.datatourisme_raw_v354%ROWTYPE;
+  sibling_before jsonb;
+  sibling_after jsonb;
+  raw_count bigint;
+  delta_count bigint;
+BEGIN
+  SELECT * INTO STRICT old_row FROM ravemap_quality_private.datatourisme_current_v589(changed_uri);
+  SELECT to_jsonb(r) INTO STRICT sibling_before FROM ravemap_quality_private.datatourisme_current_v589(sibling_uri) r;
+  SELECT count(*) INTO raw_count FROM ravemap_quality_private.datatourisme_raw_v354;
+  SELECT count(*) INTO delta_count FROM ravemap_quality_private.datatourisme_changes_v355;
+
+  IF public.ravemap_capture_datatourisme_v354(amended) IS DISTINCT FROM 1 THEN
+    RAISE EXCEPTION 'Partial page correction did not insert exactly one observation';
+  END IF;
+  SELECT * INTO STRICT new_row FROM ravemap_quality_private.datatourisme_current_v589(changed_uri);
+  SELECT to_jsonb(r) INTO STRICT sibling_after FROM ravemap_quality_private.datatourisme_current_v589(sibling_uri) r;
+  IF new_row.id <= old_row.id OR new_row.payload IS DISTINCT FROM amended->0
+    OR new_row.source_updated IS DISTINCT FROM old_row.source_updated
+    OR sibling_after IS DISTINCT FROM sibling_before
+    OR NOT EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 r
+                   WHERE r.id=old_row.id AND to_jsonb(r)=to_jsonb(old_row))
+    OR (SELECT count(*) FROM ravemap_quality_private.datatourisme_raw_v354) <> raw_count+1
+    OR (SELECT count(*) FROM ravemap_quality_private.datatourisme_changes_v355) <> delta_count+1
+    OR NOT EXISTS (
+      SELECT FROM ravemap_quality_private.datatourisme_changes_v355
+      WHERE previous_id=old_row.id AND observation_id=new_row.id
+        AND changed_fields=jsonb_build_object('Nom_du_POI',
+          jsonb_build_object('before',original#>>'{0,Nom_du_POI}','after',amended#>>'{0,Nom_du_POI}'))
+    ) THEN
+    RAISE EXCEPTION 'Partial page correction changed sibling, predecessor or expected history';
+  END IF;
+END $$;
+SQL
+snapshot "$restored_db" "$scratch/amended"
+docker exec -i "$container" psql -X -U postgres -d "$restored_db" -v ON_ERROR_STOP=1 -Atq <<'SQL'
+SET ROLE service_role;
+DO $$
+BEGIN
+  IF public.ravemap_capture_datatourisme_v354(
+    jsonb_set(public.fixture_restore_page(), '{0,Nom_du_POI}', '"Fête du soir"')
+  ) IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'Replaying the corrected page inserted another observation';
+  END IF;
+END $$;
+SQL
+snapshot "$restored_db" "$scratch/amended-replayed"
+cmp "$scratch/amended" "$scratch/amended-replayed"
+
+echo 'PASS A08 synthetic DATAtourisme dump restored with exact provenance, unchanged multi-POI page replay, partial title correction with exact history, permissions and resumed capture'
