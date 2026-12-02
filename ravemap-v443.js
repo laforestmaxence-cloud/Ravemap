@@ -69,7 +69,7 @@ function renderMedia(id,options,event){
   const path=categoryPath(id);
   if(im.getAttribute('src')!==path)im.src=path;
  }
- let timer,observer;
+ let timer,observer,failedUrl;
  function stop(){
   clearTimeout(timer);
   observer?.disconnect();
@@ -78,8 +78,10 @@ function renderMedia(id,options,event){
  }
  function check(){
   const proof=photoRights(event);
-  if(!proof){stop();local();return;}
   clearTimeout(timer);
+  // Navigation may bring updated rights for this retained event. Keep the lifecycle
+  // listeners until detachment, even when the current proof is absent or invalid.
+  if(!proof || proof.url===failedUrl){local();return;}
   timer=setTimeout(check,Math.min(2147483647,Math.max(1,Date.parse(event.attribute_provenance.image_rights_v586.valid_until)-Date.now())));
   if(observer)return;
   wrap.dataset.imageKind='source';im.alt='Visuel fourni par la source';
@@ -105,7 +107,7 @@ function renderMedia(id,options,event){
   wrap.deactivate=()=>{stop();observer=null;local();};
  }
  im.addEventListener('error',()=>{
-  if(wrap.dataset.imageKind==='source'){stop();local();}
+  if(wrap.dataset.imageKind==='source'){failedUrl=im.getAttribute('src');clearTimeout(timer);local();}
   else{im.remove();label.hidden=false;label.textContent='Visuel indisponible';wrap.classList.add('rmMediaMissing443');}
  });
  local();

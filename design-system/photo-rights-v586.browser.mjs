@@ -64,6 +64,32 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
   el.remove();document.querySelector('main').append(el);
  });
  assert.equal(await page.locator('#short-lived img').getAttribute('src'),'assets/categories/music.webp');
+ // A retained event can receive a withdrawn proof followed by a newly reviewed URL.
+ await page.evaluate(()=>{
+  const url='https://photos.example/original.jpg';
+  const proof={status:'verified',image_url:url,commercial_reuse:true,license:'CC-BY-4.0',
+   credit:'Auteur initial',evidence_url:'https://photos.example/rights',verified_at:'2026-12-01T09:00:00Z',valid_until:'2026-12-02T10:00:00Z'};
+  const event={image_url:url,attribute_provenance:{image_rights_v586:proof}};
+  const card=RaveMap443.eventMedia(event,'music',{detail:true});
+  card.id='changing';document.querySelector('main').append(card);
+  window.replacePhotoFixture=(url,verified)=>{
+   event.image_url=url;
+   event.attribute_provenance.image_rights_v586={...proof,image_url:url,status:verified?'verified':'withdrawn',credit:'Nouvel auteur'};
+  };
+ });
+ await page.waitForFunction(()=>document.querySelector('#changing img').naturalWidth>0);
+ await page.evaluate(()=>{
+  window.replacePhotoFixture('https://photos.example/unreviewed.jpg',false);
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ assert.equal(await page.locator('#changing img').getAttribute('src'),'assets/categories/music.webp');
+ await page.evaluate(()=>{
+  window.replacePhotoFixture('https://photos.example/replacement.jpg',true);
+  window.dispatchEvent(new Event('pageshow'));
+ });
+ assert.equal(await page.locator('#changing img').getAttribute('src'),'https://photos.example/replacement.jpg');
+ assert.equal(await page.locator('#changing .rmMediaNote443').textContent(),'Nouvel auteur · CC-BY-4.0');
+ assert.ok(!external.includes('https://photos.example/unreviewed.jpg'));
  console.log('PASS '+name+' B01 reviewed credit, local fallback, and expiry for visible, lazy and reattached cards');
  }finally{await browser.close();}
 }
