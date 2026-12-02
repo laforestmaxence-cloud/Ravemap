@@ -54,7 +54,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.l.used('a'),0)
     def test_delete_races_upload(self):
         self.assertEqual(self.l.upload('a','x',b'abc'),'ready')
-        ctx=mp.get_context('fork'); fenced=ctx.Event(); release=ctx.Event(); started=ctx.Event(); dr=ctx.Queue(); ur=ctx.Queue()
+        ctx=mp.get_context('spawn'); fenced=ctx.Event(); release=ctx.Event(); started=ctx.Event(); dr=ctx.Queue(); ur=ctx.Queue()
         d=ctx.Process(target=deleter,args=(self.root,fenced,release,dr)); u=ctx.Process(target=uploader,args=(self.root,started,ur))
         d.start()
         try:
