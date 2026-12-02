@@ -170,6 +170,15 @@
     "id": "E08-session-isolee",
     "priority": 15,
     "next": "Raccorder en environnement jetable la délivrance de session à une identité signée et vérifier le renouvellement et le changement de compte depuis le navigateur.",
-    "depends": []
+    "depends": [],
+    "done": "795db87 et tests/wish-exchange.spec.cjs : renouvellement et changement de compte depuis Chromium sur loopback."
+  },
+  {
+    "id": "E08-rejeu-redemarrage",
+    "priority": 15,
+    "next": "Conserver en base privée la consommation des assertions signées sur redémarrage et entre deux instances isolées, avec purge après expiration.",
+    "depends": [
+      "E08-session-isolee"
+    ]
   }
 ]

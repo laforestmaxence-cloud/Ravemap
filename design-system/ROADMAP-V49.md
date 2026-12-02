@@ -757,3 +757,7 @@ Reprise : vérifier les contrôles GitHub exacts de la tête, notamment WebKit, 
 ## V62.1 — vote multi-compte RaveWish en environnement isolé
 
 Le service privé associe des jetons opaques révocables aux comptes fournis par son hôte. Les trois scénarios vérifient les votes simultanés, l’effacement d’un compte, la révocation pendant une requête HTTP sur loopback et le retrait après le seuil de dix votants. Le registre conserve une empreinte de blocage après effacement. Les tests utilisent des comptes synthétiques. Le fournisseur d’identité et le navigateur restent à raccorder. Commande vérifiée : `node --test tests/*.test.mjs tests/v321-reliability.test.cjs`, 211 réussites.
+
+## V62.2 — identité RaveWish signée en environnement isolé
+
+Le service échange une assertion Ed25519 pour une session privée. Le renouvellement invalide le jeton précédent et préserve les votes du même compte. Le changement de compte masque les votes précédents. Les assertions expirées, rejouées, mal signées ou destinées à un autre service sont refusées. Tests locaux : 212 contrôles Node et un parcours Chromium Android sur serveur HTTP loopback. Le registre de rejeu et les sessions résident dans le processus du serveur de test. Le panneau applicatif utilise encore son stockage local.
