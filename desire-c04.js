@@ -13,7 +13,10 @@ function parse(input){
  take(/(?:\b(moins de|maximum|max|budget(?: de)?|jusqu'a)\s*)(\d+(?:[.,]\d+)?)\s*(?:€|euros?\b)/g,(_,op,n)=>set('budget',number(n),op==='moins de'));
  take(/\b(moins de|dans un rayon de|a maximum|maximum|jusqu'a)\s*(\d+(?:[.,]\d+)?)\s*km\b/g,(_,op,n)=>set('distance',number(n),op==='moins de'));
  take(/\b(aujourd'hui|demain|ce week-end|ce weekend)\b/g,(_,d)=>set('day',d==='demain'?'tomorrow':d.startsWith('ce')?'weekend':'today'));
- take(/\b(?:(ce|cet|le|en)\s+)?(matin|apres-midi|soir(?:ee)?)\b/g,(_,prefix,s)=>{set('slot',s==='matin'?'morning':s==='apres-midi'?'afternoon':'evening');});
+ // A soirée is an event type, not a time unless explicitly introduced by "en".
+ take(/\b(ce matin|cet apres-midi|ce soir|en matinee|en apres-midi|en soiree|le matin|le soir)\b/g,(_,s)=>set('slot',s.includes('matin')?'morning':s.includes('apres-midi')?'afternoon':'evening'));
+ if(day)take(/\b(matin|apres-midi|soir)\b/g,(_,s)=>set('slot',s==='matin'?'morning':s==='apres-midi'?'afternoon':'evening'));
+ if(/\b(?:ce matin|cet apres-midi|ce soir)\b/.test(fold(input))&&day&&day!=='today')issues.push('dates contradictoires');
  if(/\d\s*(?:€|km\b|euros?\b)|\b(?:pas|sans|sauf|hors|ou|apres-demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/.test(q))issues.push('contrainte non reconnue');
  q=q.replace(/\b(?:je|voudrais|aimerais|veux|faire|une?|des|du|de|la|le|les|activites?|sorties?|a|dans|pour|et)\b/g,' ').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().replace(/\s+/g,' ');
  const terms=q.split(' ').filter(Boolean);
