@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 database=ravemap_private_media_test
 source=supabase/storage-api@sha256:8734d40888f525191fd089619b726c756c05ead35b46b5f4abb3721b3469b9b6
-db=$(docker run --network none --rm -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine)
+db=$(docker run --pull=never --network none --rm -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine)
 api=
 cleanup() {
   if [[ -n "$api" && "$api" != "$db" ]]; then docker rm -fv "$api" >/dev/null 2>&1 || true; fi
@@ -52,7 +52,7 @@ if [[ -n "${RAVEMAP_STORAGE_TEST_CRANE:-}" ]]; then
   api=$db
   start_embedded
 else
-  api=$(docker run --network "container:$db" -d "${storage_env[@]}" "$source")
+  api=$(docker run --pull=never --network "container:$db" -d "${storage_env[@]}" "$source")
 fi
 
 ready() {
