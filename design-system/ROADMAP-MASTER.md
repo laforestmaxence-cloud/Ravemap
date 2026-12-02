@@ -80,8 +80,8 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 | A04 | J0 | ACQUIS | Vérifier nouvel ZIP via téléchargement, CRC, SHA256, inventaire et aperçu autonome; synchroniser srcdoc; vérifier preuve de stockage selon contexte HTTP/file://. |
 | A05 | J1 | EN COURS | Audit des composants existants, supprimer les duplications uniquement après tests; cartographier frontend, SQL, Edge Functions, jobs et secrets. |
 | A06 | J1 | PROTO | Identité Supabase/Auth, séparation des comptes, sessions, RLS deny-by-default, contrôle d'accès serveur pour chaque opération; tests intercomptes. |
-| A07 | J1 | À FAIRE | Stockage médias sécurisé, quotas, compression, contrôle format/taille, suppression et révocation, accès privé et URLs signées; migration réversible. |
-| A08 | J1 | À FAIRE | Sauvegarde/restauration, observabilité, alertes erreurs, migrations testées en environnement isolé, secrets non exposés, limitation de débit. |
+| A07 | J1 | EN COURS | Stockage médias sécurisé, quotas, compression, contrôle format/taille, suppression et révocation, accès privé et URLs signées; migration réversible. |
+| A08 | J1 | EN COURS | Sauvegarde/restauration, observabilité, alertes erreurs, migrations testées en environnement isolé, secrets non exposés, limitation de débit. |
 | A09 | J2 | BLOQUÉ | Test physique Safari iPhone, tactile/pincement, HEIC, ouverture preview HTTPS isolée, appareils variés et accessibilité; nécessite fondateur/appareils. |
 | A10 | J2 | À FAIRE | Audit sécurité, confidentialité et conformité applicable, export/suppression de compte, plan de réponse incidents; validation avant ouverture publique. |
 | A11 | J1 | À ARBITRER | Hors ligne : définir périmètre réellement utile, cache et synchronisation sans exposer de données privées. |
@@ -209,7 +209,7 @@ Les droits sont minimaux, avec contrôle d'accès côté serveur. Un rapport n'e
 
 | ID | Jalon | État | Livraison / critère principal |
 |---|---|---|---|
-| H01 | J1 | À FAIRE | Préparer langues, pays, devises, fuseaux, formats, traduction et recherche translingue; aucune dépendance France codée en dur sans justification. |
+| H01 | J1 | EN COURS | Préparer langues, pays, devises, fuseaux, formats, traduction et recherche translingue; aucune dépendance France codée en dur sans justification. |
 | H02 | J7 | VALIDÉ | Choix du premier pays selon données et potentiel commercial, pas selon préférence présupposée. Étudier Espagne, Belgique, Allemagne, Portugal, Italie, Pays-Bas et autres marchés pertinents. |
 | H03 | J7 | À FAIRE | Grille comparée : données/licences, demande touristique et locale, coût acquisition, monétisation, adaptation, concurrence, conformité/support. Pondération à valider. |
 | H04 | J7 | À FAIRE | Tester un marché choisi, sources, langues, partenaires, coûts, rétention; adapter prix, fiscalité, droit consommateur, sécurité et support. |
@@ -447,3 +447,12 @@ La démo renouvelle le jeton de cinq minutes pour le même compte après un refu
 ## V62.6 — reprise après perte de réponse et fermeture simultanée
 
 Dans la démo, fermer la session masque immédiatement le panneau. Une réponse de renouvellement retardée ne peut plus réinstaller le jeton. Si la réponse est perdue après renouvellement, une nouvelle tentative réussit et crée une seule demande. Si l’accusé de fermeture est perdu, la fermeture peut être confirmée à la tentative suivante. Vérifications locales : 213 tests Node et dix parcours Chromium Android. Prochaine vérification : effacement complet du compte fictif et invalidation du droit de renouvellement.
+
+## V62.7 — effacement, import et aperçu déconnecté
+
+- E08/E09. Un effacement retire les demandes, les sessions et le droit de renouvellement dans la même transaction. Une preuve temporaire permet de confirmer une réponse perdue. Un compte voisin conserve son accès. La délivrance d’un nouveau jeton pour un compte effacé est refusée avant écriture.
+- A07/A08. Cinq scénarios Storage/PostgreSQL ont réussi. L’exercice de restauration PostgreSQL a d’abord échoué faute d’espace ; le banc libère désormais le conteneur synthétique source après export et alloue un espace temporaire de 128 Mio par cluster. La restauration sur un nouveau cluster a contrôlé les octets, les quotas, la suppression et les droits. Le banc SQLite RaveWish restaure une copie synthétique en consultant une autorité d’effacement à jour et un point de contrôle indépendant. Il refuse une destination existante, une preuve manquante ou une base occupée.
+- B01/B04/H01. Les photos expirées reviennent à l’illustration locale sur carte visible, différée ou réattachée. Les indices de programmation distinguent le festival en plein air d’une activité isolée. Catégories de repli, UTC quand le fuseau est inconnu, recherche Unicode et diagnostic catalogue expurgé sont alignés entre application et démo.
+- B02. La page DATAtourisme contrôle la ville et la paire de coordonnées contre l’observation source. Une contradiction annule la page entière. La revue administrateur signale une modification de lieu sur une période existante lorsque le schéma historique ne permet pas de trancher son origine. Les essais SQL/PostgREST sont réalisés en environnement jetable.
+- D09/G04. Le carnet fictif affiche une sortie déclarée, un lieu, un défi à 1/30 et zéro point Prestige. Le ZIP embarque les bibliothèques et licences cartographiques. Depuis `apercu-hors-ligne.html`, la carte présente 175 géométries de pays Natural Earth, 16 sorties géolocalisées et une sortie en ligne dans l’agenda. Démarrage vérifié avec toutes les requêtes externes bloquées.
+- Reprise. Consulter `automation/session-work.json`, vérifier les CI du SHA distant et prendre le bail. Le réveil horaire de développement a été réactivé et relu le 2 décembre. Les critères de production et le test sur iPhone physique restent ouverts.

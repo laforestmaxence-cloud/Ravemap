@@ -158,13 +158,15 @@
     "depends": [
       "A07-quota-autres-objets",
       "A07-identite-ecriture"
-    ]
+    ],
+    "done": "d34941c — passerelle testée de nouveau avec Storage HTTP isolé et PostgreSQL 17 ; cinq scénarios V620, dont refus de la voie directe et quota unique."
   },
   {
     "id": "H01-recherche-alphabets",
     "priority": 45,
     "next": "Vérifier que la normalisation des recherches locales préserve les titres non latins et que les recherches accentuées existantes fonctionnent toujours.",
-    "depends": []
+    "depends": [],
+    "done": "cc72626 — mêmes normalisations et tests dans index et démo, recherche non latine et accentuation latine."
   },
   {
     "id": "E08-session-isolee",
@@ -215,6 +217,33 @@
     "next": "Vérifier sur le serveur de démo que l’effacement définitif retire aussi la capacité de renouvellement et que le compte voisin conserve son accès.",
     "depends": [
       "E08-renouvellement-interrompu"
+    ],
+    "done": "2dad465 et d6b29dd — suppression atomique, reçu après coupure, rejet de toute réémission pour le compte effacé et maintien du vote voisin."
+  },
+  {
+    "id": "A08-restauration-accord",
+    "priority": 15,
+    "next": "Vérifier sur copie synthétique que la restauration préserve la révocation d’une confirmation et la perte du seuil depuis la sauvegarde, sans réactiver une approbation opérateur.",
+    "depends": [
+      "E08-effacement-renouvellement"
     ]
+  },
+  {
+    "id": "B02-revue-geo-paginee",
+    "priority": 25,
+    "next": "Tester dans la revue administrateur isolée plusieurs corrections de lieu et plusieurs périodes pour le même POI, y compris pagination et visibilité des preuves après rejeu.",
+    "depends": []
+  },
+  {
+    "id": "D09-partage-mobile",
+    "priority": 40,
+    "next": "Tester depuis le carnet un partage natif accepté puis annulé et un changement de compte pendant la préparation, en utilisant des API de partage simulées et des données fictives.",
+    "depends": []
+  },
+  {
+    "id": "B01-expiration-changement",
+    "priority": 45,
+    "next": "Tester en contexte navigateur le remplacement d’une preuve photo pendant une navigation et la remise en veille simultanée, avec requêtes interceptées.",
+    "depends": []
   }
 ]
