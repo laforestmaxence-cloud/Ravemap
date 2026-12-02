@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { openLedger } from './private-media-ledger-v615.mjs';
 import { createHash, createHmac } from 'node:crypto';
-import { readdir } from 'node:fs/promises';
+import {objectFilesAbsent,reconcileRetiredFile} from './private-media-object-files-v619.mjs';
+import {join} from 'node:path';
 
 const owner = '00000000-0000-0000-0000-000000000001';
 const member = '00000000-0000-0000-0000-000000000002';
@@ -38,10 +39,14 @@ const upload = { method: 'POST', bearer: ownerToken, type: 'image/png', body: im
 const ledger = openLedger('/tmp/storage-integration-ledger.sqlite');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const objectName = key.slice(owner.length+1);
-async function observe(account, bearer, generation) {
-  const path = '/object/authenticated/' + bucket + '/' + account + '/' + objectName;
+const neighboringName = '10000000-0000-0000-0000-000000000004.png';
+const neighborPath = '/object/' + bucket + '/' + owner + '/' + neighboringName;
+const bucketDirectory = join('/tmp/ravemap-objects','ravemap-fixture','ravemap-fixture',bucket);
+const accountDir = account => join(bucketDirectory,account);
+async function observe(account, bearer, generation, name=objectName) {
+  const path = '/object/authenticated/' + bucket + '/' + account + '/' + name;
   const result = await request(path, {bearer});
-  const proof = {account, id:objectName, generation};
+  const proof = {account, id:name, generation};
   if (result.status === 200) {
     return {...proof, kind:'present', authoritative:true, bytes:result.bytes.length, digest:hash(result.bytes)};
   }
@@ -52,26 +57,38 @@ async function verifyAfterRestart() {
   assert.equal(ledger.get(owner,objectName).state,'deleting');
   expectStatus(await request(object,upload),[400,403]);
   expectStatus(await request(privateDownload,{bearer:ownerToken}),[400,404]);
-  assert.equal(ledger.usage(owner),image.length);
+  assert.equal(ledger.usage(owner),image.length*2);
   const sibling = object.replace('/'+owner+'/', '/'+member+'/');
   expectStatus(await request(sibling,{...upload,bearer:memberToken}),[200,201]);
-  expectStatus(await request(sibling,{method:'DELETE',bearer:memberToken}),[200,204]);
-  const entries = await readdir('/tmp/ravemap-objects',{recursive:true,withFileTypes:true});
-  assert.equal(entries.filter(entry=>entry.isFile()).length,0);
+  assert.equal(await objectFilesAbsent(accountDir(member),objectName),false);
+  assert.equal(await objectFilesAbsent(accountDir(owner),neighboringName),false);
+  assert.equal(await objectFilesAbsent(accountDir(owner),objectName),true);
   // The harness queries the private tombstones and the Storage catalog, after
-  // stopping old writers. Only this disposable, empty file backend is in scope.
-  assert.ok(process.env.RETIRED_EMPTY_KEYS.split('\n').includes(key));
+  // stopping old writers. The account directory contains a second live private object.
   const receipt = ledger.get(owner,objectName);
-  const absence = {account:owner,id:objectName,generation:receipt.generation,
-    authoritative:true,kind:'absent',writersFenced:true};
-  assert.equal(ledger.reconcile(owner,objectName,absence),'release');
-  assert.equal(ledger.reconcile(owner,objectName,absence),'noop');
-  assert.equal(ledger.usage(owner),0);
+  const retiredKeys = new Set(process.env.RETIRED_EMPTY_KEYS.split('\n'));
+  assert.equal(await reconcileRetiredFile(ledger,receipt,bucketDirectory,new Set()),'review');
+  assert.equal(ledger.usage(owner),image.length*2);
+  assert.equal(await reconcileRetiredFile(ledger,receipt,bucketDirectory,retiredKeys),'release');
+  assert.equal(await reconcileRetiredFile(ledger,receipt,bucketDirectory,retiredKeys),'noop');
+  assert.equal(ledger.usage(owner),image.length);
+  assert.equal(ledger.get(owner,neighboringName).state,'stored');
+  for (const [account,name,bearer] of [[owner,neighboringName,ownerToken],[member,objectName,memberToken]]) {
+    const surviving=await request('/object/authenticated/'+bucket+'/'+account+'/'+name,{bearer});
+    expectStatus(surviving,[200]);
+    assert.deepEqual(surviving.bytes,image);
+  }
+  expectStatus(await request(sibling,{method:'DELETE',bearer:memberToken}),[200,204]);
   console.log('PASS fenced retry after restart, isolated names and confirmed one-time quota release');
 }
 
 async function verifyInitialUpload() {
-  ledger.account(owner,image.length);
+  ledger.account(owner,image.length*2);
+  assert.equal(ledger.reserve(owner,neighboringName,image.length,hash(image)),'reserved');
+  const neighborUpload=ledger.begin(owner,neighboringName,1,'upload');
+  expectStatus(await request(neighborPath,upload),[200,201]);
+  const neighborProof=await observe(owner,ownerToken,neighborUpload.generation,neighboringName);
+  assert.equal(ledger.reconcile(owner,neighboringName,neighborProof),'mark_stored');
   assert.equal(ledger.reserve(owner,objectName,image.length,hash(image)),'reserved');
   const uploading = ledger.begin(owner,objectName,1,'upload');
   expectStatus(await request(object, upload), [200, 201]);
@@ -105,14 +122,14 @@ async function verifyInitialUpload() {
   const signedDownload = await request(signedPath);
   expectStatus(signedDownload, [200]);
   assert.deepEqual(signedDownload.bytes, image);
+  assert.equal(await objectFilesAbsent(accountDir(owner),objectName),false);
   const deleting = ledger.begin(owner,objectName,ledger.get(owner,objectName).generation,'delete');
   expectStatus(await request(object, { method: 'DELETE', bearer: ownerToken }), [200, 204]);
   expectStatus(await request(privateDownload, { bearer: ownerToken }), [400, 404]);
   expectStatus(await request(signedPath), [400, 404]);
   assert.equal(ledger.reconcile(owner,objectName,await observe(owner,ownerToken,deleting.generation)),'review');
-  assert.equal(ledger.usage(owner),image.length);
-  const remaining = await readdir('/tmp/ravemap-objects', { recursive: true, withFileTypes: true });
-  assert.equal(remaining.filter(entry => entry.isFile()).length, 0);
+  assert.equal(ledger.usage(owner),image.length*2);
+  assert.equal(await objectFilesAbsent(accountDir(owner),objectName),true);
   console.log('PASS A07 Storage HTTP private upload/download, MIME and size limits, deletion and signed URL invalidation');
 }
 

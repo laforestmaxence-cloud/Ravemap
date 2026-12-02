@@ -76,12 +76,12 @@ if ! ready; then
 fi
 docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-media-v601.sql
 docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-media-retire-v618.sql
-for module in private-media-reconcile-v614.mjs private-media-ledger-v615.mjs private-media-v602.integration.mjs; do
+for module in private-media-object-files-v619.mjs private-media-reconcile-v614.mjs private-media-ledger-v615.mjs private-media-v602.integration.mjs; do
   docker cp "design-system/$module" "$api:/tmp/$module"
 done
 docker exec -e AUTH_JWT_SECRET "$api" "$runtime_node" /tmp/private-media-v602.integration.mjs
 docker exec "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" -Atqc \
-  "SELECT count(*) FROM storage.objects WHERE bucket_id = 'ravemap-private-media'" | grep -Fxq 0
+  "SELECT count(*) FROM storage.objects WHERE bucket_id = 'ravemap-private-media'" | grep -Fxq 1
 # Restart the API but retain its file backend, metadata and fixture ledger.
 if [[ "$api" == "$db" ]]; then
   # Simulate abrupt process loss in the shared namespace. A zombie can retain
