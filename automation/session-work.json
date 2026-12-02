@@ -132,7 +132,8 @@
     "next": "Vérifier une preuve physique de suppression par objet pour restituer son quota quand d’autres photos restent présentes dans le même backend isolé.",
     "depends": [
       "A07-neutralisation-storage"
-    ]
+    ],
+    "done": "b4dda66 — Storage API fichier isolé 1.25.7 avec deux images voisines et un redémarrage. Preuve par objet et quota restitué une seule fois."
   },
   {
     "id": "A08-restauration-page-modifiee",
@@ -140,6 +141,29 @@
     "next": "Tester une page restaurée où un seul POI a changé et vérifier un unique changement de provenance et un rejeu idempotent.",
     "depends": [
       "A08-restauration-sources"
+    ],
+    "done": "aad8f7c — suite PostgreSQL/PostgREST complète, correction d’un seul titre, un prédécesseur et un delta exacts, second POI inchangé."
+  },
+  {
+    "id": "H01-devises",
+    "priority": 45,
+    "next": "Afficher les montants selon la devise fournie et signaler son absence.",
+    "depends": [],
+    "done": "dc7cb65 — EUR, JPY, KWD et absence de devise vérifiés dans tests/v321-reliability.test.cjs."
+  },
+  {
+    "id": "A07-entree-storage",
+    "priority": 30,
+    "next": "Raccorder le normaliseur à une entrée d’écriture Storage isolée, limiter le rôle du client et vérifier par HTTP que la voie directe ne permet pas d’écrire des octets non validés.",
+    "depends": [
+      "A07-quota-autres-objets",
+      "A07-identite-ecriture"
     ]
+  },
+  {
+    "id": "H01-recherche-alphabets",
+    "priority": 45,
+    "next": "Vérifier que la normalisation des recherches locales préserve les titres non latins et que les recherches accentuées existantes fonctionnent toujours.",
+    "depends": []
   }
 ]

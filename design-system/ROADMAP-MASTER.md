@@ -413,3 +413,7 @@ Les preuves détaillées sont consignées dans le journal V61.7. Le rapprochemen
 ## V61.8 — A07 et A08
 
 Les tests isolés couvrent désormais le refus d’une écriture tardive après redémarrage du service et le rejeu de pages DATAtourisme restaurées avec contrôle de provenance. La preuve de suppression physique sur un backend contenant d’autres médias constitue la prochaine étape A07. Les commits, conditions et commandes figurent dans la section V61.8 du journal technique.
+
+## V61.9 — A07, A08 et H01
+
+La preuve de suppression par objet est validée sur un Storage fichier non vide. Le rejeu d’une correction DATAtourisme conserve la provenance des autres fiches. L’affichage des prix tient compte des unités monétaires fournies. Les preuves, limites et commits figurent dans le journal V61.9.
