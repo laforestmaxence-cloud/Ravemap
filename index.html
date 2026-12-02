@@ -2951,7 +2951,9 @@ loadEvents();
 
 </script>
 
-<script src="search-v290.js?v=34.1"></script>
+<script src="desire-c04.js"></script>
+<script src="desire-c04-catalog.js"></script>
+<script src="search-v290.js?v=c04-review1"></script>
 
 <script>
 (()=>{let installPrompt=null;const b=document.getElementById('pwaInstall'),status=document.getElementById('pwaStatus');const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;function sync(){b.hidden=standalone();status.textContent=navigator.onLine?'':'Hors connexion : les données nécessitent Internet.';}window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;sync();});window.addEventListener('appinstalled',()=>{installPrompt=null;sync();});b.onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;await p.prompt();sync();}else if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){alert('Dans Safari, touche Partager puis Sur l’écran d’accueil.');}else{alert('Ouvre le menu du navigateur et cherche Installer l’application ou Ajouter à l’écran d’accueil.');}};window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();if('serviceWorker' in navigator&&isSecureContext&&!location.hostname.includes('githack.com')){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{status.textContent='Installation hors connexion indisponible.';});}})();
