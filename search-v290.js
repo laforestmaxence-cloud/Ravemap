@@ -251,6 +251,29 @@ window.addEventListener('storage',e=>{c06Sync();if(c06Store.external(e.key)){clo
 window.addEventListener('today-c06-erased',e=>{c06Store.eraseAccount(e.detail);closeResults();lastResults=[];activeSearchResults=null;c06Body.replaceChildren();});
 c06Render();
 
+const discoveryHost=document.createElement('div');panel.before(discoveryHost);
+function discoveryOptions(){
+ return {origin:area?.type==='radius'?[area.lat,area.lng]:null,coordinates,categories:allThemes373,
+ text:e=>[e.title,eventPresentation(e).detail,e.venues?.city,e.venues?.name,...verifiedTags372(e)].join(' '),
+ unknownTime:e=>Boolean(formatDateWithoutTime(e)),
+ allowed:e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories)&&genreMatches375(e),
+ distanceKm:(a,b)=>map.distance(a,b)/1000};
+}
+function discoveryMessage(reason,count){
+ if(reason==='origin_required')return 'Choisis un centre géographique.';
+ if(reason)return 'Précise les contraintes de recherche.';
+ return (count?'Résultats compatibles dans le catalogue chargé.':'Aucune sortie compatible dans le catalogue chargé.')+((!catalogComplete||capped||loading)?' Catalogue incomplet.':'');
+}
+const discoveryUI=window.TodayDiscoveryUI.mount(document,discoveryHost,{
+ collective:queries=>{const current=input.value.trim();const members=[...queries,...(current?[current]:[])].map(query=>({query}));const r=window.TodayC08.collective(events,members,discoveryOptions());return {rows:r.rows.slice(0,10),message:discoveryMessage(r.reason,r.rows.length)};},
+ surprise:intensity=>{const intent=window.TodayC04.parse(input.value);const r=window.TodayC04Catalog.select(intent,events,discoveryOptions());const choice=r.reason?null:window.TodayC09.surprise(r.rows,intensity,c06Sync().prefs);return {rows:choice?[choice]:[],message:discoveryMessage(r.reason,choice?1:0)};},
+ open:event=>{if(events.includes(event)&&discoveryOptions().allowed(event))openEvent(event);else discoveryUI.reset();}
+});
+window.addEventListener('today-c06-identity',()=>discoveryUI.reset());
+window.addEventListener('today-c06-erased',()=>discoveryUI.reset());
+input.addEventListener('input',()=>discoveryUI.reset());
+document.getElementById('resetButton').addEventListener('click',()=>discoveryUI.reset());
+
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
