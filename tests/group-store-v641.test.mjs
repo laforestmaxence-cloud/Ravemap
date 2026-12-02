@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {groupStore} from '../design-system/group-store-v641.mjs';
+function fixture(t){const dir=mkdtempSync(join(tmpdir(),'today-group-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));let time=0;return {open:()=>groupStore(join(dir,'group.db'),{owner:'a',choices:['x','y'],now:()=>time}),advance:n=>time=n};}
+test('restart preserves votes, consumed tokens and revocation',t=>{const {open}=fixture(t);let s=open();const x=s.mutate('a','issue',{version:0,recipient:'b'}).token;const y=s.mutate('a','issue',{version:1,recipient:'c'}).token;s.mutate('b','accept',{token:x});s.mutate('a','revoke',{version:3,token:y});s.mutate('b','vote',{version:4,eventId:'x'});s.close();s=open();assert.equal(s.snapshot('b').ownVote,'x');assert.equal(s.mutate('b','accept',{token:x}).status,403);assert.equal(s.mutate('c','accept',{token:y}).status,403);assert.equal(s.snapshot('a').ownVote,null);assert.equal(s.snapshot('a').tally[0].count,1);s.close();});
+test('independent connections see latest revision and removal persists',t=>{const {open}=fixture(t);const a=open(),b=open();const x=a.mutate('a','issue',{version:0,recipient:'b'}).token;b.mutate('b','accept',{token:x});assert.equal(a.mutate('a','vote',{version:1,eventId:'x'}).status,409);assert.equal(a.mutate('a','vote',{version:2,eventId:'x'}).status,200);assert.equal(b.mutate('b','vote',{version:3,eventId:'y'}).status,200);a.mutate('a','remove',{version:4,recipient:'b'});assert.equal(b.snapshot('b').status,403);a.close();b.close();const c=open();assert.equal(c.snapshot('b').status,403);assert.equal(c.snapshot('a').tally[1].count,0);c.close();});
+test('expiration and refused mutation do not advance revision',t=>{const {open,advance}=fixture(t);let s=open();const x=s.mutate('a','issue',{version:0,recipient:'b',ttl:1000}).token;s.close();advance(1000);s=open();assert.equal(s.mutate('b','accept',{token:x}).status,403);assert.equal(s.snapshot('a').version,1);s.close();});
