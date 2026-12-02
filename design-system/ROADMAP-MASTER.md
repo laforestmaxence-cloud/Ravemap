@@ -118,8 +118,8 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 | ID | Jalon | État | Livraison / critère principal |
 |---|---|---|---|
 | D01 | J2 | PROTO | Mode voyage autour de moi, destination et trajet; vérifier itinéraires et fournisseur de routage, temps réels et fuseaux. |
-| D02 | J4 | PROTO | Voyage vivant : recommandations par étape raccordées à D01 sur fixtures en V66.7 (190b357d); budget total, intégration hôte, temps réels, météo si source fiable à valider; pas de réservation implicite. |
-| D03 | J4 | PROTO | Voyage mystère raccordé à D01 sur fixtures en V66.7 (190b357d); destinations selon envies, intégration hôte, itinéraires partageables, budget total, confidentialité et révocation du lien à valider. |
+| D02 | J4 | PROTO | Voyage vivant : recommandations par étape raccordées à D01 sur fixtures en V66.7 (190b357d); budget total raccordé en V66.8; intégration hôte, temps réels, météo si source fiable à valider; pas de réservation implicite. |
+| D03 | J4 | PROTO | Voyage mystère raccordé à D01 sur fixtures en V66.7 (190b357d); destinations selon envies, intégration hôte, itinéraires partageables, budget total raccordé en V66.8, confidentialité et révocation du lien à valider. |
 | D04 | J2 | PROTO | Profil, avatar, pseudo, amis/demandes, retrait/blocage, confidentialité publique/amis/moi; vérifier serveur et comptes réels. |
 | D05 | J2 | PROTO | Participants visibles selon autorisations, invitations depuis fiche événement (fenêtre basse, sélection multiple) et suppression depuis profil; notifications et refus cohérents. |
 | D06 | J2 | À FAIRE | Groupes de sorties spontanées, communautés locales et rencontres par envies communes, avec accord, signalements, règles de sécurité et sans localisation en temps réel automatique. |
