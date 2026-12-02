@@ -16,3 +16,6 @@ export function entryPool(events,context){
  if(!context)return events.slice();
  return events.filter(e=>e.cityKey===context.city&&(!context.category||(context.category==='creatif'?['art','workshop'].includes(e.category_id):e.category_id===context.category)));
 }
+
+const frenchLabels=Object.freeze({festival:'Festivals',party:'Soirées',music:'Musique',culture:'Culture',art:'Art',market:'Marchés',nature:'Nature',associative:'Associations',workshop:'Ateliers',wellness:'Bien-être',food:'Gastronomie',sport:'Sport',family:'Famille',heritage:'Patrimoine',creatif:'Activités créatives'});
+export function categoryLabel(key){return Object.hasOwn(frenchLabels,key)?frenchLabels[key]:'Catégorie non renseignée';}
