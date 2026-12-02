@@ -504,3 +504,7 @@ Retrait manuel et recalcul des activités restantes, préservation des choix com
 
 ### V68.0 — preuve D02
 Réconciliation catalogue synthétique, annulation et restauration testées par Node. 41 tests Node, quatre parcours Chromium historiques; 166 contrôles documentés. Persistance IndexedDB expérimentale : nouveau test inter-onglets bloqué par restriction de navigation locale, à exécuter en environnement autorisé. D02 reste PROTO.
+
+
+### V68.1 — preuve D02 carnet de voyages
+Carnet multi-voyages local, duplication, suppression et historique minimal; 44 tests Node et quatre parcours Chromium historiques réussis. 169 contrôles documentés. Nouveau test IndexedDB bloqué par restriction locale, persistance réelle à valider. D02 reste PROTO.
