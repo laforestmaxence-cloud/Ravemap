@@ -31,6 +31,9 @@ if [[ -n "$remote_sha" ]]; then
     if [[ "$runs" == "[]" ]]; then
       echo "Aucune CI visible au SHA $remote_sha ; revérifier au prochain cycle." >&2
       incomplete=1
+    elif jq -e 'any(.[]; .status == "completed" and (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))' <<<"$runs" >/dev/null; then
+      jq -r '.[] | select(.status == "completed" and (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")) | "CI à examiner : \(.name) — \(.conclusion) — \(.url)"' <<<"$runs" >&2
+      incomplete=1
     fi
   else
     echo "Lecture des CI indisponible au SHA $remote_sha." >&2
