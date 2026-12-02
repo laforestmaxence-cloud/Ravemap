@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {catalogueState,tripRecord,restoreChoices} from './travel-state-v680.mjs';
+import {labRun,labFixtures} from './travel-lab-v680.mjs';import {mixedSelection,itineraryStages} from './travel-period-v669.mjs';
+const {positions,events}=labFixtures();const selection={...mixedSelection(positions.map(p=>({code:p.code,point:[p.latitude,p.longitude],timezone:p.timezone})),positions.slice(0,2).map(p=>p.code),'route','2027-03-28','2027-03-30'),first:'2027-03-28',last:'2027-03-30'};
+const dates=[['2027-03-28','2027-03-28'],['2027-03-29','2027-03-30']],stages=itineraryStages(selection,dates,50);
+const run=(rows,previous=null,excluded=[])=>labRun(selection,50,null,[],stages,false,10,previous,excluded,rows).plan;
+const titles=r=>r.stages.map(s=>s.choice?.event.title??null);
+test('catalogue snapshots reject stale and duplicate revisions and isolate copies',()=>{const c=catalogueState(events);assert.ok(c.update(2,events));assert.equal(c.update(1,[]),false);assert.equal(c.update(3,[events[0],events[0]]),false);c.read().rows[0].title='bad';assert.equal(c.read().rows[0].title,events[0].title);});
+test('organizer cancellation revalidates program and replaces paid choice',()=>{const p=run(events);const changed=events.map(e=>e.id===p.stages[1].choice.event.id?{...e,event_status:'cancelled'}:e);const r=run(changed,p.stages);assert.deepEqual(titles(r),['Concert fictif','Balade fictive']);assert.equal(r.remaining,10);});
+test('voluntary restoration and record contains identifiers only',()=>{const p=run(events),id=p.stages[1].choice.event.id;const r=run(events,p.stages,[id]);const restored=run(events,[r.stages[0],p.stages[1]],[]);assert.deepEqual(titles(restored),titles(p));const record=tripRecord({selection,radius:50,budget:null,wants:[],dates,total:10,previous:p.stages,excluded:[id,id]});assert.equal(record.excluded.length,1);assert.equal(restoreChoices(record)[1].choice.event.id,id);assert.ok(!JSON.stringify(record).includes('Atelier fictif'));});
