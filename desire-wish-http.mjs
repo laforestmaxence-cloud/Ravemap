@@ -28,6 +28,7 @@ export function wishHttpStore(identity, credential, renew) {
     }
     const change = action => (geoId,category,consent,activity) => send(action,{geoId,category,consent,activity});
     return {list:()=>send('list'),propose:change('propose'),vote:change('vote'),confirm:change('confirm'),
+      replace:(geoId,category,consent,activity,replacement)=>send('replace',{geoId,category,consent,activity,replacement}),
       withdraw:(geoId,category,activity)=>send('withdraw',{geoId,category,activity}), revoke:()=>send('revoke'),
       erase:()=>send('erase'),close(){closed=true;}};
   }
