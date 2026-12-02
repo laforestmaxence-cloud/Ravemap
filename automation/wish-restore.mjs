@@ -55,9 +55,12 @@ export function restoreSnapshot({snapshot,authority,destination,checkpoint,now=D
     target.prepare('INSERT INTO synthetic_restore_fixture VALUES (?)').run(actual.lineage);
     const addFence=target.prepare('INSERT INTO wish_retired VALUES (?)');
     for (const fence of retired) addFence.run(fence);
-    const addGrant=target.prepare('INSERT INTO wish_used_grant VALUES (?,?)');
-    for (const grant of live.prepare('SELECT id,expires FROM wish_used_grant WHERE expires>?').iterate(now))
-      addGrant.run(grant.id,grant.expires);
+    // A grant consumed in either input must not become reusable after recovery.
+    const addGrant=target.prepare(`INSERT INTO wish_used_grant VALUES (?,?)
+      ON CONFLICT(id) DO UPDATE SET expires=max(expires,excluded.expires)`);
+    for (const source of [backup,live])
+      for (const grant of source.prepare('SELECT id,expires FROM wish_used_grant WHERE expires>?').iterate(now))
+        addGrant.run(grant.id,grant.expires);
     const rows=backup.prepare(`SELECT p.*, m.owner,m.label,m.stage FROM wish_proposal p
       JOIN wish_member m ON p.id=m.proposal WHERE p.deadline>?`);
     const match=live.prepare(`SELECT p.minimum,p.deadline,m.label,m.stage FROM wish_member m
