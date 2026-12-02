@@ -44,4 +44,36 @@ BEGIN
 
   REVOKE ALL ON FUNCTION public.ravemap_datatourisme_admin_review_v595(text) FROM PUBLIC, anon, authenticated;
   GRANT EXECUTE ON FUNCTION public.ravemap_datatourisme_admin_review_v595(text) TO authenticated;
+  -- The original RPC remains available to existing callers. This envelope is a single
+  -- JSON value, so PostgREST row limits cannot silently truncate a page of evidence.
+  CREATE FUNCTION public.ravemap_datatourisme_review_page_v628(
+    p_uri text, p_offset integer DEFAULT 0, p_revision text DEFAULT NULL,
+    p_limit integer DEFAULT 25
+  ) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = ''
+  AS $page$
+  DECLARE
+    evidence jsonb;
+    revision text;
+    window_rows jsonb;
+    total integer;
+  BEGIN
+    IF p_offset IS NULL OR p_offset < 0 OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100
+      OR (p_offset > 0 AND p_revision IS NULL) THEN
+      RAISE EXCEPTION 'Invalid review cursor' USING ERRCODE='22023';
+    END IF;
+    SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.period_start,r.period_end),'[]'::jsonb)
+      INTO evidence FROM public.ravemap_datatourisme_admin_review_v595(p_uri) AS r;
+    revision := encode(sha256(convert_to(jsonb_build_array(p_uri,evidence)::text,'UTF8')),'hex');
+    IF p_revision IS NOT NULL AND p_revision IS DISTINCT FROM revision THEN
+      RAISE EXCEPTION 'Review changed; restart from first page' USING ERRCODE='PT409';
+    END IF;
+    total := jsonb_array_length(evidence);
+    IF p_offset > total THEN RAISE EXCEPTION 'Invalid review cursor' USING ERRCODE='22023'; END IF;
+    SELECT coalesce(jsonb_agg(evidence -> i ORDER BY i),'[]'::jsonb) INTO window_rows
+      FROM generate_series(p_offset, p_offset + least(p_limit,total-p_offset) - 1) AS i;
+    RETURN jsonb_build_object('rows', window_rows, 'revision', revision,
+      'next', CASE WHEN total-p_offset > p_limit THEN p_offset+p_limit END);
+  END $page$;
+  REVOKE ALL ON FUNCTION public.ravemap_datatourisme_review_page_v628(text,integer,text,integer) FROM PUBLIC, anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.ravemap_datatourisme_review_page_v628(text,integer,text,integer) TO authenticated;
 END $install$;

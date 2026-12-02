@@ -2,8 +2,29 @@
 # Run the versioned SQL suites in an isolated PostgreSQL container.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-docker run --network none --rm --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine
-trap 'docker rm -fv ravemap-geo-test >/dev/null 2>&1 || true' EXIT
+# The vfs driver duplicates entire filesystems for containers. In a tight workspace,
+# copy the same static PostgREST binary before starting the isolated database.
+api_tmp=
+api_image_container=
+database_container=
+cleanup() {
+  if [[ -n "$database_container" ]]; then docker rm -fv "$database_container" >/dev/null 2>&1 || true; fi
+  if [[ -n "$api_image_container" ]]; then docker rm -v "$api_image_container" >/dev/null 2>&1 || true; fi
+  if [[ -n "$api_tmp" ]]; then rm -rf "$api_tmp"; fi
+}
+trap cleanup EXIT
+if [[ "${1:-}" == --postgrest && "${RAVEMAP_SQL_SINGLE_CONTAINER:-}" == 1 ]]; then
+  api_tmp=$(mktemp -d)
+  api_image_container=$(docker create --network none postgrest/postgrest:v12.2.3)
+  docker cp "$api_image_container:/bin/postgrest" "$api_tmp/postgrest"
+  docker rm -v "$api_image_container" >/dev/null
+  api_image_container=
+fi
+database_container=$(docker run --network none --rm --tmpfs /var/lib/postgresql/data:rw,size=256m \
+  --tmpfs /opt/ravemap-fixture:rw,exec,size=32m --name ravemap-geo-test -e POSTGRES_HOST_AUTH_METHOD=trust -d postgres:17-alpine)
+if [[ -n "$api_tmp" ]]; then
+  docker cp "$api_tmp/postgrest" "$database_container:/opt/ravemap-fixture/postgrest"
+fi
 # The image starts a temporary Unix-socket-only server during init.
 # Wait for the final TCP server, not that transient socket.
 ready=0

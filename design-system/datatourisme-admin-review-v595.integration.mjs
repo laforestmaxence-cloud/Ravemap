@@ -29,10 +29,10 @@ function request(path, headers = [], body) {
   ], { encoding: 'utf8', timeout: 5000 });
 }
 
-function review(jwt, expectedStatus) {
+function review(jwt, expectedStatus, rpc='ravemap_datatourisme_admin_review_v595', body={p_uri:uri}) {
   const headers = ['Content-Type: application/json'];
   if (jwt) headers.push('Authorization: Bearer ' + jwt);
-  const result = request('/rpc/ravemap_datatourisme_admin_review_v595', headers, { p_uri: uri });
+  const result = request('/rpc/'+rpc, headers, body);
   assert.ifError(result.error);
   assert.equal(Number(result.stderr.match(/HTTP\/1\.1 (\d+)/)?.[1]), expectedStatus, result.stderr);
   return result.stdout;
@@ -41,14 +41,18 @@ function review(jwt, expectedStatus) {
 const psql = ['exec', databaseContainer, 'psql', '-X', '-U', 'postgres', '-d', database,
   '-v', 'ON_ERROR_STOP=1', '-Atq', '-c'];
 
-execFileSync('docker', [
-  'run', '--detach', '--rm', '--name', apiContainer, '--network', 'container:' + databaseContainer,
+const embedded = process.env.RAVEMAP_SQL_SINGLE_CONTAINER === '1';
+const settings = [
   '-e', 'PGRST_JWT_SECRET',
   '-e', 'PGRST_DB_URI=postgres://ravemap_test_authenticator@127.0.0.1:5432/' + database,
   '-e', 'PGRST_DB_SCHEMAS=public', '-e', 'PGRST_DB_ANON_ROLE=anon',
   '-e', 'PGRST_SERVER_HOST=127.0.0.1', '-e', 'PGRST_SERVER_PORT=3185',
-  'postgrest/postgrest:v12.2.3',
-], { stdio: 'inherit', env: { ...process.env, PGRST_JWT_SECRET: secret } });
+];
+const launch = embedded
+  ? ['exec','-d','--user','postgres',...settings,databaseContainer,'/opt/ravemap-fixture/postgrest']
+  : ['run','--detach','--rm','--name',apiContainer,'--network','container:'+databaseContainer,
+      ...settings,'postgrest/postgrest:v12.2.3'];
+execFileSync('docker',launch,{stdio:'inherit',env:{...process.env,PGRST_JWT_SECRET:secret}});
 
 try {
   let ready = false;
@@ -69,6 +73,40 @@ try {
   assert.equal(rows.length, 2);
   assert.ok(rows.every(row => row.source_uri === uri && typeof row.observation_id === 'string'
     && row.source_updated === '2026-08-01'));
+  const paged = (jwt, status, args) => review(jwt,status,'ravemap_datatourisme_review_page_v628',args);
+  const other = 'https://data.datatourisme.fr/1/ab12-ab12';
+  const captureOther = `SELECT public.ravemap_capture_datatourisme_v354(jsonb_build_array(
+    (public.fixture_v588('2026-08-02','synthetic location review')->0)
+      || jsonb_build_object('URI_ID_du_POI','${other}','Periodes_regroupees',
+      '2027-05-01<->2027-05-01|2027-05-01<->2027-05-02|2027-05-03<->2027-05-03')));
+  `;
+  execFileSync('docker',[...psql,captureOther+`
+    INSERT INTO public.ravemap_v275_periods
+      (source_uri,period_start,period_end,source_updated,title,producer,city,latitude,longitude,publication_status)
+      SELECT '${other}',s::date,e::date,'2026-08-02','stored','Fixture producer','Old location',48,2,'review'
+      FROM (VALUES ('2027-05-01','2027-05-01'),('2027-05-01','2027-05-02'),('2027-05-03','2027-05-03')) periods(s,e)`]);
+  const first = JSON.parse(paged(adminJwt,200,{p_uri:other,p_limit:2}));
+  assert.equal(first.next,2);
+  assert.equal(first.rows.length,2);
+  assert.ok(first.rows.every(row=>row.source_uri===other && row.reason==='period_location_differs_from_observation'));
+  assert.notEqual(first.rows[0].period_end,first.rows[1].period_end);
+  const continuation = {p_uri:other,p_limit:2,p_offset:first.next,p_revision:first.revision};
+  const last = JSON.parse(paged(adminJwt,200,continuation));
+  assert.equal(last.next,null);
+  assert.deepEqual(last.rows.map(row=>row.period_start),['2027-05-03']);
+  assert.equal(last.rows[0].observation_id,first.rows[0].observation_id);
+  execFileSync('docker',[...psql,captureOther]);
+  assert.deepEqual(JSON.parse(paged(adminJwt,200,continuation)),last);
+  paged(adminJwt,409,{...continuation,p_uri:uri});
+  paged(null,401,continuation);
+  paged(token(member),403,continuation);
+  execFileSync('docker',[...psql,`UPDATE public.ravemap_v275_periods SET city='Fixture'
+    WHERE source_uri='${other}' AND period_end='2027-05-02'`]);
+  paged(adminJwt,409,continuation);
+  const updated=JSON.parse(paged(adminJwt,200,{p_uri:other,p_limit:2}));
+  assert.equal(updated.next,null);
+  assert.notEqual(updated.revision,first.revision);
+  assert.deepEqual(JSON.parse(review(adminJwt,200)),rows);
   const capture = spawn('docker', [
     'exec', '-i', '-e', 'PGAPPNAME=ravemap-review-capture', ...psql.slice(1, -1),
   ], { stdio: ['pipe', 'ignore', 'inherit'], timeout: 90000 });
@@ -110,7 +148,9 @@ try {
 
   execFileSync('docker', [...psql, `DELETE FROM public.admins WHERE user_id = '${admin}'`]);
   assert.equal(review(adminJwt, 403), '');
+  paged(adminJwt,403,continuation);
+  console.log('PASS B02 administrator-only paginated evidence, replay, stale revision, tied dates and isolation between POIs');
   console.log('PASS B02 PostgREST authorizes the administrator and rejects guest, member, invalid JWT and revoked administrator; concurrent evidence becomes visible only after commit');
 } finally {
-  execFileSync('docker', ['rm', '-f', apiContainer]);
+  if (!embedded) execFileSync('docker', ['rm', '-f', apiContainer]);
 }

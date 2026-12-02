@@ -57,6 +57,8 @@ jobs:
         with:
           node-version: '24'
       - run: bash automation/verify-sql.sh --postgrest
+        env:
+          RAVEMAP_SQL_SINGLE_CONTAINER: "1"
       - name: Verify retired private objects across Storage restart
         if: github.head_ref == 'codex/continuous-development'
         run: |

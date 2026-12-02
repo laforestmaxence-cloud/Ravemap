@@ -32,22 +32,25 @@ export function mountDatatourismeReview(root, client) {
   const results = root.querySelector('[data-results]');
   let request = 0;
 
-  async function search(event) {
-    event.preventDefault();
+  async function load(uri, offset = 0, revision = null) {
     const current = ++request;
     results.replaceChildren();
     status.textContent = 'Recherche en cours…';
     try {
-      const { data, error } = await client.rpc('ravemap_datatourisme_admin_review_v595', {
-        p_uri: input.value.trim(),
+      const { data, error } = await client.rpc('ravemap_datatourisme_review_page_v628', {
+        p_uri: uri, p_offset: offset, p_revision: revision,
       });
       if (current !== request) return;
       if (error?.code === '42501') {
         status.textContent = 'Accès administrateur requis.';
         return;
       }
-      if (error || !Array.isArray(data)) throw new Error('Review lookup failed');
-      if (data.length === 0) {
+      if (error?.code === 'PT409') {
+        status.textContent = 'La revue a changé. Relance la recherche.';
+        return;
+      }
+      if (error || !Array.isArray(data?.rows)) throw new Error('Review lookup failed');
+      if (data.rows.length === 0) {
         status.textContent = 'Aucun écart à examiner.';
         return;
       }
@@ -61,18 +64,30 @@ export function mountDatatourismeReview(root, client) {
         heading.append(th);
       }
       const body = table.createTBody();
-      for (const row of data) {
+      for (const row of data.rows) {
         const item = body.insertRow();
         for (const [field] of columns) item.insertCell().textContent = row[field] ?? '—';
         item.insertCell().textContent = reasons.get(row.reason) ?? row.reason ?? '—';
       }
       results.replaceChildren(table);
-      status.textContent = `${data.length} période(s) à examiner.`;
+      for (const [label, target] of [['Précédent', Math.max(0,offset-25)], ['Suivant', data.next]]) {
+        if ((label === 'Précédent' && !offset) || target == null) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => { if (current === request) load(uri,target,data.revision); });
+        results.append(button);
+      }
+      status.textContent = `Périodes ${offset+1} à ${offset+data.rows.length}.`;
     } catch {
       if (current === request) status.textContent = 'La revue est momentanément indisponible.';
     }
   }
 
+  function search(event) {
+    event.preventDefault();
+    load(input.value.trim());
+  }
   form.addEventListener('submit', search);
   return () => {
     request++;
