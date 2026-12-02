@@ -327,7 +327,23 @@ panel.append(loadingMessage);
 
 try{
 
-const {data,error} = await db.rpc(
+const intent=window.TodayC04?.parse(query);
+const structured=Boolean(intent?.structured);
+let data,error;
+if(structured){
+ const result=window.TodayC04Catalog.select(intent,events,{
+  origin:area?.type==='radius'?[area.lat,area.lng]:null,
+  coordinates,categories:allThemes373,
+  text:e=>[e.title,eventPresentation(e).detail,e.venues?.city,e.venues?.name,...verifiedTags372(e)].join(' '),
+  unknownTime:e=>Boolean(formatDateWithoutTime(e)),
+  allowed:e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories)&&genreMatches375(e),
+  distanceKm:(a,b)=>map.distance(a,b)/1000
+ });
+ panel.textContent='';
+ if(result.reason){message(result.reason==='origin_required'?'Choisis un centre géographique pour appliquer la distance.':'Certaines contraintes ne sont pas reconnues. Précise ta recherche.');return;}
+ data=result.rows;
+}else{
+ ({data,error}=await db.rpc(
 
 'ravemap_v290_search',
 
@@ -338,7 +354,8 @@ result_limit:100
 
 }
 
-);
+));
+}
 
 if(request!==requestNumber)return;
 
@@ -355,7 +372,8 @@ lastResults = data.filter(row=>{
 
 panel.textContent = '';
 
-renderSuggestions(query);
+if(!structured)renderSuggestions(query);
+else message('Recherche par contraintes dans le catalogue chargé. Les informations inconnues sont exclues.');
 
 heading('ÉVÉNEMENTS TROUVÉS');
 
@@ -433,7 +451,7 @@ applyFilters();
 
 panel.append(clearButton);
 
-if(Array.isArray(data)&&data.length>=100){
+if(!structured&&Array.isArray(data)&&data.length>=100){
 
 message(
 'Les 100 résultats les plus pertinents ont été récupérés avant application des filtres.'
