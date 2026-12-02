@@ -816,3 +816,7 @@ D09 : cinq scénarios Chromium mobile réussis. Après déconnexion, une référ
 G03. Les contrôles de plusieurs pages restent associés au SHA demandé ; une interruption ou un SHA étranger invalide la lecture entière. Quatre tests hors ligne dans tests/resume-ci.test.mjs. Au commit 8ada91c, huit contrôles GitHub réussis et un ignoré, 406 tests Node réussis localement.
 
 G02. Le diagnostic consigne les pauses et les baux récupérés. Une exécution revendiquée sans fichier de résultat échoue désormais au contrôle final. Une décision inconnue ne peut pas écraser le dernier rapport. Après 62ce887, 29 tests ciblés réussis avec node --test automation/{run,queue,resume-queue}.test.mjs tests/resume-ci.test.mjs. La suite porte sur une interruption entre les deux écritures de finalisation.
+
+## G02 — interruption de finalisation
+
+Une écriture bloquée de latest.json après mise à jour de state.json a reproduit la perte du rapport. Le registre conserve désormais le rapport du contrôle terminé. La répétition de finish préserve le registre octet pour octet. Le claim suivant peut rétablir le rapport sans les fichiers temporaires du premier processus. Une ancienne décision de pause est refusée après une nouvelle revendication. Les commandes sont couvertes par automation/run.test.mjs. Le jeu ciblé du coordinateur comprend 30 tests. Prochaine vérification : délai de reprise après un contrôle en échec.
