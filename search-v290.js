@@ -285,6 +285,13 @@ const travelUI=window.TodayTravelUI.mount(document,travelHost,{
 window.addEventListener('today-c06-identity',()=>travelUI.reset());
 window.addEventListener('today-c06-erased',()=>travelUI.reset());
 document.getElementById('resetButton').addEventListener('click',()=>travelUI.reset());
+const d06Host=document.createElement('div');panel.before(d06Host);
+const d06Session=window.TodayD06Private.session();
+function d06Identity(){d06Session.activate(authKnown?accountUser?.id??null:null);}
+d06Identity();
+const d06UI=window.TodayD06Private.mount(document,d06Host,d06Session);
+window.addEventListener('today-c06-identity',()=>{d06Identity();d06UI.reset();});
+window.addEventListener('today-c06-erased',()=>{d06Session.activate(null);d06UI.reset();});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
