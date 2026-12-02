@@ -508,3 +508,7 @@ Réconciliation catalogue synthétique, annulation et restauration testées par 
 
 ### V68.1 — preuve D02 carnet de voyages
 Carnet multi-voyages local, duplication, suppression et historique minimal; 44 tests Node et quatre parcours Chromium historiques réussis. 169 contrôles documentés. Nouveau test IndexedDB bloqué par restriction locale, persistance réelle à valider. D02 reste PROTO.
+
+
+### V68.2 — preuve D02 historique et effacement
+Historique borné, restauration explicite et effacement atomique des deux enregistrements Travel locaux. 50 tests Node réexécutés avec succès, six nouveaux; 175 contrôles documentés. Simulateur transactionnel uniquement pour effacement; persistance native inter-onglets, comptes réels et révocation complète restent à valider. D02 reste PROTO.
