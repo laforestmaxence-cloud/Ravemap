@@ -41,6 +41,8 @@ jobs:
       - run: npm install --no-save --no-package-lock @playwright/test@1.58.2 leaflet@1.9.4 leaflet.markercluster@1.5.3
       - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
+      - name: Verify photo rights after expiry in Chromium and WebKit
+        run: node design-system/photo-rights-v586.browser.mjs
 
   disposable-sql:
     if: github.event_name == 'pull_request' && (github.base_ref == 'design/v45-5' || github.head_ref == 'codex/continuous-development') && github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
