@@ -29,4 +29,11 @@ class Tests(unittest.TestCase):
         class Unknown:
             def upload(self,*args): return 'secret internal details'
         self.assertEqual(diag.finalize(Unknown(),'a','x',b'1'),(503,'reconciliation_required'))
+    def test_non_string_statuses(self):
+        class Unknown:
+            def __init__(self, value): self.value=value
+            def upload(self,*args): return self.value
+        for value in (None, {}, [], 200, True, b'ready'):
+            with self.subTest(value=value):
+                self.assertEqual(diag.finalize(Unknown(value),'a','x',b'1'),(503,'reconciliation_required'))
 if __name__=='__main__': unittest.main()
