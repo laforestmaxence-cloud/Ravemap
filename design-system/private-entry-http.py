@@ -12,7 +12,10 @@ normalizer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(normalizer)
 
 
-def server(root, identities):
+spec = importlib.util.spec_from_file_location("diagnostics", Path(__file__).with_name("private-finalize-diagnostics.py"))
+diagnostics = importlib.util.module_from_spec(spec); spec.loader.exec_module(diagnostics)
+
+def server(root, identities, ledger=None, fault=lambda stage: None):
     root = Path(root)
     if not all(re.fullmatch(r'[a-z0-9-]{1,64}', account) for account in identities.values()):
         raise ValueError('invalid fixture account')
@@ -47,6 +50,9 @@ def server(root, identities):
                 jpeg = normalizer.normalize(io.BytesIO(data), mime)
             except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
                 return self.reply(422)
+            if ledger is not None:
+                status, _ = diagnostics.finalize(ledger, account, match[1], jpeg, fault)
+                return self.reply(status)
             directory = root / account
             try:
                 directory.mkdir(mode=0o700, exist_ok=True)
