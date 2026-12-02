@@ -300,7 +300,7 @@ const safetyUI=window.TodayD06Safety.mount(document,safetyHost,safety);
 const groupHost=document.createElement('div');panel.before(groupHost);
 const groupUI=window.TodayD07AsyncUI.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
 window.addEventListener('today-c06-identity',()=>{groupIdentity.sync();d06Identity();d06UI.reset();safetyUI.reset();groupUI.reset();});
-window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d06UI.reset();safetyUI.reset();groupUI.reset();const erased=await groupIdentity.erase(e.detail);if(erased)safety.erase(e.detail);else console.warn('Effacement local des groupes non confirmé');safetyUI.reset();groupUI.reset();});
+window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d06UI.reset();safetyUI.reset();groupUI.reset();const erased=await groupIdentity.erase(e.detail);safetyUI.reset();await groupUI.reset();if(!erased)groupUI.error('Effacement local non confirmé : réessaie sur cet appareil.');});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
