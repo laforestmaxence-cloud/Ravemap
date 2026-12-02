@@ -737,14 +737,9 @@ let geoRequest = 0;
 const geoCache = new Map();
 
 function normalize(value){
-
-return String(value || '')
-.normalize('NFD')
-.replace(/[\u0300-\u036f]/g,'')
-.toLowerCase()
-.replace(/[^a-z0-9]+/g,' ')
-.trim();
-
+ return String(value || '').normalize('NFD').toLowerCase()
+ .replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
+ .normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
 }
 
 function isOnline407(event){return event?.attribute_provenance?.online_v407?.mode==='online';}
