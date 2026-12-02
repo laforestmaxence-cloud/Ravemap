@@ -41,6 +41,7 @@ if(mode==='ci'){
   if(result.owner!==owner||result.commit!==commit||result.claimId!==decision.claimId||result.id!==decision.id
     ||result.attempt!==decision.attempt||result.leaseUntil!==decision.leaseUntil
     ||typeof result.ok!=='boolean')throw Error('invalid result');
+  if(state.lastReport && !isDeepStrictEqual(result,state.lastReport.result))throw Error('stale completion');
   return result;
  }
  const reportPath=resolve(stateDirArg,'latest.json');
@@ -65,8 +66,8 @@ if(mode==='ci'){
   const d=readDecision();
   let report=state.lastReport;
   if(d.status==='claimed' && report && !state.lease){
-   const result=checkedResult(d);
-   if(report.decision!=='claimed'||!isDeepStrictEqual(result,report.result))throw Error('stale completion');
+   checkedResult(d);
+   if(report.decision!=='claimed')throw Error('stale completion');
   }else{
    let next=state,result=null;
    const now=Date.now();

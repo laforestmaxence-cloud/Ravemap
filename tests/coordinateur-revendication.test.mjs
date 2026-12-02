@@ -31,4 +31,10 @@ test('deux revendications du même bail ne partagent pas leur résultat temporai
   succeed('run');
   succeed('finish');
   succeed('status');
+  const path = join(dir,'result.json');
+  const result = JSON.parse(readFileSync(path,'utf8'));
+  writeFileSync(path, JSON.stringify({...result, details:{}}));
+  const changed = invoke('status');
+  assert.notEqual(changed.status,0);
+  assert.match(changed.stderr,/stale completion/);
 });
