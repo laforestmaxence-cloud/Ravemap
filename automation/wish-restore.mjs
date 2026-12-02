@@ -74,6 +74,11 @@ export function restoreSnapshot({snapshot,authority,destination,checkpoint,now=D
       member.run(row.id,row.owner,current.label,current.stage);
       members++;
     }
+    // A previously issued operator identifier must never name a different proposal after recovery.
+    const sequence = "SELECT seq FROM sqlite_sequence WHERE name='wish_proposal'";
+    const watermark = Math.max(backup.prepare(sequence).get()?.seq ?? 0, live.prepare(sequence).get()?.seq ?? 0);
+    target.exec("DELETE FROM sqlite_sequence WHERE name='wish_proposal'");
+    target.prepare("INSERT INTO sqlite_sequence(name,seq) VALUES ('wish_proposal',?)").run(watermark);
     target.exec('COMMIT');
     target.close();target=null;
     // Hard link publishes a complete private file and never replaces an existing destination.

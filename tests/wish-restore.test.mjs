@@ -66,3 +66,36 @@ test('a later withdrawal and an expired proposal cannot reappear from a backup',
   } finally {authority.close();}
   assert.equal(restoreSnapshot(f).members,0);
 });
+
+test('a revoked confirmation and lost threshold survive restore; retired proposal ids stay retired',t=>{
+  const f=fixture(t);
+  const live=new DatabaseSync(f.authority);
+  const options={territories:['FR-69123'],categories:['art'],now:()=>f.now};
+  const ledger=wishLedger(live,options);
+  const open=(api,id)=>api.open(()=>({known:true,id,epoch:1}));
+  const voters=Array.from({length:10},(_,i)=>'a0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'));
+  const subject=['FR-69123','art',true,'Poterie'];
+  const snapshot=join(f.dir,'approved.sqlite');
+  let retired;
+  try {
+    for(const id of voters)assert.ok(open(ledger,id).vote(...subject).ok);
+    assert.ok(open(ledger,voters[0]).confirm(...subject).ok);
+    const [candidate]=ledger.operator.review().rows;
+    assert.ok(ledger.operator.approve(candidate.id,true).ok);
+    live.prepare('VACUUM INTO ?').run(snapshot);
+    assert.ok(open(ledger,voters[0]).withdraw('FR-69123','art','Poterie').ok);
+    assert.deepEqual(ledger.operator.review().rows,[]);
+    assert.ok(open(ledger,f.neighbor).propose('FR-69123','art',true,'Collage').ok);
+    retired=live.prepare("SELECT id FROM wish_proposal WHERE topic='collage'").get().id;
+    assert.ok(open(ledger,f.neighbor).withdraw('FR-69123','art','Collage').ok);
+  } finally {live.close();}
+  restoreSnapshot({...f,snapshot});
+  const db=new DatabaseSync(f.destination);
+  t.after(()=>db.close());
+  const recovered=wishLedger(db,options);
+  assert.deepEqual(open(recovered,voters[0]).list().rows,[]);
+  assert.deepEqual(recovered.operator.review().rows,[]);
+  assert.equal(db.prepare("SELECT approved FROM wish_proposal WHERE topic='poterie'").get().approved,0);
+  assert.ok(open(recovered,f.neighbor).propose('FR-69123','art',true,'Aquarelle').ok);
+  assert.ok(db.prepare("SELECT id FROM wish_proposal WHERE topic='aquarelle'").get().id>retired);
+});
