@@ -6,7 +6,7 @@ const validId = value => typeof value === 'string' && /^[A-Za-z0-9-]{1,80}$/.tes
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 const validDate = value => Number.isFinite(value) && Number.isFinite(new Date(value).getTime());
 export const isPagePath = path => typeof path === 'string' &&
-  /^\/(evenements|villes|regions|categories|envies)\/[A-Za-z0-9-]+\.html$/.test(path);
+  /^\/(evenements|villes|regions|categories|envies|envies-villes)\/[A-Za-z0-9-]+\.html$/.test(path);
 
 function page(url, title, description, body, structured) {
   const json = JSON.stringify(structured).replace(/</g, '\\u003c');
@@ -39,7 +39,7 @@ function groupLabels(events, key, label) {
 const cityId = event => event.country.toLowerCase() + '-' + event.geoId.toLowerCase();
 const byDateAndId = (a, b) => a.start - b.start || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-export function generateV2(rows, {base, now, previous = [], complete = false, minGroupSize = 1}) {
+export function generateV2(rows, {base, now, previous = [], complete = false, minGroupSize = 1, cityDesires = false}) {
   const origin = new URL(base);
   if (origin.protocol !== 'https:' || origin.username || origin.password || origin.hash ||
       origin.search || !validDate(now)) throw Error('Invalid configuration');
@@ -110,6 +110,7 @@ export function generateV2(rows, {base, now, previous = [], complete = false, mi
     // Same editorial predicate as the "créatif" search in desire-c04.js.
     if (event.creative === true && ['art', 'workshop'].includes(event.category)) {
       group('envies', 'creatif', 'Envie d’une activité créative', event);
+      if (cityDesires === true) group('envies-villes', cityId(event) + '-creatif', 'Activités créatives à ' + label, event);
     }
   }
 
@@ -135,6 +136,9 @@ export function generateV2(rows, {base, now, previous = [], complete = false, mi
     };
     const description = title + ' · ' + events.length + (events.length === 1 ? ' événement' : ' événements');
     pages.set(path, page(url, title, description, '<ul>' + links.join('') + '</ul>', schema));
+  }
+  for (const [path, group] of groups) {
+    if (path.startsWith('/envies-villes/') && pages.has(path) && new Set(group.events.map(e => e.id)).size < 2) pages.delete(path);
   }
   applyGroupQuality(pages, groups, {minGroupSize});
   const active = [...pages.keys()].sort();
