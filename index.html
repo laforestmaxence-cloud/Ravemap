@@ -737,14 +737,9 @@ let geoRequest = 0;
 const geoCache = new Map();
 
 function normalize(value){
-
-return String(value || '')
-.normalize('NFD')
-.replace(/[\u0300-\u036f]/g,'')
-.toLowerCase()
-.replace(/[^a-z0-9]+/g,' ')
-.trim();
-
+ return String(value || '').normalize('NFD').toLowerCase()
+ .replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
+ .normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
 }
 
 function isOnline407(event){return event?.attribute_provenance?.online_v407?.mode==='online';}
@@ -2765,7 +2760,7 @@ async function loadAccount(user){
  if($('groupsSheet').open){$('groupsSheet').close();groupsEpoch++;$('groupsList').replaceChildren();}
  if($('proposalSheet').open){$('proposalSheet').close();proposalEpoch++;$('proposalHome').replaceChildren();}
  if($('exploreSheet').open){$('exploreSheet').close();exploreEpoch++;$('exploreBody').replaceChildren();}
- const epoch=++accountEpoch;accountUser=user||null;accountReady=false;rmFavoriteCategory446='all';$('rmFavoriteQuery464').value='';$('accountPseudo').value='';$('accountIdentity').textContent='';
+ const epoch=++accountEpoch;accountUser=user||null;accountReady=false;window.dispatchEvent(new Event('today-c06-identity'));rmFavoriteCategory446='all';$('rmFavoriteQuery464').value='';$('accountPseudo').value='';$('accountIdentity').textContent='';
  $('accountLogin').hidden=!!user;$('accountProfile').hidden=!user;
  if(!user){outingStyle=guestStyle();favoriteIds=readGuest(guestFavoriteKey,x=>typeof x==='string');tasteIds=readGuest(guestTasteKey,x=>categoryIds.includes(x));refreshAccountViews();rmMaybeWelcome471();return;}
  outingStyle=null;favoriteIds=new Set();tasteIds=new Set();refreshAccountViews();$('accountIdentity').textContent=user.email||'Compte personnel';$('accountPseudo').value='';accountMessage('Chargement du profil…');
@@ -2806,7 +2801,7 @@ let deletionBusy=false;
 $('accountDelete').onclick=()=>{if(!accountUser||!authKnown||!accountReady||deletionBusy)return;$('deleteForm').reset();$('deleteStatus').textContent='';$('accountSheet').close();$('deleteSheet').showModal();};
 $('deleteClose').onclick=()=>{if(!deletionBusy){$('deleteForm').reset();$('deleteSheet').close();$('accountSheet').showModal();}};
 $('deleteSheet').addEventListener('cancel',e=>{if(deletionBusy)e.preventDefault();else $('deleteForm').reset();});
-$('deleteForm').onsubmit=async e=>{e.preventDefault();if(deletionBusy||!authKnown||!accountReady||!accountUser)return;const uid=accountUser.id,epoch=accountEpoch;const password=$('deletePassword').value,confirm=$('deleteConfirm').value;$('deletePassword').value='';if(confirm!=='SUPPRIMER'||!password)return;deletionBusy=true;$('deleteSubmit').disabled=true;$('deleteStatus').textContent='Suppression en cours…';try{const session=await db.auth.getSession();if(session.data.session?.user.id!==uid||epoch!==accountEpoch)throw Error('Compte modifié. Reconnecte-toi.');const r=await db.functions.invoke('delete-account-v325',{body:{password,confirm},headers:{Authorization:'Bearer '+session.data.session.access_token}});if(r.error||r.data?.deleted!==true)throw Error('Suppression non confirmée. Vérifie ton mot de passe ou contacte l’assistance.');if(accountUser?.id===uid){await db.auth.signOut({scope:'local'});if(accountUser?.id===uid)await loadAccount(null);}$('deleteSheet').close();alert('Ton compte a été supprimé.');}catch(err){if(accountUser?.id===uid&&$('deleteSheet').open)$('deleteStatus').textContent=err.message;}finally{deletionBusy=false;$('deleteSubmit').disabled=false;$('deleteForm').reset();}};
+$('deleteForm').onsubmit=async e=>{e.preventDefault();if(deletionBusy||!authKnown||!accountReady||!accountUser)return;const uid=accountUser.id,epoch=accountEpoch;const password=$('deletePassword').value,confirm=$('deleteConfirm').value;$('deletePassword').value='';if(confirm!=='SUPPRIMER'||!password)return;deletionBusy=true;$('deleteSubmit').disabled=true;$('deleteStatus').textContent='Suppression en cours…';try{const session=await db.auth.getSession();if(session.data.session?.user.id!==uid||epoch!==accountEpoch)throw Error('Compte modifié. Reconnecte-toi.');const r=await db.functions.invoke('delete-account-v325',{body:{password,confirm},headers:{Authorization:'Bearer '+session.data.session.access_token}});if(r.error||r.data?.deleted!==true)throw Error('Suppression non confirmée. Vérifie ton mot de passe ou contacte l’assistance.');window.dispatchEvent(new CustomEvent('today-c06-erased',{detail:uid}));if(accountUser?.id===uid){await db.auth.signOut({scope:'local'});if(accountUser?.id===uid)await loadAccount(null);}$('deleteSheet').close();alert('Ton compte a été supprimé.');}catch(err){if(accountUser?.id===uid&&$('deleteSheet').open)$('deleteStatus').textContent=err.message;}finally{deletionBusy=false;$('deleteSubmit').disabled=false;$('deleteForm').reset();}};
 $('reportClose').onclick=()=>{$('reportSheet').close();$('reportList').replaceChildren();$('accountSheet').showModal();};
 $('accountReports').onclick=()=>{$('accountSheet').close();$('reportSheet').showModal();loadReports();};
 async function reportContent325(kind,id){if(!authKnown||!accountUser){alert('Connecte-toi pour signaler un contenu.');return;}const choice=prompt('Motif du signalement :\n1 — Spam\n2 — Harcèlement\n3 — Contenu inapproprié\n4 — Information incorrecte\n5 — Autre');if(choice===null)return;const reason=({1:'spam',2:'harassment',3:'inappropriate',4:'incorrect',5:'other'})[choice.trim()];if(!reason){alert('Choisis un numéro de 1 à 5.');return;}const uid=accountUser.id;try{const r=await db.rpc('ravemap_v325_report_content',{p_kind:kind,p_target:id,p_reason:reason.trim().slice(0,500)});if(accountUser?.id!==uid)return;if(r.error)throw Error(r.error.message);alert(r.data?'Signalement transmis.':'Signalement déjà enregistré.');}catch(e){if(accountUser?.id===uid)alert(e.message);}}
@@ -2817,7 +2812,7 @@ async function loadReports(){const uid=accountUser?.id,epoch=accountEpoch,root=$
 if(new URLSearchParams(location.search).get('delete-account')==='1')setTimeout(()=>{if(!$('accountSheet').open)$('accountSheet').showModal();},100);
 
 let authTransition=0;let authNotification=0;
-db.auth.onAuthStateChange((event,session)=>{if(event==='TOKEN_REFRESHED')return;const user=session?.user||null;if(event==='SIGNED_IN'&&authKnown&&accountReady&&accountUser?.id===user?.id)return;const notice=++authNotification;accountEpoch++;accountReady=false;authKnown=false;setTimeout(()=>{if(notice===authNotification)loadAccount(user);},0);});
+db.auth.onAuthStateChange((event,session)=>{if(event==='TOKEN_REFRESHED')return;const user=session?.user||null;if(event==='SIGNED_IN'&&authKnown&&accountReady&&accountUser?.id===user?.id)return;const notice=++authNotification;accountEpoch++;accountReady=false;authKnown=false;window.dispatchEvent(new Event('today-c06-identity'));setTimeout(()=>{if(notice===authNotification)loadAccount(user);},0);});
 
 
 let socialChoices=new Set(),socialEpoch=0,socialWorking=false;
@@ -2916,6 +2911,7 @@ async function loadExplore(){
  if(known){const pr=exploreNode('progress',null,copy,'exploreMeter');pr.max=exploreBadges.length;pr.value=done;pr.setAttribute('aria-label','Badges débloqués');exploreNode('small',done+' / '+exploreBadges.length+' badges débloqués',copy);}
  else exploreNode('small','Certaines statistiques ne sont pas renseignées.',copy);
  
+ if(window.TodayMemoriesUI){window.TodayMemoriesUI.mount(document,root,d,()=>active()&&authKnown&&accountUser?.id===user.id,typeof navigator.share==='function'?text=>{if(active()&&authKnown&&accountUser?.id===user.id)navigator.share({text}).catch(()=>{});}:undefined);}
  exploreNode('h3','Mes sorties déclarées',root);exploreNode('p','Déclare uniquement une activité que tu as réellement faite. Aucune géolocalisation ou preuve de présence n’est demandée.',root);
  if(!Array.isArray(d.entries)){exploreNode('p','Historique non renseigné.',root,'rmExploreEmpty466');}
  else if(!d.entries.length){const empty=exploreNode('section',null,root,'rmExploreEmpty466');exploreNode('h4','Ton carnet commence ici',empty);exploreNode('p','Après une sortie vécue, utilise « J’ai participé » sur sa fiche lorsqu’elle est disponible.',empty);}
@@ -2956,7 +2952,29 @@ loadEvents();
 
 </script>
 
-<script src="search-v290.js?v=34.1"></script>
+<script src="desire-c04.js"></script>
+<script src="desire-c04-catalog.js"></script>
+<script src="desire-c05.js"></script>
+<script src="desire-c06.js"></script>
+<script src="desire-c06-store.js"></script>
+<script src="desire-c08.js"></script>
+<script src="desire-c09.js"></script>
+<script src="desire-group-travel.js"></script>
+<script src="desire-discovery-ui.js"></script>
+<script src="desire-travel-v2.js"></script>
+<script src="desire-trip-budget.js"></script>
+<script src="desire-destinations.js"></script>
+<script src="desire-travel-ui.js?v=d03-review2"></script>
+<script src="desire-group-store.js"></script>
+<script src="desire-group-identity.js"></script>
+<script src="desire-d06.js"></script>
+<script src="desire-d06-private.js"></script>
+<script src="desire-d06-safety.js"></script>
+<script src="desire-d07.js"></script>
+<script src="desire-d07-guard.js"></script>
+<script src="desire-d07-async-ui.js"></script>
+<script src="desire-memories-ui.js"></script>
+<script src="search-v290.js?v=d07-review2"></script>
 
 <script>
 (()=>{let installPrompt=null;const b=document.getElementById('pwaInstall'),status=document.getElementById('pwaStatus');const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;function sync(){b.hidden=standalone();status.textContent=navigator.onLine?'':'Hors connexion : les données nécessitent Internet.';}window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;sync();});window.addEventListener('appinstalled',()=>{installPrompt=null;sync();});b.onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;await p.prompt();sync();}else if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){alert('Dans Safari, touche Partager puis Sur l’écran d’accueil.');}else{alert('Ouvre le menu du navigateur et cherche Installer l’application ou Ajouter à l’écran d’accueil.');}};window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();if('serviceWorker' in navigator&&isSecureContext&&!location.hostname.includes('githack.com')){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{status.textContent='Installation hors connexion indisponible.';});}})();

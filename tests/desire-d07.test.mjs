@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../desire-d07.js';
+test('decision requires all members',()=>{const r=TodayD07.decide(['e'],['a','b'],[{event:'e',member:'a',value:true}]);assert.deepEqual(r,[{id:'e',yes:1,no:0,pending:1,unanimous:false}])});
+test('latest vote wins and strangers ignored',()=>{const r=TodayD07.decide(['e'],['a'],[{event:'e',member:'a',value:false},{event:'e',member:'a',value:true},{event:'e',member:'x',value:false}]);assert.equal(r[0].unanimous,true);assert.equal(r[0].no,0)});
+class N{constructor(){this.children=[];}append(...n){this.children.push(...n)}replaceChildren(){this.children=[]}}
+test('group creation selects catalog events only',()=>{const p=new N(),calls=[],api={sync:()=>({available:true,generation:1}),list:()=>({ok:true,groups:[]}),create:(...a)=>{calls.push(a);return {ok:true}}};TodayD07.mount({createElement:()=>new N(),createTextNode:x=>x},p,api,()=>[{id:'e',title:'Atelier'}],()=> 'g');const body=p.children[0].children[1];body.children[1].children[0].checked=true;body.children[2].onclick();assert.deepEqual(calls,[[1,'g',['e']]])});

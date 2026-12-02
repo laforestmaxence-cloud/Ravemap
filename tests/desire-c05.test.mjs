@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import '../desire-c04.js';import '../desire-c05.js';
+const {parse,match}=TodayC04;
+const ctx={inDay:()=>true,inSlot:()=>true};
+const e={priceMax:10,currency:'EUR',distanceKm:30,text:'concert'};
+test('strict and inclusive budget boundaries',()=>{assert.equal(match(parse('moins de 10 euros'),e,ctx),false);assert.equal(match(parse('budget 10 euros'),e,ctx),true)});
+test('strict and inclusive distance boundaries',()=>{assert.equal(match(parse('moins de 30 km'),e,ctx),false);assert.equal(match(parse('maximum 30 km'),e,ctx),true)});
+test('negation alone routes to clarification',()=>{assert.equal(parse('concert sans alcool').structured,true);assert.ok(parse('concert sans alcool').issues.length)});
+test('strictest repeated bound wins',()=>{assert.equal(match(parse('budget 10 euros moins de 10 euros'),e,ctx),false);assert.equal(match(parse('moins de 20 euros budget 10 euros'),e,ctx),true)});
+test('ranking only returns supplied events and explains evidence',()=>{const a={id:1,category_id:'art'},b={id:2,category_id:'music',description:'x'.repeat(80),ticket_url:'https://example.org',venues:{city:'Paris'}};const ranked=TodayC05.rank([a,b]);assert.equal(ranked[0].event,b);assert.equal(ranked[0].reasons.length,3);assert.equal(ranked[0].rare,true);assert.equal(ranked[1].event,a);assert.equal(TodayC05.rank([b])[0].rare,false)});
+test('alternatives never change constraints',()=>{const i=parse('gratuit demain moins de 30 km');const before=JSON.stringify(i);assert.equal(TodayC05.alternatives(i).length,3);assert.equal(JSON.stringify(i),before)});

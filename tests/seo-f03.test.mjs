@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {generate} from '../seo-f03.mjs';
+const e={id:'a',title:'Atelier <bois>',city:'Lyon',category:'Créatif',public:true,published:true,cancelled:false,deleted:false,start:200,end:300,email:'secret@example.test'};const run=rows=>generate(rows,{base:'https://example.test/today/',now:100});
+test('event city and desire pages and canonical sitemap',()=>{const r=run([e]);assert.equal(r.pages.size,3);assert.match(r.sitemap,/https:\/\/example.test\/today\/villes\/lyon.html/);assert.match(r.pages.get('/evenements/a.html').html,/application\/ld\+json/)});
+test('expired cancelled private and unconfirmed records omitted',()=>assert.equal(run([{...e,end:100},{...e,public:false},{...e,cancelled:true},{...e,published:undefined},{...e,deleted:true}]).pages.size,0));
+test('private fields not emitted and markup escaped',()=>{const html=run([{...e,title:'</script><script>bad()</script>'}]).pages.get('/evenements/a.html').html;assert.ok(!html.includes('secret@example.test'));assert.ok(!html.includes('<script>bad()'));assert.match(html,/&lt;\/script&gt;/)});
