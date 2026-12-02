@@ -114,3 +114,37 @@ test('les déclarations incomplètes préservent les souvenirs datés et les lie
  await journal.getByText('Ma carte de vie · privée',{exact:true}).click();
  await expect(journal.getByRole('img',{name:'Lieux de mes sorties déclarées, toutes années confondues'}).locator('circle')).toHaveCount(1);
 });
+
+test('deux exports successifs suivent le changement d’année du carnet', async ({page,baseURL})=>{
+ const origin=new URL(baseURL).origin;
+ await page.route(url=>url.origin!==origin,route=>route.abort());
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.getByRole('button',{name:'Compte fictif',exact:true}).click();
+ await page.waitForFunction(()=>accountReady&&accountUser?.id==='demo-user');
+ const {year,olderEnd}=await page.evaluate(async()=>{
+   const year=new Date(Date.now()-4*3600000).getUTCFullYear();
+   const olderEnd=new Date(Date.UTC(year-1,11,31,23,59)).toISOString();
+   const edit=await db.from('events').update({title:'Dernière sortie de décembre',
+     start_at:new Date(Date.UTC(year-1,11,31,20)).toISOString(),end_at:olderEnd}).eq('id','demo-0');
+   if(edit.error)throw Error(edit.error.message);
+   const declaration=await db.from('ravemap_exploration_log').insert({user_id:'demo-user',event_id:'demo-0',created_at:new Date().toISOString()});
+   if(declaration.error)throw Error(declaration.error.message);
+   return {year,olderEnd};
+ });
+ if(await page.locator('#rmWelcome471').isVisible())await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#navAgenda').click();
+ await page.getByRole('button',{name:'Ouvrir mon carnet',exact:true}).click();
+ const journal=page.locator('#exploreBody');
+ for(const [selected,title] of [[year,'[TEST] Balade passée'],[year-1,'Dernière sortie de décembre']]){
+   await journal.getByLabel('Année du carnet (UTC)').selectOption(String(selected));
+   const [file]=await Promise.all([page.waitForEvent('download'),
+     journal.getByRole('button',{name:'Exporter mes souvenirs de cette année'}).click()]);
+   expect(file.suggestedFilename()).toBe(`today-souvenirs-${selected}.json`);
+   const data=JSON.parse(await readFile(await file.path(),'utf8'));
+   expect(data).toEqual({anneeUTC:selected,partiel:false,souvenirs:[
+     {titre:title,participation:'déclarée',dateFinUTC:selected===year?expect.any(String):olderEnd},
+   ]});
+   expect(new Date(data.souvenirs[0].dateFinUTC).getUTCFullYear()).toBe(selected);
+ }
+});
