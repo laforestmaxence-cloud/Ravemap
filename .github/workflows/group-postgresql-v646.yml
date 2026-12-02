@@ -1,0 +1,36 @@
+name: Group RPC isolated PostgreSQL fixture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.ref == 'refs/heads/chatgpt/v628-a08-restore'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable-fixture-only
+          POSTGRES_DB: ravemap_group_v642_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ravemap_group_v642_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Execute only the disposable group SQL fixture
+        env:
+          FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          test -n "$FIXTURE_CONTAINER"
+          docker exec "$FIXTURE_CONTAINER" mkdir -p /tmp/group-fixture
+          for file in group-rls-v642.sql group-rls-v642.test.sql group-rpc-v645.sql group-token-v646.sql group-rpc-v646.test.sql; do
+            docker cp "design-system/$file" "$FIXTURE_CONTAINER:/tmp/group-fixture/$file"
+          done
+          docker exec "$FIXTURE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_group_v642_test -f /tmp/group-fixture/group-rpc-v646.test.sql
