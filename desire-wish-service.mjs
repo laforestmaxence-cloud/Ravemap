@@ -58,9 +58,9 @@ export function wishService(ledger, db, {now = Date.now, onErase} = {}) {
     } catch { return reply(400, {ok:false}); }
     if (!identity().known) return reply(401, {ok:false});
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, {ok:false});
-    const {action, geoId, category, consent, activity} = body;
-    const scoped = ['propose','vote','confirm','withdraw'].includes(action);
-    const fields = scoped ? ['action','geoId','category','activity',...(action === 'withdraw' ? [] : ['consent'])] : ['action'];
+    const {action, geoId, category, consent, activity, replacement} = body;
+    const scoped = ['propose','vote','confirm','withdraw','replace'].includes(action);
+    const fields = scoped ? ['action','geoId','category','activity',...(action === 'withdraw' ? [] : ['consent']),...(action === 'replace' ? ['replacement'] : [])] : ['action'];
     if ((!scoped && !['list','erase','revoke'].includes(action)) || Object.keys(body).some(k => !fields.includes(k)))
       return reply(400, {ok:false});
     const member = ledger.open(identity, owner => {
@@ -69,7 +69,7 @@ export function wishService(ledger, db, {now = Date.now, onErase} = {}) {
     });
     try {
       const result = action === 'withdraw' ? member.withdraw(geoId, category, activity)
-        : scoped ? member[action](geoId, category, consent, activity) : member[action]();
+        : scoped ? member[action](geoId, category, consent, activity, replacement) : member[action]();
       return reply(result.ok ? 200 : result.reason === 'storage' ? 503 : result.reason === 'session' ? 401 : 409, result);
     } finally { member.close(); }
   }
