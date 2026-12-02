@@ -1,3 +1,4 @@
+import {categoryIntent, linkCityIntents} from './seo-city-taxonomy-v651.mjs';
 import {applyGroupQuality} from './seo-quality-v649.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -39,7 +40,7 @@ function groupLabels(events, key, label) {
 const cityId = event => event.country.toLowerCase() + '-' + event.geoId.toLowerCase();
 const byDateAndId = (a, b) => a.start - b.start || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-export function generateV2(rows, {base, now, previous = [], complete = false, minGroupSize = 1, cityDesires = false}) {
+export function generateV2(rows, {base, now, previous = [], complete = false, minGroupSize = 1, cityDesires = false, cityCategoryDesires = false}) {
   const origin = new URL(base);
   if (origin.protocol !== 'https:' || origin.username || origin.password || origin.hash ||
       origin.search || !validDate(now)) throw Error('Invalid configuration');
@@ -99,6 +100,8 @@ export function generateV2(rows, {base, now, previous = [], complete = false, mi
       endDate: end, location: {'@type': 'Place', name: label}, ...(desc ? {description: desc} : {})
     }));
     group('villes', cityId(event), 'Sorties à ' + label, event);
+    const intent = cityCategoryDesires === true ? categoryIntent(event) : null;
+    if (intent) group('envies-villes', cityId(event) + '-' + intent.id, intent.label + ' à ' + label, event);
     if (validId(event.category)) {
       const category = nonempty(event.categoryLabel) ? event.categoryLabel.trim() : event.category;
       group('categories', event.category.toLowerCase(), 'Sorties · ' + category, event);
@@ -141,6 +144,7 @@ export function generateV2(rows, {base, now, previous = [], complete = false, mi
     if (path.startsWith('/envies-villes/') && pages.has(path) && new Set(group.events.map(e => e.id)).size < 2) pages.delete(path);
   }
   applyGroupQuality(pages, groups, {minGroupSize});
+  linkCityIntents(pages, groups);
   const active = [...pages.keys()].sort();
   const remove = snapshotComplete ? [...new Set(previous.filter(p => isPagePath(p) && !pages.has(p)))].sort() : [];
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
