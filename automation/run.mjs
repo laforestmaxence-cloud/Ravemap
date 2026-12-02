@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
@@ -26,7 +27,8 @@ if(mode==='ci'){
  const statePath=resolve(stateDirArg,'state.json'),decisionPath=resolve(outDirArg,'decision.json'),resultPath=resolve(outDirArg,'result.json'),state=read(statePath);validate(tasks,state);
  function readDecision(){
   const d=read(decisionPath);
-  if(d.owner!==owner||d.commit!==commit)throw Error('foreign decision');
+  if(d.owner!==owner||d.commit!==commit||d.claimId!==state.claimId)throw Error('foreign decision');
+  if(d.status==='busy'&&!state.lease)throw Error('expired busy decision');
   if(!['claimed','busy','paused','idle'].includes(d.status))throw Error('invalid decision status');
   return d;
  }
@@ -47,8 +49,9 @@ if(mode==='ci'){
   const r=claim(tasks,state,{owner,now:Date.now()});
   const id=r.task?.id??null;
   delete r.state.lastReport;
+  if(r.status!=='busy')r.state.claimId=randomUUID();
   write(statePath,r.state);
-  write(decisionPath,{status:r.status,id,recovered:r.recovered,owner,commit,
+  write(decisionPath,{claimId:r.state.claimId,status:r.status,id,recovered:r.recovered,owner,commit,
     attempt:id===null?null:r.state.entries[id].attempts,leaseUntil:id===null?null:r.state.lease.until});
  }else if(mode==='run'){
   const d=readDecision();
