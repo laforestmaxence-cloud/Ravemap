@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inviteAuthority} from '../design-system/group-invites-v638.mjs';
+test('recipient bound, one use, no token in snapshot',()=>{const a=inviteAuthority('owner');const {token}=a.issue('owner','guest');assert.equal(a.accept('other',token).ok,false);assert.equal(a.accept('guest',token).ok,true);assert.equal(a.accept('guest',token).ok,false);assert.equal(JSON.stringify(a.snapshot('guest')).includes(token),false);});
+test('expiration at boundary and owner-only revocation',()=>{let t=0;const a=inviteAuthority('owner',{now:()=>t});const x=a.issue('owner','guest',1000).token;t=1000;assert.equal(a.accept('guest',x).ok,false);const y=a.issue('owner','guest').token;assert.equal(a.revoke('guest',y).ok,false);assert.equal(a.revoke('owner',y).ok,true);assert.equal(a.accept('guest',y).ok,false);});
+test('removed member and stale revision denied, other pending links invalidated',()=>{const a=inviteAuthority('owner');const x=a.issue('owner','guest').token,y=a.issue('owner','guest').token;a.accept('guest',x);assert.equal(a.check('owner',0).ok,false);assert.equal(a.check('guest',1).ok,true);a.remove('owner','guest');assert.equal(a.snapshot('guest').ok,false);assert.equal(a.accept('guest',y).ok,false);assert.equal(a.check('owner',2).ok,true);});
