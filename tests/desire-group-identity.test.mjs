@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../desire-group-store.js';import '../desire-group-identity.js';
+const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002';
+function setup(){const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};let identity={known:true,id:a,epoch:1};const s=TodayGroupIdentity.bind(TodayGroupStore.store(storage,()=> 'token'),()=>identity);return {s,set:i=>identity=i};}
+test('account transition rejects stale group access and restores own groups',()=>{const {s,set}=setup(),g=s.sync().generation;assert.ok(s.create(g,'g',['x']).ok);set({known:false,id:a,epoch:2});assert.equal(s.list(g).ok,false);set({known:true,id:b,epoch:3});assert.deepEqual(s.list(s.sync().generation).groups,[]);set({known:true,id:a,epoch:4});assert.equal(s.list(s.sync().generation).groups[0].id,'g')});
+test('vote identity comes from authenticated context',()=>{const {s}=setup(),g=s.sync().generation;s.create(g,'g',['x']);assert.ok(s.vote(g,'g','x',true).ok);assert.equal(s.list(g).groups[0].votes[0].member,a)});
+test('same account new epoch rejects old controls',()=>{const {s,set}=setup(),g=s.sync().generation;set({known:true,id:a,epoch:2});assert.equal(s.create(g,'stale',[]).ok,false)});
