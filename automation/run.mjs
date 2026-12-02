@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -40,9 +41,12 @@ if(mode==='ci'){
     ||typeof result.ok!=='boolean')throw Error('invalid result');
   return result;
  }
+ const reportPath=resolve(stateDirArg,'latest.json');
  if(mode==='claim'){
+  if(state.lastReport)write(reportPath,state.lastReport);
   const r=claim(tasks,state,{owner,now:Date.now()});
   const id=r.task?.id??null;
+  delete r.state.lastReport;
   write(statePath,r.state);
   write(decisionPath,{status:r.status,id,recovered:r.recovered,owner,commit,
     attempt:id===null?null:r.state.entries[id].attempts,leaseUntil:id===null?null:r.state.lease.until});
@@ -56,10 +60,23 @@ if(mode==='ci'){
   }
  }else if(mode==='finish'){
   const d=readDecision();
-  let next=state,result=null;
-  if(d.status==='claimed'){checkLease(d);result=checkedResult(d);next=finish(tasks,state,{owner,id:d.id,ok:result.ok,now:Date.now()});write(statePath,next);}
-  const report={version:1,owner,commit,at:new Date().toISOString(),decision:d.status,recovered:d.recovered,task:d.id,result,queue:overview(tasks,next,Date.now()),aiEnabled:false};
-  write(resolve(stateDirArg,'latest.json'),report);console.log(JSON.stringify(report,null,2));
+  let report=state.lastReport;
+  if(d.status==='claimed' && report && !state.lease){
+   const result=checkedResult(d);
+   if(report.decision!=='claimed'||!isDeepStrictEqual(result,report.result))throw Error('stale completion');
+  }else{
+   let next=state,result=null;
+   const now=Date.now();
+   if(d.status==='claimed'){
+    checkLease(d);
+    result=checkedResult(d);
+    next=finish(tasks,state,{owner,id:d.id,ok:result.ok,now});
+   }
+   report={version:1,owner,commit,at:new Date(now).toISOString(),decision:d.status,recovered:d.recovered,task:d.id,result,queue:overview(tasks,next,now),aiEnabled:false};
+   if(d.status==='claimed')write(statePath,{...next,lastReport:report});
+  }
+  write(reportPath,report);
+  console.log(JSON.stringify(report,null,2));
  }else if(mode==='status'){
   const d=readDecision();
   if(d.status==='claimed'&&!checkedResult(d).ok)process.exitCode=1;

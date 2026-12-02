@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -105,4 +105,42 @@ test('a reclaimed task requires a fresh result even on the same revision and own
   assert.equal(invoke('run').status, 0);
   assert.equal(invoke('finish').status, 0);
   assert.equal(readState().entries['frontend-baseline'].status, 'done');
+});
+
+test('finish repairs a missing report after committing state, until another claim', t => {
+  const root = mkdtempSync(join(tmpdir(), 'ravemap-repair-'));
+  t.after(() => rmSync(root, { recursive:true, force:true }));
+  const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const revision = 'c'.repeat(40);
+  const statePath = join(root, 'state.json');
+  const reportPath = join(root, 'latest.json');
+  const invoke = (mode, owner = 'first') => spawnSync(process.execPath, [
+    cli, mode, root, join(root, owner), owner, revision,
+  ], { encoding:'utf8' });
+  const succeed = (mode, owner) => {
+    const result = invoke(mode, owner);
+    assert.equal(result.status, 0, result.stderr);
+  };
+
+  writeFileSync(statePath, JSON.stringify(emptyState()));
+  succeed('claim');
+  succeed('run');
+  mkdirSync(reportPath + '.tmp');
+  const interrupted = invoke('finish');
+  assert.notEqual(interrupted.status, 0);
+  assert.match(interrupted.stderr, /EISDIR/);
+  const committed = readFileSync(statePath,'utf8');
+  assert.equal(JSON.parse(committed).entries['frontend-baseline'].status, 'done');
+  rmSync(reportPath + '.tmp', { recursive:true });
+  succeed('finish');
+  assert.equal(readFileSync(statePath,'utf8'), committed);
+  const report = readFileSync(reportPath,'utf8');
+  assert.deepEqual(JSON.parse(report).result, JSON.parse(readFileSync(join(root,'first','result.json'),'utf8')));
+  assert.equal(JSON.parse(report).queue.find(row => row.id === 'frontend-baseline').status, 'done');
+
+  succeed('claim','second');
+  const newState = readFileSync(statePath,'utf8');
+  assert.notEqual(invoke('finish').status, 0);
+  assert.equal(readFileSync(statePath,'utf8'), newState);
+  assert.equal(readFileSync(reportPath,'utf8'), report);
 });
