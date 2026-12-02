@@ -77,3 +77,18 @@ test('a remote calendar day shows the device date only for a precisely timed eve
   event.ravemap_v274_date_precision=[{local_date:'2030-04-16'}];
   assert.doesNotMatch(ctx.formatEventDate(event),/sur ton appareil|00:30/);
 });
+
+test('catalog prices respect supplied currency units and preserve unknown currency',()=>{
+ const context={window:{},URL,Intl};
+ vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../ravemap-v443.js'),'utf8'),context);
+ const label=(lo,hi,currency)=>context.window.RaveMap443.priceLabel({price_min:lo,price_max:hi,currency_code:currency});
+ for(const code of [null,'','XXX','invalid'])assert.equal(label(5,8,code),'De 5 à 8 · Devise non communiquée');
+ assert.equal(label(0,0,null),'Gratuit');
+ assert.equal(label(null,null,null),'Tarif non communiqué');
+ assert.equal(label(8,5,'EUR'),'Tarif à vérifier');
+ for(const [code,value] of [['EUR',3.5],['JPY',500],['KWD',1.125]]){
+  const expected=new Intl.NumberFormat('fr-FR',{style:'currency',currency:code}).format(value);
+  assert.equal(label(value,value,code),expected);
+  assert.equal(label(value,null,code),'À partir de '+expected);
+ }
+});
