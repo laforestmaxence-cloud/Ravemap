@@ -110,3 +110,12 @@ docker exec -e RETIRED_EMPTY_KEYS -e AUTH_JWT_SECRET "$api" "$runtime_node" /tmp
 docker exec "$db" psql -XAtq -U postgres -d "$database" -c \
   "SELECT count(*) FROM ravemap_private_names.names WHERE retired" | grep -Fxq 2
 bash design-system/private-media-retire-v618.test.sh "$db"
+
+# Apply the trusted-ingress candidate after testing the earlier member-write policies.
+docker exec "$db" createdb -U postgres ravemap_private_quota_test
+for fixture in design-system/private-quota.sql design-system/private-receipts-v620.sql; do
+  docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d ravemap_private_quota_test < "$fixture"
+done
+docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$database" < design-system/private-policies-v620.sql
+docker cp design-system/private-http-v620.mjs "$api:/tmp/private-http-v620.mjs"
+python3 design-system/private-bridge-v620.test.py "$db" "$api" "$runtime_node"
