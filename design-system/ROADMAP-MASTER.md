@@ -480,3 +480,7 @@ Contrôle SHA256 des exports normalisés et doublons bruts avant jointure; contr
 
 ### V67.4 — preuve géographique D01
 Jointure point représentatif/fuseau par Polygon/MultiPolygon et grille spatiale, avec rejet des frontières ambiguës à l'import et vérification SHA256. 27 tests Node ciblés réussis, 5 nouveaux, données synthétiques. D01/D02/D03 restent PROTO : topologie et volumes réels, droits de redistribution, identité et routage à valider.
+
+
+### V67.5 — preuve géographique D01
+Validation topologique GEOS, 31 tests Node ciblés réussis, benchmark 35000 recherches synthétiques. Protocole d'acquisition et licences documentés. D01/D02/D03 restent PROTO : archives réelles, volumes complexes, droits de redistribution, identité et routage à valider.
