@@ -274,6 +274,15 @@ window.addEventListener('today-c06-erased',()=>discoveryUI.reset());
 input.addEventListener('input',()=>discoveryUI.reset());
 document.getElementById('resetButton').addEventListener('click',()=>discoveryUI.reset());
 
+const travelHost=document.createElement('div');panel.before(travelHost);
+const travelUI=window.TodayTravelUI.mount(document,travelHost,{
+ plan:(stages,mystery)=>window.TodayTravelV2[mystery?'mystery':'plan'](events,stages,discoveryOptions()),
+ valid:(event,stage)=>window.TodayTravelV2.revalidate(event,events,stage,discoveryOptions()),
+ open:openEvent
+});
+window.addEventListener('today-c06-identity',()=>travelUI.reset());
+window.addEventListener('today-c06-erased',()=>travelUI.reset());
+document.getElementById('resetButton').addEventListener('click',()=>travelUI.reset());
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
