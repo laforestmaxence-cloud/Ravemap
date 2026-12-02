@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {discoveryCatalog} from '../discovery-catalog-v654.mjs';
+import {entryPool,categoryLabel} from '../discovery-entry-v653.mjs';
+const id='00000000-0000-0000-0000-000000000001',v='00000000-0000-0000-0000-000000000002';
+const e={id,venue_id:v,title:'Atelier fictif',category_id:'art',publication_status:'published',visibility:'public',event_status:'scheduled',start_at:'2027-01-01T10:00:00Z',end_at:'2027-01-01T12:00:00Z',cityKey:'fake',venues:{id:v,city:'Calvi',country_code:'FR',latitude:42,longitude:8}};
+const g={venue_id:v,commune_code:'2B050',result:'matched',latitude:42,longitude:8};
+test('verified Corsican identifier overrides incoming context',()=>{const r=discoveryCatalog([e],[g],0).events;assert.equal(r[0].cityKey,'fr-2b050');assert.equal(r[0].cityLabel,'Calvi');assert.equal(entryPool(r,{city:'fr-2b050',category:'art'}).length,1);});
+test('invalid geography, duplicate identity, private and expired rows excluded',()=>{for(const [rows,geo,now] of [[[e],[],0],[[e],[g,g],0],[[e,e],[g],0],[[{...e,visibility:'private'}],[g],0],[[e],[g],Date.UTC(2028,0,1)]])assert.equal(discoveryCatalog(rows,geo,now).events.length,0);});
+test('French labels are explicit and unknown keys do not leak',()=>{assert.equal(categoryLabel('music'),'Musique');assert.equal(categoryLabel('creatif'),'Activités créatives');assert.equal(categoryLabel('__proto__'),'Catégorie non renseignée');});
