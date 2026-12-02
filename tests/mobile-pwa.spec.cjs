@@ -126,3 +126,22 @@ test('activity suggestion and retry keep the search open until the response arri
  await expect(page.getByText('Aucun événement publié ne correspond à cette recherche et aux filtres actifs.')).toBeVisible();
  await expect(input).toHaveValue('Yoga');
 });
+
+test('demo search loads all discovery controls and keeps preferences in demo memory',async({page})=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const key='today:c06:v1:guest';
+ await page.addInitScript(key=>localStorage.setItem(key,'{"enabled":true}'),key);
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.getByText('Mes préférences de découverte',{exact:true}).click();
+ const personalize=page.getByLabel('Personnaliser les recommandations',{exact:true});
+ await expect(personalize).toBeEnabled();
+ await expect(personalize).not.toBeChecked();
+ await personalize.check();
+ expect(await page.evaluate(key=>JSON.parse(demoStorage475.getItem(key)).enabled,key)).toBe(true);
+ expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe('{"enabled":true}');
+ await page.locator('#smartSearch').fill('poterie');
+ await expect(page.getByText('RaveWish — demander une activité',{exact:true})).toHaveCount(1);
+ expect(errors).toEqual([]);
+});

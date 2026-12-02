@@ -119,6 +119,12 @@ jobs:
             ravemap-v*.css
             ravemap-v*.js
             search-v290.js
+            desire-*.js
+            desire-wish-ui.mjs
+            desire-wish-store.mjs
+            desire-wish-model.mjs
+            desire-memories-land.svg
+            design-system/prestige-v502.mjs
             manifest.webmanifest
             icons/**
             terms.html

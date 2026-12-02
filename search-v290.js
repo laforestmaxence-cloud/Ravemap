@@ -214,11 +214,12 @@ panel.append(button);
 
 }
 
-const c06Store=window.TodayC06Store.store({
+const discoveryStorage=typeof demoStorage475!=='undefined'?demoStorage475:{
  getItem:k=>window.localStorage.getItem(k),
  setItem:(k,v)=>window.localStorage.setItem(k,v),
  removeItem:k=>window.localStorage.removeItem(k)
-});
+};
+const c06Store=window.TodayC06Store.store(discoveryStorage);
 const c06Controls=document.createElement('details');
 const c06Summary=document.createElement('summary');
 c06Summary.textContent='Mes préférences de découverte';
@@ -285,7 +286,7 @@ const travelUI=window.TodayTravelUI.mount(document,travelHost,{
 window.addEventListener('today-c06-identity',()=>travelUI.reset());
 window.addEventListener('today-c06-erased',()=>travelUI.reset());
 document.getElementById('resetButton').addEventListener('click',()=>travelUI.reset());
-const groupStorage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
+const groupStorage=discoveryStorage;
 const groupAuth=()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch});
 const groupIdentity=window.TodayD07Guard.bind(window.TodayGroupStore.store(groupStorage,()=>crypto.randomUUID()),groupAuth,groupStorage,navigator.locks);
 const safety=window.TodayD06Safety.bind(groupStorage,groupAuth);

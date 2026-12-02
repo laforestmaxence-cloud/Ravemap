@@ -92,3 +92,54 @@ test('catalog prices respect supplied currency units and preserve unknown curren
   assert.equal(label(value,null,code),'À partir de '+expected);
  }
 });
+
+test('unknown venue timezone falls back to explicitly labelled UTC in both interfaces', () => {
+  const demo = fs.readFileSync(require('node:path').join(__dirname,'../demo-v475.html'),'utf8');
+  for (const source of [html,demo]) {
+    const a=source.indexOf('function localDay441'), b=source.indexOf('function getPrice',a);
+    assert.ok(a>=0 && b>a);
+    const {ctx}=harness(source.slice(a,b));
+    const event={start_at:'2026-05-01T22:30:00Z',venues:{timezone:'Unknown/Zone'}};
+    assert.match(ctx.formatEventDate(event), /1 mai.*22:30.*Fuseau du lieu non confirmé/);
+    event.venues.timezone='Asia/Tokyo';
+    assert.match(ctx.formatEventDate(event), /2 mai.*07:30/);
+    event.venues.timezone='America/Los_Angeles';
+    assert.match(ctx.formatEventDate(event), /1 mai.*15:30/);
+    event.venues.timezone=undefined;
+    assert.match(ctx.formatEventDate(event), /1 mai.*22:30.*Fuseau du lieu non confirmé/);
+  }
+});
+
+
+test('festival fallback only accepts known physical categories in both interfaces', () => {
+  const demo = fs.readFileSync(require('node:path').join(__dirname,'../demo-v475.html'),'utf8');
+  for(const source of [html,demo]) {
+    const a=source.indexOf('function isOnline407'),b=source.indexOf('function getCategory',a);
+    assert.ok(a>=0 && b>a);
+    let classification={include:false,fallback:'music'}, calls=0;
+    const {ctx}=harness(source.slice(a,b),{CATEGORIES:{festival:{},music:{},other:{},online:{}},RaveMap472:{classify(){calls++;return classification;}}});
+    assert.equal(ctx.categoryId({category_id:'music'}),'music');
+    assert.equal(calls,0);
+    assert.equal(ctx.categoryId({category_id:'festival'}),'music');
+    for(const fallback of ['online','festival','__proto__','unrecognized',null]) {
+      classification={include:false,fallback};
+      assert.equal(ctx.categoryId({category_id:'festival'}),'other');
+    }
+    classification={include:true};
+    assert.equal(ctx.categoryId({category_id:'festival'}),'festival');
+    assert.equal(ctx.categoryId({category_id:'festival',attribute_provenance:{online_v407:{mode:'online'}}}),'online');
+  }
+});
+
+
+test('catalog failure diagnostics identify stage without leaking provider error', async () => {
+  const warnings=[];
+  const secret='synthetic-private-provider-token';
+  const db=fakeDb(async table=>{if(table==='events')return {data:[],error:null};throw Error(secret);});
+  const {ctx}=harness(catalog,{db,events:[],loading:false,capped:false,loadError:'',applyFilters(){},console:{warn:(...args)=>warnings.push(args)}});
+  await ctx.loadEvents();
+  assert.equal(warnings.length,1);
+  assert.equal(warnings[0][1].stage,'periods');
+  assert.equal(warnings[0][1].retainedCompleteCatalog,false);
+  assert.ok(!JSON.stringify(warnings).includes(secret));
+});
