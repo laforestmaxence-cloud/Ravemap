@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import '../desire-c04.js';import '../desire-c04-catalog.js';import '../desire-c05.js';import '../desire-c06.js';import '../desire-c08.js';import '../desire-c09.js';
+const a={id:'a',title:'Atelier peinture',category_id:'art',price_min:0,price_max:0,start_at:'2026-12-03T19:00:00Z',venues:{timezone:'Europe/Paris'}},b={...a,id:'b',price_max:20},c={...a,id:'c',category_id:'music'};
+const opt={now:new Date('2026-12-02T10:00:00Z'),origin:[1,1],coordinates:()=>[1,2],categories:e=>[e.category_id],text:e=>e.title,unknownTime:()=>false,allowed:()=>true,distanceKm:()=>12};
+test('collective intersects all constraints',()=>assert.deepEqual(TodayC08.collective([a,b,c],[{query:'gratuit'},{query:'activité créative demain'}],opt).rows.map(r=>r.event.id),['a']));
+test('collective refuses unsupported constraint',()=>assert.equal(TodayC08.collective([a],[{query:'sans alcool'}],opt).reason,'unsupported'));
+test('collective requires members',()=>assert.equal(TodayC08.collective([a],[],opt).reason,'members_required'));
+test('empty intersection stays empty',()=>assert.equal(TodayC08.collective([b],[{query:'gratuit'}],opt).rows.length,0));
+test('surprise empty input',()=>assert.equal(TodayC09.surprise([],2),null));
+test('surprise intensity cannot introduce events',()=>{for(const i of [0,1,2])assert.ok([a,c].includes(TodayC09.surprise([a,c],i,{enabled:true,categories:['art']}).event));});
+test('surprise explicit preference and discovery',()=>{const p={enabled:true,categories:['art']};assert.equal(TodayC09.surprise([a,c],0,p).event,a);assert.equal(TodayC09.surprise([a,c],1,p).event,c);});
+test('invalid intensity rejected',()=>assert.throws(()=>TodayC09.surprise([a],3),RangeError));
