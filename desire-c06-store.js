@@ -13,7 +13,19 @@ function store(storage){
  function snapshot(){return {generation,available:key!==null,persistent,prefs:prefs.get()};}
  function update(expected,patch){if(!key||expected!==generation)return false;prefs.update(patch);try{storage.setItem('today:c06:v1:'+key,JSON.stringify(prefs.get()));persistent=true;}catch{persistent=false;}return true;}
  function reset(expected){if(!key||expected!==generation)return false;prefs.reset();try{storage.removeItem('today:c06:v1:'+key);persistent=true;}catch{persistent=false;}return true;}
- return {activate,snapshot,update,reset};
+ function external(changedKey){
+  if(!key||(changedKey!==null&&changedKey!=='today:c06:v1:'+key))return false;
+  generation++;prefs=fresh();persistent=false;
+  try{const raw=storage.getItem('today:c06:v1:'+key);if(raw)prefs.update(JSON.parse(raw));persistent=true;}catch{}
+  return true;
+ }
+ function eraseAccount(id){
+  if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id))return false;
+  const target='user:'+id;
+  if(key===target){generation++;prefs=fresh();persistent=false;key=null;}
+  try{storage.removeItem('today:c06:v1:'+target);return true;}catch{return false;}
+ }
+ return {activate,snapshot,update,reset,external,eraseAccount};
 }
 root.TodayC06Store=Object.freeze({store});
 })(typeof window==='undefined'?globalThis:window);
