@@ -13,12 +13,23 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs tests/classification-history-v613.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs design-system/private-media-store-v617.test.mjs design-system/private-media-object-files-v619.test.mjs
+      - run: node --test tests/*.test.mjs tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs design-system/private-media-store-v617.test.mjs design-system/private-media-object-files-v619.test.mjs
       - name: Build and compare preview ZIP to Git
         run: python3 automation/preview-archive.py build "$RUNNER_TEMP/ravemap-preview.zip"
+      - name: Save verified offline preview for this PR
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/continuous-development' && github.event.repository.private == false
+        uses: actions/upload-artifact@v4
+        with:
+          name: today-offline-preview
+          path: ${{ runner.temp }}/ravemap-preview.zip
+          retention-days: 1
+          if-no-files-found: error
   mobile:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -46,7 +57,11 @@ jobs:
       - run: bash automation/verify-sql.sh --postgrest
       - name: Verify retired private objects across Storage restart
         if: github.head_ref == 'codex/continuous-development'
-        run: bash design-system/private-media-v602.integration.sh
+        run: |
+          docker pull postgres:17-alpine
+          docker pull supabase/storage-api@sha256:8734d40888f525191fd089619b726c756c05ead35b46b5f4abb3721b3469b9b6
+          python3 -m pip install --only-binary=:all: Pillow==12.3.0 'PyJWT[crypto]==2.13.0'
+          bash design-system/private-media-v602.integration.sh
 
   private-media-python:
     if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
@@ -64,6 +79,9 @@ jobs:
       - run: |
           python -m pip install --only-binary=:all: Pillow==12.3.0 "PyJWT[crypto]==2.13.0"
       - run: |
+          for module in entry-http reconcile finalize-diagnostics delete secure-entry fd; do
+            python -W error::DeprecationWarning "design-system/private-$module.test.py" -v
+          done
           python design-system/private-image-normalize.test.py -v
           python design-system/private-media-v610.test.py -v
       - name: Check private media restore and historical classification in disposable PostgreSQL
