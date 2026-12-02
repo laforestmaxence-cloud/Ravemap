@@ -1,16 +1,143 @@
-import {generate} from './seo-f03.mjs';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const validId=s=>typeof s==='string'&&/^[A-Za-z0-9-]{1,80}$/.test(s);
-const pathOK=p=>typeof p==='string'&&/^\/(evenements|villes|envies)\/[a-zA-Z0-9-]+\.html$/.test(p);
-export function generateV2(rows,{base,now,previous=[],complete=false}){
- const clean=[],geo=new Map(),descriptions=new Map(),counts=new Map();
- for(const e of rows)if(validId(e?.id))counts.set(e.id,(counts.get(e.id)||0)+1);
- for(const e of rows){if(!e||!validId(e.id)||counts.get(e.id)!==1||!validId(e.geoId)||typeof e.country!=='string'||! /^[A-Z]{2}$/.test(e.country)||typeof e.city!=='string'||!e.city.trim())continue;
- const key=e.country.toLowerCase()+'-'+e.geoId.toLowerCase();const label=e.city.trim()+' ('+e.country+(typeof e.region==='string'&&e.region.trim()?', '+e.region.trim():'')+')';
- if(!geo.has(key))geo.set(key,new Set());geo.get(key).add(label);
- clean.push({id:e.id,title:e.title,city:key,category:e.category,public:e.public,published:e.published,cancelled:e.cancelled,deleted:e.deleted,start:e.start,end:e.end});
- if(e.descriptionPublic===true&&typeof e.description==='string'&&e.description.trim())descriptions.set(e.id,e.description.trim().slice(0,2000));}
- const r=generate(clean.filter(e=>geo.get(e.city).size===1),{base,now});
- for(const [path,page] of r.pages){if(path.startsWith('/villes/')){const key=path.slice(8,-5),label=[...(geo.get(key)||[])][0];if(label)page.html=page.html.replaceAll('Sorties : '+key,'Sorties : '+esc(label));}else if(path.startsWith('/evenements/')){const id=path.slice(12,-5),row=clean.find(e=>e.id===id),label=[...(geo.get(row?.city)||[])][0];if(label){page.html=page.html.replace('<p>'+row.city+'</p>','<p>'+esc(label)+'</p>').replace('"name":"'+row.city+'"','"name":'+JSON.stringify(label).replace(/</g,'\\u003c'));}const desc=descriptions.get(id);if(desc)page.html=page.html.replace('</main>','<p>'+esc(desc)+'</p></main>');}}
- const active=[...r.pages.keys()].sort();return {...r,manifest:{active,remove:complete===true?[...new Set(previous.filter(p=>pathOK(p)&&!r.pages.has(p)))].sort():[],complete:complete===true}};
+const escape = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const validId = value => typeof value === 'string' && /^[A-Za-z0-9-]{1,80}$/.test(value);
+const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+const validDate = value => Number.isFinite(value) && Number.isFinite(new Date(value).getTime());
+export const isPagePath = path => typeof path === 'string' &&
+  /^\/(evenements|villes|regions|categories|envies)\/[A-Za-z0-9-]+\.html$/.test(path);
+
+function page(url, title, description, body, structured) {
+  const json = JSON.stringify(structured).replace(/</g, '\\u003c');
+  return {
+    url,
+    html: '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + escape(title) + '</title><meta name="description" content="' + escape(description) + '">' +
+      '<link rel="canonical" href="' + escape(url) + '"><script type="application/ld+json">' + json +
+      '</script></head><body><main><h1>' + escape(title) + '</h1>' + body + '</main></body></html>'
+  };
+}
+
+function location(event) {
+  const region = nonempty(event.region) ? ', ' + event.region.trim() : '';
+  return event.city.trim() + ' (' + event.country + region + ')';
+}
+
+function groupLabels(events, key, label) {
+  const labels = new Map();
+  for (const event of events) {
+    const id = key(event);
+    if (!id) continue;
+    if (!labels.has(id)) labels.set(id, new Set());
+    labels.get(id).add(label(event));
+  }
+  return labels;
+}
+
+const cityId = event => event.country.toLowerCase() + '-' + event.geoId.toLowerCase();
+const byDateAndId = (a, b) => a.start - b.start || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+export function generateV2(rows, {base, now, previous = [], complete = false}) {
+  const origin = new URL(base);
+  if (origin.protocol !== 'https:' || origin.username || origin.password || origin.hash ||
+      origin.search || !validDate(now)) throw Error('Invalid configuration');
+  const prefix = origin.href.replace(/\/$/, '');
+  const pages = new Map();
+  const groups = new Map();
+  let snapshotComplete = complete === true;
+  const ids = new Set();
+  const duplicates = new Set();
+  const upcoming = [];
+  for (const event of rows) {
+    if (!event || event.public !== true || event.published !== true ||
+        event.cancelled !== false || event.deleted !== false) continue;
+    if (!validDate(event.end) || !validDate(event.start) || event.end <= event.start ||
+        !validId(event.id)) {
+      snapshotComplete = false;
+      continue;
+    }
+    if (event.end <= now) continue;
+    if (ids.has(event.id)) duplicates.add(event.id);
+    ids.add(event.id);
+    if (!nonempty(event.title) || !validId(event.geoId) ||
+        typeof event.country !== 'string' || !/^[A-Z]{2}$/.test(event.country) || !nonempty(event.city)) {
+      snapshotComplete = false;
+      continue;
+    }
+    upcoming.push(event);
+  }
+  const unique = upcoming.filter(event => !duplicates.has(event.id)).sort(byDateAndId);
+  const cityLabels = groupLabels(unique, cityId, location);
+  if (duplicates.size) snapshotComplete = false;
+
+  function group(kind, id, label, event) {
+    const path = '/' + kind + '/' + id + '.html';
+    if (!groups.has(path)) groups.set(path, {labels: new Set(), events: []});
+    groups.get(path).labels.add(label);
+    groups.get(path).events.push(event);
+  }
+
+  for (const event of unique) {
+    if (cityLabels.get(cityId(event)).size !== 1) {
+      snapshotComplete = false;
+      continue;
+    }
+    const label = location(event);
+    const start = new Date(event.start).toISOString();
+    const end = new Date(event.end).toISOString();
+    const path = '/evenements/' + event.id + '.html';
+    const url = prefix + path;
+    const desc = event.descriptionPublic === true && nonempty(event.description)
+      ? event.description.trim().slice(0, 2000) : '';
+    const body = '<p>' + escape(label) + '</p><p><time datetime="' + start + '">' + start +
+      '</time> — <time datetime="' + end + '">' + end + '</time></p>' +
+      (desc ? '<p>' + escape(desc) + '</p>' : '');
+    pages.set(path, page(url, event.title, desc || [event.title, label, start].join(' · '), body, {
+      '@context': 'https://schema.org', '@type': 'Event', name: event.title, url, startDate: start,
+      endDate: end, location: {'@type': 'Place', name: label}, ...(desc ? {description: desc} : {})
+    }));
+    group('villes', cityId(event), 'Sorties à ' + label, event);
+    if (validId(event.category)) {
+      const category = nonempty(event.categoryLabel) ? event.categoryLabel.trim() : event.category;
+      group('categories', event.category.toLowerCase(), 'Sorties · ' + category, event);
+    }
+    if (validId(event.regionCode) && nonempty(event.region)) {
+      group('regions', event.country.toLowerCase() + '-' + event.regionCode.toLowerCase(),
+        'Sorties en région · ' + event.region.trim(), event);
+    }
+    // Same editorial predicate as the "créatif" search in desire-c04.js.
+    if (event.creative === true && ['art', 'workshop'].includes(event.category)) {
+      group('envies', 'creatif', 'Envie d’une activité créative', event);
+    }
+  }
+
+  for (const [path, {labels, events}] of groups) {
+    if (labels.size !== 1) {
+      snapshotComplete = false;
+      continue;
+    }
+    const [title] = labels;
+    const links = events.map(event => {
+      const url = prefix + '/evenements/' + event.id + '.html';
+      const start = new Date(event.start).toISOString();
+      return '<li><a href="' + escape(url) + '">' + escape(event.title) + '</a> · ' +
+        escape(location(event)) + ' · <time datetime="' + start + '">' + start + '</time></li>';
+    });
+    const url = prefix + path;
+    const schema = {
+      '@context': 'https://schema.org', '@type': 'ItemList', name: title, url,
+      itemListElement: events.map((event, index) => ({
+        '@type': 'ListItem', position: index + 1, name: event.title,
+        url: prefix + '/evenements/' + event.id + '.html'
+      }))
+    };
+    const description = title + ' · ' + events.length + (events.length === 1 ? ' événement' : ' événements');
+    pages.set(path, page(url, title, description, '<ul>' + links.join('') + '</ul>', schema));
+  }
+  const active = [...pages.keys()].sort();
+  const remove = snapshotComplete ? [...new Set(previous.filter(p => isPagePath(p) && !pages.has(p)))].sort() : [];
+  const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    active.map(p => '<url><loc>' + escape(pages.get(p).url) + '</loc></url>').join('') + '</urlset>';
+  return {pages, sitemap, manifest: {active, remove, complete: snapshotComplete}};
 }

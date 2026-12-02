@@ -1,12 +1,11 @@
 import {mkdtemp,mkdir,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
-import {generateV2} from './seo-f03-v2.mjs';
-const safe=p=>typeof p==='string'&&/^\/(evenements|villes|envies)\/[A-Za-z0-9-]+\.html$/.test(p);
+import {generateV2, isPagePath} from './seo-f03-v2.mjs';
 export async function writePreview(result){
  if(!(result.pages instanceof Map)||typeof result.sitemap!=='string'||!result.manifest||!Array.isArray(result.manifest.active)||!Array.isArray(result.manifest.remove))throw Error('Invalid output');
  const paths=[...result.pages.keys()];
- if(paths.some(p=>!safe(p))||result.manifest.remove.some(p=>!safe(p)||result.pages.has(p))||JSON.stringify([...paths].sort())!==JSON.stringify(result.manifest.active)||(!result.manifest.complete&&result.manifest.remove.length))throw Error('Unsafe manifest');
+ if(paths.some(p=>!isPagePath(p))||result.manifest.remove.some(p=>!isPagePath(p)||result.pages.has(p))||JSON.stringify([...paths].sort())!==JSON.stringify(result.manifest.active)||(!result.manifest.complete&&result.manifest.remove.length))throw Error('Unsafe manifest');
  for(const page of result.pages.values())if(typeof page.html!=='string')throw Error('Invalid page');
  const root=await mkdtemp(join(await realpath(tmpdir()),'today-seo-'));
  try{for(const [path,page] of result.pages){const file=join(root,path.slice(1));await mkdir(dirname(file),{recursive:true});await writeFile(file,page.html,{flag:'wx',mode:0o600});}

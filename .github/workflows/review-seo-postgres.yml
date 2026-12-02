@@ -2,48 +2,24 @@ name: SEO isolated PostgreSQL fixture
 on:
   push:
     branches: ['review/h01-unicode-20261202']
+  pull_request:
+
 permissions:
   contents: read
+
 jobs:
   fixture:
-    if: github.event.repository.private == false
-    runs-on: ubuntu-latest
+    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false && (github.event_name == 'push' || (github.head_ref == 'codex/continuous-development' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_PASSWORD: fixture_only
-          POSTGRES_DB: seo_fixture
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd 'pg_isready -U postgres -d seo_fixture'
-          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Execute actual export against disposable database
-        env:
-          PGPASSWORD: fixture_only
-        run: |
-          set -euo pipefail
-          psql -X -h 127.0.0.1 -p 5432 -U postgres -d seo_fixture -v ON_ERROR_STOP=1 -f design-system/seo-export-fixture.sql
-          psql -X -h 127.0.0.1 -p 5432 -U postgres -d seo_fixture -v ON_ERROR_STOP=1 -qAt -f design-system/seo-export-offline.sql > "$RUNNER_TEMP/seo-export.txt"
-          python - "$RUNNER_TEMP/seo-export.txt" <<'PY'
-          import sys
-          from pathlib import Path
-          rows = Path(sys.argv[1]).read_text().splitlines()
-          assert len(rows) == 3, rows
-          assert sum('PUBLIC_OK' in r for r in rows) == 1
-          assert sum('STALE_OK' in r for r in rows) == 1
-          assert not any('SECRET' in r for r in rows)
-          geo = [r for r in rows if '|matched|' in r]
-          assert len(geo) == 1 and '|69123|matched|' in geo[0], geo
-          PY
-          psql -X -h 127.0.0.1 -p 5432 -U postgres -d seo_fixture -v ON_ERROR_STOP=1 -qAt -f design-system/seo-export-jsonl.sql > "$RUNNER_TEMP/seo-export.jsonl"
-          node tests/seo-export-ci.mjs "$RUNNER_TEMP/seo-export.jsonl"
+      - run: node --test tests/seo*.test.mjs
+      - run: docker pull postgres:17-alpine
+      - run: bash tests/seo-postgres.sh
