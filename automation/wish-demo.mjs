@@ -1,7 +1,7 @@
 // Disposable demo. Only synthetic accounts and loopback requests are accepted.
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
-import {randomUUID, generateKeyPairSync, sign} from 'node:crypto';
+import {randomUUID, randomBytes, createHash, generateKeyPairSync, sign} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {Readable} from 'node:stream';
 import {pathToFileURL} from 'node:url';
@@ -10,11 +10,18 @@ import {wishLedger} from '../desire-wish-ledger.mjs';
 import {wishExchange} from '../desire-wish-identity.mjs';
 import communes from '../assets/ravewish-communes-fr.mjs';
 
-export async function startWishDemo() {
+export async function startWishDemo({now = Date.now} = {}) {
   const db = new DatabaseSync(':memory:');
-  const service = wishService(wishLedger(db,{territories:communes.map(c=>'FR-'+c.code),categories:['art']}),db);
+  const service = wishService(wishLedger(db,{territories:communes.map(c=>'FR-'+c.code),categories:['art'],now}),db,{now});
   const keys = generateKeyPairSync('ed25519');
-  const exchange = wishExchange(service,keys.publicKey);
+  const exchange = wishExchange(service,keys.publicKey,now);
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  db.exec('CREATE TABLE demo_refresh (digest TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL, access_digest TEXT NOT NULL)');
+  function issue(id) {
+    const iat=now();
+    const raw=JSON.stringify({sub:id,jti:randomUUID(),aud:'today-wish-isolated',iat,exp:iat+300000});
+    return exchange(raw,sign(null,Buffer.from(raw),keys.privateKey).toString('base64url'));
+  }
   const files = new Set(['/desire-wish-ui.mjs','/desire-wish-model.mjs','/desire-wish-store.mjs','/desire-wish-http.mjs','/assets/ravewish-communes-fr.mjs','/automation/wish-demo-client.mjs']);
   let origin;
   const server = createServer(async(req,res)=>{
@@ -33,10 +40,20 @@ export async function startWishDemo() {
         return res.end(await readFile(new URL('..'+req.url,import.meta.url)));
       }
       if(req.method==='POST' && req.url==='/demo-session') {
-        const id=randomUUID(), iat=Date.now();
-        const raw=JSON.stringify({sub:id,jti:randomUUID(),aud:'today-wish-isolated',iat,exp:iat+300000});
-        const token=exchange(raw,sign(null,Buffer.from(raw),keys.privateKey).toString('base64url'));
-        res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id,token}));
+        const id=randomUUID(), refresh=randomBytes(32).toString('hex'), token=issue(id);
+        db.prepare('DELETE FROM demo_refresh WHERE expires<=?').run(now());
+        db.prepare('INSERT INTO demo_refresh VALUES (?,?,?,?)').run(digest(refresh),id,now()+1800000,digest(token));
+        res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id,token,refresh}));
+      }
+      if(req.method==='POST' && req.url==='/demo-renew') {
+        const match=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '');
+        const key=match && digest(match[1]);
+        const row=key && db.prepare('SELECT * FROM demo_refresh WHERE digest=? AND expires>?').get(key,now());
+        if(!row){res.writeHead(401);return res.end();}
+        const token=issue(row.owner);
+        db.prepare('DELETE FROM wish_session WHERE digest=?').run(row.access_digest);
+        db.prepare('UPDATE demo_refresh SET access_digest=? WHERE digest=?').run(digest(token),key);
+        res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({id:row.owner,token}));
       }
       if(req.method==='POST' && req.url==='/private/wishes') {
         const response=await service.handle(new Request(origin+req.url,{method:'POST',headers:req.headers,body:Readable.toWeb(req),duplex:'half'}));

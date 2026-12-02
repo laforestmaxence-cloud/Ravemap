@@ -23,3 +23,30 @@ test('une réponse perdue après écriture laisse une seule demande privée',asy
     await expect(page.getByText('Vote enregistré',{exact:true})).toBeVisible();
   } finally {await demo.close();}
 });
+
+test('le compte fictif retrouve sa demande après expiration et refuse un renouvellement trop tardif',async({page})=>{
+  const {startWishDemo}=await import('../automation/wish-demo.mjs');
+  let clock=Date.now();
+  const demo=await startWishDemo({now:()=>clock});
+  try {
+    await page.goto(demo.origin);
+    await page.getByLabel('Rechercher une commune par nom ou code INSEE').fill('69123');
+    await page.getByLabel('Commune de la demande').selectOption('FR-69123');
+    await page.getByLabel('Nom de l’activité souhaitée').fill('Vannerie');
+    await page.getByLabel('Type d’activité').selectOption('art');
+    await page.getByLabel('J’accepte').check();
+    await page.getByRole('button',{name:'Enregistrer mon envie'}).click();
+    await expect(page.getByText('Envie enregistrée',{exact:true})).toBeVisible();
+    clock+=300001;
+    const renewed=page.waitForResponse(r=>r.url()===demo.origin+'/demo-renew');
+    await page.getByRole('button',{name:'Voter pour cette demande'}).click();
+    expect((await renewed).status()).toBe(200);
+    await expect(page.getByText('Vote enregistré',{exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length,document.cookie])).toEqual([0,0,'']);
+    clock+=1800000;
+    const denied=page.waitForResponse(r=>r.url()===demo.origin+'/demo-renew');
+    await page.getByRole('button',{name:'Confirmer mon intérêt'}).click();
+    expect((await denied).status()).toBe(401);
+    await expect(page.getByText('Intérêt confirmé',{exact:true})).toHaveCount(0);
+  } finally {await demo.close();}
+});
