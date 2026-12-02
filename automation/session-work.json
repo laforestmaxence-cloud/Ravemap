@@ -317,6 +317,15 @@
     "next": "Simuler la même interruption après un contrôle en échec. Vérifier la conservation du délai de nouvelle tentative et du nombre de tentatives après récupération.",
     "depends": [
       "G02-preuve-apres-reprise"
+    ],
+    "done": "72d74e0 : panne lors de la finalisation en échec, rejeu identique, une tentative, échéance conservée et statut en échec. e36dd32 et d6b0c70 refusent les résultats anciens ou modifiés."
+  },
+  {
+    "id": "D09-carnet-hors-ligne-export",
+    "priority": 41,
+    "next": "Vérifier que le carnet et son export annuel fonctionnent depuis le ZIP autonome extrait avec toutes les requêtes externes bloquées.",
+    "depends": [
+      "D09-export-changement-annee"
     ]
   }
 ]

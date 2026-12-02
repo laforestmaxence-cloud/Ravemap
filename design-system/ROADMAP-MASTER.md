@@ -490,3 +490,7 @@ G02. Le diagnostic consigne les pauses et les baux récupérés. Une exécution 
 ## G02 — interruption de finalisation
 
 Une écriture bloquée de latest.json après mise à jour de state.json a reproduit la perte du rapport. Le registre conserve désormais le rapport du contrôle terminé. La répétition de finish préserve le registre octet pour octet. Le claim suivant peut rétablir le rapport sans les fichiers temporaires du premier processus. Une ancienne décision de pause est refusée après une nouvelle revendication. Les commandes sont couvertes par automation/run.test.mjs. Le jeu ciblé du coordinateur comprend 30 tests. Prochaine vérification : délai de reprise après un contrôle en échec.
+
+## G02 — reprise après un contrôle en échec
+
+Le rejeu de la finalisation après interruption conserve la première tentative, son échéance de reprise et son échec. Chaque nouvelle revendication exige son propre résultat, y compris à propriétaire et SHA identiques. Le statut vérifie aussi que le résultat temporaire correspond au rapport enregistré. Les 32 tests ciblés du coordinateur et les 409 tests Node de régression passent au commit d6b0c70. Prochain lot applicatif : export annuel depuis le ZIP autonome.
