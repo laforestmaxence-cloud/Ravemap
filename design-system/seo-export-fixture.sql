@@ -1,0 +1,7 @@
+-- Disposable PostgreSQL database only. No production credentials.
+CREATE TABLE public.venues(id uuid PRIMARY KEY,city text,country_code text,latitude float8,longitude float8);
+CREATE TABLE public.events(id uuid PRIMARY KEY,venue_id uuid REFERENCES public.venues,title text,category_id text,publication_status text,visibility text,event_status text,start_at timestamptz,end_at timestamptz);
+CREATE TABLE public.ravemap_v272_geo(venue_id uuid PRIMARY KEY REFERENCES public.venues,commune_code text,result text,latitude float8,longitude float8);
+INSERT INTO venues VALUES ('00000000-0000-0000-0000-000000000001','Lyon','FR',45,4),('00000000-0000-0000-0000-000000000002','Stale','FR',46,4),('00000000-0000-0000-0000-000000000003','Private','FR',47,4);
+INSERT INTO ravemap_v272_geo VALUES ('00000000-0000-0000-0000-000000000001','69123','matched',45,4),('00000000-0000-0000-0000-000000000002','12345','matched',48,4),('00000000-0000-0000-0000-000000000003','54321','matched',47,4);
+INSERT INTO events SELECT ('10000000-0000-0000-0000-00000000000'||n)::uuid,('00000000-0000-0000-0000-00000000000'||v)::uuid,title,'art',pub,vis,st,'2027-01-01','2027-01-02' FROM (VALUES (1,1,'PUBLIC_OK','published','public','scheduled'),(2,2,'STALE_OK','published','public','scheduled'),(3,3,'PRIVATE_SECRET','published','private','scheduled'),(4,3,'DRAFT_SECRET','draft','public','scheduled'),(5,3,'CANCEL_SECRET','published','public','cancelled')) AS x(n,v,title,pub,vis,st);
