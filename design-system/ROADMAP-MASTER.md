@@ -492,3 +492,7 @@ Convertisseur COG CSV/ZIP et GeoJSON normalisé avec SHA256, test Python synthé
 
 ### V67.7 — acquisition D01 préparée
 Workflow manuel isolé, garde dépôt public, vérification SHA256, conversion GDAL prévue, optimisation validation topologique; 35 tests Node et 1 Python réussis localement. 156 contrôles documentés. Aucun lancement distant ni archive réelle; D01/D02/D03 restent PROTO.
+
+
+### V67.8 — préparation D01
+35 tests Node et 4 Python réussis; 159 contrôles documentés. Comparaison spatiale synthétique et liens officiels documentés. Acquisition et import réels encore bloqués; D01/D02/D03 restent PROTO.
