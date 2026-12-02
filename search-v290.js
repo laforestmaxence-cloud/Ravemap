@@ -285,25 +285,22 @@ const travelUI=window.TodayTravelUI.mount(document,travelHost,{
 window.addEventListener('today-c06-identity',()=>travelUI.reset());
 window.addEventListener('today-c06-erased',()=>travelUI.reset());
 document.getElementById('resetButton').addEventListener('click',()=>travelUI.reset());
-const groupIdentity=window.TodayGroupIdentity.bind(window.TodayGroupStore.store({
- getItem:k=>window.localStorage.getItem(k),
- setItem:(k,v)=>window.localStorage.setItem(k,v)
-},()=>window.crypto.randomUUID()),()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch}));
-window.addEventListener('today-c06-identity',()=>groupIdentity.sync());
+const groupStorage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
+const groupAuth=()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch});
+const groupIdentity=window.TodayD07Guard.bind(window.TodayGroupStore.store(groupStorage,()=>crypto.randomUUID()),groupAuth,groupStorage,navigator.locks);
+const safety=window.TodayD06Safety.bind(groupStorage,groupAuth);
 const d06Host=document.createElement('div');panel.before(d06Host);
 const d06Session=window.TodayD06Private.session();
-function d06Identity(){d06Session.activate(authKnown?accountUser?.id??null:null);}
+function d06Identity(){d06Session.activate(safety.state().available?accountUser?.id:null);}
 d06Identity();
-const d06UI=window.TodayD06Private.mount(document,d06Host,d06Session);
-window.addEventListener('today-c06-identity',()=>{d06Identity();d06UI.reset();});
-window.addEventListener('today-c06-erased',()=>{d06Session.activate(null);d06UI.reset();});
+const d06API={state:d06Session.state,allow:d06Session.allow,match:(g,viewer,profiles,rows,now)=>window.TodayD07Guard.match(d06Session,safety,g,viewer,profiles,rows,now)};
+const d06UI=window.TodayD06Private.mount(document,d06Host,d06API);
 const safetyHost=document.createElement('div');panel.before(safetyHost);
-const safety=window.TodayD06Safety.bind({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch}));
 const safetyUI=window.TodayD06Safety.mount(document,safetyHost,safety);
 const groupHost=document.createElement('div');panel.before(groupHost);
-const groupUI=window.TodayD07.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
-window.addEventListener('today-c06-identity',()=>{safetyUI.reset();groupUI.reset();});
-window.addEventListener('today-c06-erased',e=>{safety.erase(e.detail);safetyUI.reset();groupUI.reset();});
+const groupUI=window.TodayD07AsyncUI.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
+window.addEventListener('today-c06-identity',()=>{groupIdentity.sync();d06Identity();d06UI.reset();safetyUI.reset();groupUI.reset();});
+window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d06UI.reset();safetyUI.reset();groupUI.reset();const erased=await groupIdentity.erase(e.detail);if(erased)safety.erase(e.detail);else console.warn('Effacement local des groupes non confirmé');safetyUI.reset();groupUI.reset();});
 function convertResult(result,lookup){
 const full=lookup.get(String(result.id));if(full)return {...result,...full};
 
