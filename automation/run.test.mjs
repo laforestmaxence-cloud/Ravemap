@@ -65,6 +65,15 @@ test('a paused invocation does not report a result left by a previous claim', t 
   const report = JSON.parse(readFileSync(join(root, 'latest.json'), 'utf8'));
   assert.equal(report.decision, 'paused');
   assert.equal(report.result, null);
+  const decisionPath = join(output, 'decision.json');
+  const decision = JSON.parse(readFileSync(decisionPath, 'utf8'));
+  writeFileSync(decisionPath, JSON.stringify({...decision, status:'unknown'}));
+  for (const mode of ['run','finish','status']) {
+    const invalid = invoke(mode);
+    assert.notEqual(invalid.status, 0);
+    assert.match(invalid.stderr, /invalid decision status/);
+  }
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'latest.json'), 'utf8')), report);
 });
 
 test('a reclaimed task requires a fresh result even on the same revision and owner', t => {
