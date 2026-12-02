@@ -244,7 +244,13 @@ activeSearchResults=mapped.slice();showView('map');
 const bounds=visibleEvents.map(coordinates).filter(Boolean);map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});
 }
 
+function searchableQuery(value){
+ const query=String(value ?? '').trim();
+ return query.length>=2 && /[\p{L}\p{N}]/u.test(normalize(query));
+}
+
 function renderSuggestions(query){
+if(!searchableQuery(query))return;
 
 const normalized = normalize(query);
 
@@ -298,7 +304,7 @@ const request = ++requestNumber;
 
 panel.textContent = '';
 
-if(query.length<2){
+if(!searchableQuery(query)){
 
 panel.hidden = true;
 
@@ -464,9 +470,9 @@ requestNumber++;
 const value = input.value.trim();
 const hadResults=activeSearchResults!==null;
 activeSearchResults=null;
-if(hadResults&&value.length>=2)applyFilters();
+if(hadResults&&searchableQuery(value))applyFilters();
 
-if(value.length<2){
+if(!searchableQuery(value)){
 
 closeResults();
 
@@ -491,7 +497,7 @@ timer = setTimeout(
 
 input.addEventListener('focus',()=>{
 
-if(input.value.trim().length>=2){
+if(searchableQuery(input.value)){
 
 search(input.value);
 
