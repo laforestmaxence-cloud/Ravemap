@@ -838,6 +838,16 @@ function rmMapTheme470(target,theme){
  pane.style.filter=rmTileStyles470[key];
  pane.dataset.rmMapTheme=key;
  if(rmTileLayers470.has(target))return;
+ if(new URLSearchParams(location.search).get('offline')==='1'){
+  target.setMaxZoom(19);
+  const layer=L.geoJSON(null,{pane:'tilePane',interactive:false,
+    style:{color:'#576c68',weight:1,fillColor:'#b9cbb9',fillOpacity:0.72},
+    attribution:'Natural Earth · Pays au 1:110 millions · Sans rues'}).addTo(target);
+  rmTileLayers470.set(target,{layer});
+  import('./assets/natural-earth-countries-110m.mjs').then(({default:countries})=>layer.addData(countries))
+   .catch(()=>target.attributionControl.addAttribution('Fond local indisponible'));
+  return;
+ }
  const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
  layer.addTo(target);layer.bringToBack();rmTileLayers470.set(target,{layer});
 }

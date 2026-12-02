@@ -113,6 +113,7 @@ jobs:
             design-system/event-gallery-v497.html
             design-system/durable-memories-v542.mjs
             design-system/visited-map-v504.html
+            apercu-hors-ligne.html
             demo-v475.html
             demo-v475.js
             assets/**
