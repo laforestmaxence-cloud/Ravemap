@@ -13,7 +13,10 @@ function preferences(initial){
  }
  function get(){return {...state,categories:[...state.categories]};}
  if(initial)update(initial);
- return Object.freeze({get,update,reset(){state=defaults();return get();}});
+ return Object.freeze({get,update,toggleCategory(category){
+  if(!known.has(category))throw new RangeError('unknown preference category');
+  return update({categories:state.categories.includes(category)?state.categories.filter(k=>k!==category):[...state.categories,category]});
+ },reset(){state=defaults();return get();}});
 }
 function rank(rows,prefs){
  const base=root.TodayC05.rank(rows);
