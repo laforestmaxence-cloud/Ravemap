@@ -1,6 +1,7 @@
 """A07 local candidate: SQLite receipts and private filesystem, no network.
 Only trusted writers may access the root. Uncertain receipts never release quota.
 """
+import importlib.util
 import hashlib
 import os
 import re
@@ -8,6 +9,9 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
+
+spec = importlib.util.spec_from_file_location("private_fd", Path(__file__).with_name("private-fd.py"))
+fs = importlib.util.module_from_spec(spec); spec.loader.exec_module(fs)
 
 class Ledger:
     def __init__(self, root):
@@ -65,21 +69,15 @@ class Ledger:
                 c.execute("INSERT INTO receipts VALUES (?,?,?,?,'reserved')",(*key,len(data),digest))
         fault('after_reserve')
         with self.tx() as c:
-            directory = self.root / 'objects' / account
-            path = directory / (object_id+'.jpg')
+            name = object_id + '.jpg'
             state = c.execute('SELECT state FROM receipts WHERE account=? AND object=?',key).fetchone()[0]
             try:
-                directory.mkdir(parents=True, exist_ok=True)
-                if not path.exists() and state == 'reserved':
-                    # No overwrite; a partial write remains charged and quarantined.
-                    with path.open('xb') as stream:
-                        stream.write(data); stream.flush(); os.fsync(stream.fileno())
-                    fd = os.open(directory,os.O_RDONLY)
-                    try: os.fsync(fd)
-                    finally: os.close(fd)
-                fault('after_write')
-                if path.read_bytes() != data:
-                    raise OSError('object mismatch')
+                with fs.object_dir(self.root, account, create=state == 'reserved') as fd:
+                    if fs.absent(fd, name) and state == 'reserved':
+                        fs.write_object(fd, name, data)
+                    fault('after_write')
+                    if fs.read_object(fd, name, len(data))[0] != data:
+                        raise OSError('object mismatch')
             except OSError:
                 c.execute("UPDATE receipts SET state='uncertain' WHERE account=? AND object=?",key)
                 return 'uncertain'
