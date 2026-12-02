@@ -25,7 +25,8 @@ test('private service authenticates concurrent votes, isolates rows and fences e
   assert.equal((await post(a,{action:'review'})).status,400);
   assert.equal((await post(a,{action:'erase'})).status,200);
   assert.equal((await post(a,{action:'list'})).status,401);
-  assert.equal((await post(host.issue(owner,500),vote)).status,401);
+  assert.throws(()=>host.issue(owner.toUpperCase(),500),/Account unavailable/);
+  assert.equal(db.prepare('SELECT count(*) n FROM wish_session WHERE owner=?').get(owner).n,0);
   const other = await post(b,{action:'list'});
   assert.equal(other.headers.get('cache-control'),'no-store');
   assert.equal((await other.json()).rows.length,1);

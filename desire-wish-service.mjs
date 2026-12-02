@@ -1,5 +1,6 @@
 // Isolated host adapter. The host issues capabilities only after verifying its account.
 import {randomBytes, createHash} from 'node:crypto';
+import {accountFence} from './desire-wish-ledger.mjs';
 import {accountId} from './desire-wish-model.mjs';
 
 export function wishService(ledger, db, {now = Date.now, onErase} = {}) {
@@ -10,7 +11,8 @@ export function wishService(ledger, db, {now = Date.now, onErase} = {}) {
   CREATE INDEX IF NOT EXISTS wish_session_expiry ON wish_session(expires);`);
   const lookup = db.prepare('SELECT owner, expires FROM wish_session WHERE digest=?');
   const purge = db.prepare('DELETE FROM wish_session WHERE expires<=?');
-  const insert = db.prepare('INSERT INTO wish_session VALUES (?,?,?)');
+  const insert = db.prepare(`INSERT INTO wish_session(digest,owner,expires)
+    SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM wish_retired WHERE fence=?)`);
   const removeOwner = db.prepare('DELETE FROM wish_session WHERE owner=?');
   const invalidate = db.prepare('DELETE FROM wish_session WHERE digest=?');
   const digest = token => createHash('sha256').update(token).digest('hex');
@@ -19,7 +21,8 @@ export function wishService(ledger, db, {now = Date.now, onErase} = {}) {
       throw new TypeError('Invalid session');
     purge.run(now());
     const token = randomBytes(32).toString('hex');
-    insert.run(digest(token), owner.toLowerCase(), expires);
+    if (!insert.run(digest(token), owner.toLowerCase(), expires, accountFence(owner)).changes)
+      throw new TypeError('Account unavailable');
     return token;
   }
   function reply(status, body) {

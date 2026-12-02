@@ -3,6 +3,10 @@
 import {createHash} from 'node:crypto';
 import {accountId, changeStage, consentDuration, rejected, subject, validSession} from './desire-wish-model.mjs';
 
+export function accountFence(id) {
+  return createHash('sha256').update('today-wish-retired/' + id.toLowerCase()).digest('hex');
+}
+
 export function wishLedger(db, {territories, categories, minimum = 10, duration = consentDuration, now = Date.now}) {
   if (!Number.isSafeInteger(minimum) || minimum < 2 || !Number.isSafeInteger(duration)
       || duration <= 0 || duration > consentDuration) throw Error('Invalid demand policy');
@@ -28,7 +32,7 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
     CREATE TABLE IF NOT EXISTS wish_retired (fence TEXT PRIMARY KEY);
   `);
   const query = sql => db.prepare(sql);
-  const fence = id => createHash('sha256').update('today-wish-retired/' + id).digest('hex');
+
   const lookup = (g, c, k) => query('SELECT * FROM wish_proposal WHERE geo=? AND category=? AND topic=?').get(g, c, k);
   const eligible = `SELECT count(*) FROM wish_member m
     WHERE m.proposal=wish_proposal.id AND m.stage IN ('voted','confirmed')`;
@@ -59,10 +63,10 @@ export function wishLedger(db, {territories, categories, minimum = 10, duration 
     function run(action, geoId, category, consent, activity = '') {
       return transact(t => {
         if (closed || !validSession(identity, initial)
-            || query('SELECT 1 FROM wish_retired WHERE fence=?').get(fence(id))) return rejected('session');
+            || query('SELECT 1 FROM wish_retired WHERE fence=?').get(accountFence(id))) return rejected('session');
         if (action === 'erase' || action === 'revoke') {
           if (action === 'erase') {
-            query('INSERT INTO wish_retired(fence) VALUES (?)').run(fence(id));
+            query('INSERT INTO wish_retired(fence) VALUES (?)').run(accountFence(id));
             onErase?.(id);
           }
           query('DELETE FROM wish_member WHERE owner=?').run(id);

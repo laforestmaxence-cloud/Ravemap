@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
-import {wishLedger} from '../desire-wish-ledger.mjs';
+import {accountFence, wishLedger} from '../desire-wish-ledger.mjs';
 import {wishService} from '../desire-wish-service.mjs';
 import {wishExchange} from '../desire-wish-identity.mjs';
 
@@ -68,7 +68,7 @@ export function restoreSnapshot({snapshot,authority,destination,checkpoint,now=D
     for (const row of rows.iterate(now)) {
       const current=match.get(row.id,row.geo,row.category,row.topic,now,row.owner);
       if (!current) continue; // Also respect withdrawals made after the snapshot.
-      const fence=createHash('sha256').update('today-wish-retired/'+row.owner).digest('hex');
+      const fence=accountFence(row.owner);
       if (retired.has(fence)) throw Error('Retired account still present in authority');
       proposal.run(row.id,row.geo,row.category,row.topic,current.deadline,current.minimum);
       member.run(row.id,row.owner,current.label,current.stage);
