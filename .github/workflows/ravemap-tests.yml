@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs tests/classification-history-v613.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs
+      - run: node --test tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs tests/classification-history-v613.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs design-system/private-media-store-v617.test.mjs
   mobile:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -57,7 +57,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          python -m pip install --only-binary=:all: Pillow==12.3.0
+          python -m pip install --only-binary=:all: Pillow==12.3.0 "PyJWT[crypto]==2.13.0"
       - run: |
           python design-system/private-image-normalize.test.py -v
           python design-system/private-media-v610.test.py -v
+      - name: Check private media restore and historical classification in disposable PostgreSQL
+        run: |
+          docker pull postgres:17-alpine
+          bash design-system/private-write.integration.sh --restore
+          bash design-system/classification-history.integration.sh
