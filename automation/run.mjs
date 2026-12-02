@@ -38,7 +38,7 @@ if(mode==='ci'){
  }
  function checkedResult(decision){
   const result=read(resultPath);
-  if(result.owner!==owner||result.commit!==commit||result.id!==decision.id
+  if(result.owner!==owner||result.commit!==commit||result.claimId!==decision.claimId||result.id!==decision.id
     ||result.attempt!==decision.attempt||result.leaseUntil!==decision.leaseUntil
     ||typeof result.ok!=='boolean')throw Error('invalid result');
   return result;
@@ -58,7 +58,7 @@ if(mode==='ci'){
   if(d.status==='claimed'){
    checkLease(d);
    const t=tasks.find(t=>t.id===d.id);if(t?.kind!=='check')throw Error('not an allowed check');
-   const identity={owner,commit,id:t.id,attempt:d.attempt,leaseUntil:d.leaseUntil};
+   const identity={owner,commit,claimId:d.claimId,id:t.id,attempt:d.attempt,leaseUntil:d.leaseUntil};
    try{write(resultPath,{...identity,ok:true,details:await check(t.check)});}catch(e){write(resultPath,{...identity,ok:false,error:String(e.message).slice(0,300)});}
   }
  }else if(mode==='finish'){
