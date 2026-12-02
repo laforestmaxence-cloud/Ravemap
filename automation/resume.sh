@@ -26,7 +26,7 @@ else
 fi
 probe gh pr list --repo "$repo" --state open --json number,headRefName,baseRefName,title,url
 if [[ -n "$remote_sha" ]]; then
-  if runs=$(gh run list --repo "$repo" --branch "$branch" --commit "$remote_sha" --limit 100 --json headSha,status,conclusion,url); then
+  if runs=$(gh api --paginate --slurp "repos/$repo/commits/$remote_sha/check-runs?per_page=100" --jq '[.[].check_runs[] | {name, headSha: .head_sha, status, conclusion, url: .html_url}]'); then
     printf '%s\n' "$runs"
     if [[ "$runs" == "[]" ]]; then
       echo "Aucune CI visible au SHA $remote_sha ; revérifier au prochain cycle." >&2
