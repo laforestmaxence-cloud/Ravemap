@@ -98,7 +98,8 @@
     "next": "Tester dans Storage isolé la neutralisation durable des écritures tardives avant libération de quota, y compris après redémarrage.",
     "depends": [
       "A07-preuve-storage"
-    ]
+    ],
+    "done": "844dcfb — Storage API 1.25.7 isolé redémarré, reprise tardive refusée, deux transactions concurrentes observées et quota restitué une fois sur le backend vide."
   },
   {
     "id": "A08-restauration-medias",
@@ -115,7 +116,8 @@
     "next": "Vérifier sur une archive synthétique que restauration et relance d’import préservent l’historique de provenance, sans doublon.",
     "depends": [
       "A08-observabilite"
-    ]
+    ],
+    "done": "3b8df0d — suite verify-sql.sh --postgrest, provenance de deux POI restaurés et rejeu de page identique puis inversée sans duplication."
   },
   {
     "id": "C03-recherche-reprise",
@@ -123,5 +125,21 @@
     "next": "Vérifier suggestion, réponse invalide et nouvelle tentative sur appareil mobile.",
     "depends": [],
     "done": "b7d6bf4 — un clic sur une suggestion et une relance conservent la recherche jusqu’à la réponse asynchrone."
+  },
+  {
+    "id": "A07-quota-autres-objets",
+    "priority": 29,
+    "next": "Vérifier une preuve physique de suppression par objet pour restituer son quota quand d’autres photos restent présentes dans le même backend isolé.",
+    "depends": [
+      "A07-neutralisation-storage"
+    ]
+  },
+  {
+    "id": "A08-restauration-page-modifiee",
+    "priority": 32,
+    "next": "Tester une page restaurée où un seul POI a changé et vérifier un unique changement de provenance et un rejeu idempotent.",
+    "depends": [
+      "A08-restauration-sources"
+    ]
   }
 ]

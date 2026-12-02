@@ -409,3 +409,7 @@ Les preuves d’exécution figurent dans ROADMAP-V49.md, section V61.6. Le lien 
 ## V61.7 — Progression sur A07, A08, H01, C03 et G04
 
 Les preuves détaillées sont consignées dans le journal V61.7. Le rapprochement A07 utilise désormais des octets lus par HTTP dans un Storage jetable. La libération du quota après une suppression distante nécessite encore une preuve de neutralisation des écritures tardives. Les parcours mobiles distinguent les jours du lieu et de l’appareil et permettent de relancer une recherche interrompue.
+
+## V61.8 — A07 et A08
+
+Les tests isolés couvrent désormais le refus d’une écriture tardive après redémarrage du service et le rejeu de pages DATAtourisme restaurées avec contrôle de provenance. La preuve de suppression physique sur un backend contenant d’autres médias constitue la prochaine étape A07. Les commits, conditions et commandes figurent dans la section V61.8 du journal technique.

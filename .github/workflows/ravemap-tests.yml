@@ -32,7 +32,7 @@ jobs:
       - run: npx playwright test
 
   disposable-sql:
-    if: github.event_name == 'pull_request' && github.base_ref == 'design/v45-5' && github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
+    if: github.event_name == 'pull_request' && (github.base_ref == 'design/v45-5' || github.head_ref == 'codex/continuous-development') && github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -44,6 +44,9 @@ jobs:
         with:
           node-version: '24'
       - run: bash automation/verify-sql.sh --postgrest
+      - name: Verify retired private objects across Storage restart
+        if: github.head_ref == 'codex/continuous-development'
+        run: bash design-system/private-media-v602.integration.sh
 
   private-media-python:
     if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
