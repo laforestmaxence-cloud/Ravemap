@@ -1,0 +1,36 @@
+const {test,expect} = require('@playwright/test');
+
+test('le clavier peut composer une recherche avant son envoi', async ({page,baseURL}) => {
+  const origin = new URL(baseURL).origin;
+  await page.route(url => url.origin !== origin, route => route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.evaluate(() => {
+    const rpc = db.rpc.bind(db);
+    window.searchCalls = [];
+    db.rpc = (name,args) => {
+      if (name !== 'ravemap_v290_search') return rpc(name,args);
+      window.searchCalls.push(args.search_query);
+      return Promise.resolve({data:[],error:null});
+    };
+  });
+  const input = page.locator('#smartSearch');
+  await input.focus();
+  await input.dispatchEvent('compositionstart');
+  await input.evaluate(el => {
+    el.value = 'とう';
+    el.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}));
+  });
+  await input.dispatchEvent('keydown',{key:'Enter',isComposing:true});
+  // Advance beyond the debounce while the user is still choosing a candidate.
+  await page.waitForTimeout(420);
+  expect(await page.evaluate(() => window.searchCalls)).toEqual([]);
+  await input.evaluate(el => {
+    el.value = '東京';
+    el.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:'東京'}));
+    el.dispatchEvent(new InputEvent('input',{bubbles:true}));
+  });
+  await input.press('Enter');
+  await page.waitForTimeout(420);
+  expect(await page.evaluate(() => window.searchCalls)).toEqual(['東京']);
+});

@@ -596,7 +596,20 @@ panel.append(retry);
 
 }
 
-input.addEventListener('input',()=>{
+let composing = false;
+input.addEventListener('compositionstart',()=>{
+ composing = true;
+ closeResults();
+});
+input.addEventListener('compositionend',()=>{
+ composing = false;
+ scheduleSearch();
+});
+input.addEventListener('input',event=>{
+ if(!composing && !event.isComposing)scheduleSearch();
+});
+
+function scheduleSearch(){
 
 clearTimeout(timer);
 
@@ -628,7 +641,7 @@ timer = setTimeout(
 350
 );
 
-});
+}
 
 input.addEventListener('focus',()=>{
 
@@ -641,6 +654,7 @@ search(input.value);
 });
 
 input.addEventListener('keydown',event=>{
+if(composing || event.isComposing || event.keyCode===229)return;
 
 if(event.key==='Enter'){
 
