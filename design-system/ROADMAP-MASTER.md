@@ -542,3 +542,7 @@ Au zoom, la disparition du dernier voisin conserve la sélection et place le foc
 ## C01 — épingle en cache hors écran
 
 Fermer l’aperçu rend le focus à la carte si l’épingle initiale reste chargée mais a quitté le cadre. Le centre est conservé. Quatre parcours Chromium réussis. Le scénario d’éviction attend désormais le zoom de recherche et vérifie la sortie effective du cache après un déplacement déterministe.
+
+## C01 — retour de l’épingle dans le cadre
+
+Après un aller-retour de la carte, fermer l’aperçu restitue le focus à l’épingle redevenue visible, avec le même centre. Les cinq parcours Chromium de tests/offline-preview.spec.cjs passent. La CI précédente échouait en attendant un cache entièrement vide ; le scénario vérifie désormais l’éviction de la sélection indépendamment des autres épingles.

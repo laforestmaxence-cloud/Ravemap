@@ -434,6 +434,13 @@
     "next": "Vérifier qu’une épingle hors écran redevenue visible récupère le focus à la fermeture de son aperçu.",
     "depends": [
       "C01-apercu-epingle-hors-ecran"
-    ]
+    ],
+    "done": "28bf834 : après sortie du cadre puis retour, la fermeture restitue le focus à l’épingle et conserve le centre. Cinq scénarios Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-horaires-inconnus",
+    "priority": 35,
+    "next": "Contrôler en contexte mobile la fiche d’une sortie dont seule la date est documentée, en vérifiant le texte horaire et le retour à l’agenda.",
+    "depends": []
   }
 ]
