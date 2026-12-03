@@ -65,7 +65,8 @@ test('la carte reprend le focus quand l’aperçu actif sort de la zone chargée
   await expect(page.locator('#map')).toBeFocused();
 });
 
-test('fermer un aperçu dont l’épingle est en cache hors écran conserve le cadrage',async({page,baseURL})=>{
+for(const revenir of [false,true]){
+test(revenir?'une épingle revenue à l’écran récupère le focus':'fermer un aperçu dont l’épingle est en cache hors écran conserve le cadrage',async({page,baseURL})=>{
   const origin=new URL(baseURL).origin;
   await page.route(url=>url.origin!==origin,route=>route.abort());
   await page.goto('/demo-v475.html?offline=1');
@@ -78,12 +79,18 @@ test('fermer un aperçu dont l’épingle est en cache hors écran conserve le c
   const preview=page.locator('#mapPreview');
   await expect(preview).toBeVisible();
   await page.evaluate(()=>map.panBy([Math.round(map.getSize().x*0.6),0],{animate:false}));
-  const center=await page.evaluate(()=>{
+  await page.evaluate(()=>{
     const marker=markerCache.get('demo-7').marker;
     if(map.getBounds().contains(marker.getLatLng()))throw Error('Épingle encore visible');
-    return map.getCenter();
+
   });
+  if(revenir){
+    await page.evaluate(()=>map.panBy([-Math.round(map.getSize().x*0.6),0],{animate:false}));
+    await expect.poll(()=>page.evaluate(()=>map.getBounds().contains(markerCache.get('demo-7').marker.getLatLng()))).toBe(true);
+  }
+  const center=await page.evaluate(()=>map.getCenter());
   await preview.getByRole('button',{name:'Fermer les aperçus'}).press('Enter');
-  await expect(page.locator('#map')).toBeFocused();
+  await expect(revenir?pin:page.locator('#map')).toBeFocused();
   expect(await page.evaluate(()=>map.getCenter())).toEqual(center);
 });
+}
