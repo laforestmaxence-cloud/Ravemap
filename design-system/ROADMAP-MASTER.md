@@ -518,3 +518,7 @@ La recherche « Atelier » propose l’atelier de poterie sur la carte et les de
 ## C03 — recherche longue et navigation clavier
 
 La recherche fictive TEST indique dix aperçus sur dix-sept résultats. L’agenda permet d’ouvrir la fiche Repas collectif, onzième sortie. Quand une recherche ouvre la carte ou l’agenda, le titre de la vue reçoit le focus. Sept parcours Chromium Android et 409 tests Node ont réussi. La prochaine vérification concerne le retour à la liste après fermeture de la fiche.
+
+## C03 — retour depuis une fiche
+
+Dans l’agenda filtré, fermer la onzième fiche ramène au bouton Atelier en ligne. La requête TEST, le tarif payant et les onze titres dans leur ordre sont conservés. Depuis un aperçu éphémère, le focus revient au champ Atelier. Quatre parcours Chromium d’agenda, le parcours dédié à l’aperçu et 409 tests Node ont réussi. Le prochain lot couvre le retour à la carte depuis la fiche d’un marqueur.

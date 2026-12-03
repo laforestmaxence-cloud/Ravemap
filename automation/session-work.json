@@ -380,6 +380,15 @@
     "next": "Vérifier que fermer la fiche ouverte depuis une longue liste restitue le focus au bon résultat et conserve la recherche dans l’agenda.",
     "depends": [
       "C03-agenda-recherche-grande-liste"
+    ],
+    "done": "d868f7f — fermer la 11e fiche rend le focus au titre exact et conserve les 11 sorties payantes, leur ordre et la recherche TEST. 08c0cf0 couvre aussi le retour à la saisie depuis un aperçu."
+  },
+  {
+    "id": "C02-fiche-retour-carte",
+    "priority": 35,
+    "next": "Vérifier la fermeture au clavier d’une fiche ouverte depuis un marqueur de la carte et la conservation du centre et du zoom.",
+    "depends": [
+      "C03-navigation-resultat-carte"
     ]
   }
 ]
