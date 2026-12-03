@@ -88,6 +88,8 @@ test('fermer la onzième fiche restitue le focus et la liste des sorties payante
 
 for (const scenario of [
   {name:'date seule', fields:{ravemap_v274_date_precision:[{local_date:'2030-05-02'}]}, date:/2 mai 2030 · Horaire non communiqué$/},
+  {name:'début seul', fields:{period_start:'2030-05-02'}, date:/^Période inconnue$/},
+  {name:'fin seule', fields:{period_end:'2030-05-05'}, date:/^Période inconnue$/},
   {name:'période', fields:{period_start:'2030-05-02',period_end:'2030-05-05'}, date:/Du .*2 mai 2030 au .*5 mai 2030 · Jours et horaires à confirmer$/}
 ]) {
   test('la fiche restitue le focus après consultation · '+scenario.name,async({page,baseURL})=>{
