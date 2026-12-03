@@ -232,3 +232,24 @@ test('une recherche mixte ouvre ses lieux sur la carte puis rétablit le catalog
  await page.locator('#navAgenda').click();
  await expect.poll(()=>page.evaluate(()=>visibleEvents.length)).toBe(17);
 });
+
+test.describe('passage au mois précédent en Californie',()=>{
+ test.use({timezoneId:'America/Los_Angeles'});
+ for(const path of ['/index.html','/demo-v475.html']){
+  test('l’agenda et l’aperçu carte indiquent les deux dates sur '+path,async({page})=>{
+   await page.goto(path);
+   await page.waitForFunction(()=>typeof showMapPreview==='function' && !loading);
+   await page.evaluate(()=>{
+    const event={id:'concert-californie',title:'Concert de nuit',category_id:'culture',
+     start_at:'2030-05-01T01:30:00Z',end_at:'2030-05-01T03:30:00Z',
+     venues:{city:'Oakland',latitude:37.8,longitude:-122.3}};
+    visibleEvents=[event];
+    renderAgenda();
+    showMapPreview(event);
+   });
+   const expected=/1 mai.*01:30.*(?:UTC|GMT).*Fuseau du lieu non confirmé.*30 avril.*18:30 sur ton appareil/;
+   await expect(page.locator('#eventList article.eventCard .eventInfo span').first()).toHaveText(expected);
+   await expect(page.locator('#mapPreview .previewCopy small').first()).toHaveText(expected);
+  });
+ }
+});
