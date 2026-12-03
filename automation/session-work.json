@@ -362,6 +362,15 @@
     "next": "Vérifier le passage de la recherche mobile à la carte avec plusieurs résultats dont une sortie sans coordonnées, puis la réinitialisation du catalogue.",
     "depends": [
       "C03-recherche-reponse-retardee"
+    ],
+    "done": "024dfea et 139b3c4 ; trois parcours Chromium Android : deux ateliers en agenda, un lieu sur la carte, retour et réinitialisation du catalogue de 17 sorties."
+  },
+  {
+    "id": "C03-agenda-recherche-grande-liste",
+    "priority": 35,
+    "next": "Vérifier depuis le panneau de recherche la consultation dans l’agenda de plus de dix résultats, puis l’ouverture de la fiche d’un résultat au-delà du dixième.",
+    "depends": [
+      "C03-navigation-resultat-carte"
     ]
   }
 ]

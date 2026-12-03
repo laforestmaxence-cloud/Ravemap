@@ -210,3 +210,25 @@ test('une réponse RPC tardive respecte la recherche suivante et la fermeture du
  await expect(panel).toBeEmpty();
  await expect(input).toHaveValue(valueAfterClose);
 });
+
+test('une recherche mixte ouvre ses lieux sur la carte puis rétablit le catalogue',async({page})=>{
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ const input=page.locator('#smartSearch');
+ const results=page.locator('.smartResults');
+ await input.fill('atelier');
+ await input.press('Enter');
+ await expect(results.getByRole('button',{name:/\[TEST\] Atelier de poterie/})).toBeVisible();
+ await expect(results.getByRole('button',{name:/\[TEST\] Atelier en ligne/})).toBeVisible();
+ await results.getByRole('button',{name:/Voir .*résultat.*sur la carte/i}).click();
+ await expect(page.locator('#mapSection')).toBeVisible();
+ await expect(results).toBeHidden();
+ await expect.poll(()=>page.evaluate(()=>visibleEvents.map(event=>event.title))).toEqual(['[TEST] Atelier de poterie']);
+ await expect.poll(()=>page.evaluate(()=>markerCache.size)).toBe(1);
+ await page.getByRole('button',{name:'Réinitialiser les filtres'}).click();
+ await expect(input).toHaveValue('');
+ await expect.poll(()=>page.evaluate(()=>visibleEvents.length)).toBe(16);
+ await expect.poll(()=>page.evaluate(()=>markerCache.size)).toBeGreaterThan(1);
+ await page.locator('#navAgenda').click();
+ await expect.poll(()=>page.evaluate(()=>visibleEvents.length)).toBe(17);
+});

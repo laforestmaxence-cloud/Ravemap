@@ -840,3 +840,7 @@ Dans la démo, une recherche Festival après la suggestion Yoga et son effacemen
 ## C03 — réponses tardives et retour au clavier
 
 Le test Chromium retarde un succès Yoga après la recherche poterie, puis une erreur jazz après fermeture du panneau. Les anciens résultats ne remplacent pas les nouveaux. Depuis les résultats, Échap rend le focus au champ sans relancer de requête. Une recherche par distance sans centre conserve une action de sortie au clavier. Trois parcours de saisie et le scénario de réponse tardive passent localement. Prochaine étape : sélection des résultats géolocalisés sur la carte.
+
+## C03 — résultats sur la carte et dans l’agenda
+
+La recherche « Atelier » propose l’atelier de poterie sur la carte et les deux ateliers dans l’agenda. Revenir à l’agenda depuis la carte retrouve la sortie en ligne. Réinitialiser les filtres restitue les 17 sorties fictives, dont 16 géolocalisées. Trois parcours Chromium Android et les 409 tests Node ont réussi. Prochaine vérification : consulter la fiche d’un résultat après les dix premières suggestions.
