@@ -53,7 +53,7 @@ test('les dix aperçus donnent accès aux dix-sept résultats dans l’agenda', 
   const more=agenda.getByRole('button',{name:'Afficher plus de sorties'});
   while(await more.isVisible()) await more.click();
   await expect(agenda.locator('.eventTitleButton')).toHaveCount(17);
-  await agenda.getByRole('button',{name:title,exact:true}).click();
+  await agenda.locator('.eventTitleButton').filter({hasText:title}).click();
   await expect(page.getByRole('dialog',{name:title,exact:true})).toBeVisible();
 });
 
