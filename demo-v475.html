@@ -1501,7 +1501,7 @@ function showMapPreview(event){
  head.append(count,prev,next,close);
  const card=document.createElement('div');card.className='rmRailCard444';
  function updateNavigation(){
-  const label=(index+1)+' / '+items.length+' sorties';
+  const label=items.length===1?'1 sortie':(index+1)+' / '+items.length+' sorties';
   if(count.textContent!==label)count.textContent=label;
   const focused=document.activeElement;
   prev.disabled=index===0;
@@ -1577,7 +1577,11 @@ function flushMarkers(){
  for(const [id,old] of markerCache)if(wanted.get(id)!==old)remove.push(old.marker);
  for(const [id,next] of wanted)if(markerCache.get(id)!==next)add.push(next.marker);
  if(remove.length){
-  if(rmPreviewId444!==null && wanted.get(rmPreviewId444)!==markerCache.get(rmPreviewId444))closeMapPreview444();
+  if(rmPreviewId444!==null && wanted.get(rmPreviewId444)!==markerCache.get(rmPreviewId444)){
+   const hadFocus=$('mapPreview').contains(document.activeElement);
+   closeMapPreview444();
+   if(hadFocus)map.getContainer().focus({preventScroll:true});
+  }
   markers.removeLayers(remove);
  }
  if(add.length)markers.addLayers(add);

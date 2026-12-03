@@ -45,3 +45,22 @@ test('fermer les aperçus rend le focus à l’épingle d’origine', async ({pa
     await expect(pin).toBeFocused();
   }
 });
+
+test('la carte reprend le focus quand l’aperçu actif sort de la zone chargée',async({page,baseURL})=>{
+  const origin=new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  const input=page.locator('#smartSearch');
+  await input.fill('poterie');
+  await input.press('Enter');
+  await page.getByRole('button',{name:'Voir le résultat sur la carte',exact:true}).click();
+  const pin=page.locator('#map').getByTitle('[TEST] Atelier de poterie',{exact:true});
+  await pin.press('Enter');
+  const preview=page.locator('#mapPreview');
+  await expect(preview.getByRole('button',{name:'Voir la fiche'})).toBeFocused();
+  await expect(preview.getByText('1 sortie',{exact:true})).toBeVisible();
+  await page.evaluate(()=>map.panBy([map.getSize().x*2,0],{animate:false}));
+  await expect(preview).toBeHidden();
+  await expect(page.locator('#map')).toBeFocused();
+});
