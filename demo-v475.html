@@ -957,7 +957,10 @@ if(timezone){
   return venueTime+' · '+deviceTime+' sur ton appareil';
  }catch{}
 }
-return date.toLocaleString('fr-FR',{...options,timeZone:'UTC',timeZoneName:'short'})+' · Fuseau du lieu non confirmé';
+const utcTime=date.toLocaleString('fr-FR',{...options,timeZone:'UTC',timeZoneName:'short'});
+const fallback=utcTime+' · Fuseau du lieu non confirmé';
+if(date.getUTCDate()===date.getDate())return fallback;
+return fallback+' · '+date.toLocaleString('fr-FR',options)+' sur ton appareil';
 
 }
 

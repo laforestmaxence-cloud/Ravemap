@@ -884,3 +884,7 @@ Depuis l’agenda mobile, la fiche affiche la date locale ou les deux bornes de 
 ## C02 — période incomplète dans la fiche
 
 Si la source fournit une seule borne, la fiche affiche « Période inconnue ». Pour toute période, elle invite à vérifier les jours et les horaires. Les huit parcours Chromium de tests/search-agenda.spec.cjs et les 17 contrôles de node --test tests/v321-reliability.test.cjs passent sur fixtures locales. Prochaine vérification mobile : horaire précis avec fuseau du lieu invalide.
+
+## C02 — fuseau du lieu non confirmé
+
+L’agenda et la fiche affichent le repère UTC si le fuseau manque ou est invalide. Si le jour diffère sur l’appareil, ils ajoutent son jour et son heure. Test à Tokyo : le 1er mai à 23 h 15 UTC devient le 2 mai à 8 h 15. Dix parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis. Prochain cas : passage au mois précédent dans l’aperçu carte.

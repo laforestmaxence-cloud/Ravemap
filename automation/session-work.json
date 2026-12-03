@@ -459,6 +459,15 @@
     "next": "Vérifier sur mobile les indications de fuseau lorsque le lieu possède un identifiant de fuseau invalide et un horaire précis.",
     "depends": [
       "C02-fiche-periode-incomplete"
+    ],
+    "done": "68deec4 vérifie le début et la fin en UTC. Agenda et fiche donnent aussi le jour et l’heure de l’appareil si le jour change. Dix parcours Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-fuseau-minuit-mois",
+    "priority": 35,
+    "next": "Vérifier la conversion UTC vers le jour précédent sur un appareil américain lors du changement de mois, y compris dans l’aperçu carte.",
+    "depends": [
+      "C02-fiche-fuseau-inconnu"
     ]
   }
 ]

@@ -138,13 +138,14 @@ test.describe('horaire précis et fuseau du lieu inconnu',()=>{
           start_at:'2030-05-01T23:15:00Z',end_at:'2030-05-02T01:30:00Z',venues:{timezone}}];
         renderAgenda();
       },timezone);
+      const start=/1 mai.*23:15.*(?:UTC|GMT).*Fuseau du lieu non confirmé.*2 mai.*08:15 sur ton appareil/;
+      await expect(page.locator('#agendaSection .eventCard .eventInfo').first()).toContainText(start);
       await page.locator('#agendaSection .eventTitleButton').filter({hasText:'Concert nocturne'}).click();
       const dialog=page.getByRole('dialog',{name:'Concert nocturne'});
-      const start=/1 mai.*23:15.*(?:UTC|GMT).*Fuseau du lieu non confirmé/;
       await expect(dialog.locator('.rmDetailHeadline462 span').first()).toHaveText(start);
       const fact=label=>dialog.locator('.detailFact').filter({has:page.getByText(label,{exact:true})}).locator('span');
       await expect(fact('Quand')).toHaveText(start);
-      await expect(fact('Fin annoncée')).toHaveText(/2 mai.*01:30.*(?:UTC|GMT).*Fuseau du lieu non confirmé/);
+      await expect(fact('Fin annoncée')).toHaveText(/2 mai.*01:30.*(?:UTC|GMT).*Fuseau du lieu non confirmé$/);
     });
   }
 });
