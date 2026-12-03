@@ -536,3 +536,7 @@ Modes manuel/auto, alternatives par créneau, réveil/repos/repas locaux, compar
 
 ### V68.8 — preuve D02 préférences et profils
 Cinq profils horaires, rythmes par date, plusieurs pauses, format versionné et couverture explicable des envies. 26 tests Node ciblés réexécutés (5 nouveaux), 205 contrôles documentés. Régression Chromium conservée selon le rapport précédent. D02 reste PROTO : interface JSON provisoire, pause quotidienne individuelle, migration/persistance native et verrouillages après changement de corridor à valider.
+
+
+### V68.9 — preuve D02 réglages visuels
+Éditeur quotidien, pauses par date et classement par profil. 30 tests Node et deux parcours Chromium réussis selon la session précédente; 210 contrôles documentés. D02 reste PROTO : migration intégrée, IndexedDB natif et scénario navigateur de verrouillage après changement d'itinéraire à valider.
