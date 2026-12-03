@@ -407,6 +407,15 @@
     "next": "Vérifier que Suivant et Précédent parcourent les épingles encore visibles après déplacement de la carte, sans perdre le focus clavier.",
     "depends": [
       "C01-apercu-deplacement-carte"
+    ],
+    "done": "2b6dd98 — panne reproduite : Marché artisanal proposé après éviction. Après correction, les voisins correspondent aux limites actuelles, Yoga apparaît et le focus reste dans l’aperçu."
+  },
+  {
+    "id": "C01-apercu-dernier-voisin",
+    "priority": 35,
+    "next": "Vérifier le retour au clavier quand le dernier voisin quitte la zone et que les deux boutons de navigation deviennent indisponibles.",
+    "depends": [
+      "C01-apercus-voisins-apres-deplacement"
     ]
   }
 ]

@@ -530,3 +530,7 @@ Entrée sur l’épingle de poterie place le focus sur Voir la fiche. Échap dep
 ## C01 — déplacement de la carte avec aperçu ouvert
 
 Deux parcours Chromium vérifient le retour depuis la fiche et le déplacement de la carte. La sortie de cache d’une épingle voisine conserve l’aperçu ; celle de l’épingle sélectionnée le ferme (0407ae5). Le contrôle média du coordinateur a été réparé après reproduction d’une erreur getAttribute du simulateur. La commande node automation/run.mjs ci passe sur 7 scripts, 9 cas géographiques, 6 cas média et 16 fichiers WebP (840a3c2). La prochaine vérification porte sur la navigation parmi les aperçus voisins après déplacement.
+
+## C01 — aperçus voisins après déplacement
+
+Après déplacement, le carrousel conservait le marché sorti de la zone. Il actualise désormais ses voisins en gardant la sortie sélectionnée et son focus. Les quatre parcours Chromium de carte et les 409 tests Node passent. C03 : le test de la onzième fiche cible le titre dans la liste des résultats quand une recommandation du même nom est aussi présente (7afd818).
