@@ -145,3 +145,26 @@ test('demo search loads all discovery controls and keeps preferences in demo mem
  await expect(page.getByText('RaveWish — demander une activité',{exact:true})).toHaveCount(1);
  expect(errors).toEqual([]);
 });
+
+test('recherche au clavier après une suggestion et un effacement avec tarif gratuit',async({page})=>{
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#filterButton').click();
+ const price=page.locator('#priceFilter');
+ await price.selectOption('free');
+ await page.locator('#closeFilters').click();
+ const input=page.locator('#smartSearch');
+ const results=page.locator('.smartResults');
+ await input.fill('yog');
+ await results.getByRole('button',{name:/Yoga.*Rechercher cette activité/}).click();
+ await expect(input).toHaveValue('Yoga');
+ await expect(results.getByRole('button',{name:/\[TEST\] Yoga/})).toBeVisible();
+ await results.getByRole('button',{name:'Quitter la recherche'}).click();
+ await expect(input).toHaveValue('');
+ await expect(results).toBeHidden();
+ await input.fill('Festival');
+ await input.press('Enter');
+ await expect(results.getByRole('button',{name:/\[TEST\] Festival reggae indépendant/})).toBeVisible();
+ await expect(results.getByRole('button',{name:/\[TEST\] Festival de Noël/})).toHaveCount(0);
+ await expect(price).toHaveValue('free');
+});
