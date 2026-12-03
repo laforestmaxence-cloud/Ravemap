@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {flexibleCalendar,dailyRestrictions,compareCalendars} from './travel-flex-v687.mjs';
+const t=h=>Date.parse('2027-03-28T00:00:00Z')+h*3600000,stages=[{from:t(8),to:t(20)}];const row=(id,a,b,cost=0)=>({event:{id,start_at:new Date(t(a)).toISOString(),end_at:new Date(t(b)).toISOString(),event_status:'scheduled',category_id:'music'},stage:0,cost});
+const rows=[row('a',9,11,100),row('b',10,12,200),row('c',14,15,100)];
+test('manual alternatives and explicit selection',()=>{let r=flexibleCalendar(rows,stages,{mode:'manual',budget:300});assert.equal(r.items.length,0);assert.deepEqual(r.gaps[0].suggestions,['a','b','c']);r=flexibleCalendar(rows,stages,{mode:'manual',selected:['b'],budget:300});assert.equal(r.items[0].event.id,'b');assert.equal(r.remaining,100);});
+test('rest blocks activities and rejects conflicting lock',()=>{const blocked=[{start:t(10),end:t(13)}];assert.deepEqual(flexibleCalendar(rows,stages,{blocked}).items.map(x=>x.event.id),['c']);assert.ok(flexibleCalendar(rows,stages,{blocked,locked:['a']}).reason);});
+test('local meal across DST',()=>{const r=dailyRestrictions([{from:t(8),to:t(16)}],['Europe/Paris'],'08:00','22:00','12:00','13:00');assert.deepEqual(r,[{start:t(10),end:t(11)}]);});
+test('missing locked candidate after itinerary change is explicit',()=>assert.equal(flexibleCalendar(rows.slice(1),stages,{locked:['a']}).reason,'locked_unavailable'));
+test('comparison uses same budget and constraints',()=>{const r=compareCalendars(rows,stages,{budget:200,selected:['a']});assert.equal(r.manual.remaining,100);assert.equal(r.auto.remaining,0);});

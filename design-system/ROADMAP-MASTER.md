@@ -528,3 +528,7 @@ Calendrier expérimental multi-activités, conflits horaires, choix verrouillés
 
 ### V68.6 — preuve D02 programme unifié
 Calendrier normal et budget d'activités unifiés, pause configurable, remplacement individuel et créneaux libres, sous-format sauvegardable versionné. 16 tests Node ciblés et un parcours Chromium hors ligne réussis; 194 contrôles documentés. D02 reste PROTO : suggestions manuelles réellement disponibles, persistance native, migration et données réelles non validées.
+
+
+### V68.7 — preuve D02 planification flexible
+Modes manuel/auto, alternatives par créneau, réveil/repos/repas locaux, comparaison nombre/coût et maintien des verrous. 21 tests Node ciblés et un parcours Chromium hors ligne réussis; 200 contrôles documentés. D02 reste PROTO : persistance du rythme, tests UI de changement de corridor, données et identité réelles à valider.
