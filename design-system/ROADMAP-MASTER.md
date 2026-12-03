@@ -524,3 +524,7 @@ Revalidation au retour de veille, dates locales par activité, déplacement d'é
 
 ### V68.5 — preuve D02 calendrier quotidien
 Calendrier expérimental multi-activités, conflits horaires, choix verrouillés et budget/ envies. 12 tests Node ciblés et deux parcours Chromium hors ligne réussis (6 nouveaux contrôles, 189 documentés). D02 reste PROTO : calendrier séparé du programme sauvegardé, données fictives, trajets non calculés, persistance et comptes réels à valider.
+
+
+### V68.6 — preuve D02 programme unifié
+Calendrier normal et budget d'activités unifiés, pause configurable, remplacement individuel et créneaux libres, sous-format sauvegardable versionné. 16 tests Node ciblés et un parcours Chromium hors ligne réussis; 194 contrôles documentés. D02 reste PROTO : suggestions manuelles réellement disponibles, persistance native, migration et données réelles non validées.

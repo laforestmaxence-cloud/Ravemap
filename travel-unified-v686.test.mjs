@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {unifiedCalendar,validateCalendarState} from './travel-unified-v686.mjs';
+const t=h=>Date.parse('2027-03-28T00:00:00Z')+h*3600000;const stages=[{from:t(8),to:t(20)}];const row=(id,a,b,cost=0)=>({event:{id,start_at:new Date(t(a)).toISOString(),end_at:new Date(t(b)).toISOString(),event_status:'scheduled',category_id:'music'},stage:0,cost});
+const ids=r=>r.items.map(x=>x.event.id);
+test('pause blocks touching activities and respects locked choices',()=>{const r=unifiedCalendar([row('a',9,10),row('b',10,11),row('c',11,12)],stages,{pause:30,locked:['b']});assert.deepEqual(ids(r),['b']);});
+test('selected choices prioritized with one budget and excluded replacement',()=>{const rows=[row('a',9,10,200),row('b',9,11,100),row('c',12,13,200)];assert.deepEqual(ids(unifiedCalendar(rows,stages,{budget:300,selected:['b']})),['b','c']);assert.deepEqual(ids(unifiedCalendar(rows,stages,{budget:300,selected:['b'],excluded:['b']})),['a']);});
+test('gaps exclude pause and stay inside stage',()=>{const r=unifiedCalendar([row('a',9,10)],stages,{pause:30});assert.deepEqual(r.gaps.map(g=>[g.start,g.end]),[[t(8),t(8.5)],[t(10.5),t(20)]]);});
+test('versioned calendar record strict and copied',()=>{const v={version:1,pause:15,selected:['a'],locked:['a']};const r=validateCalendarState(v);r.selected.push('b');assert.deepEqual(v.selected,['a']);assert.throws(()=>validateCalendarState({...v,locked:['b']}));assert.throws(()=>validateCalendarState({...v,pause:181}));});
