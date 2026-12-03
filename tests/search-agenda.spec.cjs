@@ -122,3 +122,29 @@ for (const scenario of [
     await expect(opener).toBeFocused();
   });
 }
+
+test.describe('horaire précis et fuseau du lieu inconnu',()=>{
+  test.use({timezoneId:'Asia/Tokyo'});
+  for(const timezone of ['Unknown/Zone',null]){
+    test('la fiche affiche le début et la fin en UTC · '+timezone,async({page,baseURL})=>{
+      const origin=new URL(baseURL).origin;
+      await page.route(url=>url.origin!==origin,route=>route.abort());
+      await page.goto('/demo-v475.html?offline=1');
+      await page.locator('#rmWelcomeSkip471').click();
+      await page.locator('#navAgenda').click();
+      await page.waitForFunction(()=>!loading && visibleEvents.length>0);
+      await page.evaluate(timezone=>{
+        visibleEvents=[{...visibleEvents[0],id:'concert-utc',title:'Concert nocturne',
+          start_at:'2030-05-01T23:15:00Z',end_at:'2030-05-02T01:30:00Z',venues:{timezone}}];
+        renderAgenda();
+      },timezone);
+      await page.locator('#agendaSection .eventTitleButton').filter({hasText:'Concert nocturne'}).click();
+      const dialog=page.getByRole('dialog',{name:'Concert nocturne'});
+      const start=/1 mai.*23:15.*(?:UTC|GMT).*Fuseau du lieu non confirmé/;
+      await expect(dialog.locator('.rmDetailHeadline462 span').first()).toHaveText(start);
+      const fact=label=>dialog.locator('.detailFact').filter({has:page.getByText(label,{exact:true})}).locator('span');
+      await expect(fact('Quand')).toHaveText(start);
+      await expect(fact('Fin annoncée')).toHaveText(/2 mai.*01:30.*(?:UTC|GMT).*Fuseau du lieu non confirmé/);
+    });
+  }
+});
