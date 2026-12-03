@@ -1387,7 +1387,7 @@ function rmPreviewItems444(selected){
  rows.sort((a,b)=>a.distance-b.distance||String(a.event.id).localeCompare(String(b.event.id)));
  return [selected,...rows.slice(0,11).map(x=>x.event)];
 }
-function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;root.hidden=true;root.replaceChildren();map.closePopup();}
+function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;root.hidden=true;root.onkeydown=null;root.replaceChildren();map.closePopup();}
 function showMapPreview(event){
  const root=$('mapPreview'),items=rmPreviewItems444(event);
  root.replaceChildren();root.hidden=false;root.classList.add('rmRail444');root.setAttribute('role','region');root.setAttribute('aria-label','Aperçus des sorties sur la carte');
@@ -1395,7 +1395,19 @@ function showMapPreview(event){
  const head=document.createElement('div');head.className='rmRailHead444';
  const count=document.createElement('span');count.setAttribute('aria-live','polite');
  const button=(label,text,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;return b;};
- const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',closeMapPreview444);
+ function dismiss(){
+  closeMapPreview444();
+  const marker=markerCache.get(String(event.id))?.marker.getElement();
+  (marker?.isConnected ? marker : map.getContainer()).focus({preventScroll:true});
+ }
+ root.onkeydown=e=>{
+  if(e.key==='Escape'){
+   e.preventDefault();
+   e.stopPropagation();
+   dismiss();
+  }
+ };
+ const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',dismiss);
  head.append(count,prev,next,close);
  const card=document.createElement('div');card.className='rmRailCard444';
  function select(n){

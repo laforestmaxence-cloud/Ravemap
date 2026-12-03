@@ -25,3 +25,23 @@ test('la démo hors ligne montre les pays et les sorties locales sans requête e
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
 });
+
+test('fermer les aperçus rend le focus à l’épingle d’origine', async ({page,baseURL})=>{
+  const origin=new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  const input=page.locator('#smartSearch');
+  await input.fill('Atelier');
+  await input.press('Enter');
+  await page.getByRole('button',{name:'Voir le résultat sur la carte',exact:true}).click();
+  const pin=page.locator('#map .leaflet-marker-icon[title="[TEST] Atelier de poterie"]');
+  const preview=page.locator('#mapPreview');
+  for(const key of ['Escape','Enter']){
+    await pin.click();
+    const dismiss=preview.getByRole('button',{name:'Fermer les aperçus'});
+    await dismiss.press(key);
+    await expect(preview).toBeHidden();
+    await expect(pin).toBeFocused();
+  }
+});
