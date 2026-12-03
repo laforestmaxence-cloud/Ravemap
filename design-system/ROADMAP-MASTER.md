@@ -520,3 +520,7 @@ Capture transactionnelle dès activation, révocation locale et signal Broadcast
 
 ### V68.4 — preuve D02 reprise et ordre des étapes
 Revalidation au retour de veille, dates locales par activité, déplacement d'étapes et recalcul. Sept tests Node ciblés réexécutés; un nouveau parcours Chromium hors ligne précédemment réussi. 183 contrôles documentés. D02 reste PROTO : veille réelle, IndexedDB natif et identité serveur non validés.
+
+
+### V68.5 — preuve D02 calendrier quotidien
+Calendrier expérimental multi-activités, conflits horaires, choix verrouillés et budget/ envies. 12 tests Node ciblés et deux parcours Chromium hors ligne réussis (6 nouveaux contrôles, 189 documentés). D02 reste PROTO : calendrier séparé du programme sauvegardé, données fictives, trajets non calculés, persistance et comptes réels à valider.

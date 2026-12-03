@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {dailyCalendar} from './travel-calendar-v685.mjs';
+const time=h=>Date.parse('2027-03-28T'+String(h).padStart(2,'0')+':00:00Z');
+const stages=[{from:time(8),to:time(22)}];
+const row=(id,a,b,cost=0,category_id='music')=>({event:{id,start_at:new Date(time(a)).toISOString(),end_at:new Date(time(b)).toISOString(),event_status:'scheduled',category_id},stage:0,cost});
+const ids=r=>r.items.map(x=>x.event.id);
+test('multiple activities, touching intervals allowed, overlapping excluded',()=>{assert.deepEqual(ids(dailyCalendar([row('a',9,11),row('b',10,12),row('c',11,13)],stages)),['a','c']);});
+test('locked choice wins over greedy suggestion and budget respected',()=>{const r=dailyCalendar([row('a',9,11,100),row('b',10,12,200),row('c',12,13,300)],stages,{locked:['b'],budget:400});assert.deepEqual(ids(r),['b']);assert.equal(r.remaining,200);});
+test('conflicting locks and over-budget locks fail explicitly',()=>{const rows=[row('a',9,11,100),row('b',10,12,200)];assert.equal(dailyCalendar(rows,stages,{locked:['a','b']}).reason,'locked_conflict_or_budget');assert.equal(dailyCalendar(rows,stages,{locked:['b'],budget:100}).reason,'locked_conflict_or_budget');});
+test('cancelled or excluded locked choice is never silently replaced',()=>{const a=row('a',9,11);a.event.event_status='cancelled';assert.equal(dailyCalendar([a],stages,{locked:['a']}).reason,'locked_unavailable');assert.equal(dailyCalendar([row('b',9,11)],stages,{locked:['b'],excluded:['b']}).reason,'locked_unavailable');});
+test('wishes and stage windows restrict candidates; invalid prices excluded',()=>{assert.deepEqual(ids(dailyCalendar([row('a',9,11,0,'nature'),row('b',12,13,100),row('c',7,9),row('d',14,15,-1)],stages,{wants:['music']})),['b']);assert.equal(dailyCalendar([], [stages[0],stages[0]]).reason,'overlapping_stages');});
