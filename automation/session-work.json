@@ -468,6 +468,15 @@
     "next": "Vérifier la conversion UTC vers le jour précédent sur un appareil américain lors du changement de mois, y compris dans l’aperçu carte.",
     "depends": [
       "C02-fiche-fuseau-inconnu"
+    ],
+    "done": "6447204 vérifie le retour au 30 avril en Californie dans l’agenda et la carte. Quatre parcours Chromium ont validé les deux interfaces et le filtrage des intervalles inversés."
+  },
+  {
+    "id": "C02-disponibilite-sans-fin",
+    "priority": 35,
+    "next": "Vérifier la cohérence du filtre Aujourd’hui et des disponibilités pour une sortie ponctuelle sans heure de fin autour de minuit.",
+    "depends": [
+      "C02-fiche-fuseau-minuit-mois"
     ]
   }
 ]

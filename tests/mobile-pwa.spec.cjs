@@ -237,16 +237,22 @@ test.describe('passage au mois précédent en Californie',()=>{
  test.use({timezoneId:'America/Los_Angeles'});
  for(const path of ['/index.html','/demo-v475.html']){
   test('l’agenda et l’aperçu carte indiquent les deux dates sur '+path,async({page})=>{
+   await page.clock.setFixedTime(new Date('2030-04-30T23:00:00Z'));
    await page.goto(path);
    await page.waitForFunction(()=>typeof showMapPreview==='function' && !loading);
    await page.evaluate(()=>{
     const event={id:'concert-californie',title:'Concert de nuit',category_id:'culture',
      start_at:'2030-05-01T01:30:00Z',end_at:'2030-05-01T03:30:00Z',
      venues:{city:'Oakland',latitude:37.8,longitude:-122.3}};
-    visibleEvents=[event];
+    const rows=[event,{...event,id:'inverse',end_at:'2030-05-01T00:30:00Z'}];
+    selectedPeriod='today';
+    visibleEvents=rows.filter(matchesDate);
+    const available=available343(rows,'today');
+    if(available.length!==1 || available[0]!==event)throw Error('Disponibilité incorrecte pour un intervalle inversé');
     renderAgenda();
     showMapPreview(event);
    });
+   await expect(page.locator('#eventList article.eventCard')).toHaveCount(1);
    const expected=/1 mai.*01:30.*(?:UTC|GMT).*Fuseau du lieu non confirmé.*30 avril.*18:30 sur ton appareil/;
    await expect(page.locator('#eventList article.eventCard .eventInfo span').first()).toHaveText(expected);
    await expect(page.locator('#mapPreview .previewCopy small').first()).toHaveText(expected);

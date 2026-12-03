@@ -558,3 +558,7 @@ Si la source fournit une seule borne, la fiche affiche « Période inconnue ». 
 ## C02 — fuseau du lieu non confirmé
 
 L’agenda et la fiche affichent le repère UTC si le fuseau manque ou est invalide. Si le jour diffère sur l’appareil, ils ajoutent son jour et son heure. Test à Tokyo : le 1er mai à 23 h 15 UTC devient le 2 mai à 8 h 15. Dix parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis. Prochain cas : passage au mois précédent dans l’aperçu carte.
+
+## C02 — changement de mois et disponibilité
+
+Le 1er mai à 01 h 30 UTC correspond au 30 avril à 18 h 30 en Californie. L’agenda et l’aperçu carte affichent les deux repères si le fuseau du lieu manque. Les filtres de disponibilité et d’agenda écartent les sorties dont la fin précède le début. Quatre parcours Chromium sur les deux interfaces et 17 tests Node de fiabilité réussis. Suite : sortie ponctuelle sans fin autour de minuit.
