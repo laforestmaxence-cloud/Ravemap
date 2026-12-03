@@ -512,3 +512,7 @@ Carnet multi-voyages local, duplication, suppression et historique minimal; 44 t
 
 ### V68.2 — preuve D02 historique et effacement
 Historique borné, restauration explicite et effacement atomique des deux enregistrements Travel locaux. 50 tests Node réexécutés avec succès, six nouveaux; 175 contrôles documentés. Simulateur transactionnel uniquement pour effacement; persistance native inter-onglets, comptes réels et révocation complète restent à valider. D02 reste PROTO.
+
+
+### V68.3 — preuve D02 révocation locale
+Capture transactionnelle dès activation, révocation locale et signal BroadcastChannel. Trois nouveaux tests Node sur simulateurs et un parcours de régression Chromium hors ligne réussis; 178 contrôles documentés. Test natif bloqué par restriction de navigation locale. D02 reste PROTO; validation inter-onglets, reprise de veille et autorisation serveur ouvertes.
