@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import './desire-c04.js';import './desire-c04-catalog.js';import './desire-trip-budget.js';import './travel-calendar-engine-v693.js';import './travel-calendar-v693.js';
+const t=h=>Date.parse('2027-03-28T00:00:00Z')+h*3600000;
+const stage={from:t(6),to:t(20),origin:[48,2],timezone:'Europe/Paris',query:'concert maximum 10 euros'};
+const event=(id,a,b,category_id,price=5)=>({id,title:'concert',category_id,start_at:new Date(t(a)).toISOString(),end_at:new Date(t(b)).toISOString(),price_min:price,price_max:price,currency_code:'EUR',venues:{timezone:'Europe/Paris',latitude:48,longitude:2}});
+const options={now:new Date(t(0)),coordinates:e=>[e.venues.latitude,e.venues.longitude],allowed:()=>true,unknownTime:()=>false,categories:e=>[e.category_id],text:e=>e.title,distanceKm:()=>0};
+const prefs=profile=>({version:1,profile,mode:'auto',default:TodayCalendarEngine693.profileRoutine(profile),days:{}});
+const plan=(rows,p='equilibre',budget=null,s=stage,opts=options)=>TodayCalendar693.plan(rows,[s],opts,prefs(p),budget);
+test('real historical query and euro budget exclude expensive or filtered rows',()=>{const r=plan([event('a',12,13,'music'),event('b',14,15,'music',11),event('c',16,17,'music')],'equilibre',5);assert.equal(r.reason,null);assert.deepEqual(r.items.map(x=>x.event.id),['a']);assert.equal(r.cost,500);});
+test('profiles choose different overlapping events',()=>{const rows=[event('a',12,14,'music'),event('b',12,14,'heritage')];assert.equal(plan(rows,'festif').items[0].event.id,'a');assert.equal(plan(rows,'decouverte').items[0].event.id,'b');for(const p of ['detente','sportif','equilibre'])assert.equal(plan(rows,p).reason,null);});
+test('local lunch and missing timezone are handled without guessing',()=>{assert.equal(plan([event('a',10,11,'music')]).items.length,0);assert.equal(plan([], 'equilibre',null,{...stage,timezone:undefined}).reason,'invalid_calendar');});
+test('historical filter is respected',()=>assert.equal(plan([event('a',12,13,'music')],'equilibre',null,stage,{...options,allowed:()=>false}).items.length,0));

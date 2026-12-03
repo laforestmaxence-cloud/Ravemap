@@ -1,0 +1,7 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import sys
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':390,'height':844},offline=True,timezone_id='UTC');errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(Path(sys.argv[1]).read_text());f=page.locator('fieldset input');
+ for i,v in enumerate(['48','2','2027-03-28T06:00','2027-03-28T20:00']):f.nth(i).fill(v)
+ page.get_by_label('Fuseau horaire des étapes').fill('Europe/Paris');page.get_by_label('Profil de voyage').select_option('festif');page.get_by_role('button',name='Construire mon calendrier').click();assert 'Concert fictif' in page.locator('.calendar693 [role=status]').inner_text();page.get_by_label('Profil de voyage').select_option('decouverte');page.get_by_role('button',name='Construire mon calendrier').click();assert 'Visite fictive' in page.locator('.calendar693 [role=status]').inner_text();page.get_by_role('button',name='Verrouiller',exact=True).click();page.get_by_label('Profil de voyage').select_option('festif');page.get_by_role('button',name='Construire mon calendrier').click();assert 'Visite fictive' in page.locator('.calendar693 [role=status]').inner_text();page.evaluate("window.dispatchEvent(new Event('today-c06-identity'))");assert page.locator('.calendar693 [role=status]').text_content()=='';assert page.locator('details').count()==1;assert not errors,errors;print('PASS profiles, lock, identity reset');b.close()
