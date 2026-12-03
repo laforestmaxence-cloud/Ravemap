@@ -41,6 +41,11 @@ jobs:
       - run: npm install --no-save --no-package-lock @playwright/test@1.58.2 leaflet@1.9.4 leaflet.markercluster@1.5.3
       - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
+      - name: Verify notebook export from the extracted offline preview
+        run: |
+          python3 automation/preview-archive.py build "$RUNNER_TEMP/offline-carnet.zip"
+          unzip -q "$RUNNER_TEMP/offline-carnet.zip" -d "$RUNNER_TEMP/offline-carnet"
+          node tests/offline-carnet-export.cjs "$RUNNER_TEMP/offline-carnet"
       - name: Verify photo rights after expiry in Chromium and WebKit
         run: node design-system/photo-rights-v586.browser.mjs
 
