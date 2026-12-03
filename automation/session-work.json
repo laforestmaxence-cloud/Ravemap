@@ -389,6 +389,15 @@
     "next": "Vérifier la fermeture au clavier d’une fiche ouverte depuis un marqueur de la carte et la conservation du centre et du zoom.",
     "depends": [
       "C03-navigation-resultat-carte"
+    ],
+    "done": "65ba0dd et 9d68619 — depuis l’épingle de poterie, ouverture au clavier, fermeture de la fiche et retour à l’aperçu avec centre et zoom identiques. Fermer les aperçus rend le focus à l’épingle."
+  },
+  {
+    "id": "C01-apercu-deplacement-carte",
+    "priority": 35,
+    "next": "Vérifier que déplacer la carte en conservant l’épingle sélectionnée dans la zone visible maintient son aperçu quand une autre épingle quitte la zone.",
+    "depends": [
+      "C02-fiche-retour-carte"
     ]
   }
 ]

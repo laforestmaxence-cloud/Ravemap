@@ -852,3 +852,7 @@ La recherche fictive TEST indique dix aperçus sur dix-sept résultats. L’agen
 ## C03 — retour depuis une fiche
 
 Dans l’agenda filtré, fermer la onzième fiche ramène au bouton Atelier en ligne. La requête TEST, le tarif payant et les onze titres dans leur ordre sont conservés. Depuis un aperçu éphémère, le focus revient au champ Atelier. Quatre parcours Chromium d’agenda, le parcours dédié à l’aperçu et 409 tests Node ont réussi. Le prochain lot couvre le retour à la carte depuis la fiche d’un marqueur.
+
+## C02 — retour à la carte au clavier
+
+Entrée sur l’épingle de poterie place le focus sur Voir la fiche. Échap depuis la fiche restitue ce bouton sans changer le centre ni le zoom. Fermer ensuite les aperçus ramène le focus à l’épingle initiale. Trois parcours Chromium mobile et 409 tests Node ont réussi. Prochain contrôle : déplacer la carte avec un aperçu ouvert.
