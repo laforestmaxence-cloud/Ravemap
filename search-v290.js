@@ -509,7 +509,6 @@ panel.textContent = '';
 if(!structured)renderSuggestions(query);
 else message('Recherche par contraintes dans le catalogue chargé. Les informations inconnues sont exclues.');
 
-heading('ÉVÉNEMENTS TROUVÉS');
 
 const festivalOnly=/^festivals?$/.test(normalize(query));
 let results = lastResults.filter(event=>
@@ -520,6 +519,8 @@ const ranked=structured&&window.TodayC05?window.TodayC06.rank(results,c06Sync().
 const reasons=new Map(ranked?.map(x=>[x.event,x])||[]);
 if(ranked)results=ranked.map(x=>x.event);
 if(structured&&(!catalogComplete||capped||loading))message('Catalogue incomplet ou en cours de chargement : d’autres sorties peuvent exister.');
+const previewLimit = 10;
+heading(results.length > previewLimit ? 'ÉVÉNEMENTS TROUVÉS · '+previewLimit+' sur '+results.length : 'ÉVÉNEMENTS TROUVÉS');
 if(!results.length){
 
 message(structured?'Aucun résultat correspondant dans le catalogue actuellement chargé.':'Aucun événement publié ne correspond à cette recherche et aux filtres actifs.');
@@ -533,7 +534,7 @@ return;
 
 }
 
-for(const event of results.slice(0,10)){
+for(const event of results.slice(0,previewLimit)){
 
 const cat = getCategory(event);
 
@@ -567,7 +568,7 @@ if(mappedResults.length){
  mapButton.onclick = ()=>showResultsOnMap(results);
  panel.append(mapButton);
 }
-if(mappedResults.length < results.length || results.length > 10){
+if(mappedResults.length < results.length || results.length > previewLimit){
  const agendaButton = document.createElement('button');
  agendaButton.type = 'button';
  agendaButton.className = 'smartAction';
