@@ -514,3 +514,7 @@ Le test Chromium retarde un succès Yoga après la recherche poterie, puis une e
 ## C03 — résultats sur la carte et dans l’agenda
 
 La recherche « Atelier » propose l’atelier de poterie sur la carte et les deux ateliers dans l’agenda. Revenir à l’agenda depuis la carte retrouve la sortie en ligne. Réinitialiser les filtres restitue les 17 sorties fictives, dont 16 géolocalisées. Trois parcours Chromium Android et les 409 tests Node ont réussi. Prochaine vérification : consulter la fiche d’un résultat après les dix premières suggestions.
+
+## C03 — recherche longue et navigation clavier
+
+La recherche fictive TEST indique dix aperçus sur dix-sept résultats. L’agenda permet d’ouvrir la fiche Repas collectif, onzième sortie. Quand une recherche ouvre la carte ou l’agenda, le titre de la vue reçoit le focus. Sept parcours Chromium Android et 409 tests Node ont réussi. La prochaine vérification concerne le retour à la liste après fermeture de la fiche.

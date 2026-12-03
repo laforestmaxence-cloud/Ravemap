@@ -371,6 +371,15 @@
     "next": "Vérifier depuis le panneau de recherche la consultation dans l’agenda de plus de dix résultats, puis l’ouverture de la fiche d’un résultat au-delà du dixième.",
     "depends": [
       "C03-navigation-resultat-carte"
+    ],
+    "done": "7a28742 — dix aperçus pour dix-sept sorties, fiche du onzième résultat ouverte depuis l’agenda ; 7 parcours Chromium et 409 tests Node réussis."
+  },
+  {
+    "id": "C03-retour-fiche-agenda",
+    "priority": 35,
+    "next": "Vérifier que fermer la fiche ouverte depuis une longue liste restitue le focus au bon résultat et conserve la recherche dans l’agenda.",
+    "depends": [
+      "C03-agenda-recherche-grande-liste"
     ]
   }
 ]
