@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
 const { readFile, realpath } = require('node:fs/promises');
 const { resolve, extname, sep } = require('node:path');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 
 const mime = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
@@ -12,7 +12,8 @@ const mime = {
   '.png': 'image/png', '.webp': 'image/webp'
 };
 
-async function main(directory) {
+async function main(directory, engine = 'chromium') {
+  assert.ok(['chromium', 'webkit'].includes(engine), 'Moteur attendu : chromium ou webkit');
   if (!directory) throw Error('Indiquer le dossier extrait de l’archive.');
   const root = await realpath(directory);
   const server = createServer(async (req, res) => {
@@ -32,7 +33,7 @@ async function main(directory) {
   const origin = 'http://127.0.0.1:' + server.address().port;
   let browser;
   try {
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+    browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
     const page = await browser.newPage({
       viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true, serviceWorkers: 'block'
     });
@@ -73,11 +74,11 @@ async function main(directory) {
     ] });
     assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
-    console.log('PASS export JSON du carnet depuis l’archive hors ligne, zéro requête externe.');
+    console.log(engine, 'PASS export JSON du carnet depuis l’archive hors ligne, zéro requête externe.');
   } finally {
     try { await browser?.close(); }
     finally { server.closeAllConnections(); await new Promise(ok => server.close(ok)); }
   }
 }
 
-main(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });
+main(process.argv[2], process.argv[3]).catch(error => { console.error(error); process.exitCode = 1; });
