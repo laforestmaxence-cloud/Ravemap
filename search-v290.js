@@ -401,6 +401,22 @@ search(activity[0]);
 
 }
 
+function appendClearSearch(){
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.className = 'smartAction';
+ button.style.background = 'var(--rm-border)';
+ button.textContent = 'Quitter la recherche';
+ button.onclick = ()=>{
+  input.value = '';
+  activeSearchResults = null;
+  closeResults();
+  applyFilters();
+  input.focus();
+ };
+ panel.append(button);
+}
+
 async function search(value){
 
 clearTimeout(timer);
@@ -502,6 +518,7 @@ if(structured&&window.TodayC05)for(const alternative of window.TodayC05.alternat
 if(wishUI)createItem('','Demander cette activité avec RaveWish','Enregistrer une envie privée sur cet appareil',()=>{
  closeResults();wishUI.open(query);
 });
+appendClearSearch();
 
 return;
 
@@ -547,26 +564,7 @@ showResultsOnMap(mappedResults);
 
 if(mappedResults.length)panel.append(allButton);
 
-const clearButton = document.createElement('button');
-
-clearButton.type = 'button';
-clearButton.className = 'smartAction';
-
-clearButton.style.background = 'var(--rm-border)';
-
-clearButton.textContent =
-'Quitter la recherche';
-
-clearButton.onclick = ()=>{
-
-input.value = '';
-activeSearchResults=null;
-closeResults();
-applyFilters();
-
-};
-
-panel.append(clearButton);
+appendClearSearch();
 
 if(!structured&&Array.isArray(data)&&data.length>=100){
 
@@ -591,6 +589,7 @@ retry.className = 'smartAction';
 retry.textContent = 'Réessayer';
 retry.onclick = ()=>search(input.value);
 panel.append(retry);
+appendClearSearch();
 
 }
 

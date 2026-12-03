@@ -125,6 +125,10 @@ test('activity suggestion and retry keep the search open until the response arri
  await page.getByRole('button',{name:'Réessayer',exact:true}).click();
  await expect(page.getByText('Aucun événement publié ne correspond à cette recherche et aux filtres actifs.')).toBeVisible();
  await expect(input).toHaveValue('Yoga');
+ await page.getByRole('button',{name:'Quitter la recherche',exact:true}).click();
+ await expect(input).toBeFocused();
+ await expect(input).toHaveValue('');
+ await expect(page.locator('.smartResults')).toBeHidden();
 });
 
 test('demo search loads all discovery controls and keeps preferences in demo memory',async({page})=>{
