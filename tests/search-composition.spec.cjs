@@ -34,3 +34,19 @@ test('le clavier peut composer une recherche avant son envoi', async ({page,base
   await page.waitForTimeout(420);
   expect(await page.evaluate(() => window.searchCalls)).toEqual(['東京']);
 });
+
+test('une recherche de proximité sans centre peut être quittée au clavier', async ({page,baseURL}) => {
+  const origin = new URL(baseURL).origin;
+  await page.route(url => url.origin !== origin, route => route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  const input = page.getByRole('searchbox',{name:'Rechercher une sortie'});
+  await input.fill('moins de 30 km');
+  await input.press('Enter');
+  const panel = page.locator('.smartResults');
+  await expect(panel.getByText(/Choisis un centre géographique/)).toBeVisible();
+  await panel.getByRole('button',{name:'Quitter la recherche'}).press('Enter');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+  await expect(panel).toBeHidden();
+});

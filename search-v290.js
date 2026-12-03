@@ -465,7 +465,11 @@ if(structured){
   distanceKm:(a,b)=>map.distance(a,b)/1000
  });
  panel.textContent='';
- if(result.reason){message(result.reason==='origin_required'?'Choisis un centre géographique pour appliquer la distance.':'Certaines contraintes ne sont pas reconnues. Précise ta recherche.');return;}
+ if(result.reason){
+  message(result.reason==='origin_required'?'Choisis un centre géographique pour appliquer la distance.':'Certaines contraintes ne sont pas reconnues. Précise ta recherche.');
+  appendClearSearch();
+  return;
+ }
  data=result.rows;
 }else{
  ({data,error}=await db.rpc(
