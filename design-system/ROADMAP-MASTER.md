@@ -516,3 +516,7 @@ Historique borné, restauration explicite et effacement atomique des deux enregi
 
 ### V68.3 — preuve D02 révocation locale
 Capture transactionnelle dès activation, révocation locale et signal BroadcastChannel. Trois nouveaux tests Node sur simulateurs et un parcours de régression Chromium hors ligne réussis; 178 contrôles documentés. Test natif bloqué par restriction de navigation locale. D02 reste PROTO; validation inter-onglets, reprise de veille et autorisation serveur ouvertes.
+
+
+### V68.4 — preuve D02 reprise et ordre des étapes
+Revalidation au retour de veille, dates locales par activité, déplacement d'étapes et recalcul. Sept tests Node ciblés réexécutés; un nouveau parcours Chromium hors ligne précédemment réussi. 183 contrôles documentés. D02 reste PROTO : veille réelle, IndexedDB natif et identité serveur non validés.
