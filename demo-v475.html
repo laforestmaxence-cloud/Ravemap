@@ -1315,7 +1315,7 @@ function rmInviteSheet513(event,status){
  function render(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase('fr');for(const name of rmInviteFriends513.filter(n=>n.toLocaleLowerCase('fr').includes(q))){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.disabled=already.has(name);box.checked=already.has(name)||selected.has(name);box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);update()};label.append(box,document.createTextNode(name+(already.has(name)?' · Déjà invité':'')));list.append(label)}if(!list.children.length)list.textContent='Aucun ami trouvé.';update()}
  search.oninput=render;close.onclick=()=>sheet.close();send.onclick=()=>{if(durable){if(busy)return;busy=true;update();const names=[...selected];rmSocialCommit566({type:'invite',eventId:id,names},owner,epoch).then(ok=>{busy=false;if(!sheet.open)return;if(ok){status.textContent=(rmInviteLedger513.get(id)?.size||0)+' invitation(s) simulée(s) enregistrée(s)';sheet.close()}else{status.textContent='Invitation non enregistrée. Réessayez.';context.textContent='Invitation refusée ou stockage indisponible. Réessayez.';update()}});return}let count=0;for(const name of selected)if(rmInviteFriends513.includes(name)&&!already.has(name)){already.add(name);count++}rmInviteLedger513.set(id,already);status.textContent=count+' invitation(s) simulée(s) · '+already.size+' au total';sheet.close()};sheet.append(heading,context,search,list,send,close);document.body.append(sheet);sheet.addEventListener('close',()=>sheet.remove(),{once:true});render();sheet.showModal();
 }
-function openEventDetail(event){
+function openEventDetail(event,opener){
  rmGalleryEvent524=String(event.id??'').trim()||null;rememberEvent525(event);
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
@@ -1408,11 +1408,11 @@ function openEventDetail(event){
  if(links443.primary)link443(links443.primary);else node('small','','Lien d’information ou de réservation non renseigné.',booking443);
  for(const x of links443.secondary)link443(x,true);
  if(links443.primary)node('small','','Vérifie les informations et conditions auprès de la source avant de te déplacer.',booking443);
- if(!dialog.open){dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
+ if(!dialog.open){opener?.focus({preventScroll:true});dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
  dialog.scrollTop=0;
 }
 function detailButton(event,cls){
- const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event);return b;
+ const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event,b);return b;
 }
 $('eventDetailClose').onclick=()=>$('eventDetail').close();
 
@@ -1646,7 +1646,7 @@ function discoveryCard445(e,reason){
  card.append(RaveMap443.media(e.image_url,categoryId(e)),favoriteButton(e));
  const body=document.createElement('div');body.className='rmDiscoverBody445';
  const tag=document.createElement('small');tag.className='rmDiscoveryCategory461';tag.textContent=getCategory(e).label;
- const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e);
+ const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e,title);
  const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
  const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);if(reason){const why=document.createElement('small');why.className='rmReason461';why.textContent=reason;body.append(why);}card.append(body);return card;
 }
@@ -1813,7 +1813,7 @@ badge.textContent = cat.icon+' '+cat.label;
 
 const title = document.createElement('div');
 title.className = 'eventTitle';
-const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event);title.append(titleButton);
+const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event,titleButton);title.append(titleButton);
 
 const info = document.createElement('div');
 info.className = 'eventInfo';

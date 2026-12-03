@@ -1234,7 +1234,7 @@ function eventPresentation(event){
  const summary=flat.length<=220?flat:flat.slice(0,221).replace(/\s+\S*$/,'').slice(0,220).replace(/[ ., …]+$/,'')+'…';
  return {detail,summary,attribution:at>=0?original.slice(at+1).trim():''};
 }
-function openEventDetail(event){
+function openEventDetail(event,opener){
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
  function node(tag,cls,txt,parent=root){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;parent.append(e);return e;}
@@ -1319,11 +1319,11 @@ function openEventDetail(event){
  if(links443.primary)link443(links443.primary);else node('small','','Lien d’information ou de réservation non renseigné.',booking443);
  for(const x of links443.secondary)link443(x,true);
  if(links443.primary)node('small','','Vérifie les informations et conditions auprès de la source avant de te déplacer.',booking443);
- if(!dialog.open){dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
+ if(!dialog.open){opener?.focus({preventScroll:true});dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
  dialog.scrollTop=0;
 }
 function detailButton(event,cls){
- const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event);return b;
+ const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event,b);return b;
 }
 $('eventDetailClose').onclick=()=>$('eventDetail').close();
 
@@ -1557,7 +1557,7 @@ function discoveryCard445(e,reason){
  card.append(RaveMap443.eventMedia(e,categoryId(e)),favoriteButton(e));
  const body=document.createElement('div');body.className='rmDiscoverBody445';
  const tag=document.createElement('small');tag.className='rmDiscoveryCategory461';tag.textContent=getCategory(e).label;
- const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e);
+ const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e,title);
  const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
  const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);if(reason){const why=document.createElement('small');why.className='rmReason461';why.textContent=reason;body.append(why);}card.append(body);return card;
 }
@@ -1724,7 +1724,7 @@ badge.textContent = cat.icon+' '+cat.label;
 
 const title = document.createElement('div');
 title.className = 'eventTitle';
-const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event);title.append(titleButton);
+const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event,titleButton);title.append(titleButton);
 
 const info = document.createElement('div');
 info.className = 'eventInfo';

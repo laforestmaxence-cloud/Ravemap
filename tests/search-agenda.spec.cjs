@@ -56,3 +56,32 @@ test('les dix aperçus donnent accès aux dix-sept résultats dans l’agenda', 
   await agenda.getByRole('button',{name:title,exact:true}).click();
   await expect(page.getByRole('dialog',{name:title,exact:true})).toBeVisible();
 });
+
+test('fermer la onzième fiche restitue le focus et la liste des sorties payantes',async({page,baseURL})=>{
+  const origin=new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.locator('#filterButton').click();
+  const price=page.locator('#priceFilter');
+  await price.selectOption('paid');
+  await page.locator('#closeFilters').click();
+  const input=page.locator('#smartSearch');
+  await input.fill('TEST');
+  await input.press('Enter');
+  await page.getByRole('button',{name:'Voir les 11 résultats dans l’agenda',exact:true}).click();
+  const agenda=page.locator('#agendaSection');
+  const titles=agenda.locator('.eventTitleButton');
+  await expect(titles).toHaveCount(11);
+  const before=await titles.allTextContents();
+  const opener=titles.nth(10);
+  await expect(opener).toHaveText('[TEST] Atelier en ligne');
+  await opener.click();
+  const dialog=page.getByRole('dialog',{name:'[TEST] Atelier en ligne',exact:true});
+  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(titles).toHaveText(before);
+  await expect(input).toHaveValue('TEST');
+  await expect(price).toHaveValue('paid');
+});
