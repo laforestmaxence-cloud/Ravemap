@@ -1546,7 +1546,13 @@ function flushMarkers(){
   if(!markerIcons.has(catId))markerIcons.set(catId,L.divIcon({className:'',html:'<div class="markerIcon rmPin442 rmEmojiPin473" style="--pin-color:'+cat.color+'"><span aria-hidden="true">'+rmEmoji473(catId)+'</span></div>',iconSize:[42,42],iconAnchor:[21,21],popupAnchor:[0,-23]}));
   const marker=L.marker([coords[0],lng],{icon:markerIcons.get(catId),title:event.title,alt:event.title,keyboard:true});
   marker.on('click',()=>showMapPreview(event));
-  marker.on('keypress',e=>{if(e.originalEvent?.key==='Enter'||e.originalEvent?.key===' ')showMapPreview(event);});
+  marker.on('keydown',e=>{
+   const key=e.originalEvent;
+   if(key.key!=='Enter'&&key.key!==' ')return;
+   key.preventDefault();
+   showMapPreview(event);
+   $('mapPreview').querySelector('.eventDetailButton').focus({preventScroll:true});
+  });
   wanted.set(id,{marker,event,catId,coords,lng});
  }
  const remove=[],add=[];
