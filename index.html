@@ -1858,7 +1858,7 @@ function filterSnapshot486(rows){
   if(cat)for(const slug of new Set(sub.map(g=>g.slug)))genres.set(slug,(genres.get(slug)||0)+1);
   if(!genreOK)continue;
   for(const id of themes)categories[id]=(categories[id]||0)+1;
-  if(cat&&(currentView!=='map'||!isOnline407(e)))visible.push(e);
+  if(cat&&(currentView!=='map'||(activeSearchResults ? coordinates(e)!==null : !isOnline407(e))))visible.push(e);
  }
  return {visible,genres,categories};
 }

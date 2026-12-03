@@ -350,8 +350,10 @@ closeResults();input.value=event.title;input.blur();openEventDetail(event);
 }
 
 function showResultsOnMap(results){
-closeResults();input.blur();const mapped=results.filter(e=>coordinates(e)!==null);if(!mapped.length)return;
-activeSearchResults=mapped.slice();showView('map');
+closeResults();
+input.blur();
+activeSearchResults=results.slice();
+showView('map');
 const bounds=visibleEvents.map(coordinates).filter(Boolean);map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});
 }
 
@@ -561,7 +563,7 @@ if(mappedResults.length){
  mapButton.type = 'button';
  mapButton.className = 'smartAction';
  mapButton.textContent = mappedResults.length===1 ? 'Voir le résultat sur la carte' : 'Voir les '+mappedResults.length+' résultats sur la carte';
- mapButton.onclick = ()=>showResultsOnMap(mappedResults);
+ mapButton.onclick = ()=>showResultsOnMap(results);
  panel.append(mapButton);
 }
 if(mappedResults.length < results.length || results.length > 10){
