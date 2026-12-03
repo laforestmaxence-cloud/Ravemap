@@ -31,3 +31,36 @@ test('fermer la fiche au clavier restitue l’aperçu et la position de la carte
   await expect(opener).toBeFocused();
   expect(await position()).toEqual(initial);
 });
+
+test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son épingle',async({page,baseURL})=>{
+  const origin=new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.locator('#navMap').click();
+  await page.waitForFunction(()=>events.length===17);
+  const selection=await page.evaluate(()=>{
+    const event=events.find(item=>item.id==='demo-7');
+    map.setView(coordinates(event),15,{animate:false});
+    return {id:String(event.id),title:event.title};
+  });
+  const pin=page.locator('#map').getByTitle(selection.title,{exact:true});
+  await pin.press('Enter');
+  const preview=page.getByRole('region',{name:'Aperçus des sorties sur la carte'});
+  await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
+  const previous=await page.evaluate(()=>Array.from(markerCache.keys()));
+  expect(previous.length).toBeGreaterThan(1);
+  await page.evaluate(()=>{
+    const size=map.getSize();
+    map.panBy([Math.round(size.x*0.42),-Math.round(size.y*0.42)],{animate:false});
+  });
+  await expect.poll(()=>page.evaluate(ids=>ids.some(id=>!markerCache.has(id)),previous)).toBe(true);
+  expect(await page.evaluate(id=>{
+    const marker=markerCache.get(id);
+    return !!marker && map.getBounds().contains(marker.marker.getLatLng());
+  },selection.id)).toBe(true);
+  await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
+  await page.evaluate(()=>map.panBy([map.getSize().x*2,0],{animate:false}));
+  await expect.poll(()=>page.evaluate(id=>markerCache.has(id),selection.id)).toBe(false);
+  await expect(preview).toBeHidden();
+});
