@@ -553,7 +553,12 @@ reasons.get(event)?.rare?'Catégorie peu représentée dans ces résultats (fré
 
 ].filter(Boolean).join(' • '),
 
-()=>openEvent(event)
+()=>{
+ // The preview button disappears with the panel. Give the dialog a persistent return target.
+ input.focus({preventScroll:true});
+ closeResults();
+ openEventDetail(event);
+}
 
 );
 
@@ -662,7 +667,7 @@ timer = setTimeout(
 }
 
 input.addEventListener('focus',event=>{
-if(panel.contains(event.relatedTarget))return;
+if(panel.contains(event.relatedTarget) || document.getElementById('eventDetail').contains(event.relatedTarget))return;
 
 if(searchableQuery(input.value)){
 

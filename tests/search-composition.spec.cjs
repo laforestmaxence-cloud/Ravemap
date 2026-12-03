@@ -94,3 +94,21 @@ test('le clavier atteint la vue choisie depuis les résultats de recherche',asyn
     await expect(page.locator('#smartSearchResults')).toBeHidden();
   }
 });
+
+test('fermer la fiche d’un aperçu restitue la requête et le focus au champ', async ({page,baseURL})=>{
+  const origin = new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  const input = page.locator('#smartSearch');
+  await input.fill('Atelier');
+  await input.press('Enter');
+  const preview = page.locator('#smartSearchResults').getByRole('button',{name:/\[TEST\] Atelier de poterie/});
+  await preview.press('Enter');
+  const dialog = page.getByRole('dialog',{name:'[TEST] Atelier de poterie',exact:true});
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button',{name:'Fermer la fiche'}).press('Enter');
+  await expect(input).toHaveValue('Atelier');
+  await expect(input).toBeFocused();
+  await expect(page.locator('#smartSearchResults')).toBeHidden();
+});
