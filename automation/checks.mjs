@@ -19,15 +19,29 @@ export function verifyGeo(review){
  return {fixtures:cases.length,checks:'simulated geographic inputs; no external geocoding'};
 }
 export function verifyMedia(load){
- class Node{constructor(){this.children=[];this.handlers={};this.dataset={};this.classList={add:()=>{}};}append(...x){this.children.push(...x);}addEventListener(k,f){this.handlers[k]=f;}remove(){this.removed=true;}}
- const win={};load(win,{createElement:()=>new Node()});
+ class Node extends EventTarget {
+  children=[];dataset={};classList={add(){}};
+  append(...children){this.children.push(...children);}
+  getAttribute(name){return this[name]??null;}
+  remove(){this.removed=true;}
+ }
+ const tags=new Map();
+ const win=new EventTarget(),doc=new EventTarget();
+ win.HTMLElement=Node;
+ win.customElements={define:(name,type)=>tags.set(name,type),get:name=>tags.get(name)};
+ doc.createElement=name=>new (tags.get(name)??Node)();
+ load(win,doc);
  const url='https://example.invalid/photo.webp',now=Date.now();
  const proof={status:'verified',image_url:url,commercial_reuse:true,license:'CC-BY-4.0',credit:'Fixture photographer',evidence_url:'https://example.invalid/rights',verified_at:new Date(now-86400000).toISOString(),valid_until:new Date(now+86400000).toISOString()};
  const w=win.RaveMap443.eventMedia({image_url:url,attribute_provenance:{image_rights_v586:proof}},'music');const [im,label]=w.children;
+ requireOK(w.dataset.imageKind==='illustration'&&im.src.endsWith('/music.webp'),'detached illustration');
+ w.connectedCallback();
+ try{
  requireOK(label.textContent==='Fixture photographer · CC-BY-4.0','specific credit');
  const denied=win.RaveMap443.media(url,'music');requireOK(denied.dataset.imageKind==='illustration'&&denied.children[0].src.endsWith('/music.webp'),'unverified URL must not load');
- requireOK(w.dataset.imageKind==='source'&&im.loading==='lazy'&&!label.hidden,'source media');
- im.handlers.error();requireOK(w.dataset.imageKind==='illustration'&&label.hidden&&im.src.endsWith('/music.webp'),'generic fallback');
- im.handlers.error();requireOK(im.removed&&!label.hidden&&label.textContent==='Visuel indisponible','missing media');
- return {fixtures:5,checks:'simulated DOM and image errors; no external download'};
+ requireOK(w.dataset.imageKind==='source'&&im.loading==='eager'&&im.src===url&&!label.hidden,'source media');
+ im.dispatchEvent(new Event('error'));requireOK(w.dataset.imageKind==='illustration'&&label.hidden&&im.src.endsWith('/music.webp'),'generic fallback');
+ im.dispatchEvent(new Event('error'));requireOK(im.removed&&!label.hidden&&label.textContent==='Visuel indisponible','missing media');
+ }finally{w.disconnectedCallback();}
+ return {fixtures:6,checks:'simulated DOM and image errors; no external download'};
 }

@@ -16,7 +16,7 @@ async function check(which){
  if(which==='geo')return verifyGeo((await import(pathToFileURL(resolve(root,'design-system/geo-review-v493.mjs')))).reviewVenue);
  if(which==='media'){
   for(const k of categories){const b=readFileSync(resolve(root,'assets/categories',k+'.webp'));if(b.length<12||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP')throw Error('invalid WebP: '+k);}
-  const js=readFileSync(resolve(root,'ravemap-v443.js'),'utf8');return {...verifyMedia((window,document)=>vm.runInNewContext(js,{window,document,URL})),webpFiles:categories.length};
+  const js=readFileSync(resolve(root,'ravemap-v443.js'),'utf8');return {...verifyMedia((window,document)=>vm.runInNewContext(js,{window,document,URL,HTMLElement:window.HTMLElement,setTimeout,clearTimeout})),webpFiles:categories.length};
  }
  throw Error('unknown check');
 }
