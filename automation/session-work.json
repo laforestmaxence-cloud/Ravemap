@@ -326,6 +326,15 @@
     "next": "Vérifier que le carnet et son export annuel fonctionnent depuis le ZIP autonome extrait avec toutes les requêtes externes bloquées.",
     "depends": [
       "D09-export-changement-annee"
+    ],
+    "done": "a062706 et 3ca4481 : ZIP de 100 fichiers extrait et servi sur loopback, parcours Chromium mobile, contenu JSON exact et aucune requête externe."
+  },
+  {
+    "id": "D09-export-webkit-hors-ligne",
+    "priority": 42,
+    "next": "Faire exercer le même export du ZIP extrait au moteur WebKit déjà installé dans la CI mobile et contrôler le contenu téléchargé.",
+    "depends": [
+      "D09-carnet-hors-ligne-export"
     ]
   }
 ]

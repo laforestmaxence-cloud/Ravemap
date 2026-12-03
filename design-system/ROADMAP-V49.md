@@ -824,3 +824,7 @@ Une écriture bloquée de latest.json après mise à jour de state.json a reprod
 ## G02 — reprise après un contrôle en échec
 
 Le rejeu de la finalisation après interruption conserve la première tentative, son échéance de reprise et son échec. Chaque nouvelle revendication exige son propre résultat, y compris à propriétaire et SHA identiques. Le statut vérifie aussi que le résultat temporaire correspond au rapport enregistré. Les 32 tests ciblés du coordinateur et les 409 tests Node de régression passent au commit d6b0c70. Prochain lot applicatif : export annuel depuis le ZIP autonome.
+
+## D09 — carnet dans l’archive autonome
+
+La page d’entrée indique le parcours du compte fictif au carnet. Depuis le ZIP extrait de a062706 (100 fichiers), Chromium mobile a enregistré le JSON annuel contenant uniquement la balade déclarée attendue. Aucune requête externe ni erreur navigateur ou HTTP observée. Le test tests/offline-carnet-export.cjs est raccordé à la CI mobile. Prochaine vérification : téléchargement WebKit dans les mêmes conditions.
