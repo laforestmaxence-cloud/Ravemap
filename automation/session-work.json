@@ -344,6 +344,15 @@
     "next": "Vérifier dans la démo mobile la soumission de la recherche au clavier après une suggestion puis un effacement, y compris la conservation des filtres.",
     "depends": [
       "C03-recherche-reprise"
+    ],
+    "done": "0f39d77 — suggestion Yoga, effacement puis Festival avec Entrée ; le filtre gratuit conserve le festival reggae et exclut le festival payant. 30 parcours Chromium réussis."
+  },
+  {
+    "id": "C03-recherche-reponse-retardee",
+    "priority": 35,
+    "next": "Retarder une première réponse, effacer la saisie puis soumettre une seconde recherche au clavier ; vérifier que les anciens résultats ne rouvrent pas le panneau.",
+    "depends": [
+      "C03-recherche-clavier-mobile"
     ]
   }
 ]

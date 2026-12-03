@@ -502,3 +502,7 @@ La page d’entrée indique le parcours du compte fictif au carnet. Depuis le ZI
 ## D09 — téléchargement sous WebKit
 
 Le contrôle mobile du ZIP extrait a réussi avec Chromium puis WebKit dans le [job GitHub 143920894320](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/47008780614/job/143920894320). Chaque moteur a téléchargé le fichier annuel, vérifié son contenu et contrôlé les requêtes externes. Le bilan partagé et la carte accordent maintenant le nombre de sorties en français. Les cinq parcours Chromium du carnet et les 409 tests Node ont réussi au lot f15124a.
+
+## C03 — saisie au clavier et filtre mobile
+
+Dans la démo, une recherche Festival après la suggestion Yoga et son effacement conserve le filtre gratuit. La touche Entrée pendant la composition japonaise ne lance plus de requête prématurée. Le test envoie uniquement 東京 après validation. Une recherche vide ou en échec permet de revenir au champ. Les 30 parcours Chromium et les 25 tests Node de recherche passent ; le parcours de retour au champ a également été rejoué après 4bd3b15.
