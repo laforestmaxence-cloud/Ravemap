@@ -532,3 +532,7 @@ Calendrier normal et budget d'activités unifiés, pause configurable, remplacem
 
 ### V68.7 — preuve D02 planification flexible
 Modes manuel/auto, alternatives par créneau, réveil/repos/repas locaux, comparaison nombre/coût et maintien des verrous. 21 tests Node ciblés et un parcours Chromium hors ligne réussis; 200 contrôles documentés. D02 reste PROTO : persistance du rythme, tests UI de changement de corridor, données et identité réelles à valider.
+
+
+### V68.8 — preuve D02 préférences et profils
+Cinq profils horaires, rythmes par date, plusieurs pauses, format versionné et couverture explicable des envies. 26 tests Node ciblés réexécutés (5 nouveaux), 205 contrôles documentés. Régression Chromium conservée selon le rapport précédent. D02 reste PROTO : interface JSON provisoire, pause quotidienne individuelle, migration/persistance native et verrouillages après changement de corridor à valider.
