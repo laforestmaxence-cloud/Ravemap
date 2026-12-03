@@ -864,3 +864,7 @@ Deux parcours Chromium vérifient le retour depuis la fiche et le déplacement d
 ## C01 — aperçus voisins après déplacement
 
 Après déplacement, le carrousel conservait le marché sorti de la zone. Il actualise désormais ses voisins en gardant la sortie sélectionnée et son focus. Les quatre parcours Chromium de carte et les 409 tests Node passent. C03 : le test de la onzième fiche cible le titre dans la liste des résultats quand une recommandation du même nom est aussi présente (7afd818).
+
+## C01 — dernier voisin et focus de la carte
+
+Au zoom, la disparition du dernier voisin conserve la sélection et place le focus sur Fermer les aperçus si Suivant était actif. La fermeture volontaire rend le focus à l’épingle. Si le déplacement retire l’épingle sélectionnée pendant que le focus est dans son aperçu, le focus revient à la carte. Quatre parcours Chromium ciblés et 409 tests Node réussis. Prochain cas : épingle en cache mais hors du cadre visible.

@@ -85,3 +85,34 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
   await expect.poll(()=>page.evaluate(id=>markerCache.has(id),selection.id)).toBe(false);
   await expect(preview).toBeHidden();
 });
+
+test('le dernier voisin disparaît au zoom et le clavier revient à l’épingle',async({page,baseURL})=>{
+  const origin=new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.locator('#navMap').click();
+  await page.waitForFunction(()=>events.length===17);
+  const title=await page.evaluate(()=>{
+    const event=events.find(item=>item.id==='demo-7');
+    map.setView(coordinates(event),15,{animate:false});
+    return event.title;
+  });
+  const pin=page.locator('#map').getByTitle(title,{exact:true});
+  await pin.press('Enter');
+  const preview=page.getByRole('region',{name:'Aperçus des sorties sur la carte'});
+  const next=preview.getByRole('button',{name:'Sortie suivante',exact:true});
+  const prev=preview.getByRole('button',{name:'Sortie précédente',exact:true});
+  const close=preview.getByRole('button',{name:'Fermer les aperçus',exact:true});
+  await expect(next).toBeEnabled();
+  await next.focus();
+  await expect(next).toBeFocused();
+  await page.evaluate(()=>map.setZoom(18,{animate:false}));
+  await expect(next).toBeDisabled();
+  await expect(prev).toBeDisabled();
+  await expect(preview.getByText(title,{exact:true})).toBeVisible();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(preview).toBeHidden();
+  await expect(pin).toBeFocused();
+});

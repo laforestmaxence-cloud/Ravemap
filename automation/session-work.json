@@ -416,6 +416,15 @@
     "next": "Vérifier le retour au clavier quand le dernier voisin quitte la zone et que les deux boutons de navigation deviennent indisponibles.",
     "depends": [
       "C01-apercus-voisins-apres-deplacement"
+    ],
+    "done": "Chromium Android : au zoom 15→18, les deux directions sont désactivées ; le focus passe à Fermer les aperçus puis revient à l’épingle. ba6fb1e couvre aussi la disparition de la sélection."
+  },
+  {
+    "id": "C01-apercu-epingle-hors-ecran",
+    "priority": 35,
+    "next": "Tester la fermeture de l’aperçu lorsque l’épingle initiale reste dans le cache mais est sortie du cadre ; conserver le centre courant et un focus visible.",
+    "depends": [
+      "C01-apercu-dernier-voisin"
     ]
   }
 ]
