@@ -354,6 +354,7 @@ closeResults();
 input.blur();
 activeSearchResults=results.slice();
 showView('map');
+document.getElementById('viewHeading').focus();
 const bounds=visibleEvents.map(coordinates).filter(Boolean);map.invalidateSize();if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});
 }
 
@@ -576,6 +577,7 @@ if(mappedResults.length < results.length || results.length > 10){
   input.blur();
   activeSearchResults = results.slice();
   showView('agenda');
+  document.getElementById('viewHeading').focus();
  };
  panel.append(agendaButton);
 }

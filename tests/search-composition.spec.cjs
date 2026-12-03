@@ -75,3 +75,22 @@ test('Échap dans les résultats conserve la saisie et revient au champ', async 
   await expect(panel).toBeHidden();
   expect(await page.evaluate(()=>window.searchRetries)).toBe(0);
 });
+
+test('le clavier atteint la vue choisie depuis les résultats de recherche',async({page,baseURL})=>{
+  const origin=new URL(baseURL).origin;
+  await page.route(url=>url.origin!==origin,route=>route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  const input=page.locator('#smartSearch');
+  for(const [action,title] of [
+    ['Voir les 2 résultats dans l’agenda','Découvrir les sorties'],
+    ['Voir le résultat sur la carte','Explorer la carte'],
+  ]){
+    await input.fill('Atelier');
+    await input.press('Enter');
+    await page.getByRole('button',{name:action,exact:true}).press('Enter');
+    const heading=page.getByRole('heading',{name:title,exact:true});
+    await expect(heading).toBeFocused();
+    await expect(page.locator('#smartSearchResults')).toBeHidden();
+  }
+});
