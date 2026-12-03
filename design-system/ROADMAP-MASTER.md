@@ -526,3 +526,7 @@ Dans l’agenda filtré, fermer la onzième fiche ramène au bouton Atelier en l
 ## C02 — retour à la carte au clavier
 
 Entrée sur l’épingle de poterie place le focus sur Voir la fiche. Échap depuis la fiche restitue ce bouton sans changer le centre ni le zoom. Fermer ensuite les aperçus ramène le focus à l’épingle initiale. Trois parcours Chromium mobile et 409 tests Node ont réussi. Prochain contrôle : déplacer la carte avec un aperçu ouvert.
+
+## C01 — déplacement de la carte avec aperçu ouvert
+
+Deux parcours Chromium vérifient le retour depuis la fiche et le déplacement de la carte. La sortie de cache d’une épingle voisine conserve l’aperçu ; celle de l’épingle sélectionnée le ferme (0407ae5). Le contrôle média du coordinateur a été réparé après reproduction d’une erreur getAttribute du simulateur. La commande node automation/run.mjs ci passe sur 7 scripts, 9 cas géographiques, 6 cas média et 16 fichiers WebP (840a3c2). La prochaine vérification porte sur la navigation parmi les aperçus voisins après déplacement.

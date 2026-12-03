@@ -398,6 +398,15 @@
     "next": "Vérifier que déplacer la carte en conservant l’épingle sélectionnée dans la zone visible maintient son aperçu quand une autre épingle quitte la zone.",
     "depends": [
       "C02-fiche-retour-carte"
+    ],
+    "done": "0407ae5 — deux parcours Chromium : une épingle voisine quitte le cache, l’aperçu sélectionné reste ouvert ; il se ferme lorsque sa propre épingle quitte le cache."
+  },
+  {
+    "id": "C01-apercus-voisins-apres-deplacement",
+    "priority": 35,
+    "next": "Vérifier que Suivant et Précédent parcourent les épingles encore visibles après déplacement de la carte, sans perdre le focus clavier.",
+    "depends": [
+      "C01-apercu-deplacement-carte"
     ]
   }
 ]
