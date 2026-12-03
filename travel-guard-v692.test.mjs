@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import './travel-guard-v692.js';
+function fixture(){const e={id:'a'};let rows=[e],ready=true,opened=0,interrupt=()=>{};const g=TodayTravelGuard692.guard({plan(){interrupt();return {stages:[{choice:{event:e}}]};},destinations(){return {destinations:[]};},valid(){return true;},open(){opened++;}},()=>({rows,ready}));return {e,g,replace(){rows=[e];},empty(){rows=[];},offline(){ready=false;},interrupt(fn){interrupt=fn;},opened:()=>opened};}
+test('account change during calculation rejects output',()=>{const f=fixture();f.interrupt(f.g.invalidate);assert.equal(f.g.plan().reason,'session_or_catalog_changed');assert.equal(f.g.open(f.e),false);});
+test('catalog replacement revokes recommendation',()=>{const f=fixture();f.g.plan();f.replace();assert.equal(f.g.valid(f.e),false);assert.equal(f.g.open(f.e),false);});
+test('empty and unavailable are distinguished',()=>{const f=fixture();f.empty();assert.equal(f.g.plan().reason,'catalog_empty');f.offline();assert.equal(f.g.destinations().reason,'catalog_unavailable');});
+test('open consumes recommendation and reset denies old click',()=>{const f=fixture();f.g.plan();assert.equal(f.g.open(f.e),true);assert.equal(f.g.open(f.e),false);f.g.plan();f.g.invalidate();assert.equal(f.g.open(f.e),false);assert.equal(f.opened(),1);});
