@@ -62,6 +62,10 @@
     section.append(button, status);
   }
 
+  function declaredOutings(count) {
+    return count + (count > 1 ? ' sorties déclarées' : ' sortie déclarée');
+  }
+
   function map(doc, parent, places) {
     const section = element(doc, 'details');
     section.append(element(doc, 'summary', 'Ma carte de vie · privée'));
@@ -77,7 +81,7 @@
       plane.append(svg('image', {href: 'desire-memories-land.svg', width: 360, height: 200}));
       const list = element(doc, 'ul');
       for (const place of places) {
-        const description = `${place.name}, ${place.city} (${place.country}) · ${place.visits} sortie(s) déclarée(s)`;
+        const description = `${place.name}, ${place.city} (${place.country}) · ${declaredOutings(place.visits)}`;
         const pin = svg('circle', {cx: 180 + place.longitude * .9, cy: 100 - place.latitude * .9, r: 2, fill: '#472879', stroke: '#fff', 'stroke-width': .6});
         const title = svg('title', {});
         title.textContent = description;
@@ -132,7 +136,7 @@
         if (!years.includes(year)) return;
         const recap = root.TodayMemories.recap(journal.records, journal.owner, year, now);
         const prefix = journal.uncertain || journal.partial ? 'Au moins ' : '';
-        shareText = `Mon année avec Today · ${year} (UTC) · ${prefix}${recap.declared} sortie(s) déclarée(s) avec une date de fin documentée.`;
+        shareText = `Mon année avec Today · ${year} (UTC) · ${prefix}${declaredOutings(recap.declared)} avec une date de fin documentée.`;
         const challenge = element(doc, 'progress'); challenge.max = 30; challenge.value = recap.challenge.completed;
         challenge.setAttribute('aria-label', 'Défi des 30 expériences déclarées');
         const memories = element(doc, 'ul');

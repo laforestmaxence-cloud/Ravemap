@@ -34,8 +34,8 @@ test('souvenirs par année, carte privée, collection existante, partage du seul
   const parent=new Element('root'), db=fakeDatabase([eventRow('001',2025),eventRow('002')]), shares=[]; let current=true;
   await TodayMemoriesUI.show(documentMock,parent,{entries:[],visits:2},()=>current,text=>shares.push(text),db,owner,now);
   const select=parent.all().find(n=>n.tag==='select');select.value='2025';select.onchange();
-  assert.match(parent.text(),/2025.*1 sortie\(s\) déclarée\(s\)/);assert.match(parent.text(),/Sortie privée 001/);assert.doesNotMatch(parent.text(),/Sortie privée 002/);
-  assert.equal(parent.all().filter(n=>n.tag==='circle').length,1);assert.match(parent.text(),/2 sortie\(s\) déclarée\(s\)/);
+  assert.match(parent.text(),/2025.*1 sortie déclarée/);assert.match(parent.text(),/Sortie privée 001/);assert.doesNotMatch(parent.text(),/Sortie privée 002/);
+  assert.equal(parent.all().filter(n=>n.tag==='circle').length,1);assert.match(parent.text(),/2 sorties déclarées/);
   assert.equal(parent.all().filter(n=>n.tag==='img').length,18); assert.match(parent.text(),/0 point Prestige/);
   const button=parent.all().find(n=>n.tag==='button' && n.textContent.startsWith('Partager'));assert.deepEqual(shares,[]);
   await button.onclick();assert.equal(shares.length,1);assert.doesNotMatch(shares[0],/privée|Ville|Lieu|001|002/);current=false;await button.onclick();assert.equal(shares.length,1);
@@ -51,5 +51,5 @@ test('panne après une première page, aucune carte partielle publiée, nouvelle
   await loading;
   assert.deepEqual(db.calls,[undefined,'099',undefined,'099']);
   assert.equal(retry.disabled,true);
-  assert.match(parent.text(),/30 \/ 30/);assert.match(parent.text(),/104 sortie\(s\) déclarée\(s\)/);
+  assert.match(parent.text(),/30 \/ 30/);assert.match(parent.text(),/104 sorties déclarées/);
 });

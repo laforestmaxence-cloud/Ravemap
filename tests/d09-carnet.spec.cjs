@@ -15,7 +15,7 @@ test('le carnet fictif retrouve sa balade déclarée et conserve le carnet voisi
  await expect(journal.getByRole('heading',{name:'Mon année avec Today — carnet privé'})).toBeVisible();
  const year=await page.evaluate(()=>new Date(Date.now()-4*3600000).getUTCFullYear());
  await journal.getByLabel('Année du carnet (UTC)').selectOption(String(year));
- await expect(journal.getByText('1 sortie(s) déclarée(s) avec une date de fin documentée.',{exact:false})).toBeVisible();
+ await expect(journal.getByText('1 sortie déclarée avec une date de fin documentée.',{exact:false})).toBeVisible();
  await expect(journal.getByRole('progressbar',{name:'Défi des 30 expériences déclarées'})).toHaveJSProperty('value',1);
  await journal.getByText('Ma carte de vie · privée',{exact:true}).click();
  await expect(journal.getByRole('img',{name:'Lieux de mes sorties déclarées, toutes années confondues'}).locator('circle')).toHaveCount(1);
@@ -54,7 +54,7 @@ test('partage volontaire du bilan annuel, annulation et fermeture pendant le par
  await button.click();
  await expect(button).toBeDisabled();
  await button.evaluate(el=>el.click());
- expect(await page.evaluate(()=>window.sharedRecaps)).toEqual([{text:`Mon année avec Today · ${year} (UTC) · 1 sortie(s) déclarée(s) avec une date de fin documentée.`}]);
+ expect(await page.evaluate(()=>window.sharedRecaps)).toEqual([{text:`Mon année avec Today · ${year} (UTC) · 1 sortie déclarée avec une date de fin documentée.`}]);
  await page.evaluate(()=>window.finishShare('ok'));
  await expect(button).toBeEnabled();
  await button.click();
@@ -94,7 +94,7 @@ test('les déclarations incomplètes préservent les souvenirs datés et les lie
  await page.getByRole('button',{name:'Ouvrir mon carnet',exact:true}).click();
  const journal=page.locator('#exploreBody');
  await journal.getByLabel('Année du carnet (UTC)').selectOption(String(year));
- await expect(journal.getByText(/Au moins 2 sortie\(s\) déclarée\(s\) avec une date de fin documentée/)).toBeVisible();
+ await expect(journal.getByText(/Au moins 2 sorties déclarées avec une date de fin documentée/)).toBeVisible();
  await expect(journal.getByRole('progressbar',{name:'Défi des 30 expériences déclarées'})).toHaveJSProperty('value',2);
  await expect(journal.getByText(/Souvenir sans coordonnées · participation déclarée/)).toBeVisible();
  await expect(journal.getByText(/Souvenir sans date · participation déclarée/)).toHaveCount(0);
