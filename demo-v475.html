@@ -1487,8 +1487,10 @@ function showMapPreview(event){
  const button=(label,text,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;return b;};
  function dismiss(){
   closeMapPreview444();
-  const marker=markerCache.get(String(event.id))?.marker.getElement();
-  (marker?.isConnected ? marker : map.getContainer()).focus({preventScroll:true});
+  const marker=markerCache.get(String(event.id))?.marker;
+  const element=marker?.getElement();
+  const visible=element?.isConnected && map.getBounds().contains(marker.getLatLng());
+  (visible ? element : map.getContainer()).focus({preventScroll:true});
  }
  root.onkeydown=e=>{
   if(e.key==='Escape'){
