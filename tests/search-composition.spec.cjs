@@ -50,3 +50,28 @@ test('une recherche de proximité sans centre peut être quittée au clavier', a
   await expect(input).toHaveValue('');
   await expect(panel).toBeHidden();
 });
+
+test('Échap dans les résultats conserve la saisie et revient au champ', async ({page,baseURL}) => {
+  const origin = new URL(baseURL).origin;
+  await page.route(url => url.origin !== origin, route => route.abort());
+  await page.goto('/demo-v475.html?offline=1');
+  await page.locator('#rmWelcomeSkip471').click();
+  const input = page.getByRole('searchbox',{name:'Rechercher une sortie'});
+  await input.fill('Yoga');
+  await input.press('Enter');
+  const panel = page.locator('#smartSearchResults');
+  await expect(panel.getByRole('button',{name:'Quitter la recherche'})).toBeVisible();
+  await page.evaluate(()=>{
+    window.searchRetries = 0;
+    const rpc = db.rpc.bind(db);
+    db.rpc = (name,args)=>{
+      if(name==='ravemap_v290_search')window.searchRetries++;
+      return rpc(name,args);
+    };
+  });
+  await panel.getByRole('button',{name:'Quitter la recherche'}).press('Escape');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('Yoga');
+  await expect(panel).toBeHidden();
+  expect(await page.evaluate(()=>window.searchRetries)).toBe(0);
+});

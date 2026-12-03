@@ -98,6 +98,8 @@ document.head.append(style);
 
 const panel = document.createElement('div');
 
+panel.id = 'smartSearchResults';
+input.setAttribute('aria-controls',panel.id);
 panel.className = 'smartResults';
 panel.hidden = true;
 
@@ -646,7 +648,8 @@ timer = setTimeout(
 
 }
 
-input.addEventListener('focus',()=>{
+input.addEventListener('focus',event=>{
+if(panel.contains(event.relatedTarget))return;
 
 if(searchableQuery(input.value)){
 
@@ -673,6 +676,13 @@ closeResults();
 
 }
 
+});
+
+panel.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ event.preventDefault();
+ input.focus();
+ closeResults();
 });
 
 document.addEventListener('click',event=>{
