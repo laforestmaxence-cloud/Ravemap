@@ -1465,7 +1465,7 @@ return container;
 }
 
 /* V44.4 — bounded, touch-friendly map preview rail. */
-let rmPreviewId444=null;
+let rmPreviewId444=null,refreshPreviewNeighbors=null;
 function rmPreviewItems444(selected){
  const bounds=map.getBounds(),center=map.getCenter(),rows=[];
  for(const item of markerCache.values()){
@@ -1476,9 +1476,10 @@ function rmPreviewItems444(selected){
  rows.sort((a,b)=>a.distance-b.distance||String(a.event.id).localeCompare(String(b.event.id)));
  return [selected,...rows.slice(0,11).map(x=>x.event)];
 }
-function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;root.hidden=true;root.onkeydown=null;root.replaceChildren();map.closePopup();}
+function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;refreshPreviewNeighbors=null;root.hidden=true;root.onkeydown=null;root.replaceChildren();map.closePopup();}
 function showMapPreview(event){
- const root=$('mapPreview'),items=rmPreviewItems444(event);
+ const root=$('mapPreview');
+ let items=rmPreviewItems444(event);
  root.replaceChildren();root.hidden=false;root.classList.add('rmRail444');root.setAttribute('role','region');root.setAttribute('aria-label','Aperçus des sorties sur la carte');
  let index=0,touch=null;
  const head=document.createElement('div');head.className='rmRailHead444';
@@ -1499,10 +1500,27 @@ function showMapPreview(event){
  const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',dismiss);
  head.append(count,prev,next,close);
  const card=document.createElement('div');card.className='rmRailCard444';
+ function updateNavigation(){
+  const label=(index+1)+' / '+items.length+' sorties';
+  if(count.textContent!==label)count.textContent=label;
+  const focused=document.activeElement;
+  prev.disabled=index===0;
+  next.disabled=index===items.length-1;
+  if(focused===prev&&prev.disabled)(next.disabled?close:next).focus({preventScroll:true});
+  if(focused===next&&next.disabled)(prev.disabled?close:prev).focus({preventScroll:true});
+ }
+ refreshPreviewNeighbors=()=>{
+  const selected=items[index];
+  const neighbors=rmPreviewItems444(selected).slice(1);
+  index=Math.min(index,neighbors.length);
+  neighbors.splice(index,0,selected);
+  items=neighbors;
+  updateNavigation();
+ };
  function select(n){
   if(n<0||n>=items.length)return;
   index=n;const e=items[n],cat=getCategory(e);rmPreviewId444=String(e.id);
-  root.style.setProperty('--category-accent',cat.color);count.textContent=(n+1)+' / '+items.length+' sorties';prev.disabled=n===0;next.disabled=n===items.length-1;
+  root.style.setProperty('--category-accent',cat.color);updateNavigation();
   const art=document.createElement('div');art.className='rmPreviewArt442';art.append(RaveMap443.media(e.image_url,categoryId(e),{compact:true}));
   const copy=document.createElement('div');copy.className='previewCopy';
   const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;
@@ -1564,6 +1582,7 @@ function flushMarkers(){
  }
  if(add.length)markers.addLayers(add);
  markerCache.clear();for(const [id,next] of wanted)markerCache.set(id,next);
+ refreshPreviewNeighbors?.();
 }
 
 function featuredSection(sorted,list){

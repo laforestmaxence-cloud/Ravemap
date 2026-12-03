@@ -48,6 +48,8 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
   await pin.press('Enter');
   const preview=page.getByRole('region',{name:'Aperçus des sorties sur la carte'});
   await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
+  const detailButton=preview.getByRole('button',{name:'Voir la fiche',exact:true});
+  await expect(detailButton).toBeFocused();
   const previous=await page.evaluate(()=>Array.from(markerCache.keys()));
   expect(previous.length).toBeGreaterThan(1);
   await page.evaluate(()=>{
@@ -60,6 +62,25 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
     return !!marker && map.getBounds().contains(marker.marker.getLatLng());
   },selection.id)).toBe(true);
   await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
+  await expect(detailButton).toBeFocused();
+  const neighbors=await page.evaluate(id=>events.filter(event=>{
+    const point=coordinates(event);
+    return event.id!==id && point && map.getBounds().contains(point);
+  }).map(event=>event.title),selection.id);
+  expect(neighbors.length).toBeGreaterThan(0);
+  const next=preview.getByRole('button',{name:'Sortie suivante',exact:true});
+  const prev=preview.getByRole('button',{name:'Sortie précédente',exact:true});
+  const visited=[];
+  for(let index=0;index<neighbors.length;index++){
+    await expect(next).toBeEnabled();
+    await next.press('Enter');
+    visited.push(await preview.locator('.previewCopy strong').innerText());
+  }
+  expect(visited.sort()).toEqual(neighbors.sort());
+  await expect(next).toBeDisabled();
+  for(let index=0;index<neighbors.length;index++)await prev.press('Enter');
+  await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
+  await expect(prev).toBeDisabled();
   await page.evaluate(()=>map.panBy([map.getSize().x*2,0],{animate:false}));
   await expect.poll(()=>page.evaluate(id=>markerCache.has(id),selection.id)).toBe(false);
   await expect(preview).toBeHidden();
