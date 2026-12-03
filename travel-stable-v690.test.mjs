@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fastRestrictions} from './travel-stable-v690.mjs';import {restrictions,profileRoutine} from './travel-routine-v688.mjs';
+const prefs={version:1,profile:'equilibre',mode:'auto',default:profileRoutine('equilibre'),days:{'2027-03-28':profileRoutine('sportif')}};
+for(const zone of ['Europe/Paris','America/New_York','Asia/Kathmandu'])test('restriction parity '+zone,()=>{const from=Date.parse('2027-03-27T00:00:00Z'),stages=[{from,to:from+3*86400000}];assert.deepEqual(fastRestrictions(stages,[zone],prefs),restrictions(stages,[zone],prefs));});

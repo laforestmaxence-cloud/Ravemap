@@ -540,3 +540,7 @@ Cinq profils horaires, rythmes par date, plusieurs pauses, format versionné et 
 
 ### V68.9 — preuve D02 réglages visuels
 Éditeur quotidien, pauses par date et classement par profil. 30 tests Node et deux parcours Chromium réussis selon la session précédente; 210 contrôles documentés. D02 reste PROTO : migration intégrée, IndexedDB natif et scénario navigateur de verrouillage après changement d'itinéraire à valider.
+
+
+### V69.0 — preuve D02 stabilisation
+Optimisation des restrictions horaires, raccord de migration et scénario de verrouillage après changement de destination. 33 tests Node et un parcours Chromium réussis selon la session précédente; 214 contrôles documentés. Mesure ponctuelle 255 ms contre 63 ms sur 30 jours synthétiques. D02 reste PROTO : migration native et intégration dans l'application principale ouvertes.
