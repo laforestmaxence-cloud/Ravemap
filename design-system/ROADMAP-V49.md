@@ -868,3 +868,7 @@ Après déplacement, le carrousel conservait le marché sorti de la zone. Il act
 ## C01 — dernier voisin et focus de la carte
 
 Au zoom, la disparition du dernier voisin conserve la sélection et place le focus sur Fermer les aperçus si Suivant était actif. La fermeture volontaire rend le focus à l’épingle. Si le déplacement retire l’épingle sélectionnée pendant que le focus est dans son aperçu, le focus revient à la carte. Quatre parcours Chromium ciblés et 409 tests Node réussis. Prochain cas : épingle en cache mais hors du cadre visible.
+
+## C01 — épingle en cache hors écran
+
+Fermer l’aperçu rend le focus à la carte si l’épingle initiale reste chargée mais a quitté le cadre. Le centre est conservé. Quatre parcours Chromium réussis. Le scénario d’éviction attend désormais le zoom de recherche et vérifie la sortie effective du cache après un déplacement déterministe.

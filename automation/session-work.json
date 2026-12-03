@@ -425,6 +425,15 @@
     "next": "Tester la fermeture de l’aperçu lorsque l’épingle initiale reste dans le cache mais est sortie du cadre ; conserver le centre courant et un focus visible.",
     "depends": [
       "C01-apercu-dernier-voisin"
+    ],
+    "done": "Quatre parcours Chromium dans tests/offline-preview.spec.cjs : épingle en cache hors écran, focus sur la carte et centre conservé."
+  },
+  {
+    "id": "C01-apercu-retour-zone-visible",
+    "priority": 35,
+    "next": "Vérifier qu’une épingle hors écran redevenue visible récupère le focus à la fermeture de son aperçu.",
+    "depends": [
+      "C01-apercu-epingle-hors-ecran"
     ]
   }
 ]
