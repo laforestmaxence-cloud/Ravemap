@@ -555,20 +555,28 @@ reasons.get(event)?.rare?'Catégorie peu représentée dans ces résultats (fré
 
 }
 
-const allButton = document.createElement('button');
-
-allButton.type = 'button';
-
-allButton.className = 'smartAction';
-
-const mappedResults=results.filter(e=>coordinates(e)!==null);
-allButton.textContent = 'Voir les '+mappedResults.length+' résultat(s) sur la carte';
-allButton.disabled = mappedResults.length===0;
-
-allButton.onclick = ()=>
-showResultsOnMap(mappedResults);
-
-if(mappedResults.length)panel.append(allButton);
+const mappedResults = results.filter(event=>coordinates(event)!==null);
+if(mappedResults.length){
+ const mapButton = document.createElement('button');
+ mapButton.type = 'button';
+ mapButton.className = 'smartAction';
+ mapButton.textContent = mappedResults.length===1 ? 'Voir le résultat sur la carte' : 'Voir les '+mappedResults.length+' résultats sur la carte';
+ mapButton.onclick = ()=>showResultsOnMap(mappedResults);
+ panel.append(mapButton);
+}
+if(mappedResults.length < results.length || results.length > 10){
+ const agendaButton = document.createElement('button');
+ agendaButton.type = 'button';
+ agendaButton.className = 'smartAction';
+ agendaButton.textContent = results.length===1 ? 'Voir le résultat dans l’agenda' : 'Voir les '+results.length+' résultats dans l’agenda';
+ agendaButton.onclick = ()=>{
+  closeResults();
+  input.blur();
+  activeSearchResults = results.slice();
+  showView('agenda');
+ };
+ panel.append(agendaButton);
+}
 
 appendClearSearch();
 
