@@ -86,28 +86,33 @@ test('fermer la onzième fiche restitue le focus et la liste des sorties payante
   await expect(price).toHaveValue('paid');
 });
 
-test('la fiche conserve la date seule et rend le focus à la sortie',async({page,baseURL})=>{
-  const origin=new URL(baseURL).origin;
-  await page.route(url=>url.origin!==origin,route=>route.abort());
-  await page.goto('/demo-v475.html?offline=1');
-  await page.locator('#rmWelcomeSkip471').click();
-  await page.locator('#navAgenda').click();
-  await page.waitForFunction(()=>!loading && visibleEvents.length>0);
-  await page.evaluate(()=>{
-    const event={...visibleEvents[0],id:'date-seule',title:'Concert sans horaire',
-      start_at:'2030-05-01T22:00:00Z',end_at:'2030-05-02T21:59:00Z',
-      venues:{timezone:'Europe/Paris'},ravemap_v274_date_precision:[{local_date:'2030-05-02'}]};
-    visibleEvents=[event];
-    renderAgenda();
+for (const scenario of [
+  {name:'date seule', fields:{ravemap_v274_date_precision:[{local_date:'2030-05-02'}]}, date:/2 mai 2030 · Horaire non communiqué$/},
+  {name:'période', fields:{period_start:'2030-05-02',period_end:'2030-05-05'}, date:/Du .*2 mai 2030 au .*5 mai 2030 · Jours et horaires à confirmer$/}
+]) {
+  test('la fiche restitue le focus après consultation · '+scenario.name,async({page,baseURL})=>{
+    const origin=new URL(baseURL).origin;
+    await page.route(url=>url.origin!==origin,route=>route.abort());
+    await page.goto('/demo-v475.html?offline=1');
+    await page.locator('#rmWelcomeSkip471').click();
+    await page.locator('#navAgenda').click();
+    await page.waitForFunction(()=>!loading && visibleEvents.length>0);
+    await page.evaluate(fields=>{
+      const event={...visibleEvents[0],id:'date-seule',title:'Concert sans horaire',
+        start_at:'2030-05-01T22:00:00Z',end_at:'2030-05-02T21:59:00Z',
+        venues:{timezone:'Europe/Paris'},...fields};
+      visibleEvents=[event];
+      renderAgenda();
+    },scenario.fields);
+    const opener=page.locator('#agendaSection .eventTitleButton').filter({hasText:'Concert sans horaire'});
+    await opener.click();
+    const dialog=page.getByRole('dialog',{name:'Concert sans horaire'});
+    const date=scenario.date;
+    await expect(dialog.locator('.rmDetailHeadline462 span').first()).toHaveText(date);
+    await expect(dialog.locator('.detailFact').filter({has:page.getByText('Quand',{exact:true})}).locator('span')).toHaveText(date);
+    await expect(dialog.getByText('Fin annoncée',{exact:true})).toHaveCount(0);
+    await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
   });
-  const opener=page.locator('#agendaSection .eventTitleButton').filter({hasText:'Concert sans horaire'});
-  await opener.click();
-  const dialog=page.getByRole('dialog',{name:'Concert sans horaire'});
-  const date=/2 mai 2030 · Horaire non communiqué$/;
-  await expect(dialog.locator('.rmDetailHeadline462 span').first()).toHaveText(date);
-  await expect(dialog.locator('.detailFact').filter({has:page.getByText('Quand',{exact:true})}).locator('span')).toHaveText(date);
-  await expect(dialog.getByText('Fin annoncée',{exact:true})).toHaveCount(0);
-  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
-  await expect(dialog).toBeHidden();
-  await expect(opener).toBeFocused();
-});
+}

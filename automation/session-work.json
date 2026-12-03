@@ -441,6 +441,15 @@
     "id": "C02-fiche-horaires-inconnus",
     "priority": 35,
     "next": "Contrôler en contexte mobile la fiche d’une sortie dont seule la date est documentée, en vérifiant le texte horaire et le retour à l’agenda.",
-    "depends": []
+    "depends": [],
+    "done": "Agenda et fiche mobile : date seule et période, sans heure de fin inventée, retour du focus vérifié. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-periode-incomplete",
+    "priority": 35,
+    "next": "Vérifier le libellé de la fiche lorsqu’une seule borne de période est disponible dans les données fournisseur.",
+    "depends": [
+      "C02-fiche-horaires-inconnus"
+    ]
   }
 ]

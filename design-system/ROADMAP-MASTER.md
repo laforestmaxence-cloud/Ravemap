@@ -546,3 +546,7 @@ Fermer l’aperçu rend le focus à la carte si l’épingle initiale reste char
 ## C01 — retour de l’épingle dans le cadre
 
 Après un aller-retour de la carte, fermer l’aperçu restitue le focus à l’épingle redevenue visible, avec le même centre. Les cinq parcours Chromium de tests/offline-preview.spec.cjs passent. La CI précédente échouait en attendant un cache entièrement vide ; le scénario vérifie désormais l’éviction de la sélection indépendamment des autres épingles.
+
+## C02 — sorties sans horaire précis
+
+Depuis l’agenda mobile, la fiche affiche la date locale ou les deux bornes de la période dans son en-tête et sa rubrique « Quand ». Elle omet la fin technique. Sa fermeture rend le focus au titre initial. Six parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis sur données locales.
