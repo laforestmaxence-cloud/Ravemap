@@ -498,3 +498,7 @@ Le rejeu de la finalisation après interruption conserve la première tentative,
 ## D09 — carnet dans l’archive autonome
 
 La page d’entrée indique le parcours du compte fictif au carnet. Depuis le ZIP extrait de a062706 (100 fichiers), Chromium mobile a enregistré le JSON annuel contenant uniquement la balade déclarée attendue. Aucune requête externe ni erreur navigateur ou HTTP observée. Le test tests/offline-carnet-export.cjs est raccordé à la CI mobile. Prochaine vérification : téléchargement WebKit dans les mêmes conditions.
+
+## D09 — téléchargement sous WebKit
+
+Le contrôle mobile du ZIP extrait a réussi avec Chromium puis WebKit dans le [job GitHub 143920894320](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/47008780614/job/143920894320). Chaque moteur a téléchargé le fichier annuel, vérifié son contenu et contrôlé les requêtes externes. Le bilan partagé et la carte accordent maintenant le nombre de sorties en français. Les cinq parcours Chromium du carnet et les 409 tests Node ont réussi au lot f15124a.

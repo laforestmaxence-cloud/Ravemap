@@ -335,6 +335,15 @@
     "next": "Faire exercer le même export du ZIP extrait au moteur WebKit déjà installé dans la CI mobile et contrôler le contenu téléchargé.",
     "depends": [
       "D09-carnet-hors-ligne-export"
+    ],
+    "done": "fa6d926 — étape de téléchargement Chromium et WebKit réussie dans le job 143920894320. JSON de l’année UTC et absence de requête externe vérifiés."
+  },
+  {
+    "id": "C03-recherche-clavier-mobile",
+    "priority": 35,
+    "next": "Vérifier dans la démo mobile la soumission de la recherche au clavier après une suggestion puis un effacement, y compris la conservation des filtres.",
+    "depends": [
+      "C03-recherche-reprise"
     ]
   }
 ]
