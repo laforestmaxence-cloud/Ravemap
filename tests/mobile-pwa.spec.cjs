@@ -172,3 +172,41 @@ test('recherche au clavier après une suggestion et un effacement avec tarif gra
  await expect(results.getByRole('button',{name:/\[TEST\] Festival de Noël/})).toHaveCount(0);
  await expect(price).toHaveValue('free');
 });
+
+test('une réponse RPC tardive respecte la recherche suivante et la fermeture du panneau',async({page})=>{
+ await page.goto('/demo-v475.html');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.evaluate(()=>{
+  const rpc=db.rpc.bind(db);
+  window.recherchesSuspendues={};
+  db.rpc=async(name,args)=>{
+   if(name!=='ravemap_v290_search'||!['Yoga','jazz'].includes(args.search_query))return rpc(name,args);
+   const reponse=await rpc(name,args);
+   return new Promise(resolve=>{
+    window.recherchesSuspendues[args.search_query]=()=>resolve(args.search_query==='Yoga'?reponse:{data:null,error:{message:'fixture'}});
+   });
+  };
+ });
+ const input=page.locator('#smartSearch');
+ const panel=page.locator('.smartResults');
+ const current=panel.getByRole('button',{name:/\[TEST\] Atelier de poterie/});
+ await input.fill('Yoga');
+ await input.press('Enter');
+ await page.waitForFunction(()=>typeof window.recherchesSuspendues.Yoga==='function');
+ await input.fill('poterie');
+ await input.press('Enter');
+ await expect(current).toBeVisible();
+ await page.evaluate(()=>window.recherchesSuspendues.Yoga());
+ await expect(current).toBeVisible();
+ await expect(panel.getByRole('button',{name:/\[TEST\] Yoga/})).toHaveCount(0);
+ await input.fill('jazz');
+ await input.press('Enter');
+ await page.waitForFunction(()=>typeof window.recherchesSuspendues.jazz==='function');
+ await input.press('Escape');
+ await expect(panel).toBeHidden();
+ const valueAfterClose=await input.inputValue();
+ await page.evaluate(()=>window.recherchesSuspendues.jazz());
+ await expect(panel).toBeHidden();
+ await expect(panel).toBeEmpty();
+ await expect(input).toHaveValue(valueAfterClose);
+});

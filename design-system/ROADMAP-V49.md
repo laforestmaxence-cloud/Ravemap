@@ -836,3 +836,7 @@ Le contrôle mobile du ZIP extrait a réussi avec Chromium puis WebKit dans le [
 ## C03 — saisie au clavier et filtre mobile
 
 Dans la démo, une recherche Festival après la suggestion Yoga et son effacement conserve le filtre gratuit. La touche Entrée pendant la composition japonaise ne lance plus de requête prématurée. Le test envoie uniquement 東京 après validation. Une recherche vide ou en échec permet de revenir au champ. Les 30 parcours Chromium et les 25 tests Node de recherche passent ; le parcours de retour au champ a également été rejoué après 4bd3b15.
+
+## C03 — réponses tardives et retour au clavier
+
+Le test Chromium retarde un succès Yoga après la recherche poterie, puis une erreur jazz après fermeture du panneau. Les anciens résultats ne remplacent pas les nouveaux. Depuis les résultats, Échap rend le focus au champ sans relancer de requête. Une recherche par distance sans centre conserve une action de sortie au clavier. Trois parcours de saisie et le scénario de réponse tardive passent localement. Prochaine étape : sélection des résultats géolocalisés sur la carte.

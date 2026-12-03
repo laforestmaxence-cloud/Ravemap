@@ -353,6 +353,15 @@
     "next": "Retarder une première réponse, effacer la saisie puis soumettre une seconde recherche au clavier ; vérifier que les anciens résultats ne rouvrent pas le panneau.",
     "depends": [
       "C03-recherche-clavier-mobile"
+    ],
+    "done": "tests/mobile-pwa.spec.cjs : succès Yoga livré après poterie et erreur jazz livrée après Échap ; le panneau conserve son état. Chromium Android réussi."
+  },
+  {
+    "id": "C03-navigation-resultat-carte",
+    "priority": 35,
+    "next": "Vérifier le passage de la recherche mobile à la carte avec plusieurs résultats dont une sortie sans coordonnées, puis la réinitialisation du catalogue.",
+    "depends": [
+      "C03-recherche-reponse-retardee"
     ]
   }
 ]
