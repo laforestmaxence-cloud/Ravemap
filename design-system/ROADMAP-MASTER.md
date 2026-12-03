@@ -544,3 +544,7 @@ Cinq profils horaires, rythmes par date, plusieurs pauses, format versionné et 
 
 ### V69.0 — preuve D02 stabilisation
 Optimisation des restrictions horaires, raccord de migration et scénario de verrouillage après changement de destination. 33 tests Node et un parcours Chromium réussis selon la session précédente; 214 contrôles documentés. Mesure ponctuelle 255 ms contre 63 ms sur 30 jours synthétiques. D02 reste PROTO : migration native et intégration dans l'application principale ouvertes.
+
+
+### V69.1 — preuve D02 adaptateur hôte expérimental
+Deux tests Node et un parcours Chromium réellement exécutés, trois nouveaux contrôles, total documentaire 217. Réutilisation du composant historique dans le prototype; reset sur événements identité/effacement. D02 reste PROTO : copie et intégration de l'application complète, données réelles et persistance native non réalisées.
