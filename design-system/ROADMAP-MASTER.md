@@ -550,3 +550,7 @@ Après un aller-retour de la carte, fermer l’aperçu restitue le focus à l’
 ## C02 — sorties sans horaire précis
 
 Depuis l’agenda mobile, la fiche affiche la date locale ou les deux bornes de la période dans son en-tête et sa rubrique « Quand ». Elle omet la fin technique. Sa fermeture rend le focus au titre initial. Six parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis sur données locales.
+
+## C02 — période incomplète dans la fiche
+
+Si la source fournit une seule borne, la fiche affiche « Période inconnue ». Pour toute période, elle invite à vérifier les jours et les horaires. Les huit parcours Chromium de tests/search-agenda.spec.cjs et les 17 contrôles de node --test tests/v321-reliability.test.cjs passent sur fixtures locales. Prochaine vérification mobile : horaire précis avec fuseau du lieu invalide.

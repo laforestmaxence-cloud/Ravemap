@@ -1387,7 +1387,11 @@ function openEventDetail(event,opener){
  if(/^[0-9a-f-]{36}$/i.test(String(event.id))){const b=node('button','rmDetailRow462 rmReport462','Signaler cet événement',actions);b.type='button';b.onclick=()=>reportContent325('event',event.id);}
  if(actions.children.length===1)actions.remove();
  const about=node('section','rmDetailAbout462');node('h3','','À propos',about);node('div','detailText',p.detail||'Aucune description supplémentaire disponible.',about);root.insertBefore(about,practical);
- if(knownDay)node('p','eventInfo','Les horaires précis doivent être vérifiés auprès de la source. Les indications éventuellement présentes dans le texte proviennent du fournisseur.');
+ if(knownDay){
+   const isPeriod=Boolean(event.period_start || event.period_end);
+   const advice=isPeriod ? 'Vérifiez les jours et les horaires auprès de la source.' : 'Les horaires précis doivent être vérifiés auprès de la source.';
+   node('p','eventInfo',advice+' Les indications éventuellement présentes dans le texte proviennent du fournisseur.');
+ }
  if(p.attribution||event.period_start){
   const disclosure=node('details','detailAttribution');
   node('summary','','Source et licence',disclosure);

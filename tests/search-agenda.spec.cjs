@@ -109,6 +109,10 @@ for (const scenario of [
     const opener=page.locator('#agendaSection .eventTitleButton').filter({hasText:'Concert sans horaire'});
     await opener.click();
     const dialog=page.getByRole('dialog',{name:'Concert sans horaire'});
+    const advice=scenario.fields.ravemap_v274_date_precision
+      ? /Les horaires précis doivent être vérifiés/
+      : /Vérifiez les jours et les horaires auprès de la source/;
+    await expect(dialog.getByText(advice)).toBeVisible();
     const date=scenario.date;
     await expect(dialog.locator('.rmDetailHeadline462 span').first()).toHaveText(date);
     await expect(dialog.locator('.detailFact').filter({has:page.getByText('Quand',{exact:true})}).locator('span')).toHaveText(date);

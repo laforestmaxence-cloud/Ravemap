@@ -450,6 +450,15 @@
     "next": "Vérifier le libellé de la fiche lorsqu’une seule borne de période est disponible dans les données fournisseur.",
     "depends": [
       "C02-fiche-horaires-inconnus"
+    ],
+    "done": "9e5d3f5 couvre les deux bornes isolées. La fiche invite à vérifier jours et horaires. Huit parcours Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-fuseau-inconnu",
+    "priority": 35,
+    "next": "Vérifier sur mobile les indications de fuseau lorsque le lieu possède un identifiant de fuseau invalide et un horaire précis.",
+    "depends": [
+      "C02-fiche-periode-incomplete"
     ]
   }
 ]
