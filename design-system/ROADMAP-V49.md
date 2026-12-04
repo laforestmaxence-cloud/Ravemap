@@ -916,3 +916,7 @@ Fermer la fiche restitue le focus au titre du favori même après reconstruction
 ## C02 — retrait du dernier favori
 
 Retirer le dernier favori depuis sa fiche vide Mes sorties et remet le compteur à zéro. À la fermeture, le focus revient à la recherche. Découvrir des sorties ouvre ensuite l’agenda et place le focus sur son onglet actif. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : rétablissement du favori avant fermeture de la fiche.
+
+## C02 — rétablissement d’un favori
+
+Retirer puis rétablir un favori dans sa fiche conserve une seule carte. À la fermeture, le titre récupère le focus. Le retrait direct au clavier dans Mes sorties rend le focus à la recherche. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : favoris portant le même titre.

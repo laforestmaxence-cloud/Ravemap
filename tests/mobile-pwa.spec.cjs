@@ -396,5 +396,14 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#agendaSection')).toBeVisible();
   await expect(page.locator('#navAgenda')).toBeFocused();
   await expect(page.locator('#navAgenda')).toHaveAttribute('aria-current','page');
+  await page.evaluate(()=>{
+   toggleFavorite(available343(events,'all')[0]);
+   showView('favorites');
+  });
+  const heart=page.locator('#favoritesList').getByRole('button',{name:'Retirer des favoris'});
+  await heart.focus();
+  await page.keyboard.press('Enter');
+  await expect(opener).toHaveCount(0);
+  await expect(page.locator('#rmFavoriteQuery464')).toBeFocused();
  });
 }

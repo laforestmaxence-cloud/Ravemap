@@ -531,6 +531,15 @@
     "next": "Vérifier que rétablir un favori avant de fermer sa fiche ne duplique pas la carte et restaure le focus au bon titre.",
     "depends": [
       "C02-favoris-retrait-fiche"
+    ],
+    "done": "4165148 : le favori rétabli garde une seule carte, un compteur à un et le focus au titre. Le retrait au clavier depuis la liste replace le focus dans la recherche. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-titres-identiques",
+    "priority": 35,
+    "next": "Vérifier que deux favoris portant le même titre restent distincts après retrait de l’un d’eux, y compris après actualisation de la liste.",
+    "depends": [
+      "C02-favoris-retablir-fiche"
     ]
   }
 ]

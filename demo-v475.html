@@ -1622,7 +1622,9 @@ function favoriteButton(event){const b=document.createElement('button');b.type='
 let rmFavoriteCategory446='all';
 function favoriteGroups446(rows){const counts=new Map();for(const e of rows){const key=categoryId(e);counts.set(key,(counts.get(key)||0)+1);}return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));}
 function renderFavorites(){
- const root=$('favoritesList');root.replaceChildren();
+ const root=$('favoritesList');
+ const focusedHeart=root.contains(document.activeElement) ? document.activeElement.dataset.favoriteId : null;
+ root.replaceChildren();
  const seen=new Set();
  const saved=events.filter(e=>favoriteIds.has(String(e.id)));
  const available=available343(saved,'all').filter(e=>{
@@ -1659,6 +1661,10 @@ function renderFavorites(){
  }
  for(const e of selected){const card=discoveryCard445(e);card.classList.add('rmSaved446');root.append(card);}
  const unavailable=Math.max(0,favoriteIds.size-available.length);$('favoritesUnavailable').textContent=!loading&&unavailable>0?unavailable+' favori(s) hors des sorties à venir du catalogue chargé : passé(s), retiré(s) ou temporairement indisponible(s). Ils restent enregistrés.':'';
+ if(focusedHeart){
+   const heart=[...root.querySelectorAll('[data-favorite-id]')].find(button=>button.dataset.favoriteId===focusedHeart);
+   (heart || field).focus();
+ }
  refreshFavoriteButtons();
 }
 $('rmFavoriteQuery464').addEventListener('input',()=>renderFavorites());
