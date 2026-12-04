@@ -1450,7 +1450,7 @@ info.className = 'popupInfo';
 info.textContent = [
 cat.label,
 formatEventDate(event),
-event.venues?.city||'',
+physicalPlaceLabel(event),
 getPrice(event).label
 ].filter(Boolean).join(' • ');
 
@@ -1546,7 +1546,7 @@ function showMapPreview(event){
   const copy=document.createElement('div');copy.className='previewCopy';
   const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;
   const title=document.createElement('strong');title.textContent=e.title;
-  const meta=document.createElement('small');meta.textContent=[e.venues?.city,formatEventDate(e)].filter(Boolean).join(' · ');
+  const meta=document.createElement('small');meta.textContent=[physicalPlaceLabel(e),formatEventDate(e)].filter(Boolean).join(' · ');
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
   copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));
  }
@@ -1909,7 +1909,7 @@ const coords = coordinates(event);
 
 const details = [
 '📅 '+formatEventDate(event),
-isOnline407(event)?'💻 En ligne':'📍 '+(event.venues?.city||'Lieu inconnu'),
+isOnline407(event)?'💻 En ligne':'📍 '+physicalPlaceLabel(event),
 '💶 '+RaveMap443.priceLabel(event)
 ];
 

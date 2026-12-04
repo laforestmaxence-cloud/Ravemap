@@ -598,3 +598,7 @@ Les boutons de titre et de favori exposent la date et le lieu comme description 
 ## C02 — recherche des favoris en ligne
 
 Dans Mes sorties, « concert en ligne » retrouve le concert à distance. « concert lille » retrouve la sortie sur place, même si la fiche fournisseur de la sortie en ligne mentionne aussi Lille. Les descriptions accessibles et les informations pratiques distinguent les trois concerts homonymes. Six parcours Chromium et 285 tests Node réussis. Suite : lieu physique avec salle renseignée et ville absente.
+
+## C02 — salle connue sans ville
+
+Une ville vide ou composée d’espaces laisse place au nom de la salle dans le favori, sa description accessible, la fiche, l’agenda et l’aperçu carte. Six parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : sortie dont seule l’adresse est renseignée.

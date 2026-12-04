@@ -419,7 +419,7 @@ for(const path of ['/index.html','/demo-v475.html']){
     category_id:'music',start_at:'2030-05-01T18:00:00Z',end_at:'2030-05-01T20:00:00Z',
     venues:{city,timezone:'Europe/Paris'}}));
    events.push({...events[0],id:'concert-web',attribute_provenance:{online_v407:{mode:'online'}}});
-   events.push({...events[0],id:'concert-salle',venues:{city:'  ',name:'Salle Orion',timezone:'Europe/Paris'}});
+   events.push({...events[0],id:'concert-salle',venues:{city:'  ',name:'Salle Orion',timezone:'Europe/Paris',latitude:48,longitude:2}});
    events.forEach(toggleFavorite);
    showView('favorites');
   });
@@ -462,5 +462,17 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(cards.filter({hasText:'Lille'})).toHaveCount(1);
   await expect(online).toHaveCount(1);
   await expect(page.locator('#favoriteCount')).toHaveText('3');
+  await page.evaluate(()=>{
+   showView('agenda');
+   const room=events.find(event=>event.id==='concert-salle');
+   visibleEvents=[room];
+   renderAgenda();
+  });
+  await expect(page.locator('#eventList article.eventCard .eventInfo')).toContainText('Salle Orion');
+  await page.evaluate(()=>{
+   showView('map');
+   showMapPreview(events.find(event=>event.id==='concert-salle'));
+  });
+  await expect(page.locator('#mapPreview .previewCopy small').first()).toContainText('Salle Orion');
  });
 }
