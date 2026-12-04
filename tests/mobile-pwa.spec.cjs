@@ -362,3 +362,27 @@ for(const path of ['/index.html','/demo-v475.html']){
   expect(await page.evaluate(()=>JSON.parse((typeof demoStorage475==='undefined'?localStorage:demoStorage475).getItem('ravemap_favorites_v292')))).toEqual(ids);
  });
 }
+
+for(const path of ['/index.html','/demo-v475.html']){
+ test('retirer le dernier favori depuis sa fiche sur '+path,async({page})=>{
+  await page.goto(path);
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.waitForFunction(()=>!loading && authKnown && available343(events,'all').length>0);
+  const title=await page.evaluate(()=>{
+   const event=available343(events,'all')[0];
+   toggleFavorite(event);
+   showView('favorites');
+   return event.title;
+  });
+  const opener=page.locator('#favoritesList .rmDiscoverTitle445');
+  await opener.click();
+  const dialog=page.getByRole('dialog',{name:title,exact:true});
+  await dialog.getByRole('button',{name:'Retirer des favoris',exact:true}).click();
+  await expect(dialog.getByRole('button',{name:'Ajouter aux favoris',exact:true})).toHaveAttribute('aria-pressed','false');
+  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+  await expect(opener).toHaveCount(0);
+  await expect(page.locator('#favoriteCount')).toHaveText('0');
+  await expect(page.locator('#rmFavoriteQuery464')).toBeFocused();
+  await expect(page.getByRole('heading',{name:'Garde tes coups de cœur'})).toBeVisible();
+ });
+}
