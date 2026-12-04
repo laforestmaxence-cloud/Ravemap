@@ -328,6 +328,12 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList')).toContainText('sans-fin');
   await expect(page.locator('#favoritesUnavailable')).toContainText('4 favori(s)');
+  const opener=page.locator('#favoritesList .rmDiscoverTitle445');
+  await opener.click();
+  const dialog=page.getByRole('dialog',{name:'sans-fin',exact:true});
+  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+  await expect(opener).toBeFocused();
+  await expect(search).toHaveValue('sans-fin');
   const category=page.locator('#rmFavoriteFilters446 [aria-pressed="false"]').first();
   await category.click();
   const selected=page.locator('#rmFavoriteFilters446 [aria-pressed="true"]');
