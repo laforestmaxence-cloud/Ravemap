@@ -379,6 +379,14 @@ for(const path of ['/index.html','/demo-v475.html']){
   const dialog=page.getByRole('dialog',{name:title,exact:true});
   await dialog.getByRole('button',{name:'Retirer des favoris',exact:true}).click();
   await expect(dialog.getByRole('button',{name:'Ajouter aux favoris',exact:true})).toHaveAttribute('aria-pressed','false');
+  await dialog.getByRole('button',{name:'Ajouter aux favoris',exact:true}).click();
+  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+  await expect(opener).toHaveCount(1);
+  await expect(opener).toHaveText(title);
+  await expect(opener).toBeFocused();
+  await expect(page.locator('#favoriteCount')).toHaveText('1');
+  await opener.click();
+  await dialog.getByRole('button',{name:'Retirer des favoris',exact:true}).click();
   await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
   await expect(opener).toHaveCount(0);
   await expect(page.locator('#favoriteCount')).toHaveText('0');
