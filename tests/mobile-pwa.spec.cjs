@@ -558,6 +558,11 @@ for(const path of ['/index.html','/demo-v475.html']){
    return String(event.id);
   });
   const preview=page.locator('#mapPreview');
+  const description=await preview.locator('.previewCopy').evaluate(copy=>[
+   copy.querySelector('strong').textContent,copy.querySelector('small').textContent
+  ].join(' '));
+  await expect(preview.getByRole('button',{name:'Voir la fiche'})).toHaveAccessibleDescription(description);
+  await expect(preview.getByRole('button',{name:'Ajouter aux favoris'})).toHaveAccessibleDescription(description);
   await preview.getByRole('button',{name:'Ajouter aux favoris'}).click();
   await expect(preview.getByRole('button',{name:'Retirer des favoris'})).toHaveAttribute('aria-pressed','true');
   await page.locator('#navFavorites').click();

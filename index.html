@@ -1452,7 +1452,10 @@ function showMapPreview(event){
   const title=document.createElement('strong');title.textContent=e.title;
   const meta=document.createElement('small');meta.textContent=[physicalPlaceLabel(e),formatEventDate(e)].filter(Boolean).join(' · ');
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
-  copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));
+  title.id='mapPreviewTitle';meta.id='mapPreviewPlaceDate';
+  const details=detailButton(e),heart=favoriteButton(e);
+  for(const button of [details,heart])button.setAttribute('aria-describedby','mapPreviewTitle mapPreviewPlaceDate');
+  copy.append(badge,title,meta,price,details);card.replaceChildren(art,copy,heart);
  }
  card.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
  card.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
