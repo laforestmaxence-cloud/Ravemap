@@ -81,14 +81,23 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
     await expect(detailButton).toHaveAccessibleDescription(description);
     await expect(preview.locator('[data-favorite-id]')).toHaveAccessibleDescription(description);
   }
+  const heart=preview.getByRole('button',{name:'Ajouter aux favoris'});
+  const neighborId=await heart.getAttribute('data-favorite-id');
+  expect(neighborId).not.toBe(selection.id);
+  await heart.press('Enter');
+  await expect(preview.getByRole('button',{name:'Retirer des favoris'})).toHaveAttribute('aria-pressed','true');
   expect(visited.sort()).toEqual(neighbors.sort());
   await expect(next).toBeDisabled();
   for(let index=0;index<neighbors.length;index++)await prev.press('Enter');
   await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
   await expect(prev).toBeDisabled();
+  await expect(preview.getByRole('button',{name:'Ajouter aux favoris'})).toHaveAttribute('data-favorite-id',selection.id);
   await page.evaluate(()=>map.panBy([map.getSize().x*2,0],{animate:false}));
   await expect.poll(()=>page.evaluate(id=>markerCache.has(id),selection.id)).toBe(false);
   await expect(preview).toBeHidden();
+  await page.locator('#navFavorites').click();
+  await expect(page.locator('#favoritesList [data-favorite-id]')).toHaveAttribute('data-favorite-id',neighborId);
+  await expect(page.locator('#favoriteCount')).toHaveText('1');
 });
 
 test('le dernier voisin disparaît au zoom et le clavier revient à l’épingle',async({page,baseURL})=>{
