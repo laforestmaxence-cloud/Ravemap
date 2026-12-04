@@ -2174,6 +2174,7 @@ let rmNextExpiry525=Infinity;
 function rmRefreshTime525(){if(document.hidden)return;const now=Date.now();if(now>=rmNextExpiry525){applyFilters()}}
 setInterval(rmRefreshTime525,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyFilters()});
 function showView(view){
+ const previewId=currentView==='map' && view==='favorites' ? rmPreviewId444 : null;
  if(view!=='map'&&rmPreviewId444!==null)closeMapPreview444();
 
 currentView = view;
@@ -2195,6 +2196,11 @@ $('viewAgenda').classList.toggle('active',view==='agenda');$('viewAgenda').setAt
 $('viewHeading').textContent=view==='map'?'Explorer la carte':view==='favorites'?'Mes sorties':'Découvrir les sorties';
 
 applyFilters();
+if(previewId!==null){
+ const cards=$('favoritesList').querySelectorAll('.rmSaved446');
+ const matching=[...cards].find(card=>card.querySelector('[data-favorite-id]')?.dataset.favoriteId===previewId);
+ matching?.querySelector('.rmDiscoverTitle445')?.focus();
+}
 if(view==='map'){
  map.invalidateSize();flushMarkers();setTimeout(()=>{if(currentView==='map')map.invalidateSize();},100);
 }

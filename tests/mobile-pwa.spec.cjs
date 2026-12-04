@@ -531,5 +531,6 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#rmFavoriteQuery464')).toHaveValue('concert 12 ecoles');
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList [data-favorite-id]')).toHaveAttribute('data-favorite-id','concert-adresse');
+  await expect(title).toBeFocused();
  });
 }

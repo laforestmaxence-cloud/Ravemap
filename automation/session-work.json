@@ -594,6 +594,15 @@
     "next": "Vérifier que revenir à Mes sorties depuis la carte conserve la recherche active et le favori sélectionné.",
     "depends": [
       "C02-lieu-carte-retour"
+    ],
+    "done": "d219eeb : le retour de carte conserve la recherche et la bonne sortie. Son titre récupère le focus lorsque le favori est visible. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-carte-favori-retire",
+    "priority": 35,
+    "next": "Vérifier le retour à Mes sorties après retrait du favori directement dans l’aperçu carte, y compris le compteur et la destination du focus.",
+    "depends": [
+      "C02-carte-favori-retour-liste"
     ]
   }
 ]

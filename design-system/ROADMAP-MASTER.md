@@ -614,3 +614,7 @@ La fiche conserve l’adresse quand les coordonnées manquent. Le bouton Voir su
 ## C02 — carte depuis un favori
 
 Voir sur la carte centre la carte sur les coordonnées du favori, affiche son aperçu et place le focus sur Voir la fiche. Entrée rouvre la fiche ; sa fermeture restitue le focus au même bouton. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour à la liste des favoris filtrée.
+
+## C02 — retour de carte aux favoris filtrés
+
+Mes sorties conserve la recherche lors du retour depuis la carte. Si la sortie consultée figure dans les résultats, le focus revient à son titre par identifiant. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour après retrait depuis l’aperçu carte.
