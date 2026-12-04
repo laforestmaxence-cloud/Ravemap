@@ -742,6 +742,10 @@ function normalize(value){
  .normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
 }
 
+function physicalPlaceLabel(event){
+  const venue=event.venues;
+  return [venue?.city,venue?.name].find(value=>typeof value==='string' && value.trim())?.trim() || 'Lieu non renseigné';
+}
 function isOnline407(event){return event?.attribute_provenance?.online_v407?.mode==='online';}
 function categoryId(event){
 if(isOnline407(event))return 'online';
@@ -1245,7 +1249,7 @@ function openEventDetail(event,opener){
  const knownDay = formatDateWithoutTime(event);
  const when = knownDay || formatDate(event.start_at,event.venues?.timezone) || 'Date non renseignée';
  node('span','',when,headline);
- node('span','',isOnline407(event)?'Activité en ligne':(event.venues?.city||'Lieu non renseigné'),headline);
+ node('span','',isOnline407(event)?'Activité en ligne':physicalPlaceLabel(event),headline);
  node('strong','',RaveMap443.priceLabel(event),headline);
  const practical=node('section','rmPractical462');node('h3','','Informations essentielles',practical);const facts=node('div','detailFacts',null,practical);
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
@@ -1635,7 +1639,7 @@ function discoveryCard445(e,reason){
  const body=document.createElement('div');body.className='rmDiscoverBody445';
  const tag=document.createElement('small');tag.className='rmDiscoveryCategory461';tag.textContent=getCategory(e).label;
  const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e,title);
- const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
+ const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':physicalPlaceLabel(e)].filter(Boolean).join(' · ');
  title.setAttribute('aria-description',meta.textContent);
  heart.setAttribute('aria-description',[e.title,meta.textContent].filter(Boolean).join(' · '));
  const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);if(reason){const why=document.createElement('small');why.className='rmReason461';why.textContent=reason;body.append(why);}card.append(body);return card;

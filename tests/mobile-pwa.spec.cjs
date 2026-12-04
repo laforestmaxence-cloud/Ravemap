@@ -419,16 +419,23 @@ for(const path of ['/index.html','/demo-v475.html']){
     category_id:'music',start_at:'2030-05-01T18:00:00Z',end_at:'2030-05-01T20:00:00Z',
     venues:{city,timezone:'Europe/Paris'}}));
    events.push({...events[0],id:'concert-web',attribute_provenance:{online_v407:{mode:'online'}}});
+   events.push({...events[0],id:'concert-salle',venues:{city:'  ',name:'Salle Orion',timezone:'Europe/Paris'}});
    events.forEach(toggleFavorite);
    showView('favorites');
   });
   const cards=page.locator('#favoritesList .rmSaved446');
-  await expect(cards).toHaveCount(3);
-  for(const city of ['Lille','Lyon','En ligne']){
+  await expect(cards).toHaveCount(4);
+  for(const city of ['Lille','Lyon','En ligne','Salle Orion']){
    const card=cards.filter({hasText:city});
    await expect(card.getByRole('button',{name:'Concert de printemps',exact:true})).toHaveAccessibleDescription(new RegExp('1 mai.*'+city));
    await expect(card.getByRole('button',{name:'Retirer des favoris'})).toHaveAccessibleDescription(new RegExp('Concert de printemps.*1 mai.*'+city));
   }
+  const room=cards.filter({hasText:'Salle Orion'});
+  await room.locator('.rmDiscoverTitle445').click();
+  const roomDetail=page.getByRole('dialog',{name:'Concert de printemps'});
+  await expect(roomDetail.locator('.rmDetailHeadline462')).toContainText('Salle Orion');
+  await expect(roomDetail.locator('.detailFacts')).toContainText('Salle Orion');
+  await roomDetail.getByRole('button',{name:'Fermer la fiche'}).click();
   const query=page.locator('#rmFavoriteQuery464');
   await query.fill('concert lille');
   await expect(cards).toHaveCount(1);
@@ -451,9 +458,9 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(lyon.locator('.rmDiscoverTitle445')).toBeFocused();
   await lyon.getByRole('button',{name:'Retirer des favoris'}).click();
   await page.evaluate(()=>applyFilters());
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(3);
   await expect(cards.filter({hasText:'Lille'})).toHaveCount(1);
   await expect(online).toHaveCount(1);
-  await expect(page.locator('#favoriteCount')).toHaveText('2');
+  await expect(page.locator('#favoriteCount')).toHaveText('3');
  });
 }
