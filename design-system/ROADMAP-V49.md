@@ -908,3 +908,7 @@ Mes sorties conserve la recherche et la catégorie sélectionnée quand les disp
 ## C02 — navigation clavier dans les favoris
 
 Effacer les filtres replace le curseur dans la recherche. Une actualisation conserve le focus sur le bouton de catégorie, même si son compteur passe à zéro. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : retour à un favori après fermeture de sa fiche.
+
+## C02 — retour de fiche dans les favoris
+
+Fermer la fiche restitue le focus au titre du favori même après reconstruction de la liste. Si la sortie disparaît des résultats, le focus revient à la recherche et le texte saisi est conservé. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs réussis. Suite : retrait depuis le cœur de la fiche.

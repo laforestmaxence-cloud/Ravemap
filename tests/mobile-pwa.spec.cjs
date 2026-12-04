@@ -333,16 +333,25 @@ for(const path of ['/index.html','/demo-v475.html']){
   const dialog=page.getByRole('dialog',{name:'sans-fin',exact:true});
   await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
   await expect(opener).toBeFocused();
+  await opener.click();
+  await page.evaluate(()=>applyFilters());
+  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+  await expect(opener).toBeFocused();
   await expect(search).toHaveValue('sans-fin');
   const category=page.locator('#rmFavoriteFilters446 [aria-pressed="false"]').first();
   await category.click();
   const selected=page.locator('#rmFavoriteFilters446 [aria-pressed="true"]');
   const selectedId=await selected.getAttribute('data-favorite-category464');
+  await opener.click();
   await page.evaluate(()=>{
    for(const e of events)e.end_at=null;
    applyFilters();
   });
   await expect(selected).toHaveAttribute('data-favorite-category464',selectedId);
+  await dialog.getByRole('button',{name:'Fermer la fiche',exact:true}).click();
+  await expect(search).toBeFocused();
+  await selected.focus();
+  await page.evaluate(()=>applyFilters());
   await expect(selected).toBeFocused();
   await expect(selected).toHaveText(/ · 0$/);
   await expect(search).toHaveValue('sans-fin');

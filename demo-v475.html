@@ -1415,6 +1415,14 @@ function openEventDetail(event,opener){
  if(links443.primary)link443(links443.primary);else node('small','','Lien d’information ou de réservation non renseigné.',booking443);
  for(const x of links443.secondary)link443(x,true);
  if(links443.primary)node('small','','Vérifie les informations et conditions auprès de la source avant de te déplacer.',booking443);
+ if(!dialog.open && opener && $('favoritesList').contains(opener)){
+   dialog.addEventListener('close',()=>{
+     if(opener.isConnected || dialog.open || currentView!=='favorites' || (document.activeElement!==document.body && !dialog.contains(document.activeElement)))return;
+     const cards=$('favoritesList').querySelectorAll('.rmSaved446');
+     const card=[...cards].find(item=>item.querySelector('[data-favorite-id]')?.dataset.favoriteId===String(event.id));
+     (card?.querySelector('.rmDiscoverTitle445') || $('rmFavoriteQuery464')).focus();
+   },{once:true});
+ }
  if(!dialog.open){opener?.focus({preventScroll:true});dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
  dialog.scrollTop=0;
 }

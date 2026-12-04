@@ -513,6 +513,15 @@
     "next": "Vérifier que fermer une fiche ouverte depuis Mes sorties restitue le focus au favori et conserve la recherche.",
     "depends": [
       "C02-favoris-focus-reset"
+    ],
+    "done": "afdd2ee : retour au favori filtré. Après reconstruction du catalogue, retour au titre de même identifiant ou à la recherche si indisponible. Deux parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-retrait-fiche",
+    "priority": 35,
+    "next": "Vérifier le retour à Mes sorties après retrait du favori depuis sa fiche, en contrôlant la liste et le compteur.",
+    "depends": [
+      "C02-favoris-retour-fiche"
     ]
   }
 ]
