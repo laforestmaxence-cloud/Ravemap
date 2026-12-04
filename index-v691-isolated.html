@@ -1864,6 +1864,7 @@ function filterSnapshot486(rows){
  return {visible,genres,categories};
 }
 function applyFilters(){
+ window.dispatchEvent(new Event('today-travel-context-changed'));
  if(rmPreviewId444!==null)closeMapPreview444();
 
 const snapshot=filterSnapshot486(activeSearchResults||events);
@@ -1910,6 +1911,7 @@ let catalogStage='events';
 loading = true;
 loadError = '';
 capped = false;
+window.dispatchEvent(new Event('today-travel-context-changed'));
 
 try{
 
@@ -1928,7 +1930,7 @@ offset+=pageSize){
 const {data,error} = await retryRead(signal=>{let q=db.from('events')
 
 .select(`
-id,title,description,category_id,ravemap_v283_presentation,
+id,title,description,category_id,event_status,ravemap_v283_presentation,
 start_at,end_at,ticket_url,image_url,
 price_min,price_max,pets_allowed,wheelchair_accessible,setting,currency_code,attribute_provenance,
 ravemap_v274_date_precision(local_date),ravemap_v346_popularity(interest_band),
@@ -2974,8 +2976,8 @@ loadEvents();
 <script src="desire-destinations.js"></script>
 <script src="travel-calendar-engine-v693.js"></script>
 <script src="travel-calendar-v693.js"></script>
-<script src="travel-calendar-ui-v693.js"></script>
-<script src="desire-travel-ui-v693.js"></script>
+<script src="travel-calendar-ui-v694.js"></script>
+<script src="desire-travel-ui-v694.js"></script>
 <script src="desire-group-store.js"></script>
 <script src="desire-group-identity.js"></script>
 <script src="desire-d06.js"></script>
@@ -2987,6 +2989,7 @@ loadEvents();
 <script src="desire-memories.js"></script>
 <script src="desire-memories-ui.js"></script>
 <script src="travel-guard-v693.js"></script>
+<script src="travel-rules-v694.js"></script>
 <script src="search-v692-isolated.js"></script>
 
 <script>
