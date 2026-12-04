@@ -259,3 +259,24 @@ test.describe('passage au mois précédent en Californie',()=>{
   });
  }
 });
+
+test.describe('disponibilité à minuit',()=>{
+ test.use({timezoneId:'Europe/Paris'});
+ for(const path of ['/index.html','/demo-v475.html']){
+  test('une fin manquante reste à vérifier sur '+path,async({page})=>{
+   await page.clock.setFixedTime(new Date('2030-04-30T22:00:00Z'));
+   await page.goto(path);
+   const result=await page.evaluate(()=>{
+    selectedPeriod='today';
+    const start_at='2030-04-30T21:30:00Z';
+    const rows=[
+     {id:'fin-inconnue',start_at:'2030-04-30T22:30:00Z',end_at:null},
+     {id:'termine',start_at,end_at:'2030-04-30T22:00:00Z'},
+     {id:'en-cours',start_at,end_at:'2030-04-30T22:30:00Z'}
+    ];
+    return [rows.filter(matchesDate),available343(rows,'today')].map(list=>list.map(e=>e.id));
+   });
+   expect(result).toEqual([['en-cours'],['en-cours']]);
+  });
+ }
+});
