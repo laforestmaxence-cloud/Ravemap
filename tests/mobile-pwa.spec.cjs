@@ -295,3 +295,26 @@ test.describe('disponibilité à minuit',()=>{
   });
  }
 });
+
+for(const path of ['/index.html','/demo-v475.html']){
+ test('les favoris indisponibles restent enregistrés sur '+path,async({page})=>{
+  const ids=['sans-fin','termine','inverse','valide','absent'];
+
+  await page.clock.setFixedTime(new Date('2030-05-01T12:00:00Z'));
+  await page.goto(path);
+  await page.waitForFunction(()=>!loading && authKnown);
+  await page.evaluate(ids=>{
+   for(const id of ids)toggleFavorite({id});
+   const row=(id,start,end)=>({id,title:id,category_id:'culture',start_at:start,end_at:end});
+   const future='2030-05-01T14:00:00Z',later='2030-05-01T16:00:00Z';
+   const valid=row('valide',future,later);
+   events=[row('sans-fin',future,null),row('termine','2030-05-01T10:00:00Z','2030-05-01T12:00:00Z'),
+    row('inverse',later,future),row('valide',future,null),valid,valid];
+   showView('favorites');
+  },ids);
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
+  await expect(page.locator('#favoritesList .rmSaved446')).toContainText('valide');
+  await expect(page.locator('#favoritesUnavailable')).toContainText('4 favori(s)');
+  expect(await page.evaluate(()=>JSON.parse((typeof demoStorage475==='undefined'?localStorage:demoStorage475).getItem('ravemap_favorites_v292')))).toEqual(ids);
+ });
+}

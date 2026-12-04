@@ -1522,8 +1522,14 @@ let rmFavoriteCategory446='all';
 function favoriteGroups446(rows){const counts=new Map();for(const e of rows){const key=categoryId(e);counts.set(key,(counts.get(key)||0)+1);}return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));}
 function renderFavorites(){
  const root=$('favoritesList');root.replaceChildren();
- const now=Date.now(),seen=new Set();
- const available=events.filter(e=>{const id=String(e.id);if(!favoriteIds.has(id)||seen.has(id)||!(Number(new Date(e.end_at||e.start_at))>=now))return false;seen.add(id);return true;}).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
+ const seen=new Set();
+ const saved=events.filter(e=>favoriteIds.has(String(e.id)));
+ const available=available343(saved,'all').filter(e=>{
+   const id=String(e.id);
+   if(seen.has(id))return false;
+   seen.add(id);
+   return true;
+ }).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
  const searching=available.filter(e=>{const hay=normalize([e.title,e.venues?.city,e.venues?.name,getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
  $('rmFavoritePrivacy446').textContent=accountUser?(accountReady?'Favoris privés, synchronisés avec ton compte.':'Favoris privés · chargement du compte.'):'Favoris privés, conservés sur cet appareil.';
