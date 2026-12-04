@@ -532,5 +532,13 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList [data-favorite-id]')).toHaveAttribute('data-favorite-id','concert-adresse');
   await expect(title).toBeFocused();
+  await title.click();
+  await dialog.getByRole('button',{name:'Voir sur la carte'}).click();
+  await preview.getByRole('button',{name:'Retirer des favoris'}).click();
+  await expect(preview.getByRole('button',{name:'Ajouter aux favoris'})).toHaveAttribute('aria-pressed','false');
+  await page.locator('#navFavorites').click();
+  await expect(page.locator('#favoriteCount')).toHaveText('1');
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(0);
+  await expect(page.locator('#rmFavoriteQuery464')).toHaveValue('concert 12 ecoles');
  });
 }
