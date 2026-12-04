@@ -501,5 +501,8 @@ for(const path of ['/index.html','/demo-v475.html']){
   const dialog=page.getByRole('dialog',{name:'Concert de quartier'});
   await expect(dialog.locator('.rmDetailHeadline462')).toContainText(address);
   await expect(dialog.locator('.detailFact').filter({has:page.getByText('Où',{exact:true})}).locator('span')).toHaveText(address);
+  await expect(dialog.getByRole('button',{name:'Voir sur la carte'})).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Fermer la fiche'}).click();
+  await expect(title).toBeFocused();
  });
 }
