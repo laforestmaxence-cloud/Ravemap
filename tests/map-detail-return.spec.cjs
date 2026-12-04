@@ -73,8 +73,10 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
   const visited=[];
   for(let index=0;index<neighbors.length;index++){
     await expect(next).toBeEnabled();
+    const destination=await next.getAttribute('aria-description');
     await next.press('Enter');
     const title=await preview.locator('.previewCopy strong').innerText();
+    expect(destination).toContain(title);
     visited.push(title);
     const placeDate=await preview.locator('.previewCopy small').first().innerText();
     const description=title+' '+placeDate;
@@ -88,6 +90,7 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
   await expect(preview.getByRole('button',{name:'Retirer des favoris'})).toHaveAttribute('aria-pressed','true');
   expect(visited.sort()).toEqual(neighbors.sort());
   await expect(next).toBeDisabled();
+  await expect(next).not.toHaveAttribute('aria-description',/.+/);
   for(let index=0;index<neighbors.length;index++)await prev.press('Enter');
   await expect(preview.getByText(selection.title,{exact:true})).toBeVisible();
   await expect(prev).toBeDisabled();

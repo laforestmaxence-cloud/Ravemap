@@ -621,6 +621,15 @@
     "next": "Vérifier que l’ajout depuis un aperçu voisin enregistre la sortie affichée lorsque l’épingle initiale correspond à une autre sortie.",
     "depends": [
       "C02-carte-favori-ajout"
+    ],
+    "done": "cd2bcee : enregistrement du voisin vérifié par identifiant et compteur. Les commandes de navigation décrivent la sortie de destination et effacent leur description en fin de liste. Huit parcours Chromium réussis."
+  },
+  {
+    "id": "C01-carte-voisin-description-deplacement",
+    "priority": 35,
+    "next": "Vérifier les descriptions des deux commandes de navigation lorsque déplacer la carte change le voisin disponible sans changer la sortie sélectionnée.",
+    "depends": [
+      "C02-carte-voisin-favori"
     ]
   }
 ]

@@ -1524,6 +1524,10 @@ function showMapPreview(event){
   const focused=document.activeElement;
   prev.disabled=index===0;
   next.disabled=index===items.length-1;
+  for(const [control,target] of [[prev,items[index-1]],[next,items[index+1]]]){
+    if(target)control.setAttribute('aria-description',[target.title,physicalPlaceLabel(target),formatEventDate(target)].filter(Boolean).join(' · '));
+    else control.removeAttribute('aria-description');
+  }
   if(focused===prev&&prev.disabled)(next.disabled?close:next).focus({preventScroll:true});
   if(focused===next&&next.disabled)(prev.disabled?close:prev).focus({preventScroll:true});
  }

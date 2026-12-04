@@ -956,3 +956,7 @@ Après retrait du favori depuis l’aperçu carte, Mes sorties conserve le texte
 ## C02 — ajout depuis la carte et description des actions
 
 Le favori ajouté depuis la carte est retrouvé par identifiant dans Mes sorties. Les boutons de fiche et de favori exposent le titre, le lieu et la date de l’aperçu courant, y compris lors du passage au voisin suivant. Quatre parcours Chromium ciblés dans mobile-pwa.spec.cjs, trois dans map-detail-return.spec.cjs et 285 tests Node réussis. Suite : ajout du voisin depuis l’épingle initiale.
+
+## C02 — favori depuis un aperçu voisin
+
+Le parcours au clavier vérifie que seul le voisin affiché est ajouté, avec son identifiant dans Mes sorties. Les commandes précédente et suivante exposent le titre, le lieu et la date de leur destination quand elle existe. Huit parcours Chromium et 285 tests Node réussis. Suite : remplacement des voisins lors du déplacement de la carte.
