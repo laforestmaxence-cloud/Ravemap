@@ -263,6 +263,21 @@ test.describe('passage au mois précédent en Californie',()=>{
 test.describe('disponibilité à minuit',()=>{
  test.use({timezoneId:'Europe/Paris'});
  for(const path of ['/index.html','/demo-v475.html']){
+  test('demain commence à minuit sur '+path,async({page})=>{
+   await page.clock.setFixedTime(new Date('2030-04-30T20:00:00Z'));
+   await page.goto(path);
+   const result=await page.evaluate(()=>{
+    selectedPeriod='tomorrow';
+    const midnight='2030-04-30T22:00:00Z';
+    const rows=[
+     {id:'veille',start_at:'2030-04-30T21:00:00Z',end_at:midnight},
+     {id:'ponctuel',start_at:midnight,end_at:midnight},
+     {id:'traverse',start_at:'2030-04-30T21:00:00Z',end_at:'2030-04-30T22:01:00Z'}
+    ];
+    return [rows.filter(matchesDate),available343(rows,'tomorrow')].map(list=>list.map(e=>e.id));
+   });
+   expect(result).toEqual([['ponctuel','traverse'],['ponctuel','traverse']]);
+  });
   test('une fin manquante reste à vérifier sur '+path,async({page})=>{
    await page.clock.setFixedTime(new Date('2030-04-30T22:00:00Z'));
    await page.goto(path);

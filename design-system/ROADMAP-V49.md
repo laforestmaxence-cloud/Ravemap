@@ -892,3 +892,7 @@ L’agenda et la fiche affichent le repère UTC si le fuseau manque ou est inval
 ## C02 — changement de mois et disponibilité
 
 Le 1er mai à 01 h 30 UTC correspond au 30 avril à 18 h 30 en Californie. L’agenda et l’aperçu carte affichent les deux repères si le fuseau du lieu manque. Les filtres de disponibilité et d’agenda écartent les sorties dont la fin précède le début. Quatre parcours Chromium sur les deux interfaces et 17 tests Node de fiabilité réussis. Suite : sortie ponctuelle sans fin autour de minuit.
+
+## C02 — disponibilité autour de minuit
+
+Les filtres Aujourd’hui et Demain écartent les sorties dont la fin manque ou est déjà atteinte. Une sortie qui finit exactement à minuit appartient à la veille ; une sortie ponctuelle annoncée pour minuit figure dans le jour qui commence. Six parcours Chromium et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : vérifier la sélection des favoris disponibles.
