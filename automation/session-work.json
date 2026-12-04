@@ -540,6 +540,15 @@
     "next": "Vérifier que deux favoris portant le même titre restent distincts après retrait de l’un d’eux, y compris après actualisation de la liste.",
     "depends": [
       "C02-favoris-retablir-fiche"
+    ],
+    "done": "d962647 : deux concerts homonymes à Lille et Lyon restent distincts après actualisation et retrait. Les titres et cœurs exposent la date et la ville dans leur description accessible. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-distinction-en-ligne",
+    "priority": 35,
+    "next": "Vérifier les descriptions accessibles de deux sorties homonymes dont une est en ligne, en contrôlant le lieu et la date dans la fiche.",
+    "depends": [
+      "C02-favoris-titres-identiques"
     ]
   }
 ]

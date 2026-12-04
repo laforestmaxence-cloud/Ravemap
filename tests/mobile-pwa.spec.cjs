@@ -423,6 +423,11 @@ for(const path of ['/index.html','/demo-v475.html']){
   });
   const cards=page.locator('#favoritesList .rmSaved446');
   await expect(cards).toHaveCount(2);
+  for(const city of ['Lille','Lyon']){
+   const card=cards.filter({hasText:city});
+   await expect(card.getByRole('button',{name:'Concert de printemps',exact:true})).toHaveAccessibleDescription(new RegExp('1 mai.*'+city));
+   await expect(card.getByRole('button',{name:'Retirer des favoris'})).toHaveAccessibleDescription(new RegExp('Concert de printemps.*1 mai.*'+city));
+  }
   const lyon=cards.filter({hasText:'Lyon'});
   await lyon.locator('.rmDiscoverTitle445').click();
   const dialog=page.getByRole('dialog',{name:'Concert de printemps'});

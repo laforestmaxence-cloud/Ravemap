@@ -1626,11 +1626,14 @@ function renderDiscovery346(sorted,list){const pool=available343(desirePool344(s
 function confirmedFree445(e){return getPrice(e).type==='free';}
 function discoveryCard445(e,reason){
  const card=document.createElement('article');card.className='rmDiscoverCard445';
- card.append(RaveMap443.eventMedia(e,categoryId(e)),favoriteButton(e));
+ const heart=favoriteButton(e);
+ card.append(RaveMap443.eventMedia(e,categoryId(e)),heart);
  const body=document.createElement('div');body.className='rmDiscoverBody445';
  const tag=document.createElement('small');tag.className='rmDiscoveryCategory461';tag.textContent=getCategory(e).label;
  const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e,title);
  const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
+ title.setAttribute('aria-description',meta.textContent);
+ heart.setAttribute('aria-description',[e.title,meta.textContent].filter(Boolean).join(' · '));
  const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);if(reason){const why=document.createElement('small');why.className='rmReason461';why.textContent=reason;body.append(why);}card.append(body);return card;
 }
 function discoveryShelf445(list,title,note,rows){

@@ -920,3 +920,7 @@ Retirer le dernier favori depuis sa fiche vide Mes sorties et remet le compteur 
 ## C02 — rétablissement d’un favori
 
 Retirer puis rétablir un favori dans sa fiche conserve une seule carte. À la fermeture, le titre récupère le focus. Le retrait direct au clavier dans Mes sorties rend le focus à la recherche. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : favoris portant le même titre.
+
+## C02 — favoris homonymes
+
+Les boutons de titre et de favori exposent la date et le lieu comme description accessible. Deux concerts de même nom à Lille et Lyon sont distingués lors du retour de fiche et du retrait après actualisation. Six parcours Chromium et 285 tests Node réussis. Suite : sortie en ligne portant le même titre qu’une sortie physique.
