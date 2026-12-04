@@ -23,3 +23,4 @@ wait "$a"; wait "$b"
 test "$(sort "$out/a" "$out/b" | tr '\n' ' ')" = 'f t '
 test "$(docker exec "$name" psql -XAt -h 127.0.0.1 -U postgres -c 'SELECT count(*) FROM b05_stage.history')" = 1
 printf '%s\n' 'B05 V701 concurrent replay PASS'
+bash design-system/catalog-registry-v702.integration.sh "$name"
