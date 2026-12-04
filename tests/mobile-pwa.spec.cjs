@@ -407,3 +407,33 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#rmFavoriteQuery464')).toBeFocused();
  });
 }
+
+for(const path of ['/index.html','/demo-v475.html']){
+ test('deux favoris homonymes restent distincts sur '+path,async({page})=>{
+  await page.clock.setFixedTime(new Date('2030-05-01T12:00:00Z'));
+  await page.goto(path);
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.waitForFunction(()=>!loading && authKnown);
+  await page.evaluate(()=>{
+   events=['Lille','Lyon'].map(city=>({id:'concert-'+city,title:'Concert de printemps',
+    category_id:'music',start_at:'2030-05-01T18:00:00Z',end_at:'2030-05-01T20:00:00Z',
+    venues:{city,timezone:'Europe/Paris'}}));
+   events.forEach(toggleFavorite);
+   showView('favorites');
+  });
+  const cards=page.locator('#favoritesList .rmSaved446');
+  await expect(cards).toHaveCount(2);
+  const lyon=cards.filter({hasText:'Lyon'});
+  await lyon.locator('.rmDiscoverTitle445').click();
+  const dialog=page.getByRole('dialog',{name:'Concert de printemps'});
+  await expect(dialog.locator('.rmDetailHeadline462')).toContainText('Lyon');
+  await page.evaluate(()=>applyFilters());
+  await dialog.getByRole('button',{name:'Fermer la fiche'}).click();
+  await expect(lyon.locator('.rmDiscoverTitle445')).toBeFocused();
+  await lyon.getByRole('button',{name:'Retirer des favoris'}).click();
+  await page.evaluate(()=>applyFilters());
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Lille');
+  await expect(page.locator('#favoriteCount')).toHaveText('1');
+ });
+}
