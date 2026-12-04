@@ -900,3 +900,7 @@ Les filtres Aujourd’hui et Demain écartent les sorties dont la fin manque ou 
 ## C02 — favoris et disponibilité
 
 Mes sorties utilise la disponibilité de l’agenda. Un favori annulé, terminé ou sans date de fin fiable reste enregistré. Une fin corrigée le rend à nouveau visible. Six parcours Chromium sur les deux interfaces et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : recherche active dans les favoris lors d’une actualisation.
+
+## C02 — actualisation des favoris filtrés
+
+Mes sorties conserve la recherche et la catégorie sélectionnée quand les disponibilités changent. Une catégorie devenue vide reste sélectionnée avec un compteur à zéro. Effacer les filtres rétablit tous les univers. Deux parcours Chromium sur les deux interfaces et 285 tests Node réussis. Suite : focus après effacement des filtres.

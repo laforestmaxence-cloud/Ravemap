@@ -495,6 +495,15 @@
     "next": "Vérifier que la recherche active dans Mes sorties reste appliquée après actualisation des dates du catalogue.",
     "depends": [
       "C02-favoris-disponibilite"
+    ],
+    "done": "bd1be44 : la recherche persiste à la correction des dates. La catégorie reste sélectionnée à zéro et Effacer les filtres réinitialise les deux critères. Deux parcours Chromium et 285 tests Node réussis."
+  },
+  {
+    "id": "C02-favoris-focus-reset",
+    "priority": 35,
+    "next": "Vérifier la destination du focus après Effacer les filtres dans Mes sorties sur mobile.",
+    "depends": [
+      "C02-favoris-recherche-actualisation"
     ]
   }
 ]

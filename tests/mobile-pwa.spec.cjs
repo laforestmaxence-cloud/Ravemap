@@ -328,6 +328,20 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList')).toContainText('sans-fin');
   await expect(page.locator('#favoritesUnavailable')).toContainText('4 favori(s)');
+  const category=page.locator('#rmFavoriteFilters446 [aria-pressed="false"]').first();
+  await category.click();
+  const selected=page.locator('#rmFavoriteFilters446 [aria-pressed="true"]');
+  const selectedId=await selected.getAttribute('data-favorite-category464');
+  await page.evaluate(()=>{
+   for(const e of events)e.end_at=null;
+   applyFilters();
+  });
+  await expect(selected).toHaveAttribute('data-favorite-category464',selectedId);
+  await expect(selected).toHaveText(/ · 0$/);
+  await expect(search).toHaveValue('sans-fin');
+  await page.getByRole('button',{name:'Effacer les filtres'}).click();
+  await expect(search).toHaveValue('');
+  await expect(selected).toHaveAttribute('data-favorite-category464','all');
   expect(await page.evaluate(()=>JSON.parse((typeof demoStorage475==='undefined'?localStorage:demoStorage475).getItem('ravemap_favorites_v292')))).toEqual(ids);
  });
 }
