@@ -93,3 +93,5 @@ jobs:
           docker pull postgres:17-alpine
           bash design-system/private-write.integration.sh --restore
           bash design-system/classification-history.integration.sh
+      - name: Verify B05 observation registry in disposable PostgreSQL
+        run: bash design-system/catalog-registry-v701.integration.sh
