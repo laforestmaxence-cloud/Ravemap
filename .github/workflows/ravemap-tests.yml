@@ -1,6 +1,8 @@
 name: RaveMap regression tests
 on:
   push:
+    branches-ignore: ['automation/session-**']
+    tags: ['**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -11,10 +13,23 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/v321-reliability.test.cjs
+      - run: node --test tests/*.test.mjs tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs design-system/private-media-store-v617.test.mjs design-system/private-media-object-files-v619.test.mjs
+      - name: Build and compare preview ZIP to Git
+        run: python3 automation/preview-archive.py build "$RUNNER_TEMP/ravemap-preview.zip"
+      - name: Save verified offline preview for this PR
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/continuous-development' && github.event.repository.private == false
+        uses: actions/upload-artifact@v4
+        with:
+          name: today-offline-preview
+          path: ${{ runner.temp }}/ravemap-preview.zip
+          retention-days: 1
+          if-no-files-found: error
   mobile:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -23,6 +38,64 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: npm install --no-save --no-package-lock @playwright/test@1.51.1
+      - run: npm install --no-save --no-package-lock @playwright/test@1.58.2 leaflet@1.9.4 leaflet.markercluster@1.5.3
       - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
+      - name: Verify notebook export from the extracted offline preview
+        run: |
+          python3 automation/preview-archive.py build "$RUNNER_TEMP/offline-carnet.zip"
+          unzip -q "$RUNNER_TEMP/offline-carnet.zip" -d "$RUNNER_TEMP/offline-carnet"
+          node tests/offline-carnet-export.cjs "$RUNNER_TEMP/offline-carnet" chromium
+          node tests/offline-carnet-export.cjs "$RUNNER_TEMP/offline-carnet" webkit
+      - name: Verify photo rights after expiry in Chromium and WebKit
+        run: node design-system/photo-rights-v586.browser.mjs
+
+  disposable-sql:
+    if: github.event_name == 'pull_request' && (github.base_ref == 'design/v45-5' || github.head_ref == 'codex/continuous-development') && github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: bash automation/verify-sql.sh --postgrest
+        env:
+          RAVEMAP_SQL_SINGLE_CONTAINER: "1"
+      - name: Verify retired private objects across Storage restart
+        if: github.head_ref == 'codex/continuous-development'
+        run: |
+          docker pull postgres:17-alpine
+          docker pull supabase/storage-api@sha256:8734d40888f525191fd089619b726c756c05ead35b46b5f4abb3721b3469b9b6
+          python3 -m pip install --only-binary=:all: Pillow==12.3.0 'PyJWT[crypto]==2.13.0'
+          bash design-system/private-media-v602.integration.sh
+
+  private-media-python:
+    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install --only-binary=:all: Pillow==12.3.0 "PyJWT[crypto]==2.13.0"
+      - run: |
+          for module in entry-http reconcile finalize-diagnostics delete secure-entry fd; do
+            python -W error::DeprecationWarning "design-system/private-$module.test.py" -v
+          done
+          python design-system/private-image-normalize.test.py -v
+          python design-system/private-media-v610.test.py -v
+      - name: Check private media restore and historical classification in disposable PostgreSQL
+        run: |
+          docker pull postgres:17-alpine
+          bash design-system/private-write.integration.sh --restore
+          bash design-system/classification-history.integration.sh

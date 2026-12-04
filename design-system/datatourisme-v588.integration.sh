@@ -13,7 +13,7 @@ CREATE TABLE public.ravemap_v273_feeds(id text primary key,enabled boolean,licen
 INSERT INTO public.ravemap_v273_feeds VALUES('datatourisme-public',true,'etalab-2.0','https://tabular-api.data.gouv.fr/api/resources/2c6023f2-ffce-4c1a-9728-bdc020e463b5/data/');
 \i /tmp/ravemap_v354_datatourisme_raw.sql
 \i /tmp/ravemap_v355_datatourisme_changes.sql
-CREATE FUNCTION public.fixture_v588(d text,t text) RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_array(jsonb_build_object('URI_ID_du_POI','https://data.datatourisme.fr/1/abcd-1234','Createur_de_la_donnee','Fixture producer','Date_de_mise_a_jour',d,'Nom_du_POI',t)) $$;
+CREATE FUNCTION public.fixture_v588(d text,t text) RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_build_array(jsonb_build_object('URI_ID_du_POI','https://data.datatourisme.fr/1/abcd-1234','Createur_de_la_donnee','Fixture producer','Date_de_mise_a_jour',d,'Nom_du_POI',t,'Code_postal_et_commune','#Fixture','Latitude',48,'Longitude',2)) $$;
 DO $$ DECLARE n int; BEGIN
  n:=public.ravemap_capture_datatourisme_v354(public.fixture_v588('2026-01-03','new'));
  IF n<>1 THEN RAISE EXCEPTION 'initial capture'; END IF;
@@ -34,14 +34,19 @@ SQL
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 call="SELECT public.ravemap_capture_datatourisme_v354(public.fixture_v588('2026-01-04','concurrent'))"
-docker exec -e PGAPPNAME=dt588_first "$c" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq -c "BEGIN; $call; SELECT pg_sleep(8); COMMIT;" >"$tmp/a" &
+mkfifo "$tmp/writer"
+exec {writer}<>"$tmp/writer"
+docker exec -i -e PGAPPNAME=dt588_first "$c" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq <"$tmp/writer" >"$tmp/a" &
 a=$!
+printf '%s\n' "SET idle_in_transaction_session_timeout='90s';" 'BEGIN;' "$call;" 'SELECT 588 AS writer_ready;' >&"$writer"
 wait_for(){ for i in $(seq 1 60); do [[ "$(q "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND application_name='$1' AND $2)")" == t ]] && return 0; sleep 0.05; done; return 1; }
-wait_for dt588_first "wait_event='PgSleep'"
+wait_for dt588_first "state='idle in transaction' AND query='SELECT 588 AS writer_ready;'"
 docker exec -e PGAPPNAME=dt588_second "$c" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq -c "$call" >"$tmp/b" &
 b=$!
 wait_for dt588_second "wait_event_type='Lock'"
 [[ "$(q 'SELECT count(*) FROM ravemap_quality_private.datatourisme_raw_v354')" == 2 ]]
+printf '%s\n' 'COMMIT;' '\q' >&"$writer"
+exec {writer}>&-
 wait "$a";wait "$b"
 grep -Fxq 1 "$tmp/a";grep -Fxq 0 "$tmp/b"
 [[ "$(q 'SELECT count(*) FROM ravemap_quality_private.datatourisme_raw_v354')" == 3 ]]

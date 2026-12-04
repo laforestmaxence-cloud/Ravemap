@@ -36,14 +36,21 @@ wait_state(){
 }
 race(){
  local first="$1" second="$2" snapshot="$3" expected_a="$4" expected_b="$5"
- docker exec -e PGAPPNAME=v581_first "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atqc "BEGIN; $first; SELECT pg_sleep(8); COMMIT;" >"$tmp/a" &
+ local writer
+ mkfifo "$tmp/writer"
+ exec {writer}<>"$tmp/writer"
+ docker exec -i -e PGAPPNAME=v581_first "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atq <"$tmp/writer" >"$tmp/a" &
  local a=$!
- wait_state v581_first "wait_event='PgSleep'"
+ printf '%s\n' "SET idle_in_transaction_session_timeout='90s';" 'BEGIN;' "$first;" 'SELECT 581 AS writer_ready;' >&"$writer"
+ wait_state v581_first "state='idle in transaction' AND query='SELECT 581 AS writer_ready;'"
  docker exec -e PGAPPNAME=v581_second "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" -Atqc "$second" >"$tmp/b" &
  local b=$!
  wait_state v581_second "wait_event_type='Lock'"
  [[ "$(query "$snapshot")" == t ]]
+ printf '%s\n' 'COMMIT;' '\q' >&"$writer"
+ exec {writer}>&-
  wait "$a"; wait "$b"
+ rm "$tmp/writer"
  grep -Fxq "$expected_a" "$tmp/a"
  grep -Fxq "$expected_b" "$tmp/b"
 }

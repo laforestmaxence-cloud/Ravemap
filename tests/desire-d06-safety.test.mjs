@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import '../desire-d06-safety.js';
+const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002';
+function setup(){const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};let i={known:true,id:a,epoch:1};return {m,storage,set:v=>i=v,s:TodayD06Safety.bind(storage,()=>i)};}
+test('persistent block and report deduplication',()=>{const {s}=setup();assert.ok(s.report(s.state(),b,'spam'));assert.ok(s.report(s.state(),b,'spam'));assert.equal(s.state().data.reports.length,1);assert.deepEqual(s.filter([{id:b}]),[])});
+test('account isolation and stale action refusal',()=>{const {s,set}=setup(),old=s.state();s.block(old,b);set({known:true,id:b,epoch:2});assert.deepEqual(s.state().data.blocked,[]);assert.equal(s.block(old,a),false);set({known:true,id:a,epoch:3});assert.deepEqual(s.state().data.blocked,[b])});
+test('confirmed deletion clears only target and prevents stale recreation',()=>{const {s,m}=setup(),old=s.state();s.block(old,b);m.set('today:groups:v1:'+a,'private');m.set('today:groups:v1:'+b,'other');assert.ok(s.erase(a));assert.equal(m.has('today:d06:v1:'+a),false);assert.equal(m.has('today:groups:v1:'+a),false);assert.equal(m.get('today:groups:v1:'+b),'other');assert.equal(s.block(old,b),false)});

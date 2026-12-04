@@ -1,18 +1,18 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org; connect-src 'none'; font-src 'self' data:; object-src 'none'; form-action 'none'; worker-src 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'none'; font-src 'self' data:; object-src 'none'; form-action 'none'; worker-src 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff3e9">
 <title>RaveMap — Toutes tes sorties</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="assets/vendor/leaflet-1.9.4/leaflet.css">
+<link rel="stylesheet" href="assets/vendor/leaflet.markercluster-1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="assets/vendor/leaflet.markercluster-1.5.3/MarkerCluster.Default.css">
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="assets/vendor/leaflet-1.9.4/leaflet.js"></script>
+<script src="assets/vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js"></script>
 <script src="demo-v475.js"></script>
 
 <style>
@@ -636,7 +636,7 @@ Afficher les résultats
 
 </section>
 
-<div class="viewHeader rmViewHeader474"><h2 id="viewHeading">Explorer la carte</h2><div class="viewSwitch" aria-label="Mode d'affichage"><button id="viewMap" class="active" aria-pressed="true">Carte</button><button id="viewAgenda" aria-pressed="false">Liste</button></div></div><div class="rmStatusLine474"><div id="status" role="status" aria-live="polite">Chargement des événements...</div></div>
+<div class="viewHeader rmViewHeader474"><h2 id="viewHeading" tabindex="-1">Explorer la carte</h2><div class="viewSwitch" aria-label="Mode d'affichage"><button id="viewMap" class="active" aria-pressed="true">Carte</button><button id="viewAgenda" aria-pressed="false">Liste</button></div></div><div class="rmStatusLine474"><div id="status" role="status" aria-live="polite">Chargement des événements...</div></div>
 
 <section id="mapSection">
 
@@ -667,7 +667,12 @@ Afficher les résultats
 const demoStorage475=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};})();
 const db = RaveMapDemo475.db;
 // The laboratory must never navigate to real account or event pages.
-document.addEventListener('click',e=>{const link=e.target.closest?.('a[href]');if(link&&!link.getAttribute('href').startsWith('#')){e.preventDefault();e.stopImmediatePropagation();alert('Lien externe désactivé dans le laboratoire.');}},true);
+document.addEventListener('click',e=>{
+ const link=e.target.closest?.('a[href]');
+ if(!link || link.getAttribute('href').startsWith('#'))return;
+ if(link.hasAttribute('download') && link.protocol==='blob:' && new URL(link.href).origin===location.origin)return;
+ e.preventDefault();e.stopImmediatePropagation();alert('Lien externe désactivé dans le laboratoire.');
+},true);
 
 
 const $ = id => document.getElementById(id);
@@ -733,22 +738,25 @@ let geoRequest = 0;
 const geoCache = new Map();
 
 function normalize(value){
-
-return String(value || '')
-.normalize('NFD')
-.replace(/[\u0300-\u036f]/g,'')
-.toLowerCase()
-.replace(/[^a-z0-9]+/g,' ')
-.trim();
-
+ return String(value || '').normalize('NFD').toLowerCase()
+ .replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
+ .normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
 }
 
+function physicalPlaceLabel(event){
+  const venue=event.venues;
+  return [venue?.city,venue?.name,venue?.address].find(value=>typeof value==='string' && value.trim())?.trim() || 'Lieu non renseigné';
+}
 function isOnline407(event){return event?.attribute_provenance?.online_v407?.mode==='online';}
 function categoryId(event){
 if(isOnline407(event))return 'online';
 
 const raw=Object.prototype.hasOwnProperty.call(CATEGORIES,event.category_id)?event.category_id:'other';
-const f=RaveMap472.classify(event);return raw==='festival'&&!f.include?(f.fallback||'other'):raw;
+if(raw!=='festival')return raw;
+const {include,fallback}=RaveMap472.classify(event);
+if(include)return raw;
+if(typeof fallback==='string' && fallback!=='online' && fallback!=='festival' && Object.hasOwn(CATEGORIES,fallback))return fallback;
+return 'other';
 
 }
 
@@ -839,6 +847,16 @@ function rmMapTheme470(target,theme){
  pane.style.filter=rmTileStyles470[key];
  pane.dataset.rmMapTheme=key;
  if(rmTileLayers470.has(target))return;
+ if(new URLSearchParams(location.search).get('offline')==='1'){
+  target.setMaxZoom(19);
+  const layer=L.geoJSON(null,{pane:'tilePane',interactive:false,
+    style:{color:'#576c68',weight:1,fillColor:'#b9cbb9',fillOpacity:0.72},
+    attribution:'Natural Earth · Pays au 1:110 millions · Sans rues'}).addTo(target);
+  rmTileLayers470.set(target,{layer});
+  import('./assets/natural-earth-countries-110m.mjs').then(({default:countries})=>layer.addData(countries))
+   .catch(()=>target.attributionControl.addAttribution('Fond local indisponible'));
+  return;
+ }
  const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
  layer.addTo(target);layer.bringToBack();rmTileLayers470.set(target,{layer});
 }
@@ -872,11 +890,8 @@ if(isOnline407(event))return null;
 
 const venue = event.venues;
 
-if(!venue ||
-venue.latitude==null ||
-venue.longitude==null || String(venue.latitude).trim()==='' || String(venue.longitude).trim()===''){
-return null;
-}
+const numeric=value=>typeof value==='number' || (typeof value==='string' && value.trim()!=='');
+if(!numeric(venue?.latitude) || !numeric(venue?.longitude))return null;
 
 const lat = Number(venue.latitude);
 const lng = Number(venue.longitude);
@@ -895,13 +910,31 @@ return [lat,lng];
 function localDay441(value,tz){try{if(!value||!tz)return null;return new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));}catch{return null;}}
 function wholeDay441(e){try{const tz=e.venues?.timezone;if(!tz||!e.start_at||!e.end_at)return false;const a=new Date(e.start_at),b=new Date(e.end_at);const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});return localDay441(e.start_at,tz)===localDay441(e.end_at,tz)&&fmt.format(a)==='00:00:00'&&fmt.format(b)==='23:59:59';}catch{return false;}}
 function eventPhoto441(event,parent,detail=false){parent.prepend(RaveMap443.media(event.image_url,categoryId(event),{detail}));}
+function validCalendarDay(value){
+  if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+function validEventPeriod(event){
+  return validCalendarDay(event.period_start) && validCalendarDay(event.period_end)
+    && event.period_start < event.period_end;
+}
+function formatDateWithoutTime(event){
+  const day = value => new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{
+    weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
+  });
+  if(event.period_start || event.period_end){
+    if(!validEventPeriod(event)) return 'Période inconnue';
+    return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
+  }
+  const localDay = localDay441(event.start_at,event.venues?.timezone);
+  if(!localDay) return null;
+  const precision = event.ravemap_v274_date_precision;
+  const dateOnly = Array.isArray(precision) && precision.some(row=>row?.local_date===localDay);
+  return dateOnly || wholeDay441(event) ? day(localDay)+' · Horaire non communiqué' : null;
+}
 function formatEventDate(event){
-const day=(value)=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-if(event.period_start && event.period_end)return 'Du '+day(event.period_start)+' au '+day(event.period_end)+' · Jours et horaires à confirmer';
-const precise=(event.ravemap_v274_date_precision||[]).find(p=>p.local_date===localDay441(event.start_at,event.venues?.timezone));
-if(precise)return day(precise.local_date)+' · Horaire non communiqué';
-if(wholeDay441(event))return day(localDay441(event.start_at,event.venues.timezone))+' · Horaire non communiqué';
-return formatDate(event.start_at,event.venues?.timezone);
+  return formatDateWithoutTime(event) || formatDate(event.start_at,event.venues?.timezone);
 }
 function formatDate(value,timezone){
 
@@ -914,8 +947,21 @@ return 'Date inconnue';
 }
 
 const options={weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'};
-if(timezone){try{return date.toLocaleString('fr-FR',{...options,timeZone:timezone,timeZoneName:'short'});}catch{}}
-return date.toLocaleString('fr-FR',{...options,timeZoneName:'short'})+' · Fuseau du lieu non confirmé';
+if(timezone){
+ try{
+  const parts=new Intl.DateTimeFormat('fr-FR',{...options,timeZone:timezone,timeZoneName:'short'}).formatToParts(date);
+  const venueTime=parts.map(part=>part.value).join('');
+  // A single instant spans at most two calendar boundaries between time zones.
+  const venueDay=Number(parts.find(part=>part.type==='day').value);
+  if(venueDay===date.getDate())return venueTime;
+  const deviceTime=date.toLocaleString('fr-FR',options);
+  return venueTime+' · '+deviceTime+' sur ton appareil';
+ }catch{}
+}
+const utcTime=date.toLocaleString('fr-FR',{...options,timeZone:'UTC',timeZoneName:'short'});
+const fallback=utcTime+' · Fuseau du lieu non confirmé';
+if(date.getUTCDate()===date.getDate())return fallback;
+return fallback+' · '+date.toLocaleString('fr-FR',options)+' sur ton appareil';
 
 }
 
@@ -1008,7 +1054,7 @@ return false;
 const range = dateRange();
 
 return !range ||
-(start<range.end && end>=range.start);
+(start<range.end && (end>range.start || start===range.start));
 
 }
 
@@ -1273,7 +1319,7 @@ function rmInviteSheet513(event,status){
  function render(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase('fr');for(const name of rmInviteFriends513.filter(n=>n.toLocaleLowerCase('fr').includes(q))){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.disabled=already.has(name);box.checked=already.has(name)||selected.has(name);box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);update()};label.append(box,document.createTextNode(name+(already.has(name)?' · Déjà invité':'')));list.append(label)}if(!list.children.length)list.textContent='Aucun ami trouvé.';update()}
  search.oninput=render;close.onclick=()=>sheet.close();send.onclick=()=>{if(durable){if(busy)return;busy=true;update();const names=[...selected];rmSocialCommit566({type:'invite',eventId:id,names},owner,epoch).then(ok=>{busy=false;if(!sheet.open)return;if(ok){status.textContent=(rmInviteLedger513.get(id)?.size||0)+' invitation(s) simulée(s) enregistrée(s)';sheet.close()}else{status.textContent='Invitation non enregistrée. Réessayez.';context.textContent='Invitation refusée ou stockage indisponible. Réessayez.';update()}});return}let count=0;for(const name of selected)if(rmInviteFriends513.includes(name)&&!already.has(name)){already.add(name);count++}rmInviteLedger513.set(id,already);status.textContent=count+' invitation(s) simulée(s) · '+already.size+' au total';sheet.close()};sheet.append(heading,context,search,list,send,close);document.body.append(sheet);sheet.addEventListener('close',()=>sheet.remove(),{once:true});render();sheet.showModal();
 }
-function openEventDetail(event){
+function openEventDetail(event,opener){
  rmGalleryEvent524=String(event.id??'').trim()||null;rememberEvent525(event);
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
@@ -1290,13 +1336,14 @@ function openEventDetail(event){
  const prior=rmInviteLedger513.get(String(event.id??'').trim());if(prior?.size)inviteStatus.textContent=prior.size+' invitation(s) simulée(s)';
  invite.onclick=()=>rmInviteSheet513(event,inviteStatus);share.onclick=()=>{inviteStatus.textContent='Partage simulé · aucun envoi'};
  const headline=node('div','rmDetailHeadline462',null,intro);
- node('span','',formatEventDate(event)||'Date non renseignée',headline);
- node('span','',isOnline407(event)?'Activité en ligne':(event.venues?.city||'Lieu non renseigné'),headline);
+ const knownDay = formatDateWithoutTime(event);
+ const when = knownDay || formatDate(event.start_at,event.venues?.timezone) || 'Date non renseignée';
+ node('span','',when,headline);
+ node('span','',isOnline407(event)?'Activité en ligne':physicalPlaceLabel(event),headline);
  node('strong','',RaveMap443.priceLabel(event),headline);
  const practical=node('section','rmPractical462');node('h3','','Informations essentielles',practical);const facts=node('div','detailFacts',null,practical);
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
- fact('Quand',formatEventDate(event)||'Date non renseignée');
- const knownDay=event.period_start||wholeDay441(event)||(event.ravemap_v274_date_precision||[]).some(d=>d.local_date===localDay441(event.start_at,event.venues?.timezone));
+ fact('Quand',when);
  if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at,event.venues?.timezone));
  const v=event.venues||{},place=[v.name,v.address,v.city].map(x=>String(x||'').trim()).filter(Boolean);
  fact('Où',isOnline407(event)?'Activité en ligne · aucun déplacement nécessaire':[...new Set(place)].join(' · '));
@@ -1338,13 +1385,17 @@ function openEventDetail(event){
  fact('Intérêt sur RaveMap',['5-9','10-24','25-49','50+'].includes(band)?band+' utilisateurs distincts (favoris ou participation déclarée)':'Données insuffisantes');
  const actions=node('section','rmDetailActions462');node('h3','','Autour de cette sortie',actions);
  const point=coordinates(event);
- if(point){const b=node('button','rmDetailRow462','Voir sur la carte',actions);b.type='button';b.onclick=()=>{dialog.close();showView('map');requestAnimationFrame(()=>{map.invalidateSize();map.setView(point,15);renderMarkers();showMapPreview(event);});};}
+ if(point){const b=node('button','rmDetailRow462','Voir sur la carte',actions);b.type='button';b.onclick=()=>{dialog.close();showView('map');requestAnimationFrame(()=>{map.invalidateSize();map.setView(point,15);renderMarkers();showMapPreview(event);$('mapPreview').querySelector('.eventDetailButton')?.focus({preventScroll:true});});};}
  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(event.id))&&new Date(event.start_at)<=new Date()){const b=node('button','rmDetailRow462','J’ai participé · Ajouter au carnet',actions);b.type='button';b.style.marginTop='12px';b.onclick=()=>recordExploration(event);}
  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(event.id))){const b=node('button','rmDetailRow462','Sortir ensemble',actions);b.type='button';b.style.marginTop='12px';b.onclick=()=>openGroups(event);}
  if(/^[0-9a-f-]{36}$/i.test(String(event.id))){const b=node('button','rmDetailRow462 rmReport462','Signaler cet événement',actions);b.type='button';b.onclick=()=>reportContent325('event',event.id);}
  if(actions.children.length===1)actions.remove();
  const about=node('section','rmDetailAbout462');node('h3','','À propos',about);node('div','detailText',p.detail||'Aucune description supplémentaire disponible.',about);root.insertBefore(about,practical);
- if(knownDay)node('p','eventInfo','Les horaires précis doivent être vérifiés auprès de la source. Les indications éventuellement présentes dans le texte proviennent du fournisseur.');
+ if(knownDay){
+   const isPeriod=Boolean(event.period_start || event.period_end);
+   const advice=isPeriod ? 'Vérifiez les jours et les horaires auprès de la source.' : 'Les horaires précis doivent être vérifiés auprès de la source.';
+   node('p','eventInfo',advice+' Les indications éventuellement présentes dans le texte proviennent du fournisseur.');
+ }
  if(p.attribution||event.period_start){
   const disclosure=node('details','detailAttribution');
   node('summary','','Source et licence',disclosure);
@@ -1365,11 +1416,19 @@ function openEventDetail(event){
  if(links443.primary)link443(links443.primary);else node('small','','Lien d’information ou de réservation non renseigné.',booking443);
  for(const x of links443.secondary)link443(x,true);
  if(links443.primary)node('small','','Vérifie les informations et conditions auprès de la source avant de te déplacer.',booking443);
- if(!dialog.open){dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
+ if(!dialog.open && opener && $('favoritesList').contains(opener)){
+   dialog.addEventListener('close',()=>{
+     if(opener.isConnected || dialog.open || currentView!=='favorites' || (document.activeElement!==document.body && !dialog.contains(document.activeElement)))return;
+     const cards=$('favoritesList').querySelectorAll('.rmSaved446');
+     const card=[...cards].find(item=>item.querySelector('[data-favorite-id]')?.dataset.favoriteId===String(event.id));
+     (card?.querySelector('.rmDiscoverTitle445') || $('rmFavoriteQuery464')).focus();
+   },{once:true});
+ }
+ if(!dialog.open){opener?.focus({preventScroll:true});dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
  dialog.scrollTop=0;
 }
 function detailButton(event,cls){
- const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event);return b;
+ const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event,b);return b;
 }
 $('eventDetailClose').onclick=()=>$('eventDetail').close();
 
@@ -1388,7 +1447,7 @@ info.className = 'popupInfo';
 info.textContent = [
 cat.label,
 formatEventDate(event),
-event.venues?.city||'',
+physicalPlaceLabel(event),
 getPrice(event).label
 ].filter(Boolean).join(' • ');
 
@@ -1422,7 +1481,7 @@ return container;
 }
 
 /* V44.4 — bounded, touch-friendly map preview rail. */
-let rmPreviewId444=null;
+let rmPreviewId444=null,refreshPreviewNeighbors=null;
 function rmPreviewItems444(selected){
  const bounds=map.getBounds(),center=map.getCenter(),rows=[];
  for(const item of markerCache.values()){
@@ -1433,28 +1492,67 @@ function rmPreviewItems444(selected){
  rows.sort((a,b)=>a.distance-b.distance||String(a.event.id).localeCompare(String(b.event.id)));
  return [selected,...rows.slice(0,11).map(x=>x.event)];
 }
-function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;root.hidden=true;root.replaceChildren();map.closePopup();}
+function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;refreshPreviewNeighbors=null;root.hidden=true;root.onkeydown=null;root.replaceChildren();map.closePopup();}
 function showMapPreview(event){
- const root=$('mapPreview'),items=rmPreviewItems444(event);
+ const root=$('mapPreview');
+ let items=rmPreviewItems444(event);
  root.replaceChildren();root.hidden=false;root.classList.add('rmRail444');root.setAttribute('role','region');root.setAttribute('aria-label','Aperçus des sorties sur la carte');
  let index=0,touch=null;
  const head=document.createElement('div');head.className='rmRailHead444';
  const count=document.createElement('span');count.setAttribute('aria-live','polite');
  const button=(label,text,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;return b;};
- const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',closeMapPreview444);
+ function dismiss(){
+  closeMapPreview444();
+  const marker=markerCache.get(String(event.id))?.marker;
+  const element=marker?.getElement();
+  const visible=element?.isConnected && map.getBounds().contains(marker.getLatLng());
+  (visible ? element : map.getContainer()).focus({preventScroll:true});
+ }
+ root.onkeydown=e=>{
+  if(e.key==='Escape'){
+   e.preventDefault();
+   e.stopPropagation();
+   dismiss();
+  }
+ };
+ const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',dismiss);
  head.append(count,prev,next,close);
  const card=document.createElement('div');card.className='rmRailCard444';
+ function updateNavigation(){
+  const label=items.length===1?'1 sortie':(index+1)+' / '+items.length+' sorties';
+  if(count.textContent!==label)count.textContent=label;
+  const focused=document.activeElement;
+  prev.disabled=index===0;
+  next.disabled=index===items.length-1;
+  for(const [control,target] of [[prev,items[index-1]],[next,items[index+1]]]){
+    if(target)control.setAttribute('aria-description',[target.title,physicalPlaceLabel(target),formatEventDate(target)].filter(Boolean).join(' · '));
+    else control.removeAttribute('aria-description');
+  }
+  if(focused===prev&&prev.disabled)(next.disabled?close:next).focus({preventScroll:true});
+  if(focused===next&&next.disabled)(prev.disabled?close:prev).focus({preventScroll:true});
+ }
+ refreshPreviewNeighbors=()=>{
+  const selected=items[index];
+  const neighbors=rmPreviewItems444(selected).slice(1);
+  index=Math.min(index,neighbors.length);
+  neighbors.splice(index,0,selected);
+  items=neighbors;
+  updateNavigation();
+ };
  function select(n){
   if(n<0||n>=items.length)return;
   index=n;const e=items[n],cat=getCategory(e);rmPreviewId444=String(e.id);
-  root.style.setProperty('--category-accent',cat.color);count.textContent=(n+1)+' / '+items.length+' sorties';prev.disabled=n===0;next.disabled=n===items.length-1;
+  root.style.setProperty('--category-accent',cat.color);updateNavigation();
   const art=document.createElement('div');art.className='rmPreviewArt442';art.append(RaveMap443.media(e.image_url,categoryId(e),{compact:true}));
   const copy=document.createElement('div');copy.className='previewCopy';
   const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;
   const title=document.createElement('strong');title.textContent=e.title;
-  const meta=document.createElement('small');meta.textContent=[e.venues?.city,formatEventDate(e)].filter(Boolean).join(' · ');
+  const meta=document.createElement('small');meta.textContent=[physicalPlaceLabel(e),formatEventDate(e)].filter(Boolean).join(' · ');
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
-  copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));
+  title.id='mapPreviewTitle';meta.id='mapPreviewPlaceDate';
+  const details=detailButton(e),heart=favoriteButton(e);
+  for(const button of [details,heart])button.setAttribute('aria-describedby','mapPreviewTitle mapPreviewPlaceDate');
+  copy.append(badge,title,meta,price,details);card.replaceChildren(art,copy,heart);
  }
  card.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
  card.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
@@ -1491,18 +1589,29 @@ function flushMarkers(){
   if(!markerIcons.has(catId))markerIcons.set(catId,L.divIcon({className:'',html:'<div class="markerIcon rmPin442 rmEmojiPin473" style="--pin-color:'+cat.color+'"><span aria-hidden="true">'+rmEmoji473(catId)+'</span></div>',iconSize:[42,42],iconAnchor:[21,21],popupAnchor:[0,-23]}));
   const marker=L.marker([coords[0],lng],{icon:markerIcons.get(catId),title:event.title,alt:event.title,keyboard:true});
   marker.on('click',()=>showMapPreview(event));
-  marker.on('keypress',e=>{if(e.originalEvent?.key==='Enter'||e.originalEvent?.key===' ')showMapPreview(event);});
+  marker.on('keydown',e=>{
+   const key=e.originalEvent;
+   if(key.key!=='Enter'&&key.key!==' ')return;
+   key.preventDefault();
+   showMapPreview(event);
+   $('mapPreview').querySelector('.eventDetailButton').focus({preventScroll:true});
+  });
   wanted.set(id,{marker,event,catId,coords,lng});
  }
  const remove=[],add=[];
  for(const [id,old] of markerCache)if(wanted.get(id)!==old)remove.push(old.marker);
  for(const [id,next] of wanted)if(markerCache.get(id)!==next)add.push(next.marker);
  if(remove.length){
-  if(rmPreviewId444!==null)closeMapPreview444();
+  if(rmPreviewId444!==null && wanted.get(rmPreviewId444)!==markerCache.get(rmPreviewId444)){
+   const hadFocus=$('mapPreview').contains(document.activeElement);
+   closeMapPreview444();
+   if(hadFocus)map.getContainer().focus({preventScroll:true});
+  }
   markers.removeLayers(remove);
  }
  if(add.length)markers.addLayers(add);
  markerCache.clear();for(const [id,next] of wanted)markerCache.set(id,next);
+ refreshPreviewNeighbors?.();
 }
 
 function featuredSection(sorted,list){
@@ -1521,17 +1630,35 @@ function favoriteButton(event){const b=document.createElement('button');b.type='
 let rmFavoriteCategory446='all';
 function favoriteGroups446(rows){const counts=new Map();for(const e of rows){const key=categoryId(e);counts.set(key,(counts.get(key)||0)+1);}return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));}
 function renderFavorites(){
- const root=$('favoritesList');root.replaceChildren();
- const now=Date.now(),seen=new Set();
- const available=events.filter(e=>{const id=String(e.id);if(!favoriteIds.has(id)||seen.has(id)||!(Number(new Date(e.end_at||e.start_at))>=now))return false;seen.add(id);return true;}).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
+ const root=$('favoritesList');
+ const focusedHeart=root.contains(document.activeElement) ? document.activeElement.dataset.favoriteId : null;
+ root.replaceChildren();
+ const seen=new Set();
+ const saved=events.filter(e=>favoriteIds.has(String(e.id)));
+ const available=available343(saved,'all').filter(e=>{
+   const id=String(e.id);
+   if(seen.has(id))return false;
+   seen.add(id);
+   return true;
+ }).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
- const searching=available.filter(e=>{const hay=normalize([e.title,e.venues?.city,e.venues?.name,getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
+ const searching=available.filter(e=>{
+   const place=isOnline407(e)?['En ligne']:[e.venues?.city,e.venues?.name,e.venues?.address];
+   const hay=normalize([e.title,...place,getCategory(e).label].filter(Boolean).join(' '));
+   return terms.every(term=>hay.includes(term));
+ });
  $('rmFavoritePrivacy446').textContent=accountUser?(accountReady?'Favoris privés, synchronisés avec ton compte.':'Favoris privés · chargement du compte.'):'Favoris privés, conservés sur cet appareil.';
- const filters=$('rmFavoriteFilters446');filters.replaceChildren();const groups=favoriteGroups446(available);
- if(rmFavoriteCategory446!=='all'&&!groups.some(g=>g[0]===rmFavoriteCategory446))rmFavoriteCategory446='all';
+ const filters=$('rmFavoriteFilters446');
+ const focusedCategory=filters.contains(document.activeElement) ? document.activeElement.dataset.favoriteCategory464 : null;
+ filters.replaceChildren();const groups=favoriteGroups446(available);
+ if(rmFavoriteCategory446!=='all'&&!groups.some(g=>g[0]===rmFavoriteCategory446))groups.push([rmFavoriteCategory446,0]);
  for(const [id,count] of [['all',available.length],...groups]){
  const btn=document.createElement('button');btn.type='button';btn.textContent=(id==='all'?'Tous les univers':(CATEGORIES[id]?.short||'Autres'))+' · '+count;btn.setAttribute('aria-pressed',String(rmFavoriteCategory446===id));btn.dataset.favoriteCategory464=id;
  btn.onclick=()=>{rmFavoriteCategory446=id;renderFavorites();const next=[...filters.children].find(x=>x.dataset.favoriteCategory464===id);if(next){try{next.focus({preventScroll:true});}catch{next.focus();}}};filters.append(btn);}
+ if(focusedCategory){
+   const target=[...filters.children].find(button=>button.dataset.favoriteCategory464===focusedCategory);
+   (target || filters.firstElementChild).focus({preventScroll:true});
+ }
  const selected=searching.filter(e=>rmFavoriteCategory446==='all'||categoryId(e)===rmFavoriteCategory446);
  $('favoritesStatus').textContent=loading?'Chargement du catalogue…':available.length+' sortie(s) à venir ou en cours'+(query||rmFavoriteCategory446!=='all'?' · '+selected.length+' résultat(s)':'');
  if(!selected.length){
@@ -1540,12 +1667,16 @@ function renderFavorites(){
  const title=document.createElement('h3'),p=document.createElement('p');empty.append(icon,title,p);
  if(loading||accountUser&&!accountReady){title.textContent='Chargement de tes sorties…';p.textContent='Tes favoris apparaîtront lorsque les données seront disponibles.';}
  else if(loadError){title.textContent='Catalogue momentanément indisponible';p.textContent='Tes favoris restent enregistrés.';}
- else if(query||rmFavoriteCategory446!=='all'){title.textContent='Aucun résultat';p.textContent='Essaie une autre recherche ou affiche tous les univers.';const b=document.createElement('button');b.type='button';b.className='rmEmptyAction446';b.textContent='Effacer les filtres';b.onclick=()=>{field.value='';rmFavoriteCategory446='all';renderFavorites();};empty.append(b);}
- else{title.textContent=favoriteIds.size?'Tes sorties reviendront ici':'Garde tes coups de cœur';p.textContent=favoriteIds.size?'Aucun favori à venir ou en cours dans le catalogue chargé. Les autres restent enregistrés.':'Enregistre une sortie avec le cœur pour la retrouver ici.';const b=document.createElement('button');b.type='button';b.className='rmEmptyAction446';b.textContent='Découvrir des sorties';b.onclick=()=>showView('agenda');empty.append(b);}
+ else if(query||rmFavoriteCategory446!=='all'){title.textContent='Aucun résultat';p.textContent='Essaie une autre recherche ou affiche tous les univers.';const b=document.createElement('button');b.type='button';b.className='rmEmptyAction446';b.textContent='Effacer les filtres';b.onclick=()=>{field.value='';rmFavoriteCategory446='all';renderFavorites();field.focus();};empty.append(b);}
+ else{title.textContent=favoriteIds.size?'Tes sorties reviendront ici':'Garde tes coups de cœur';p.textContent=favoriteIds.size?'Aucun favori à venir ou en cours dans le catalogue chargé. Les autres restent enregistrés.':'Enregistre une sortie avec le cœur pour la retrouver ici.';const b=document.createElement('button');b.type='button';b.className='rmEmptyAction446';b.textContent='Découvrir des sorties';b.onclick=()=>{showView('agenda');$('navAgenda').focus();};empty.append(b);}
  root.append(empty);
  }
  for(const e of selected){const card=discoveryCard445(e);card.classList.add('rmSaved446');root.append(card);}
  const unavailable=Math.max(0,favoriteIds.size-available.length);$('favoritesUnavailable').textContent=!loading&&unavailable>0?unavailable+' favori(s) hors des sorties à venir du catalogue chargé : passé(s), retiré(s) ou temporairement indisponible(s). Ils restent enregistrés.':'';
+ if(focusedHeart){
+   const heart=[...root.querySelectorAll('[data-favorite-id]')].find(button=>button.dataset.favoriteId===focusedHeart);
+   (heart || field).focus();
+ }
  refreshFavoriteButtons();
 }
 $('rmFavoriteQuery464').addEventListener('input',()=>renderFavorites());
@@ -1560,7 +1691,7 @@ function drawTasteTiles(){const root=$('tasteGrid');root.replaceChildren();for(c
 function openTaste(){if(!authKnown||(accountUser&&!accountReady)){alert('Vérification du compte en cours.');return;}tasteDraft=new Set(tasteIds);drawTasteTiles();$('tasteSheet').showModal();}
 let availability343='all',desires344=new Set(),query344='',surprise344=false;
 function availabilityRange343(choice,now=new Date()){const start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);if(choice==='today')end.setDate(end.getDate()+1);else if(choice==='tomorrow'){start.setDate(start.getDate()+1);end.setDate(end.getDate()+2);}else if(choice==='week')end.setDate(end.getDate()+7);else if(choice==='weekend'){const d=start.getDay();start.setDate(start.getDate()+(d===0?-1:(6-d+7)%7));end.setTime(start.getTime());end.setDate(end.getDate()+2);}else return null;return [start.getTime(),end.getTime()];}
-function available343(pool,choice,now=new Date()){const range=availabilityRange343(choice,now);return pool.filter(e=>{const s=Date.parse(e.start_at),end=Date.parse(e.end_at||e.start_at);return Number.isFinite(s)&&Number.isFinite(end)&&end>=now.getTime()&&(!range||(s<range[1]&&end>=range[0]));});}
+function available343(pool,choice,now=new Date()){const range=availabilityRange343(choice,now);return pool.filter(e=>{const s=Date.parse(e.start_at),end=Date.parse(e.end_at);return e.event_status!=='cancelled'&&Number.isFinite(s)&&Number.isFinite(end)&&end>=s&&end>now.getTime()&&(!range||(s<range[1]&&(end>range[0]||s===range[0])));});}
 function dailyRank343(pool,now=new Date()){const key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();const hash=s=>{let h=2166136261;for(const c of key+':'+s){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;};return [...pool].sort((a,b)=>hash(String(a.id))-hash(String(b.id))||String(a.id).localeCompare(String(b.id)));}
 const desireGroups344=[["Sortir et s’amuser",[["party","🎧","Faire la fête",["party","festival"]],["music","🎸","Écouter de la musique",["music","festival"]],["dance","💃","Danser",["party"],["danse","dansant","dance"]],["show","🎭","Voir un spectacle",["culture","music"]]]],["Prendre l’air",[["nature","🌳","Profiter de la nature",["nature"]],["walk","🥾","Me balader",["nature"],["balade","randonnee","promenade"]],["relax","🧘","Me détendre",["wellness","nature"]],["sport","🚴","Faire du sport",["sport"]]]],["Découvrir et apprendre",[["create","🎨","Créer quelque chose",["art","workshop"]],["visit","🏰","Visiter un lieu",["heritage","culture"]],["market","🧺","Chiner et flâner",["market"]],["learn","🛠️","Apprendre une activité",["workshop","culture"]]]],["Partager des moments",[["meet","🤝","Rencontrer des gens",["associative","workshop","party"]],["food","🍴","Bien manger",["food"]],["couple","❤️","Faire une sortie en couple",["culture","art","food","nature","music"]],["family","👨‍👩‍👧","Sortir en famille",["family"]]]]];
 function desirePool344(pool,choices,query){const selected=desireGroups344.flatMap(g=>g[1]).filter(x=>choices.has(x[0]));const stop=new Set(['j','je','aimerais','voudrais','veux','faire','du','de','des','la','le','les','un','une','et','en','a','au','aux','pour','avec','me','mon','ma','mes','ce','cette','aujourd','hui','demain','ecouter','voir','aller','sortir','trouver']);const synonyms={dehors:['dehors','plein air','exterieur'],exterieur:['dehors','plein air','exterieur'],reggae:['reggae','dub'],rencontrer:['rencontre','rencontrer','convivial','partage'],monde:['rencontre','convivial','partage'],gens:['rencontre','convivial','partage']};const terms=normalize(query).split(' ').filter(x=>x&&!stop.has(x));return pool.filter(e=>{const txt=normalize([e.title,e.description,e.venues?.city,e.venues?.name,getCategory(e).label,...verifiedTags372(e)].join(' '));const words=' '+txt+' ';const match=w=>words.includes(' '+w+' ');const category=categoryId(e);if(terms.length===1&&/^festivals?$/.test(terms[0])&&!RaveMap472.classify(e).include)return false;const choiceOK=!selected.length||selected.some(x=>allThemes373(e).some(k=>x[3].includes(k))||(x[4]||[]).some(match));return choiceOK&&terms.every(t=>{if(t==='dehors'||t==='exterieur')return e.setting==='outdoor'||e.setting==='mixed'||(e.setting==null&&(synonyms[t]||[]).some(match));return terms.length===1&&/^festivals?$/.test(t)?RaveMap472.classify(e).include:(synonyms[t]||[t]).some(match);});});}
@@ -1600,11 +1731,14 @@ function renderDiscovery346(sorted,list){const pool=available343(desirePool344(s
 function confirmedFree445(e){return getPrice(e).type==='free';}
 function discoveryCard445(e,reason){
  const card=document.createElement('article');card.className='rmDiscoverCard445';
- card.append(RaveMap443.media(e.image_url,categoryId(e)),favoriteButton(e));
+ const heart=favoriteButton(e);
+ card.append(RaveMap443.media(e.image_url,categoryId(e)),heart);
  const body=document.createElement('div');body.className='rmDiscoverBody445';
  const tag=document.createElement('small');tag.className='rmDiscoveryCategory461';tag.textContent=getCategory(e).label;
- const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e);
- const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
+ const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;title.onclick=()=>openEventDetail(e,title);
+ const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':physicalPlaceLabel(e)].filter(Boolean).join(' · ');
+ title.setAttribute('aria-description',meta.textContent);
+ heart.setAttribute('aria-description',[e.title,meta.textContent].filter(Boolean).join(' · '));
  const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);if(reason){const why=document.createElement('small');why.className='rmReason461';why.textContent=reason;body.append(why);}card.append(body);return card;
 }
 function discoveryShelf445(list,title,note,rows){
@@ -1770,7 +1904,7 @@ badge.textContent = cat.icon+' '+cat.label;
 
 const title = document.createElement('div');
 title.className = 'eventTitle';
-const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event);title.append(titleButton);
+const titleButton=document.createElement('button');titleButton.type='button';titleButton.className='eventTitleButton';titleButton.textContent=event.title;titleButton.onclick=()=>openEventDetail(event,titleButton);title.append(titleButton);
 
 const info = document.createElement('div');
 info.className = 'eventInfo';
@@ -1779,7 +1913,7 @@ const coords = coordinates(event);
 
 const details = [
 '📅 '+formatEventDate(event),
-isOnline407(event)?'💻 En ligne':'📍 '+(event.venues?.city||'Lieu inconnu'),
+isOnline407(event)?'💻 En ligne':'📍 '+physicalPlaceLabel(event),
 '💶 '+RaveMap443.priceLabel(event)
 ];
 
@@ -1904,7 +2038,7 @@ function filterSnapshot486(rows){
   if(cat)for(const slug of new Set(sub.map(g=>g.slug)))genres.set(slug,(genres.get(slug)||0)+1);
   if(!genreOK)continue;
   for(const id of themes)categories[id]=(categories[id]||0)+1;
-  if(cat&&(currentView!=='map'||!isOnline407(e)))visible.push(e);
+  if(cat&&(currentView!=='map'||(activeSearchResults ? coordinates(e)!==null : !isOnline407(e))))visible.push(e);
  }
  return {visible,genres,categories};
 }
@@ -1950,6 +2084,7 @@ async function retryRead(factory){let last;for(let i=0;i<3;i++){if(i)await new P
 function catalogEvent488(e){return !!e&&typeof e==='object'&&(typeof e.id==='string'&&e.id.trim()!==''||typeof e.id==='number'&&Number.isFinite(e.id))&&typeof e.start_at==='string'&&Number.isFinite(Date.parse(e.start_at));}
 async function loadEvents(){
 if(catalogInFlight)return;catalogInFlight=true;clearTimeout(catalogRetry);const previous=events,wasComplete=catalogComplete,previousCapped=capped;
+let catalogStage='events';
 
 loading = true;
 loadError = '';
@@ -2015,6 +2150,7 @@ capped = true;
 
 }
 
+catalogStage='periods';
 const periods=[];
 for(let offset=0;offset<maxEvents;offset+=pageSize){
  const {data,error}=await retryRead(signal=>db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1).abortSignal(signal));
@@ -2028,6 +2164,7 @@ events = [...all,...periods];catalogComplete=true;
 
 }catch(error){
 
+console.warn('RaveMap catalog refresh failed',{stage:catalogStage,retainedCompleteCatalog:wasComplete});
 if(wasComplete){events=previous;capped=previousCapped;}catalogComplete=wasComplete;loadError='Connexion interrompue. '+(events.length?'Dernières sorties disponibles affichées. ':'')+'Réessaie avec le bouton Actualiser.';if(navigator.onLine)catalogRetry=setTimeout(loadEvents,30000);
 
 }finally{
@@ -2044,6 +2181,7 @@ let rmNextExpiry525=Infinity;
 function rmRefreshTime525(){if(document.hidden)return;const now=Date.now();if(now>=rmNextExpiry525){applyFilters()}}
 setInterval(rmRefreshTime525,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyFilters()});
 function showView(view){
+ const previewId=currentView==='map' && view==='favorites' ? rmPreviewId444 : null;
  if(view!=='map'&&rmPreviewId444!==null)closeMapPreview444();
 
 currentView = view;
@@ -2065,6 +2203,11 @@ $('viewAgenda').classList.toggle('active',view==='agenda');$('viewAgenda').setAt
 $('viewHeading').textContent=view==='map'?'Explorer la carte':view==='favorites'?'Mes sorties':'Découvrir les sorties';
 
 applyFilters();
+if(previewId!==null){
+ const cards=$('favoritesList').querySelectorAll('.rmSaved446');
+ const matching=[...cards].find(card=>card.querySelector('[data-favorite-id]')?.dataset.favoriteId===previewId);
+ (matching?.querySelector('.rmDiscoverTitle445') || $('rmFavoriteQuery464')).focus();
+}
 if(view==='map'){
  map.invalidateSize();flushMarkers();setTimeout(()=>{if(currentView==='map')map.invalidateSize();},100);
 }
@@ -2815,7 +2958,7 @@ async function loadAccount(user){
  if($('groupsSheet').open){$('groupsSheet').close();groupsEpoch++;$('groupsList').replaceChildren();}
  if($('proposalSheet').open){$('proposalSheet').close();proposalEpoch++;$('proposalHome').replaceChildren();}
  if($('exploreSheet').open){$('exploreSheet').close();exploreEpoch++;$('exploreBody').replaceChildren();}
- const epoch=++accountEpoch;const memoryChanged=rmOwner543(user)!==rmMemoryOwner543;accountUser=user||null;if(memoryChanged){await rmSwitchMemories543(user);if(epoch!==accountEpoch)return;}accountReady=false;rmFavoriteCategory446='all';$('rmFavoriteQuery464').value='';$('accountPseudo').value='';$('accountIdentity').textContent='';
+ const epoch=++accountEpoch;const memoryChanged=rmOwner543(user)!==rmMemoryOwner543;accountUser=user||null;window.dispatchEvent(new Event('today-c06-identity'));if(memoryChanged){await rmSwitchMemories543(user);if(epoch!==accountEpoch)return;}accountReady=false;rmFavoriteCategory446='all';$('rmFavoriteQuery464').value='';$('accountPseudo').value='';$('accountIdentity').textContent='';
  $('accountLogin').hidden=true;$('accountProfile').hidden=!user;
  if(!user){outingStyle=guestStyle();favoriteIds=readGuest(guestFavoriteKey,x=>typeof x==='string');tasteIds=readGuest(guestTasteKey,x=>categoryIds.includes(x));refreshAccountViews();rmMaybeWelcome471();return;}
  outingStyle=null;favoriteIds=new Set();tasteIds=new Set();refreshAccountViews();$('accountIdentity').textContent=user.email||'Compte personnel';$('accountPseudo').value='';accountMessage('Chargement du profil…');
@@ -2868,7 +3011,7 @@ async function loadReports(){const uid=accountUser?.id,epoch=accountEpoch,root=$
 if(new URLSearchParams(location.search).get('delete-account')==='1')setTimeout(()=>{if(!$('accountSheet').open)$('accountSheet').showModal();},100);
 
 let authTransition=0;let authNotification=0;
-db.auth.onAuthStateChange((event,session)=>{if(event==='TOKEN_REFRESHED')return;const user=session?.user||null;if(event==='SIGNED_IN'&&authKnown&&accountReady&&accountUser?.id===user?.id)return;const notice=++authNotification;accountEpoch++;accountReady=false;authKnown=false;setTimeout(()=>{if(notice===authNotification)loadAccount(user);},0);});
+db.auth.onAuthStateChange((event,session)=>{if(event==='TOKEN_REFRESHED')return;const user=session?.user||null;if(event==='SIGNED_IN'&&authKnown&&accountReady&&accountUser?.id===user?.id)return;const notice=++authNotification;accountEpoch++;accountReady=false;authKnown=false;window.dispatchEvent(new Event('today-c06-identity'));setTimeout(()=>{if(notice===authNotification)loadAccount(user);},0);});
 
 
 let socialChoices=new Set(),socialEpoch=0,socialWorking=false;
@@ -2910,7 +3053,7 @@ function parisISO(s){if(!s)return null;const base=Date.parse(s+'Z');const hits=[
 function proposalData(){const v={category_id:proposalCategory,latitude:proposalPoint?.lat??null,longitude:proposalPoint?.lng??null};for(const [k,id] of Object.entries(proposalFields)){const x=$(id).value.trim();v[k]=k.endsWith('_at')?parisISO(x):k.startsWith('price_')?(x===''?null:Number(x)):k==='source_url'?(x||null):x;}return v;}
 function proposalDrawCats(){const root=$('proposalCategories');root.replaceChildren();for(const [id,cat] of Object.entries(CATEGORIES)){const b=socialNode('button',null,root,'tasteTile');b.type='button';const im=socialNode('img',null,b);im.src=RaveMap443.categoryPath(id);im.alt='';im.loading='lazy';im.decoding='async';im.onerror=()=>im.remove();socialNode('strong',cat.label,b);const check=socialNode('span',proposalCategory===id?'✓':'+',b,'rmProposalCheck468');check.setAttribute('aria-hidden','true');b.setAttribute('aria-pressed',String(proposalCategory===id));b.onclick=()=>{proposalCategory=id;for(const tile of root.children){const on=tile===b;tile.setAttribute('aria-pressed',String(on));tile.querySelector('.rmProposalCheck468').textContent=on?'✓':'+';}};}}
 function proposalSetPoint(p){proposalPoint={lat:p.lat,lng:p.lng};if(proposalMap){if(proposalPin)proposalPin.setLatLng(p);else proposalPin=L.marker(p).addTo(proposalMap);}$('proposalCoordinates').textContent=p.lat.toFixed(5)+' · '+p.lng.toFixed(5);}
-function proposalDraw(){for(const e of document.querySelectorAll('[data-proposal-step]'))e.hidden=Number(e.dataset.proposalStep)!==proposalStep;$('proposalProgress').style.width=((proposalStep+1)/5*100)+'%';$('rmProposalStep468').textContent='Étape '+(proposalStep+1)+' sur 5 · '+['Univers','Informations','Lieu','Dates et tarifs','Prévisualisation'][proposalStep];document.querySelectorAll('.rmProposalLabels468 span').forEach((el,i)=>el.classList.toggle('rmCurrent468',i===proposalStep));$('proposalBack').disabled=proposalStep===0;$('proposalNext').hidden=proposalStep===4;if(proposalStep===2){if(!proposalMap){proposalMap=L.map('proposalMap').setView([46.6,2.4],5);rmMapTheme470(proposalMap,document.documentElement.dataset.rmTheme);proposalMap.on('click',e=>proposalSetPoint(e.latlng));}setTimeout(()=>{proposalMap.invalidateSize();if(proposalPoint){proposalSetPoint(proposalPoint);proposalMap.setView(proposalPoint,14);}},100);}if(proposalStep===4){const r=$('proposalPreview');r.replaceChildren();try{const d=proposalData();const cover=socialNode('div',null,r,'rmProposalCover468');const im=socialNode('img',null,cover);im.src=RaveMap443.categoryPath(d.category_id);im.alt='';im.onerror=()=>im.remove();const copy=socialNode('div',null,r,'rmProposalCopy468');socialNode('small',CATEGORIES[d.category_id]?.label||'Catégorie non renseignée',copy,'rmProposalKicker468');socialNode('h3',d.title||'Titre non renseigné',copy);for(const [label,value] of [['Lieu public',[d.venue_name,d.address,d.city].filter(Boolean).join(' · ')],['Début', $('proposalStart').value.replace('T',' ')],['Fin', $('proposalEnd').value.replace('T',' ')],['Tarif',RaveMap443.priceLabel(d)],['Site officiel',d.source_url],['Repère cartographique',d.latitude!==null&&d.longitude!==null?d.latitude.toFixed(5)+' · '+d.longitude.toFixed(5):null],['Description',d.description]]){const row=socialNode('div',null,copy,'rmProposalFact468');socialNode('strong',label,row);socialNode('p',value||'Non renseigné',row);}}catch(e){socialNode('p',e.message,r);}}}
+function proposalDraw(){for(const e of document.querySelectorAll('[data-proposal-step]'))e.hidden=Number(e.dataset.proposalStep)!==proposalStep;$('proposalProgress').style.width=((proposalStep+1)/5*100)+'%';$('rmProposalStep468').textContent='Étape '+(proposalStep+1)+' sur 5 · '+['Univers','Informations','Lieu','Dates et tarifs','Prévisualisation'][proposalStep];document.querySelectorAll('.rmProposalLabels468 span').forEach((el,i)=>el.classList.toggle('rmCurrent468',i===proposalStep));$('proposalBack').disabled=proposalStep===0;$('proposalNext').hidden=proposalStep===4;if(proposalStep===2){if(!proposalMap){proposalMap=L.map('proposalMap').setView([46.6,2.4],5);rmMapTheme470(proposalMap,document.documentElement.dataset.rmTheme);proposalMap.on('click',e=>proposalSetPoint(e.latlng));}setTimeout(()=>{proposalMap.invalidateSize();if(proposalPoint){proposalSetPoint(proposalPoint);proposalMap.setView(proposalPoint,14);}},100);}if(proposalStep===4){const r=$('proposalPreview');r.replaceChildren();try{const d=proposalData();const cover=socialNode('div',null,r,'rmProposalCover468');const im=socialNode('img',null,cover);im.src=RaveMap443.categoryPath(d.category_id);im.alt='';im.onerror=()=>im.remove();const copy=socialNode('div',null,r,'rmProposalCopy468');socialNode('small',CATEGORIES[d.category_id]?.label||'Catégorie non renseignée',copy,'rmProposalKicker468');socialNode('h3',d.title||'Titre non renseigné',copy);for(const [label,value] of [['Lieu public',[d.venue_name,d.address,d.city].filter(Boolean).join(' · ')],['Début', $('proposalStart').value.replace('T',' ')],['Fin', $('proposalEnd').value.replace('T',' ')],['Tarif',RaveMap443.priceLabel({...d,currency_code:'EUR'})],['Site officiel',d.source_url],['Repère cartographique',d.latitude!==null&&d.longitude!==null?d.latitude.toFixed(5)+' · '+d.longitude.toFixed(5):null],['Description',d.description]]){const row=socialNode('div',null,copy,'rmProposalFact468');socialNode('strong',label,row);socialNode('p',value||'Non renseigné',row);}}catch(e){socialNode('p',e.message,r);}}}
 function proposalEdit(d={}){proposalId=d.id||null;proposalCategory=d.category_id||null;proposalPoint=d.latitude!=null&&d.longitude!=null?{lat:d.latitude,lng:d.longitude}:null;if(proposalPin){proposalPin.remove();proposalPin=null;}for(const [k,id] of Object.entries(proposalFields))$(id).value=d[k]==null?'':k.endsWith('_at')?parisLocal(new Date(d[k])):String(d[k]);$('proposalCoordinates').textContent='';$('proposalConsent').checked=false;$('proposalHome').hidden=true;$('proposalForm').hidden=false;proposalStep=0;proposalDrawCats();proposalDraw();}
 async function proposalHome(){const epoch=++proposalEpoch,user=accountUser,root=$('proposalHome');root.replaceChildren();root.hidden=false;$('proposalForm').hidden=true;proposalStatus('');if(!user){proposalStatus('Connecte-toi pour sauvegarder tes propositions.');groupButton(root,'Mon compte',()=>{$('proposalSheet').close();$('accountSheet').showModal();});return;}groupButton(root,'Créer une nouvelle sortie',()=>proposalEdit());const r=await db.from('ravemap_event_proposals').select('*').eq('owner',user.id).order('created_at',{ascending:false}).limit(50);if(epoch!==proposalEpoch||accountUser?.id!==user.id)return;if(r.error){proposalStatus('Impossible de charger tes propositions.');return;}for(const d of r.data||[]){const box=socialNode('article',null,root,'socialCard rmProposalSaved468');socialNode('small',({draft:'Brouillon',pending:'En attente',approved:'Publié',rejected:'Refusé'})[d.status]||'État non renseigné',box,'rmProposalKicker468');socialNode('h3',d.title||'Brouillon sans titre',box);if(d.moderation_note)socialNode('p',d.moderation_note,box);if(d.status==='draft')groupButton(box,'Reprendre',()=>proposalEdit(d));}const admin=await db.rpc('is_ravemap_admin');if(epoch===proposalEpoch&&accountUser?.id===user.id&&admin.data===true)groupButton(root,'Modération des propositions',proposalModeration);}
 async function proposalModeration(){const epoch=++proposalEpoch,user=accountUser,root=$('proposalHome');root.replaceChildren();groupButton(root,'Retour à mes propositions',proposalHome);const r=await db.from('ravemap_event_proposals').select('*').eq('status','pending').order('created_at').limit(50);if(epoch!==proposalEpoch||accountUser?.id!==user?.id)return;if(r.error){proposalStatus('File indisponible.');return;}if(!r.data?.length)socialNode('p','Aucune proposition en attente.',root);for(const d of r.data||[]){const card=socialNode('article',null,root,'socialCard');socialNode('h3',d.title,card);for(const x of [d.description,d.category_id,[d.venue_name,d.address,d.city].join(' · '),d.start_at,d.end_at,d.latitude+' · '+d.longitude,d.price_min===null?'Tarif inconnu':String(d.price_min)+' €',d.source_url])if(x)socialNode('p',x,card);const note=socialNode('input',null,card);note.placeholder='Note de modération (facultative)';note.maxLength=500;for(const [label,decision] of [['Publier','approve'],['Refuser','reject']])groupButton(card,label,async()=>{if(proposalBusy||epoch!==proposalEpoch||!confirm(label+' cette proposition ?'))return;proposalBusy=true;try{const x=await db.rpc('ravemap_v310_proposal_action',{pid:d.id,decision,note:note.value});if(x.error)throw Error(x.error.message);await proposalModeration();if(decision==='approve')loadEvents();}catch(e){proposalStatus(e.message);}finally{proposalBusy=false;}});}}
@@ -2968,6 +3111,7 @@ async function loadExplore(){
  if(known){const pr=exploreNode('progress',null,copy,'exploreMeter');pr.max=exploreBadges.length;pr.value=done;pr.setAttribute('aria-label','Badges débloqués');exploreNode('small',done+' / '+exploreBadges.length+' badges débloqués',copy);}
  else exploreNode('small','Certaines statistiques ne sont pas renseignées.',copy);
  
+ if(window.TodayMemoriesUI){await window.TodayMemoriesUI.show(document,root,d,()=>active()&&authKnown&&accountUser?.id===user.id,typeof navigator.share==='function'?text=>navigator.share({text}):undefined,db,user.id);if(!active())return;}
  exploreNode('h3','Mes sorties déclarées',root);exploreNode('p','Déclare uniquement une activité que tu as réellement faite. Aucune géolocalisation ou preuve de présence n’est demandée.',root);
  if(!Array.isArray(d.entries)){exploreNode('p','Historique non renseigné.',root,'rmExploreEmpty466');}
  else if(!d.entries.length){const empty=exploreNode('section',null,root,'rmExploreEmpty466');exploreNode('h4','Ton carnet commence ici',empty);exploreNode('p','Après une sortie vécue, utilise « J’ai participé » sur sa fiche lorsqu’elle est disponible.',empty);}
@@ -3010,7 +3154,30 @@ loadEvents();
 
 </script>
 
-<script src="search-v290.js?v=34.1"></script>
+<script src="desire-c04.js"></script>
+<script src="desire-c04-catalog.js"></script>
+<script src="desire-c05.js"></script>
+<script src="desire-c06.js"></script>
+<script src="desire-c06-store.js"></script>
+<script src="desire-c08.js"></script>
+<script src="desire-c09.js"></script>
+<script src="desire-group-travel.js"></script>
+<script src="desire-discovery-ui.js"></script>
+<script src="desire-travel-v2.js"></script>
+<script src="desire-trip-budget.js"></script>
+<script src="desire-destinations.js"></script>
+<script src="desire-travel-ui.js?v=d03-review2"></script>
+<script src="desire-group-store.js"></script>
+<script src="desire-group-identity.js"></script>
+<script src="desire-d06.js"></script>
+<script src="desire-d06-private.js"></script>
+<script src="desire-d06-safety.js"></script>
+<script src="desire-d07.js"></script>
+<script src="desire-d07-guard.js"></script>
+<script src="desire-d07-async-ui.js"></script>
+<script src="desire-memories.js"></script>
+<script src="desire-memories-ui.js"></script>
+<script src="search-v290.js?v=d07-review2"></script>
 
 <script>
 (()=>{let installPrompt=null;const b=document.getElementById('pwaInstall'),status=document.getElementById('pwaStatus');const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;function sync(){b.hidden=true;status.textContent=navigator.onLine?'':'Hors connexion : les données nécessitent Internet.';}window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;sync();});window.addEventListener('appinstalled',()=>{installPrompt=null;sync();});b.onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;await p.prompt();sync();}else if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){alert('Dans Safari, touche Partager puis Sur l’écran d’accueil.');}else{alert('Ouvre le menu du navigateur et cherche Installer l’application ou Ajouter à l’écran d’accueil.');}};window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();if(false){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{status.textContent='Installation hors connexion indisponible.';});}})();

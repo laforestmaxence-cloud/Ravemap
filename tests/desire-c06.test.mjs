@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import '../desire-c04.js';import '../desire-c05.js';import '../desire-c06.js';
+const {preferences,rank}=TodayC06;
+const a={id:'a',category_id:'music'},b={id:'b',category_id:'art'},c={id:'c',category_id:'music'};
+test('opt in and reset',()=>{const p=preferences();assert.equal(p.get().enabled,false);p.update({enabled:true,categories:['art'],diversity:true});assert.deepEqual(p.reset(),{enabled:false,categories:[],diversity:false});});
+test('validated categories and defensive copies',()=>{const p=preferences({categories:['art','art','bad']});p.get().categories.push('music');assert.deepEqual(p.get().categories,['art']);});
+test('disabled preserves baseline',()=>assert.deepEqual(rank([a,b,c],{enabled:false,categories:['art'],diversity:true}),TodayC05.rank([a,b,c])));
+test('preference is explicit and explained',()=>{const r=rank([a,b,c],{enabled:true,categories:['art']});assert.equal(r[0].event,b);assert.ok(r[0].reasons.includes('Catégorie choisie dans tes préférences'));});
+test('diversity retains every supplied event exactly once',()=>{const r=rank([a,c,b],{enabled:true,diversity:true});assert.deepEqual(r.map(x=>x.event.id),['a','b','c']);});
+test('no invented alternatives',()=>assert.deepEqual(rank([],{enabled:true,categories:['art'],diversity:true}),[]));
+test('changing preferences changes order but not input',()=>{const rows=Object.freeze([a,b,c]);const p=preferences({enabled:true,categories:['art']});assert.equal(rank(rows,p.get())[0].event,b);p.update({categories:['music']});assert.equal(rank(rows,p.get())[0].event,a);});
+test('musical soirée is not a time constraint',()=>{const p=TodayC04.parse('soirée techno gratuite');assert.equal(p.slot,null);assert.ok(p.terms.includes('soiree'));});
+test('explicit evening and relative date remain supported',()=>{assert.equal(TodayC04.parse('concert demain soir').slot,'evening');assert.equal(TodayC04.parse('concert en soirée').slot,'evening');});
+test('contradictory relative dates fail closed',()=>assert.ok(TodayC04.parse('demain ce soir').issues.length));

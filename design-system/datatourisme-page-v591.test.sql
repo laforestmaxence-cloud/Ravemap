@@ -6,7 +6,17 @@ ALTER TABLE public.ravemap_v273_feeds ADD COLUMN next_page integer DEFAULT 1,
   ADD COLUMN license_url text DEFAULT 'https://example.invalid/license';
 CREATE TABLE public.sync_settings(id integer PRIMARY KEY, enabled boolean);
 INSERT INTO public.sync_settings VALUES (1, true);
-CREATE FUNCTION public.is_ravemap_admin() RETURNS boolean LANGUAGE sql AS 'SELECT false';
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
+  SELECT (nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'sub')::uuid
+$$;
+CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'role'
+$$;
+CREATE TABLE public.admins(user_id uuid PRIMARY KEY);
+INSERT INTO public.admins VALUES ('ab000000-0000-0000-0000-000000000002');
+CREATE SCHEMA ravemap_social_private;
+\i /tmp/v32.1-admin-wrapper.sql
 CREATE TABLE public.events(
   id uuid PRIMARY KEY, start_at timestamptz, publication_status text, visibility text, payload jsonb
 );
@@ -23,12 +33,15 @@ END $$;
 CREATE TABLE public.ravemap_v274_date_precision(event_id uuid, source_uri text, local_date date, precision text, PRIMARY KEY (event_id, source_uri, local_date));
 ALTER TABLE public.ravemap_v274_date_precision ENABLE ROW LEVEL SECURITY;
 \i /tmp/v27.5-periods.sql
+-- Fault reached only by the 26th valid item in the multi-batch rollback scenario.
+ALTER TABLE public.ravemap_v275_periods ADD CHECK (source_uri <> 'https://data.datatourisme.fr/1/ffff-0001');
 \i /tmp/v27.6-occurrence-identity.sql
 \i /tmp/v27.6-period-policies.sql
 \i /tmp/v28.1-batched-import.sql
 \i /tmp/datatourisme-finish-v590.sql
 \i /tmp/datatourisme-page-v591.sql
 \i /tmp/datatourisme-period-review-v593.sql
+\i /tmp/datatourisme-admin-review-v595.sql
 
 GRANT USAGE ON SCHEMA ravemap_quality_private TO service_role;
 GRANT SELECT, UPDATE ON public.ravemap_v273_feeds TO service_role;
@@ -42,7 +55,7 @@ LANGUAGE sql AS $$
     'observation', raw, 'start', first_day, 'end', (first_day::date + 1)::text,
     'updated', raw->>'Date_de_mise_a_jour', 'producer', raw->>'Createur_de_la_donnee',
     'event', jsonb_build_object('source_url', raw->>'URI_ID_du_POI',
-      'title', raw->>'Nom_du_POI', 'city', 'Fixture', 'latitude', 48, 'longitude', 2)
+      'title', raw->>'Nom_du_POI', 'city', btrim(split_part(raw->>'Code_postal_et_commune','#',2)), 'latitude', raw->'Latitude', 'longitude', raw->'Longitude')
   )
 $$;
 
@@ -61,15 +74,75 @@ DECLARE
   day_row jsonb := (public.fixture_v588('2026-05-01', 'single day')->0) ||
     jsonb_build_object('Periodes_regroupees', '2027-04-01<->2027-04-01');
   day_item jsonb := jsonb_set(public.item_v591(day_row, '2027-04-01'), '{end}', '"2027-04-01"');
+  fault_row jsonb := jsonb_set(next_row, '{URI_ID_du_POI}', '"https://data.datatourisme.fr/1/ffff-0001"');
   good_batch jsonb;
+  invalid_page jsonb;
+  coordinates jsonb;
+  bad_geo jsonb;
 BEGIN
   IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'claim page 1'; END IF;
+  FOREACH invalid_page IN ARRAY ARRAY[NULL::jsonb, 'null'::jsonb, '{}'::jsonb] LOOP
+    BEGIN
+      PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, invalid_page, '[]');
+      RAISE EXCEPTION 'invalid provider page accepted';
+    EXCEPTION WHEN invalid_parameter_value THEN NULL;
+    END;
+  END LOOP;
+  BEGIN
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 3, jsonb_build_array(fresh), '[]');
+    RAISE EXCEPTION 'skipped page accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = fresh)
+    OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token = worker) THEN
+    RAISE EXCEPTION 'invalid page modified raw observations or the cursor';
+  END IF;
+  RAISE NOTICE 'PASS B02 DATAtourisme malformed pages and cursor jumps preserve the lease and observations';
+
   BEGIN
     PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh),
       jsonb_build_array(public.item_v591(fresh, '2027-06-01')));
     RAISE EXCEPTION 'expected mismatched period to fail';
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
   END;
+  BEGIN
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh),
+      jsonb_build_array(jsonb_set(first_item, '{event,city}', '"Other fixture city"')));
+    RAISE EXCEPTION 'rewritten city accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = fresh)
+    OR EXISTS (SELECT FROM public.ravemap_v275_periods WHERE title = 'fresh')
+    OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token = worker) THEN
+    RAISE EXCEPTION 'invalid city changed raw observations, periods or cursor';
+  END IF;
+  RAISE NOTICE 'PASS B02 mismatched city rolls back and preserves the page for retry';
+  BEGIN
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh),
+      jsonb_build_array(jsonb_set(jsonb_set(first_item, '{event,latitude}', '2'), '{event,longitude}', '48')));
+    RAISE EXCEPTION 'swapped coordinates accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  FOR coordinates IN SELECT value FROM jsonb_array_elements(
+    '[{"Latitude":"48"},{"Longitude":null},{"Latitude":91},{"Longitude":-181},{"Latitude":0,"Longitude":0}]'
+  ) LOOP
+    bad_geo := fresh || coordinates;
+    BEGIN
+      PERFORM public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(bad_geo),
+        jsonb_build_array(public.item_v591(bad_geo, '2027-01-01')));
+      RAISE EXCEPTION 'invalid geographic coordinates accepted';
+    EXCEPTION WHEN invalid_parameter_value THEN NULL;
+    END;
+    IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = bad_geo) THEN
+      RAISE EXCEPTION 'invalid geographic observation left partial changes';
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT FROM ravemap_quality_private.datatourisme_raw_v354 WHERE payload = fresh)
+    OR EXISTS (SELECT FROM public.ravemap_v275_periods WHERE title = 'fresh')
+    OR NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token = worker) THEN
+    RAISE EXCEPTION 'invalid coordinates changed raw observations, periods or cursor';
+  END IF;
+  RAISE NOTICE 'PASS B02 coordinates bound to provider observation, no partial write';
   IF public.ravemap_datatourisme_page_v591(worker, 1, 2, jsonb_build_array(fresh, old),
     jsonb_build_array(first_item, public.item_v591(old, '2027-02-01'))) IS DISTINCT FROM 1 THEN
     RAISE EXCEPTION 'expected one accepted period';
@@ -82,8 +155,8 @@ BEGIN
 
   SELECT jsonb_agg(next_item) INTO good_batch FROM generate_series(1, 25);
   BEGIN
-    PERFORM public.ravemap_datatourisme_page_v591(worker, 2, 3, jsonb_build_array(next_row),
-      good_batch || jsonb_build_array(jsonb_set(next_item, '{event,latitude}', '"invalid"')));
+    PERFORM public.ravemap_datatourisme_page_v591(worker, 2, 3, jsonb_build_array(next_row, fault_row),
+      good_batch || jsonb_build_array(public.item_v591(fault_row, '2027-03-01')));
     RAISE EXCEPTION 'expected batch failure';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'DATAtourisme batch failed' THEN RAISE; END IF;
@@ -127,6 +200,19 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS B02 DATAtourisme single-day occurrence identity and provenance with terminal import fixture';
 
+  IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 5 THEN RAISE EXCEPTION 'claim page 5'; END IF;
+  IF public.ravemap_datatourisme_page_v591(worker, 5, 5, '[]', '[]') IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'empty valid replay refused';
+  END IF;
+  IF public.ravemap_v281_claim(worker) IS DISTINCT FROM 5 THEN RAISE EXCEPTION 'claim replayed page 5'; END IF;
+  IF public.ravemap_datatourisme_page_v591(worker, 5, 1, '[]', '[]') IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'cursor reset refused';
+  END IF;
+  IF NOT EXISTS (SELECT FROM public.ravemap_v273_feeds WHERE next_page = 1 AND worker_token IS NULL) THEN
+    RAISE EXCEPTION 'valid page did not reset the cursor';
+  END IF;
+
+
   IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(day_row->>'URI_ID_du_POI')) <> 2
     OR EXISTS (SELECT FROM ravemap_quality_private.datatourisme_period_review_v593('unknown'))
     OR EXISTS (
@@ -168,6 +254,44 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS B02 DATAtourisme advisory period review ignores missing or invalid source lists';
 END $$;
+-- Exercise an independent POI through the page, then replay an accepted correction.
+DO $$
+DECLARE
+  worker constant uuid := 'ab000000-0000-0000-0000-000000000003';
+  uri constant text := 'https://data.datatourisme.fr/1/abcd-1000';
+  baseline jsonb := (public.fixture_v588('2026-03-01','Geography fixture')->0) ||
+    jsonb_build_object('URI_ID_du_POI',uri,'Periodes_regroupees','2027-01-01<->2027-01-02');
+  corrected jsonb := baseline || '{"Date_de_mise_a_jour":"2026-03-02","Code_postal_et_commune":"#Elsewhere","Latitude":45,"Longitude":3}';
+  evidence_id bigint;
+BEGIN
+  PERFORM public.ravemap_v281_claim(worker);
+  PERFORM public.ravemap_datatourisme_page_v591(worker,1,1,jsonb_build_array(baseline),
+    jsonb_build_array(public.item_v591(baseline,'2027-01-01')));
+  IF EXISTS(SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(uri)) THEN
+    RAISE EXCEPTION 'matching geography flagged';
+  END IF;
+  FOR pass IN 1..2 LOOP
+    PERFORM public.ravemap_v281_claim(worker);
+    PERFORM public.ravemap_datatourisme_page_v591(worker,1,1,jsonb_build_array(corrected),
+      jsonb_build_array(public.item_v591(corrected,'2027-01-01')));
+    IF pass=1 THEN SELECT id INTO STRICT evidence_id FROM ravemap_quality_private.datatourisme_current_v589(uri); END IF;
+    IF (SELECT count(*) FROM ravemap_quality_private.datatourisme_period_review_v593(uri)
+      WHERE reason='period_location_differs_from_observation' AND observation_id=evidence_id) <> 1
+      OR NOT EXISTS (SELECT FROM public.ravemap_v275_periods WHERE source_uri=uri
+        AND city='Fixture' AND latitude=48 AND longitude=2 AND source_updated='2026-03-02') THEN
+      RAISE EXCEPTION 'coordinate correction lost its evidence or overwrote the stored location';
+    END IF;
+  END LOOP;
+  UPDATE public.ravemap_v275_periods SET producer='Other fixture' WHERE source_uri=uri;
+  IF EXISTS(SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(uri)) THEN
+    RAISE EXCEPTION 'foreign producer flagged for geographic correction';
+  END IF;
+  UPDATE public.ravemap_v275_periods SET producer='Fixture producer',city='Elsewhere',latitude=45,longitude=3 WHERE source_uri=uri;
+  IF EXISTS(SELECT FROM ravemap_quality_private.datatourisme_period_review_v593(uri)) THEN
+    RAISE EXCEPTION 'resolved geographic difference still flagged';
+  END IF;
+  RAISE NOTICE 'PASS B02 stable geographic review on corrected page replay; other producers and stored location preserved';
+END $$;
 RESET ROLE;
 SET LOCAL ROLE anon;
 DO $$
@@ -187,4 +311,79 @@ BEGIN
     RAISE EXCEPTION 'unexpected client permission';
   END IF;
 END $$;
-ROLLBACK;
+-- Give the administrator a current valid comparison after the invalid-list cases.
+SELECT public.ravemap_capture_datatourisme_v354(jsonb_build_array(
+  (public.fixture_v588('2026-08-01', 'administrator review')->0)
+    || jsonb_build_object('Periodes_regroupees', '2027-04-01<->2027-04-01')
+));
+SET LOCAL ROLE anon;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595('unknown');
+    RAISE EXCEPTION 'anonymous review accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+DO $$
+DECLARE
+  uri constant text := 'https://data.datatourisme.fr/1/abcd-1234';
+  candidate record;
+BEGIN
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
+    RAISE EXCEPTION 'missing identity accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000003"}', true);
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
+    RAISE EXCEPTION 'ordinary account accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM ravemap_datatourisme_review.periods(uri);
+    RAISE EXCEPTION 'direct private invocation accepted for ordinary account';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000002"}', true);
+  SELECT * INTO STRICT candidate FROM public.ravemap_datatourisme_admin_review_v595(uri)
+    WHERE period_start = '2027-03-01';
+  IF candidate.source_updated IS DISTINCT FROM DATE '2026-08-01'
+    OR candidate.producer IS DISTINCT FROM 'Fixture producer'
+    OR candidate.observation_id !~ '^[0-9]+$'
+    OR EXISTS (SELECT FROM public.ravemap_datatourisme_admin_review_v595('unknown')) THEN
+    RAISE EXCEPTION 'unexpected review result: %', candidate;
+  END IF;
+  PERFORM set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000003"}', true);
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595(uri);
+    RAISE EXCEPTION 'ordinary account accepted after administrator lookup';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+DELETE FROM public.admins WHERE user_id = 'ab000000-0000-0000-0000-000000000002';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"ab000000-0000-0000-0000-000000000002"}', true);
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.ravemap_datatourisme_admin_review_v595('https://data.datatourisme.fr/1/abcd-1234');
+    RAISE EXCEPTION 'revoked administrator accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  RAISE NOTICE 'PASS B02 DATAtourisme administrator review preserves provenance and checks current rights';
+END $$;
+RESET ROLE;
+\if :{?postgrest_fixture}
+  INSERT INTO public.admins VALUES ('ab000000-0000-0000-0000-000000000002');
+  CREATE ROLE ravemap_test_authenticator NOINHERIT LOGIN;
+  GRANT anon, authenticated TO ravemap_test_authenticator;
+  COMMIT;
+\else
+  ROLLBACK;
+\endif

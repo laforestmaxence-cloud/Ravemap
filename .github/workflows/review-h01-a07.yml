@@ -1,0 +1,41 @@
+name: H01 and A07 isolated review
+on:
+  push:
+    branches: ['review/h01-unicode-20261202']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: H01 actual application and historical reliability
+        run: node --test tests/search-unicode.test.mjs tests/search-query-guard.test.mjs tests/v321-reliability.test.cjs
+      - name: Install pinned image decoder
+        run: python -m pip install Pillow==12.3.0
+      - name: A07 normalizer and HTTP entry
+        run: |
+          python design-system/private-image-normalize.test.py
+          python design-system/private-entry-http.test.py -v
+      - name: A07 persistent reconciliation
+        run: python design-system/private-reconcile.test.py -v
+      - name: A08 bounded finalization diagnostics
+        run: python design-system/private-finalize-diagnostics.test.py -v
+      - name: A07 full HTTP lifecycle and forced process stops
+        run: python design-system/private-delete.test.py -v
+      - name: A07 mandatory secure entry and process contention
+        run: python design-system/private-secure-entry.test.py -v
+      - name: A07 descriptor and deletion races
+        run: python design-system/private-fd.test.py -v
+      - name: C04 deterministic desire and catalog checks
+        run: node --test tests/desire-c04.test.mjs tests/desire-c04-catalog.test.mjs tests/desire-c05.test.mjs tests/desire-c06.test.mjs tests/desire-c06-store.test.mjs tests/desire-c08-c09.test.mjs tests/desire-group-travel.test.mjs tests/desire-discovery-ui.test.mjs tests/desire-travel-v2.test.mjs tests/desire-group-store.test.mjs tests/desire-trip-budget.test.mjs tests/desire-destinations.test.mjs tests/desire-d06.test.mjs tests/desire-travel-ui.test.mjs tests/desire-d06-private.test.mjs tests/desire-group-identity.test.mjs tests/desire-d07.test.mjs tests/desire-d06-safety.test.mjs tests/desire-d07-guard.test.mjs tests/desire-d07-async-ui.test.mjs tests/desire-erasure-integration.test.mjs tests/desire-memories.test.mjs tests/prestige-review.test.mjs tests/seo-f03.test.mjs tests/seo-f03-v2.test.mjs tests/desire-wish.test.mjs tests/desire-wish-private.test.mjs tests/desire-wish-ui.test.mjs tests/seo-f03-write.test.mjs tests/seo-catalog-adapter.test.mjs tests/desire-memories-ui.test.mjs tests/desire-wish-account.test.mjs tests/desire-wish-store.test.mjs tests/desire-wish-async.test.mjs tests/desire-wish-faults.test.mjs tests/seo-export-pipeline.test.mjs tests/desire-wish-confirm.test.mjs

@@ -1,0 +1,635 @@
+[
+  {
+    "id": "A07-format-stockage",
+    "priority": 10,
+    "next": "Vérifier sur un chemin d’écriture isolé que les octets décodés correspondent aux formats acceptés avant le stockage.",
+    "depends": [],
+    "done": "f822067 — quatre tests synthétiques du décodage et de la création privée atomique, python3 design-system/private-image-normalize.test.py. Raccordement à une entrée exclusive suivi dans A07-integration-ecriture."
+  },
+  {
+    "id": "A07-quota-cumule",
+    "priority": 20,
+    "next": "Tester la réservation concurrente d’octets par compte et la restitution après suppression dans un stockage jetable, avec un seuil synthétique.",
+    "depends": [],
+    "done": "9e5b0f8 — bash design-system/private-quota.integration.sh, transactions PostgreSQL concurrentes, rollback, suppression confirmée et reprises idempotentes sur fixture."
+  },
+  {
+    "id": "A07-integration-ecriture",
+    "priority": 25,
+    "next": "Vérifier que le chemin d’écriture isolé applique ensemble le contrôle du format et le quota.",
+    "depends": [
+      "A07-format-stockage",
+      "A07-quota-cumule"
+    ],
+    "done": "3c528d7 — bash design-system/private-write.integration.sh, JPEG et quota atomiques dans PostgreSQL jetable."
+  },
+  {
+    "id": "A08-observabilite",
+    "priority": 30,
+    "next": "Auditer les erreurs et la reprise de l’import isolé. Tester le signalement d’un échec sans données personnelles.",
+    "depends": [],
+    "done": "5f2d9fc — 8 tests du candidat HTTP dont diagnostic expurgé et reprise après échec."
+  },
+  {
+    "id": "B04-taxonomie",
+    "priority": 40,
+    "next": "Comparer les versions historiques 23.4–23.6 et 34.x puis couvrir un écart de classification par une fixture synthétique.",
+    "depends": [],
+    "done": "29bc2c8 — comparaison sur PostgreSQL 17 jetable et sept tests navigateur historiques sous Node. Divergence atelier/bien-être documentée."
+  },
+  {
+    "id": "H01-formats",
+    "priority": 50,
+    "next": "Vérifier la cohérence des dates affichées sur les parcours carte et agenda avec des lieux de fuseaux différents.",
+    "depends": [],
+    "done": "bbfe627 — dates lieu/appareil sur carte, agenda et fiche vérifiées sur Chromium, lieux Pago Pago et Kiritimati."
+  },
+  {
+    "id": "G03-echecs",
+    "priority": 60,
+    "next": "Vérifier que les échecs répétés apparaissent dans le rapport local de reprise du coordinateur.",
+    "depends": [],
+    "done": "3cbff27 — deux tests Node, lecture du rapport GitHub et vérification de la reprise locale en mode dégradé."
+  },
+  {
+    "id": "B01-provenance",
+    "priority": 10,
+    "next": "Relier la preuve de droits photo à un écrivain serveur vérifié.",
+    "depends": [],
+    "blocked": "Écrivain serveur et contrat de provenance vérifiés requis."
+  },
+  {
+    "id": "B02-import-terminal",
+    "priority": 10,
+    "next": "Tester le candidat mono-jour et la politique de retrait.",
+    "depends": [],
+    "blocked": "Définition versionnée de l’import terminal et signal de retrait explicite requis."
+  },
+  {
+    "id": "A07-identite-ecriture",
+    "priority": 26,
+    "next": "Relier le chemin isolé à une identité authentifiée synthétique et vérifier le refus des écritures intercomptes.",
+    "depends": [
+      "A07-integration-ecriture"
+    ],
+    "done": "6ee96b5 — JWT synthétique signé, refus intercomptes et cinq refus d’identité dans le test PostgreSQL."
+  },
+  {
+    "id": "B04-priorite-yoga",
+    "priority": 41,
+    "next": "Définir la priorité atelier/bien-être entre sources avant une reclassification.",
+    "depends": [
+      "B04-taxonomie"
+    ],
+    "blocked": "Décision de taxonomie requise pour modifier les catégories existantes."
+  },
+  {
+    "id": "A07-preuve-storage",
+    "priority": 27,
+    "next": "Rapprocher le reçu avec les octets lus par HTTP sous identité synthétique.",
+    "depends": [
+      "A07-identite-ecriture"
+    ],
+    "done": "159382a — Storage API 1.25.7 isolé et registre SQLite. Une lecture refusée ou une absence HTTP laisse le quota réservé."
+  },
+  {
+    "id": "A07-neutralisation-storage",
+    "priority": 28,
+    "next": "Tester dans Storage isolé la neutralisation durable des écritures tardives avant libération de quota, y compris après redémarrage.",
+    "depends": [
+      "A07-preuve-storage"
+    ],
+    "done": "844dcfb — Storage API 1.25.7 isolé redémarré, reprise tardive refusée, deux transactions concurrentes observées et quota restitué une fois sur le backend vide."
+  },
+  {
+    "id": "A08-restauration-medias",
+    "priority": 30,
+    "next": "Restaurer les images privées, reçus, compteurs et permissions sur un cluster vierge.",
+    "depends": [
+      "A07-identite-ecriture"
+    ],
+    "done": "d3fc748 — pg_dump, archive tronquée refusée et restauration transactionnelle complète sur un second PostgreSQL 17 isolé."
+  },
+  {
+    "id": "A08-restauration-sources",
+    "priority": 32,
+    "next": "Vérifier sur une archive synthétique que restauration et relance d’import préservent l’historique de provenance, sans doublon.",
+    "depends": [
+      "A08-observabilite"
+    ],
+    "done": "3b8df0d — suite verify-sql.sh --postgrest, provenance de deux POI restaurés et rejeu de page identique puis inversée sans duplication."
+  },
+  {
+    "id": "C03-recherche-reprise",
+    "priority": 45,
+    "next": "Vérifier suggestion, réponse invalide et nouvelle tentative sur appareil mobile.",
+    "depends": [],
+    "done": "b7d6bf4 — un clic sur une suggestion et une relance conservent la recherche jusqu’à la réponse asynchrone."
+  },
+  {
+    "id": "A07-quota-autres-objets",
+    "priority": 29,
+    "next": "Vérifier une preuve physique de suppression par objet pour restituer son quota quand d’autres photos restent présentes dans le même backend isolé.",
+    "depends": [
+      "A07-neutralisation-storage"
+    ],
+    "done": "b4dda66 — Storage API fichier isolé 1.25.7 avec deux images voisines et un redémarrage. Preuve par objet et quota restitué une seule fois."
+  },
+  {
+    "id": "A08-restauration-page-modifiee",
+    "priority": 32,
+    "next": "Tester une page restaurée où un seul POI a changé et vérifier un unique changement de provenance et un rejeu idempotent.",
+    "depends": [
+      "A08-restauration-sources"
+    ],
+    "done": "aad8f7c — suite PostgreSQL/PostgREST complète, correction d’un seul titre, un prédécesseur et un delta exacts, second POI inchangé."
+  },
+  {
+    "id": "H01-devises",
+    "priority": 45,
+    "next": "Afficher les montants selon la devise fournie et signaler son absence.",
+    "depends": [],
+    "done": "dc7cb65 — EUR, JPY, KWD et absence de devise vérifiés dans tests/v321-reliability.test.cjs."
+  },
+  {
+    "id": "A07-entree-storage",
+    "priority": 30,
+    "next": "Raccorder le normaliseur à une entrée d’écriture Storage isolée, limiter le rôle du client et vérifier par HTTP que la voie directe ne permet pas d’écrire des octets non validés.",
+    "depends": [
+      "A07-quota-autres-objets",
+      "A07-identite-ecriture"
+    ],
+    "done": "d34941c — passerelle testée de nouveau avec Storage HTTP isolé et PostgreSQL 17 ; cinq scénarios V620, dont refus de la voie directe et quota unique."
+  },
+  {
+    "id": "H01-recherche-alphabets",
+    "priority": 45,
+    "next": "Vérifier que la normalisation des recherches locales préserve les titres non latins et que les recherches accentuées existantes fonctionnent toujours.",
+    "depends": [],
+    "done": "cc72626 — mêmes normalisations et tests dans index et démo, recherche non latine et accentuation latine."
+  },
+  {
+    "id": "E08-session-isolee",
+    "priority": 15,
+    "next": "Raccorder en environnement jetable la délivrance de session à une identité signée et vérifier le renouvellement et le changement de compte depuis le navigateur.",
+    "depends": [],
+    "done": "795db87 et tests/wish-exchange.spec.cjs : renouvellement et changement de compte depuis Chromium sur loopback."
+  },
+  {
+    "id": "E08-rejeu-redemarrage",
+    "priority": 15,
+    "next": "Conserver en base privée la consommation des assertions signées sur redémarrage et entre deux instances isolées, avec purge après expiration.",
+    "depends": [
+      "E08-session-isolee"
+    ],
+    "done": "b296e63 — deux connexions SQLite, réouverture et panne injectée pendant la rotation ; tests/desire-wish-identity.test.mjs."
+  },
+  {
+    "id": "E08-panneau-isole",
+    "priority": 15,
+    "next": "Brancher le panneau RaveWish à un transport HTTP optionnel dans la démo isolée et vérifier la reprise après perte réseau sans dupliquer une demande.",
+    "depends": [
+      "E08-rejeu-redemarrage"
+    ],
+    "done": "tests/wish-panel-http.spec.cjs — réponse HTTP interrompue après écriture réelle, nouvelle tentative, une demande affichée puis vote confirmé."
+  },
+  {
+    "id": "E08-session-demo-renouvellement",
+    "priority": 15,
+    "next": "Renouveler la session du même compte synthétique après expiration dans la démo, sans exposer de jeton dans le stockage navigateur.",
+    "depends": [
+      "E08-panneau-isole"
+    ],
+    "done": "f4c0b17 — tests/wish-panel-http.spec.cjs, renouvellement dans la même page, refus après échéance absolue et invalidation des deux jetons."
+  },
+  {
+    "id": "E08-renouvellement-interrompu",
+    "priority": 15,
+    "next": "Tester une réponse perdue pendant le renouvellement et une fermeture concurrente dans le panneau, avec reprise et vérification des anciens jetons.",
+    "depends": [
+      "E08-session-demo-renouvellement"
+    ],
+    "done": "aac3c3e et tests/wish-panel-http.spec.cjs — réponse perdue après rotation, fermeture pendant la rotation, ancien jeton refusé et fermeture rejouée."
+  },
+  {
+    "id": "E08-effacement-renouvellement",
+    "priority": 15,
+    "next": "Vérifier sur le serveur de démo que l’effacement définitif retire aussi la capacité de renouvellement et que le compte voisin conserve son accès.",
+    "depends": [
+      "E08-renouvellement-interrompu"
+    ],
+    "done": "2dad465 et d6b29dd — suppression atomique, reçu après coupure, rejet de toute réémission pour le compte effacé et maintien du vote voisin."
+  },
+  {
+    "id": "A08-restauration-accord",
+    "priority": 15,
+    "next": "Vérifier sur copie synthétique que la restauration préserve la révocation d’une confirmation et la perte du seuil depuis la sauvegarde, sans réactiver une approbation opérateur.",
+    "depends": [
+      "E08-effacement-renouvellement"
+    ],
+    "done": "58eb8e4 — restauration après confirmation, retrait et perte du seuil ; identifiant de proposition retirée jamais réattribué."
+  },
+  {
+    "id": "B02-revue-geo-paginee",
+    "priority": 25,
+    "next": "Tester dans la revue administrateur isolée plusieurs corrections de lieu et plusieurs périodes pour le même POI, y compris pagination et visibilité des preuves après rejeu.",
+    "depends": [],
+    "done": "8fd01aa et c53bb79 — trois parcours Chromium et étape SQL/PostgREST réussie dans le job GitHub 143608707383."
+  },
+  {
+    "id": "D09-partage-mobile",
+    "priority": 40,
+    "next": "Tester depuis le carnet un partage natif accepté puis annulé et un changement de compte pendant la préparation, en utilisant des API de partage simulées et des données fictives.",
+    "depends": [],
+    "done": "beec577 — partage agrégé accepté ou annulé, double appui et déconnexion pendant le partage vérifiés sur Chromium."
+  },
+  {
+    "id": "B01-expiration-changement",
+    "priority": 45,
+    "next": "Tester en contexte navigateur le remplacement d’une preuve photo pendant une navigation et la remise en veille simultanée, avec requêtes interceptées.",
+    "depends": [],
+    "done": "c3a451f — image sans preuve refusée et nouvelle preuve relue au pageshow, crédit actualisé."
+  },
+  {
+    "id": "A08-restauration-sequence-vide",
+    "priority": 18,
+    "next": "Vérifier après restauration sans demandes survivantes que les identifiants historiques restent réservés puis tester une deuxième sauvegarde du registre restauré.",
+    "depends": [
+      "A08-restauration-accord"
+    ],
+    "done": "adbdadf — seconde restauration d’un registre vidé puis réutilisé, contrôle de la lignée et des identifiants."
+  },
+  {
+    "id": "D09-carnet-historique-incomplet",
+    "priority": 41,
+    "next": "Vérifier dans les parcours mobiles le carnet lorsque les dates ou les coordonnées de certaines déclarations manquent ; conserver les autres sorties valides sans déduire une présence.",
+    "depends": [
+      "D09-partage-mobile"
+    ],
+    "done": "node --test tests/desire-memories.test.mjs : 7/7 ; tests/d09-carnet.spec.cjs : 3/3 sous Chromium Android, deux souvenirs datés et un seul lieu documenté."
+  },
+  {
+    "id": "D09-export-historique-incomplet",
+    "priority": 41,
+    "next": "Vérifier le téléchargement du carnet partiel sur mobile, l’année sélectionnée et le contenu privé minimal du fichier JSON.",
+    "depends": [
+      "D09-carnet-historique-incomplet"
+    ],
+    "done": "Téléchargement bloqué reproduit, puis 3/3 tests/d09-carnet.spec.cjs sous Chromium. Fichier JSON lu sur disque, année et contenu minimal vérifiés."
+  },
+  {
+    "id": "D09-export-changement-annee",
+    "priority": 42,
+    "next": "Sélectionner deux années de déclarations différentes dans le carnet et contrôler les deux fichiers téléchargés sur mobile.",
+    "depends": [
+      "D09-export-historique-incomplet"
+    ],
+    "done": "5553da7 — tests/d09-carnet.spec.cjs, fichiers JSON de deux années UTC lus depuis le disque ; sortie du 31 décembre déclarée en janvier."
+  },
+  {
+    "id": "D09-export-session-fermee",
+    "priority": 43,
+    "next": "Vérifier que la fermeture du compte entre la consultation du bilan et le clic sur un ancien bouton empêche la création du fichier.",
+    "depends": [
+      "D09-export-changement-annee"
+    ],
+    "done": "Chromium Android : 5/5 dans tests/d09-carnet.spec.cjs. Après déconnexion, un clic sur le bouton détaché ne crée aucune URL de fichier."
+  },
+  {
+    "id": "G03-reprise-ci-mixte",
+    "priority": 20,
+    "next": "Tester hors ligne le diagnostic de reprise sur un mélange de contrôles terminés, ignorés, en échec et encore en cours, ainsi que sur une erreur de pagination.",
+    "depends": [],
+    "done": "8ada91c : quatre scénarios hors ligne, pagination interrompue et contrôle de SHA étranger inclus. CI distante du commit vérifiée."
+  },
+  {
+    "id": "G02-preuve-apres-reprise",
+    "priority": 20,
+    "next": "Tester la reprise des commandes du coordinateur après interruption entre la mise à jour du registre des tâches et l’écriture du rapport latest.json.",
+    "depends": [
+      "G03-reprise-ci-mixte"
+    ],
+    "done": "35bb1f8, 1504338, 74efa8a : interruption EISDIR reproduite en CLI, rejeu identique, récupération sans résultat temporaire, ancienne décision refusée."
+  },
+  {
+    "id": "G02-reprise-echec-temporaire",
+    "priority": 20,
+    "next": "Simuler la même interruption après un contrôle en échec. Vérifier la conservation du délai de nouvelle tentative et du nombre de tentatives après récupération.",
+    "depends": [
+      "G02-preuve-apres-reprise"
+    ],
+    "done": "72d74e0 : panne lors de la finalisation en échec, rejeu identique, une tentative, échéance conservée et statut en échec. e36dd32 et d6b0c70 refusent les résultats anciens ou modifiés."
+  },
+  {
+    "id": "D09-carnet-hors-ligne-export",
+    "priority": 41,
+    "next": "Vérifier que le carnet et son export annuel fonctionnent depuis le ZIP autonome extrait avec toutes les requêtes externes bloquées.",
+    "depends": [
+      "D09-export-changement-annee"
+    ],
+    "done": "a062706 et 3ca4481 : ZIP de 100 fichiers extrait et servi sur loopback, parcours Chromium mobile, contenu JSON exact et aucune requête externe."
+  },
+  {
+    "id": "D09-export-webkit-hors-ligne",
+    "priority": 42,
+    "next": "Faire exercer le même export du ZIP extrait au moteur WebKit déjà installé dans la CI mobile et contrôler le contenu téléchargé.",
+    "depends": [
+      "D09-carnet-hors-ligne-export"
+    ],
+    "done": "fa6d926 — étape de téléchargement Chromium et WebKit réussie dans le job 143920894320. JSON de l’année UTC et absence de requête externe vérifiés."
+  },
+  {
+    "id": "C03-recherche-clavier-mobile",
+    "priority": 35,
+    "next": "Vérifier dans la démo mobile la soumission de la recherche au clavier après une suggestion puis un effacement, y compris la conservation des filtres.",
+    "depends": [
+      "C03-recherche-reprise"
+    ],
+    "done": "0f39d77 — suggestion Yoga, effacement puis Festival avec Entrée ; le filtre gratuit conserve le festival reggae et exclut le festival payant. 30 parcours Chromium réussis."
+  },
+  {
+    "id": "C03-recherche-reponse-retardee",
+    "priority": 35,
+    "next": "Retarder une première réponse, effacer la saisie puis soumettre une seconde recherche au clavier ; vérifier que les anciens résultats ne rouvrent pas le panneau.",
+    "depends": [
+      "C03-recherche-clavier-mobile"
+    ],
+    "done": "tests/mobile-pwa.spec.cjs : succès Yoga livré après poterie et erreur jazz livrée après Échap ; le panneau conserve son état. Chromium Android réussi."
+  },
+  {
+    "id": "C03-navigation-resultat-carte",
+    "priority": 35,
+    "next": "Vérifier le passage de la recherche mobile à la carte avec plusieurs résultats dont une sortie sans coordonnées, puis la réinitialisation du catalogue.",
+    "depends": [
+      "C03-recherche-reponse-retardee"
+    ],
+    "done": "024dfea et 139b3c4 ; trois parcours Chromium Android : deux ateliers en agenda, un lieu sur la carte, retour et réinitialisation du catalogue de 17 sorties."
+  },
+  {
+    "id": "C03-agenda-recherche-grande-liste",
+    "priority": 35,
+    "next": "Vérifier depuis le panneau de recherche la consultation dans l’agenda de plus de dix résultats, puis l’ouverture de la fiche d’un résultat au-delà du dixième.",
+    "depends": [
+      "C03-navigation-resultat-carte"
+    ],
+    "done": "7a28742 — dix aperçus pour dix-sept sorties, fiche du onzième résultat ouverte depuis l’agenda ; 7 parcours Chromium et 409 tests Node réussis."
+  },
+  {
+    "id": "C03-retour-fiche-agenda",
+    "priority": 35,
+    "next": "Vérifier que fermer la fiche ouverte depuis une longue liste restitue le focus au bon résultat et conserve la recherche dans l’agenda.",
+    "depends": [
+      "C03-agenda-recherche-grande-liste"
+    ],
+    "done": "d868f7f — fermer la 11e fiche rend le focus au titre exact et conserve les 11 sorties payantes, leur ordre et la recherche TEST. 08c0cf0 couvre aussi le retour à la saisie depuis un aperçu."
+  },
+  {
+    "id": "C02-fiche-retour-carte",
+    "priority": 35,
+    "next": "Vérifier la fermeture au clavier d’une fiche ouverte depuis un marqueur de la carte et la conservation du centre et du zoom.",
+    "depends": [
+      "C03-navigation-resultat-carte"
+    ],
+    "done": "65ba0dd et 9d68619 — depuis l’épingle de poterie, ouverture au clavier, fermeture de la fiche et retour à l’aperçu avec centre et zoom identiques. Fermer les aperçus rend le focus à l’épingle."
+  },
+  {
+    "id": "C01-apercu-deplacement-carte",
+    "priority": 35,
+    "next": "Vérifier que déplacer la carte en conservant l’épingle sélectionnée dans la zone visible maintient son aperçu quand une autre épingle quitte la zone.",
+    "depends": [
+      "C02-fiche-retour-carte"
+    ],
+    "done": "0407ae5 — deux parcours Chromium : une épingle voisine quitte le cache, l’aperçu sélectionné reste ouvert ; il se ferme lorsque sa propre épingle quitte le cache."
+  },
+  {
+    "id": "C01-apercus-voisins-apres-deplacement",
+    "priority": 35,
+    "next": "Vérifier que Suivant et Précédent parcourent les épingles encore visibles après déplacement de la carte, sans perdre le focus clavier.",
+    "depends": [
+      "C01-apercu-deplacement-carte"
+    ],
+    "done": "2b6dd98 — panne reproduite : Marché artisanal proposé après éviction. Après correction, les voisins correspondent aux limites actuelles, Yoga apparaît et le focus reste dans l’aperçu."
+  },
+  {
+    "id": "C01-apercu-dernier-voisin",
+    "priority": 35,
+    "next": "Vérifier le retour au clavier quand le dernier voisin quitte la zone et que les deux boutons de navigation deviennent indisponibles.",
+    "depends": [
+      "C01-apercus-voisins-apres-deplacement"
+    ],
+    "done": "Chromium Android : au zoom 15→18, les deux directions sont désactivées ; le focus passe à Fermer les aperçus puis revient à l’épingle. ba6fb1e couvre aussi la disparition de la sélection."
+  },
+  {
+    "id": "C01-apercu-epingle-hors-ecran",
+    "priority": 35,
+    "next": "Tester la fermeture de l’aperçu lorsque l’épingle initiale reste dans le cache mais est sortie du cadre ; conserver le centre courant et un focus visible.",
+    "depends": [
+      "C01-apercu-dernier-voisin"
+    ],
+    "done": "Quatre parcours Chromium dans tests/offline-preview.spec.cjs : épingle en cache hors écran, focus sur la carte et centre conservé."
+  },
+  {
+    "id": "C01-apercu-retour-zone-visible",
+    "priority": 35,
+    "next": "Vérifier qu’une épingle hors écran redevenue visible récupère le focus à la fermeture de son aperçu.",
+    "depends": [
+      "C01-apercu-epingle-hors-ecran"
+    ],
+    "done": "28bf834 : après sortie du cadre puis retour, la fermeture restitue le focus à l’épingle et conserve le centre. Cinq scénarios Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-horaires-inconnus",
+    "priority": 35,
+    "next": "Contrôler en contexte mobile la fiche d’une sortie dont seule la date est documentée, en vérifiant le texte horaire et le retour à l’agenda.",
+    "depends": [],
+    "done": "Agenda et fiche mobile : date seule et période, sans heure de fin inventée, retour du focus vérifié. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-periode-incomplete",
+    "priority": 35,
+    "next": "Vérifier le libellé de la fiche lorsqu’une seule borne de période est disponible dans les données fournisseur.",
+    "depends": [
+      "C02-fiche-horaires-inconnus"
+    ],
+    "done": "9e5d3f5 couvre les deux bornes isolées. La fiche invite à vérifier jours et horaires. Huit parcours Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-fuseau-inconnu",
+    "priority": 35,
+    "next": "Vérifier sur mobile les indications de fuseau lorsque le lieu possède un identifiant de fuseau invalide et un horaire précis.",
+    "depends": [
+      "C02-fiche-periode-incomplete"
+    ],
+    "done": "68deec4 vérifie le début et la fin en UTC. Agenda et fiche donnent aussi le jour et l’heure de l’appareil si le jour change. Dix parcours Chromium réussis."
+  },
+  {
+    "id": "C02-fiche-fuseau-minuit-mois",
+    "priority": 35,
+    "next": "Vérifier la conversion UTC vers le jour précédent sur un appareil américain lors du changement de mois, y compris dans l’aperçu carte.",
+    "depends": [
+      "C02-fiche-fuseau-inconnu"
+    ],
+    "done": "6447204 vérifie le retour au 30 avril en Californie dans l’agenda et la carte. Quatre parcours Chromium ont validé les deux interfaces et le filtrage des intervalles inversés."
+  },
+  {
+    "id": "C02-disponibilite-sans-fin",
+    "priority": 35,
+    "next": "Vérifier la cohérence du filtre Aujourd’hui et des disponibilités pour une sortie ponctuelle sans heure de fin autour de minuit.",
+    "depends": [
+      "C02-fiche-fuseau-minuit-mois"
+    ],
+    "done": "5547819 : fin absente à vérifier. Six parcours Chromium vérifient aussi minuit, les deux interfaces et le changement de mois."
+  },
+  {
+    "id": "C02-favoris-disponibilite",
+    "priority": 35,
+    "next": "Vérifier que les favoris proposés comme disponibles appliquent le même critère de fin documentée que l’agenda, tout en conservant les favoris enregistrés.",
+    "depends": [
+      "C02-disponibilite-sans-fin"
+    ],
+    "done": "9b523cf : sélection et dédoublonnage après validation des dates. Six parcours Chromium vérifient aussi l’annulation et la réapparition après correction du catalogue."
+  },
+  {
+    "id": "C02-favoris-recherche-actualisation",
+    "priority": 35,
+    "next": "Vérifier que la recherche active dans Mes sorties reste appliquée après actualisation des dates du catalogue.",
+    "depends": [
+      "C02-favoris-disponibilite"
+    ],
+    "done": "bd1be44 : la recherche persiste à la correction des dates. La catégorie reste sélectionnée à zéro et Effacer les filtres réinitialise les deux critères. Deux parcours Chromium et 285 tests Node réussis."
+  },
+  {
+    "id": "C02-favoris-focus-reset",
+    "priority": 35,
+    "next": "Vérifier la destination du focus après Effacer les filtres dans Mes sorties sur mobile.",
+    "depends": [
+      "C02-favoris-recherche-actualisation"
+    ],
+    "done": "53e8e38 : après Effacer les filtres, le focus revient à la recherche. La catégorie conserve le focus après actualisation. Deux parcours Chromium et 285 tests Node réussis."
+  },
+  {
+    "id": "C02-favoris-retour-fiche",
+    "priority": 35,
+    "next": "Vérifier que fermer une fiche ouverte depuis Mes sorties restitue le focus au favori et conserve la recherche.",
+    "depends": [
+      "C02-favoris-focus-reset"
+    ],
+    "done": "afdd2ee : retour au favori filtré. Après reconstruction du catalogue, retour au titre de même identifiant ou à la recherche si indisponible. Deux parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-retrait-fiche",
+    "priority": 35,
+    "next": "Vérifier le retour à Mes sorties après retrait du favori depuis sa fiche, en contrôlant la liste et le compteur.",
+    "depends": [
+      "C02-favoris-retour-fiche"
+    ],
+    "done": "37fd9f7 : retirer le dernier favori depuis sa fiche ramène le compteur à zéro. Découvrir des sorties ouvre l’agenda et place le focus sur sa navigation. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-retablir-fiche",
+    "priority": 35,
+    "next": "Vérifier que rétablir un favori avant de fermer sa fiche ne duplique pas la carte et restaure le focus au bon titre.",
+    "depends": [
+      "C02-favoris-retrait-fiche"
+    ],
+    "done": "4165148 : le favori rétabli garde une seule carte, un compteur à un et le focus au titre. Le retrait au clavier depuis la liste replace le focus dans la recherche. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-titres-identiques",
+    "priority": 35,
+    "next": "Vérifier que deux favoris portant le même titre restent distincts après retrait de l’un d’eux, y compris après actualisation de la liste.",
+    "depends": [
+      "C02-favoris-retablir-fiche"
+    ],
+    "done": "d962647 : deux concerts homonymes à Lille et Lyon restent distincts après actualisation et retrait. Les titres et cœurs exposent la date et la ville dans leur description accessible. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-distinction-en-ligne",
+    "priority": 35,
+    "next": "Vérifier les descriptions accessibles de deux sorties homonymes dont une est en ligne, en contrôlant le lieu et la date dans la fiche.",
+    "depends": [
+      "C02-favoris-titres-identiques"
+    ],
+    "done": "e94bf0d : lieu, date et description accessible vérifiés pour trois concerts homonymes. La recherche par ville et par modalité concorde avec le lieu affiché. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-lieu-manquant",
+    "priority": 35,
+    "next": "Vérifier la cohérence du lieu affiché sur la carte de favori et la fiche quand une sortie physique possède un nom de salle mais aucune ville.",
+    "depends": [
+      "C02-favoris-distinction-en-ligne"
+    ],
+    "done": "df6a9a1 : le nom de la salle remplace la ville absente dans les favoris, la fiche, l’agenda et l’aperçu carte. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-lieu-adresse-seule",
+    "priority": 35,
+    "next": "Vérifier la cohérence des informations pratiques lorsque la source fournit uniquement une adresse, sans ville ni nom de salle.",
+    "depends": [
+      "C02-favoris-lieu-manquant"
+    ],
+    "done": "d2fb01f : adresse seule dans la fiche et la description accessible. Recherche sans accent par numéro et rue, y compris en présence d’un homonyme en ligne. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-lieu-sans-coordonnees",
+    "priority": 35,
+    "next": "Vérifier depuis les favoris que la fiche d’une sortie avec adresse mais sans coordonnées ne propose pas une position cartographique inventée.",
+    "depends": [
+      "C02-lieu-adresse-seule"
+    ],
+    "done": "31a52be : adresse conservée sans bouton carte si les coordonnées manquent. Les booléens et tableaux sont aussi rejetés ; une latitude zéro numérique reste valide. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-lieu-carte-retour",
+    "priority": 35,
+    "next": "Vérifier le parcours depuis un favori géolocalisé vers la carte, en contrôlant le centre et l’identité de la sortie affichée.",
+    "depends": [
+      "C02-lieu-sans-coordonnees"
+    ],
+    "done": "e025dd4 : identité et centre vérifiés à moins de 10 mètres. Depuis la carte, Entrée rouvre la fiche et sa fermeture restitue le focus. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-carte-favori-retour-liste",
+    "priority": 35,
+    "next": "Vérifier que revenir à Mes sorties depuis la carte conserve la recherche active et le favori sélectionné.",
+    "depends": [
+      "C02-lieu-carte-retour"
+    ],
+    "done": "d219eeb : le retour de carte conserve la recherche et la bonne sortie. Son titre récupère le focus lorsque le favori est visible. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-carte-favori-retire",
+    "priority": 35,
+    "next": "Vérifier le retour à Mes sorties après retrait du favori directement dans l’aperçu carte, y compris le compteur et la destination du focus.",
+    "depends": [
+      "C02-carte-favori-retour-liste"
+    ],
+    "done": "ae47b34 : compteur et recherche vérifiés après retrait depuis la carte. Le focus revient à la recherche et effacer les filtres retrouve le favori restant. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-carte-favori-ajout",
+    "priority": 35,
+    "next": "Vérifier l’ajout d’une sortie depuis l’aperçu carte puis son ouverture dans Mes sorties avec le bon identifiant.",
+    "depends": [
+      "C02-carte-favori-retire"
+    ],
+    "done": "dcda759 et 890263b : ajout depuis la carte, identité, focus et description accessible des actions vérifiés. Le parcours au clavier vérifie aussi chaque sortie voisine."
+  },
+  {
+    "id": "C02-carte-voisin-favori",
+    "priority": 35,
+    "next": "Vérifier que l’ajout depuis un aperçu voisin enregistre la sortie affichée lorsque l’épingle initiale correspond à une autre sortie.",
+    "depends": [
+      "C02-carte-favori-ajout"
+    ],
+    "done": "cd2bcee : enregistrement du voisin vérifié par identifiant et compteur. Les commandes de navigation décrivent la sortie de destination et effacent leur description en fin de liste. Huit parcours Chromium réussis."
+  },
+  {
+    "id": "C01-carte-voisin-description-deplacement",
+    "priority": 35,
+    "next": "Vérifier les descriptions des deux commandes de navigation lorsque déplacer la carte change le voisin disponible sans changer la sortie sélectionnée.",
+    "depends": [
+      "C02-carte-voisin-favori"
+    ]
+  }
+]

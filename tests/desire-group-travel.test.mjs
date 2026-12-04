@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import '../desire-c04.js';import '../desire-c04-catalog.js';import '../desire-c05.js';import '../desire-group-travel.js';
+const {group,travel}=TodayGroupTravel;
+test('owner only invites, token single use',()=>{const g=group('a',['x'],()=> 't');assert.throws(()=>g.invite('b'));const t=g.invite('a',0);assert.ok(g.join(t,'b',1));assert.equal(g.join(t,'c',2),false)});
+test('expired token rejected',()=>{const g=group('a',['x'],()=> 't');assert.equal(g.join(g.invite('a',0),'b',86400000),false)});
+test('vote replaces earlier vote and rejects unknown member or event',()=>{const g=group('a',['x'],()=> 't');assert.equal(g.vote('b','x',true),false);assert.equal(g.vote('a','y',true),false);assert.ok(g.vote('a','x',true));assert.ok(g.vote('a','x',false));assert.deepEqual(g.tally(),[{id:'x',yes:0,no:1}])});
+const e={id:'x',title:'Atelier',price_min:0,price_max:0,start_at:'2026-12-03T19:00:00Z',venues:{timezone:'Europe/Paris'}};
+const opt={now:new Date('2026-12-02T10:00:00Z'),coordinates:()=>[1,2],categories:()=>['workshop'],text:e=>e.title,unknownTime:()=>false,allowed:()=>true,distanceKm:()=>12};
+const stage={origin:[1,1],query:'gratuit demain moins de 30 km',from:Date.parse('2026-12-03T00:00:00Z'),to:Date.parse('2026-12-04T00:00:00Z')};
+test('travel uses real eligible events and never repeats',()=>{const r=travel([e],[stage,stage],opt);assert.equal(r.stages[0].choice.event,e);assert.equal(r.stages[1].reason,'no_verified_match')});
+test('travel refuses invalid stage',()=>assert.equal(travel([e],[{...stage,origin:[91,0]}],opt).reason,'invalid_stage'));
+test('travel preserves budget and time window',()=>{assert.equal(travel([{...e,price_max:10}],[stage],opt).stages[0].choice,null);assert.equal(travel([e],[{...stage,to:stage.from+1000}],opt).stages[0].choice,null)});

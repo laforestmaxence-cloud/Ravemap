@@ -80,8 +80,8 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 | A04 | J0 | ACQUIS | Vérifier nouvel ZIP via téléchargement, CRC, SHA256, inventaire et aperçu autonome; synchroniser srcdoc; vérifier preuve de stockage selon contexte HTTP/file://. |
 | A05 | J1 | EN COURS | Audit des composants existants, supprimer les duplications uniquement après tests; cartographier frontend, SQL, Edge Functions, jobs et secrets. |
 | A06 | J1 | PROTO | Identité Supabase/Auth, séparation des comptes, sessions, RLS deny-by-default, contrôle d'accès serveur pour chaque opération; tests intercomptes. |
-| A07 | J1 | À FAIRE | Stockage médias sécurisé, quotas, compression, contrôle format/taille, suppression et révocation, accès privé et URLs signées; migration réversible. |
-| A08 | J1 | À FAIRE | Sauvegarde/restauration, observabilité, alertes erreurs, migrations testées en environnement isolé, secrets non exposés, limitation de débit. |
+| A07 | J1 | EN COURS | Stockage médias sécurisé, quotas, compression, contrôle format/taille, suppression et révocation, accès privé et URLs signées; migration réversible. |
+| A08 | J1 | EN COURS | Sauvegarde/restauration, observabilité, alertes erreurs, migrations testées en environnement isolé, secrets non exposés, limitation de débit. |
 | A09 | J2 | BLOQUÉ | Test physique Safari iPhone, tactile/pincement, HEIC, ouverture preview HTTPS isolée, appareils variés et accessibilité; nécessite fondateur/appareils. |
 | A10 | J2 | À FAIRE | Audit sécurité, confidentialité et conformité applicable, export/suppression de compte, plan de réponse incidents; validation avant ouverture publique. |
 | A11 | J1 | À ARBITRER | Hors ligne : définir périmètre réellement utile, cache et synchronisation sans exposer de données privées. |
@@ -125,7 +125,7 @@ Les statuts indiquent le point de départ de ce document, à réviser avec preuv
 | D06 | J2 | À FAIRE | Groupes de sorties spontanées, communautés locales et rencontres par envies communes, avec accord, signalements, règles de sécurité et sans localisation en temps réel automatique. |
 | D07 | J3 | PROTO | Carnet, photos et carte de vie privée par défaut; distinction déclaration/participation vérifiée; partage volontaire et suppression. |
 | D08 | J3 | PROTO | Insignes B Prestige, niveau général toutes catégories, progression; finaliser barème et design avec fondateur, ne pas récompenser une fausse visite. |
-| D09 | J3 | À FAIRE | Défi des 30 expériences et récapitulatif « Mon année avec Today » fondés sur des données réelles ou explicitement déclarées; partage optionnel et export. |
+| D09 | J3 | EN COURS | Défi des 30 expériences et récapitulatif « Mon année avec Today » fondés sur des données réelles ou explicitement déclarées; partage optionnel et export. |
 | D10 | J4 | À ARBITRER | Organisation fine des communautés, groupes temporaires, passions, voyageurs : choix restants à préciser sans supposer leur validation. |
 
 ## 5. Modèle économique et backlog commercial
@@ -148,8 +148,8 @@ Le détail des droits reste à valider avant implémentation. Adaptation tarifai
 | E05 | J5 | VALIDÉ | Today Creator : inscription gratuite, publication d'activités gratuites sans frais, commissions dégressives pour réguliers, réduction associations. Taux exacts à définir. |
 | E06 | J5 | À FAIRE | Créateurs majeurs éligibles, identité/activité/qualifications/assurances selon cas, conditions, réputation, avis après expérience vérifiable. |
 | E07 | J5 | À FAIRE | Réservation et paiement marketplace via prestataire adapté, remboursements, annulation, versements, litiges, support humain et fiscalité; pas de fonds gérés artisanalement. |
-| E08 | J5 | VALIDÉ | RaveWish / demandes non satisfaites : regrouper envies similaires, recueillir votes, contacter prestataires volontaires après validation, proposer dates/prix, permettre création utilisateur. |
-| E09 | J5 | À FAIRE | Distinguer intérêt/vote/réservation; seuil minimum explicite, confirmation et expiration, activité créée sans promesse de résultat. |
+| E08 | J5 | EN COURS | RaveWish / demandes non satisfaites : regrouper envies similaires, recueillir votes, contacter prestataires volontaires après validation, proposer dates/prix, permettre création utilisateur. |
+| E09 | J5 | EN COURS | Distinguer intérêt/vote/réservation; seuil minimum explicite, confirmation et expiration, activité créée sans promesse de résultat. |
 | E10 | J6 | VALIDÉ | Today Pro : détection de demande et opportunités organisateurs; tester volonté de payer, données fiables et résultats mesurables. |
 | E11 | J6 | VALIDÉ | Today Territoires / Insights : observatoire agrégé des envies, offre/demande et rapports collectivités; seuils d'anonymisation, faible volume masqué, aucun export individuel. |
 | E12 | J6 | À ARBITRER | Tarifs Pro/Territoires, commissions, licences, offres promotionnelles. Pistes historiques : Pro 29,90 € HT/mois, Territoires dès 99 € HT/mois, commissions 5–12 %; non approuvés ni validés par le marché. |
@@ -160,7 +160,7 @@ Le détail des droits reste à valider avant implémentation. Adaptation tarifai
 |---|---|---|---|
 | F01 | J2 | VALIDÉ | Today provisoire; vérifier antériorités INPI/EUIPO, domaines et stores; identité universelle; aucun changement définitif sans décision. |
 | F02 | J3 | VALIDÉ | Quatre campagnes : sorties, voyage, couples/amis, rencontres; communication exclusivement marque. |
-| F03 | J3 | À FAIRE | Pages SEO utiles par événement/ville/envie, données structurées pertinentes, indexation, sitemap, canonical, gestion expirés et Search Console; éviter pages pauvres ou trompeuses. |
+| F03 | J3 | EN COURS | Pages SEO utiles par événement/ville/envie, données structurées pertinentes, indexation, sitemap, canonical, gestion expirés et Search Console; éviter pages pauvres ou trompeuses. |
 | F04 | J3 | VALIDÉ | Contenus Instagram/TikTok : insolite, festivals, gratuit, voyage, rencontres, nouvelles expériences; démos, animations, montages musicaux autorisés, voix off IA, témoignages volontaires. |
 | F05 | J3 | À FAIRE | Chaîne contenu : sélectionner données réelles, scripts, droits images/musiques, montage, validation humaine, programmation et analyse. Vérifier permissions API et conditions avant automatisation publique. |
 | F06 | J6 | VALIDÉ | Monter progressivement à plusieurs publications nationales/jour, contenus régionaux et par public, comptes régionaux à terme; augmenter uniquement si qualité et conversion démontrées. |
@@ -209,7 +209,7 @@ Les droits sont minimaux, avec contrôle d'accès côté serveur. Un rapport n'e
 
 | ID | Jalon | État | Livraison / critère principal |
 |---|---|---|---|
-| H01 | J1 | À FAIRE | Préparer langues, pays, devises, fuseaux, formats, traduction et recherche translingue; aucune dépendance France codée en dur sans justification. |
+| H01 | J1 | EN COURS | Préparer langues, pays, devises, fuseaux, formats, traduction et recherche translingue; aucune dépendance France codée en dur sans justification. |
 | H02 | J7 | VALIDÉ | Choix du premier pays selon données et potentiel commercial, pas selon préférence présupposée. Étudier Espagne, Belgique, Allemagne, Portugal, Italie, Pays-Bas et autres marchés pertinents. |
 | H03 | J7 | À FAIRE | Grille comparée : données/licences, demande touristique et locale, coût acquisition, monétisation, adaptation, concurrence, conformité/support. Pondération à valider. |
 | H04 | J7 | À FAIRE | Tester un marché choisi, sources, langues, partenaires, coûts, rétention; adapter prix, fiscalité, droit consommateur, sécurité et support. |
@@ -336,3 +336,297 @@ Un candidat en lecture seule repère les périodes locales absentes d’une list
 ### Suivi V59.4 — B02, provenance de la revue
 
 Le résultat privé de revue d’une période inclut désormais l’URI, l’état de publication, le motif, le producteur et l’identifiant exact de l’observation justificative. Les périodes archivées restent exclues. B02 reste EN COURS. Pour avancer sur une transition de publication, il manque la définition versionnée de `import_source_event` et un signal source fiable de retrait. La lecture de revue peut être intégrée à un écran isolé après identification de son contrat d’autorisation admin.
+
+### Suivi V60.0 — J0/J1, vérifications locales du 1er décembre 2026
+
+Les deux CI de V59.4 `1b8cec0` sont réussies sur la PR brouillon #4.
+L’artefact GitHub V58.8 `15466119063` a été vérifié en téléchargement,
+CRC, SHA256, inventaire et contenu exact. Les candidats V60.0 sont
+vérifiés localement. Le journal répertorie les commits, les tests, les
+archives et la file de reprise. [ROADMAP-V49.md](./ROADMAP-V49.md)
+
+- **B02 EN COURS.** Revue privée en lecture seule avec provenance exacte,
+  vérification de l’autorisation serveur et de la révocation dans un
+  PostgREST jetable, observations concurrentes visibles après commit,
+  refus des pages mal formées et sauts de curseur. L’import terminal
+  `import_source_event` reste absent des définitions déployables
+  versionnées consultées. L’omission d’une période reste un motif de revue.
+- **B01 EN COURS.** Les dates impossibles provoquent un fallback local
+  sans requête photo externe. Chromium et WebKit confirment les cas
+  d’affichage autorisé, de crédit et de refus. Le producteur serveur
+  de la preuve par média reste à établir.
+- **B03 ACQUIS sur le candidat isolé.** Tests intégrés rejoués avec
+  conservation du brut, de la revue et de la quarantaine.
+- **A05/A06/G04.** Suite SQL réutilisable en local et depuis une PR
+  autorisée. Les DDL versionnés du profil, des favoris et du carnet
+  imposent la séparation de comptes dans PostgreSQL jetable.
+- **A08 EN COURS.** Restauration exacte du brut et de l’historique
+  DATAtourisme puis reprise de capture dans un cluster jetable.
+- **G02/G03 EN COURS.** Rapports de bail, pause des nouvelles tâches,
+  résultat lié au SHA, essai de mise à jour atomique en Git jetable.
+  Le protocole commun d’écriture reste soumis à adoption.
+
+La branche de développement distante reste sur V59.4. Les candidats
+et les preuves sont conservés dans le checkout isolé. Budget
+supplémentaire de 0 €. La prochaine preuve bloquante B02 est la
+définition versionnée de l’import terminal. B01 et A07 peuvent avancer
+sur des contrats isolés avec données synthétiques.
+
+### Suivi V60.1 — A07 et G02
+
+A07 passe au stade candidat isolé. Les politiques d’accès et de suppression
+du compartiment privé passent sur PostgreSQL jetable avec un catalogue
+Storage simulé. Le prochain essai concerne les opérations sur les fichiers
+via l’API Storage, puis la compression et les quotas cumulés. G02 refuse
+les résultats d’un bail expiré même si la tâche, le SHA et son propriétaire
+sont identiques après reprise. [ROADMAP-V49.md](./ROADMAP-V49.md)
+
+### Suivi V60.2 — A07, stockage des fichiers vérifié en local
+
+L’API Storage v1.25.7 sur PostgreSQL jetable confirme l’isolation,
+les limites de type déclaré et de taille, la suppression des octets
+et l’invalidation d’une URL signée après cette suppression. Les tests
+utilisent un PNG synthétique et deux comptes de test. A07 reste en
+cours sur la validation binaire, la compression et les quotas cumulés.
+[ROADMAP-V49.md](./ROADMAP-V49.md)
+
+## V60.3 — H01, dates du catalogue
+
+Le catalogue écarte les périodes comportant un jour impossible et conserve les périodes valides de la même page. Les fiches tolèrent les métadonnées de précision incomplètes. Quatre nouveaux tests couvrent les années bissextiles, les passages à l’heure d’été et d’hiver à Paris et le franchissement de minuit. Validation locale sur données synthétiques, 138 tests Node réussis. Les 12 tests de fiabilité passent également avec les fuseaux système de Tokyo et Los Angeles. Vérification navigateur et téléphone en attente.
+
+## V60.4 — A07, formats de photo de profil
+
+L’éditeur local et ses deux copies embarquées vérifient la signature JPEG, PNG ou WebP avant le décodage. Le navigateur système Chromium a rejeté un PNG annoncé comme JPEG puis recadré et encodé la photo valide en JPEG de 512 × 512 pixels (3 Kio). Les 141 tests Node passent. La vérification à l’entrée du stockage, le quota cumulé et la validation WebKit de cette révision restent ouverts.
+
+## Reprise permanente — V60.5
+
+Le développement semi-autonome se poursuit sur codex/continuous-development. AGENTS.md est le point d’entrée de chaque session. Le sélecteur dans automation/session.mjs relit le tableau des 78 tâches et la liste versionnée des étapes en cours. Les preuves, leurs limites et les prochains lots figurent dans ROADMAP-V49.md et automation/session-work.json. La correction H01 cba1e08 couvre la liste et la fiche événement face à une précision de date incomplète.
+
+## V61.6 — État des lots A07, A08, B04 et G02
+
+Les preuves d’exécution figurent dans ROADMAP-V49.md, section V61.6. Le lien entre preuve de stockage et objet, les diagnostics d’import et les dépendances du coordinateur sont testés localement. B04 identifie une divergence vérifiée entre deux classificateurs historiques pour « Atelier yoga ». La décision de priorité précède une modification des données. Le raccordement du registre à des preuves authentifiées du service de fichiers reste ouvert.
+
+## V61.7 — Progression sur A07, A08, H01, C03 et G04
+
+Les preuves détaillées sont consignées dans le journal V61.7. Le rapprochement A07 utilise désormais des octets lus par HTTP dans un Storage jetable. La libération du quota après une suppression distante nécessite encore une preuve de neutralisation des écritures tardives. Les parcours mobiles distinguent les jours du lieu et de l’appareil et permettent de relancer une recherche interrompue.
+
+## V61.8 — A07 et A08
+
+Les tests isolés couvrent désormais le refus d’une écriture tardive après redémarrage du service et le rejeu de pages DATAtourisme restaurées avec contrôle de provenance. La preuve de suppression physique sur un backend contenant d’autres médias constitue la prochaine étape A07. Les commits, conditions et commandes figurent dans la section V61.8 du journal technique.
+
+## V61.9 — A07, A08 et H01
+
+La preuve de suppression par objet est validée sur un Storage fichier non vide. Le rejeu d’une correction DATAtourisme conserve la provenance des autres fiches. L’affichage des prix tient compte des unités monétaires fournies. Les preuves, limites et commits figurent dans le journal V61.9.
+
+## V62.0 — reprise depuis la revue 13e7dab
+
+E08/E09, D09, F03 et A07 ont été intégrés sur la branche Codex. La base de revue a reproduit 175 tests Node ciblés et 38 Python. À la révision 7ee6e5b, 208 tests Node (tests/*.test.mjs et fiabilité V321), trois parcours Chromium RaveWish et le scénario PostgreSQL vers cinq pages HTML ont réussi. Le scénario de retrait vérifie le manifeste sur deux instantanés. La passerelle Storage isolée a réussi cinq scénarios supplémentaires. Aucun parcours de réservation ni service public activé.
+
+Reprise : vérifier les contrôles GitHub exacts de la tête, notamment WebKit, et le comportement du carnet sur navigateur. Poursuivre la liaison multi-compte RaveWish à un service isolé avec identité vérifiée et valider les limites statistiques avant toute diffusion. Les preuves locales ne couvrent pas Safari sur appareil ni une restauration complète du système déployé.
+
+## V62.1 — vote multi-compte RaveWish en environnement isolé
+
+Le service privé associe des jetons opaques révocables aux comptes fournis par son hôte. Les trois scénarios vérifient les votes simultanés, l’effacement d’un compte, la révocation pendant une requête HTTP sur loopback et le retrait après le seuil de dix votants. Le registre conserve une empreinte de blocage après effacement. Les tests utilisent des comptes synthétiques. Le fournisseur d’identité et le navigateur restent à raccorder. Commande vérifiée : `node --test tests/*.test.mjs tests/v321-reliability.test.cjs`, 211 réussites.
+
+## V62.2 — identité RaveWish signée en environnement isolé
+
+Le service échange une assertion Ed25519 pour une session privée. Le renouvellement invalide le jeton précédent et préserve les votes du même compte. Le changement de compte masque les votes précédents. Les assertions expirées, rejouées, mal signées ou destinées à un autre service sont refusées. Tests locaux : 212 contrôles Node et un parcours Chromium Android sur serveur HTTP loopback. Le registre de rejeu et les sessions résident dans le processus du serveur de test. Le panneau applicatif utilise encore son stockage local.
+
+## V62.3 — protection des sessions RaveWish entre instances
+
+Deux connexions au même fichier SQLite privé partagent les assertions consommées et les empreintes des jetons. Une assertion consommée reste refusée après fermeture et réouverture. Le renouvellement enregistre la nouvelle session et révoque l’ancienne dans une transaction. Une panne injectée pendant cette révocation conserve la session initiale et permet une nouvelle tentative. Les vérifications locales ont réussi : 213 tests Node et un parcours Chromium Android. Le panneau applicatif reste à raccorder au service isolé.
+
+## V62.4 — reprise d’une demande RaveWish après coupure réseau
+
+La commande `node automation/wish-demo.mjs` ouvre un serveur sur loopback et affiche son adresse. Le panneau utilise un compte synthétique, le répertoire officiel des communes et une base SQLite en mémoire. Le test Chromium interrompt la réponse après l’écriture côté serveur puis réessaie la demande : une seule ligne apparaît et le vote aboutit. Les 213 tests Node passent. L’application habituelle conserve son stockage local. La démo crée un nouveau compte synthétique à chaque chargement de page.
+
+## V62.5 — renouvellement et fermeture de la session fictive
+
+La démo renouvelle le jeton de cinq minutes pour le même compte après un refus HTTP 401, dans une fenêtre maximale de trente minutes. Les deux jetons restent en mémoire dans la page. Fermer la session rend les deux inutilisables. Un rechargement ouvre un nouveau compte synthétique. Preuves locales : 213 tests Node et quatre parcours Chromium Android, dont expiration simulée, conservation de la demande, vote et fermeture.
+
+## V62.6 — reprise après perte de réponse et fermeture simultanée
+
+Dans la démo, fermer la session masque immédiatement le panneau. Une réponse de renouvellement retardée ne peut plus réinstaller le jeton. Si la réponse est perdue après renouvellement, une nouvelle tentative réussit et crée une seule demande. Si l’accusé de fermeture est perdu, la fermeture peut être confirmée à la tentative suivante. Vérifications locales : 213 tests Node et dix parcours Chromium Android. Prochaine vérification : effacement complet du compte fictif et invalidation du droit de renouvellement.
+
+## V62.7 — effacement, import et aperçu déconnecté
+
+- E08/E09. Un effacement retire les demandes, les sessions et le droit de renouvellement dans la même transaction. Une preuve temporaire permet de confirmer une réponse perdue. Un compte voisin conserve son accès. La délivrance d’un nouveau jeton pour un compte effacé est refusée avant écriture.
+- A07/A08. Cinq scénarios Storage/PostgreSQL ont réussi. L’exercice de restauration PostgreSQL a d’abord échoué faute d’espace ; le banc libère désormais le conteneur synthétique source après export et alloue un espace temporaire de 128 Mio par cluster. La restauration sur un nouveau cluster a contrôlé les octets, les quotas, la suppression et les droits. Le banc SQLite RaveWish restaure une copie synthétique en consultant une autorité d’effacement à jour et un point de contrôle indépendant. Il refuse une destination existante, une preuve manquante ou une base occupée.
+- B01/B04/H01. Les photos expirées reviennent à l’illustration locale sur carte visible, différée ou réattachée. Les indices de programmation distinguent le festival en plein air d’une activité isolée. Catégories de repli, UTC quand le fuseau est inconnu, recherche Unicode et diagnostic catalogue expurgé sont alignés entre application et démo.
+- B02. La page DATAtourisme contrôle la ville et la paire de coordonnées contre l’observation source. Une contradiction annule la page entière. La revue administrateur signale une modification de lieu sur une période existante lorsque le schéma historique ne permet pas de trancher son origine. Les essais SQL/PostgREST sont réalisés en environnement jetable.
+- D09/G04. Le carnet fictif affiche une sortie déclarée, un lieu, un défi à 1/30 et zéro point Prestige. Le ZIP embarque les bibliothèques et licences cartographiques. Depuis `apercu-hors-ligne.html`, la carte présente 175 géométries de pays Natural Earth, 16 sorties géolocalisées et une sortie en ligne dans l’agenda. Démarrage vérifié avec toutes les requêtes externes bloquées.
+- Reprise. Consulter `automation/session-work.json`, vérifier les CI du SHA distant et prendre le bail. Le réveil horaire de développement a été réactivé et relu le 2 décembre. Les critères de production et le test sur iPhone physique restent ouverts.
+
+## V62.8 — reprise des lots isolés
+
+A08 conserve les identifiants déjà attribués même si leur proposition a disparu. Les cinq tests de restauration couvrent le retrait d’une confirmation, la perte du seuil opérateur et un deuxième cycle de sauvegarde puis de restauration. D09 empêche un double partage du même bilan et ignore une réponse tardive après déconnexion. B01 revalide les droits et le crédit au retour sur une carte dont la preuve a changé.
+
+B02 ajoute un parcours de revue administrateur paginé par POI et lié à la révision des preuves. L’ancien RPC reste disponible. Le banc SQL local a rencontré la limite du disque VFS au démarrage de PostgREST. La première CI mono-conteneur a confirmé que le binaire manquait dans le tmpfs. Le correctif c53bb79 le copie par l’entrée standard dans le montage actif et vérifie sa version sous le rôle système postgres avant les tests HTTP. Les parcours mobiles locaux utilisent des données synthétiques, y compris le partage natif simulé. Le SHA c53bb79 a passé les 400 tests Node locaux et les trois parcours Chromium de revue. L’étape SQL/PostgREST a réussi dans le [job GitHub 143608707383](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46922752431/job/143608707383).
+
+## V62.9 — carnet partiel et reprise
+
+D09 conserve les souvenirs datés lorsque la déclaration voisine a perdu son événement associé. Une sortie sans coordonnées reste dans les souvenirs et seule une position documentée figure sur la carte. Les 401 tests Node et les trois parcours Chromium du carnet sont passés. La prochaine vérification porte sur le fichier exporté depuis un bilan partiel.
+
+G03 sélectionne les CI du SHA distant exact. Le diagnostic signale une liste de CI vide et poursuit la lecture de la file. Essais avec les trois CI réussies de d29da4c et une réponse GitHub vide simulée.
+
+D09 export. Le contrôle des liens de la démo interceptait aussi le téléchargement local. Après correction, le navigateur enregistre le JSON annuel. La lecture du fichier confirme deux souvenirs déclarés, le marqueur de bilan partiel et aucun identifiant de compte ni coordonnées. Test mobile du carnet reproduit en échec puis réussi (3/3 sous Chromium).
+
+## Carnet annuel et contrôle de reprise du 2 décembre
+
+D09. Deux exports consécutifs isolent les années UTC, y compris une sortie du 31 décembre déclarée en janvier. Après un échec simulé de création du fichier, la démo affiche un message puis permet un nouvel export. Les quatre scénarios de tests/d09-carnet.spec.cjs passent sur Chromium mobile et la suite Node passe 401/401.
+
+G03. La liste des workflows renvoyait un tableau vide pour ea784e3 alors que neuf contrôles existaient. La reprise lit désormais les contrôles du commit avec pagination compatible avec le CLI Cloud. Huit contrôles réussis et un ignoré sur ce SHA.
+
+## Reprise du carnet privé et diagnostic CI
+
+D09 : cinq scénarios Chromium mobile réussis. Après déconnexion, une référence conservée au bouton d’export ne peut plus créer de fichier. Le double clic sur Réessayer déclenche une seule nouvelle lecture (624348f). La suite Node passe 401/401. G03 : un contrôle terminé en échec est signalé avec son lien et la file reste consultable. Vérifié en simulant un délai dépassé dans bash automation/resume.sh (2b23bce).
+
+## Diagnostic des contrôles GitHub et preuves du coordinateur
+
+G03. Les contrôles de plusieurs pages restent associés au SHA demandé ; une interruption ou un SHA étranger invalide la lecture entière. Quatre tests hors ligne dans tests/resume-ci.test.mjs. Au commit 8ada91c, huit contrôles GitHub réussis et un ignoré, 406 tests Node réussis localement.
+
+G02. Le diagnostic consigne les pauses et les baux récupérés. Une exécution revendiquée sans fichier de résultat échoue désormais au contrôle final. Une décision inconnue ne peut pas écraser le dernier rapport. Après 62ce887, 29 tests ciblés réussis avec node --test automation/{run,queue,resume-queue}.test.mjs tests/resume-ci.test.mjs. La suite porte sur une interruption entre les deux écritures de finalisation.
+
+## G02 — interruption de finalisation
+
+Une écriture bloquée de latest.json après mise à jour de state.json a reproduit la perte du rapport. Le registre conserve désormais le rapport du contrôle terminé. La répétition de finish préserve le registre octet pour octet. Le claim suivant peut rétablir le rapport sans les fichiers temporaires du premier processus. Une ancienne décision de pause est refusée après une nouvelle revendication. Les commandes sont couvertes par automation/run.test.mjs. Le jeu ciblé du coordinateur comprend 30 tests. Prochaine vérification : délai de reprise après un contrôle en échec.
+
+## G02 — reprise après un contrôle en échec
+
+Le rejeu de la finalisation après interruption conserve la première tentative, son échéance de reprise et son échec. Chaque nouvelle revendication exige son propre résultat, y compris à propriétaire et SHA identiques. Le statut vérifie aussi que le résultat temporaire correspond au rapport enregistré. Les 32 tests ciblés du coordinateur et les 409 tests Node de régression passent au commit d6b0c70. Prochain lot applicatif : export annuel depuis le ZIP autonome.
+
+## D09 — carnet dans l’archive autonome
+
+La page d’entrée indique le parcours du compte fictif au carnet. Depuis le ZIP extrait de a062706 (100 fichiers), Chromium mobile a enregistré le JSON annuel contenant uniquement la balade déclarée attendue. Aucune requête externe ni erreur navigateur ou HTTP observée. Le test tests/offline-carnet-export.cjs est raccordé à la CI mobile. Prochaine vérification : téléchargement WebKit dans les mêmes conditions.
+
+## D09 — téléchargement sous WebKit
+
+Le contrôle mobile du ZIP extrait a réussi avec Chromium puis WebKit dans le [job GitHub 143920894320](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/47008780614/job/143920894320). Chaque moteur a téléchargé le fichier annuel, vérifié son contenu et contrôlé les requêtes externes. Le bilan partagé et la carte accordent maintenant le nombre de sorties en français. Les cinq parcours Chromium du carnet et les 409 tests Node ont réussi au lot f15124a.
+
+## C03 — saisie au clavier et filtre mobile
+
+Dans la démo, une recherche Festival après la suggestion Yoga et son effacement conserve le filtre gratuit. La touche Entrée pendant la composition japonaise ne lance plus de requête prématurée. Le test envoie uniquement 東京 après validation. Une recherche vide ou en échec permet de revenir au champ. Les 30 parcours Chromium et les 25 tests Node de recherche passent ; le parcours de retour au champ a également été rejoué après 4bd3b15.
+
+## C03 — réponses tardives et retour au clavier
+
+Le test Chromium retarde un succès Yoga après la recherche poterie, puis une erreur jazz après fermeture du panneau. Les anciens résultats ne remplacent pas les nouveaux. Depuis les résultats, Échap rend le focus au champ sans relancer de requête. Une recherche par distance sans centre conserve une action de sortie au clavier. Trois parcours de saisie et le scénario de réponse tardive passent localement. Prochaine étape : sélection des résultats géolocalisés sur la carte.
+
+## C03 — résultats sur la carte et dans l’agenda
+
+La recherche « Atelier » propose l’atelier de poterie sur la carte et les deux ateliers dans l’agenda. Revenir à l’agenda depuis la carte retrouve la sortie en ligne. Réinitialiser les filtres restitue les 17 sorties fictives, dont 16 géolocalisées. Trois parcours Chromium Android et les 409 tests Node ont réussi. Prochaine vérification : consulter la fiche d’un résultat après les dix premières suggestions.
+
+## C03 — recherche longue et navigation clavier
+
+La recherche fictive TEST indique dix aperçus sur dix-sept résultats. L’agenda permet d’ouvrir la fiche Repas collectif, onzième sortie. Quand une recherche ouvre la carte ou l’agenda, le titre de la vue reçoit le focus. Sept parcours Chromium Android et 409 tests Node ont réussi. La prochaine vérification concerne le retour à la liste après fermeture de la fiche.
+
+## C03 — retour depuis une fiche
+
+Dans l’agenda filtré, fermer la onzième fiche ramène au bouton Atelier en ligne. La requête TEST, le tarif payant et les onze titres dans leur ordre sont conservés. Depuis un aperçu éphémère, le focus revient au champ Atelier. Quatre parcours Chromium d’agenda, le parcours dédié à l’aperçu et 409 tests Node ont réussi. Le prochain lot couvre le retour à la carte depuis la fiche d’un marqueur.
+
+## C02 — retour à la carte au clavier
+
+Entrée sur l’épingle de poterie place le focus sur Voir la fiche. Échap depuis la fiche restitue ce bouton sans changer le centre ni le zoom. Fermer ensuite les aperçus ramène le focus à l’épingle initiale. Trois parcours Chromium mobile et 409 tests Node ont réussi. Prochain contrôle : déplacer la carte avec un aperçu ouvert.
+
+## C01 — déplacement de la carte avec aperçu ouvert
+
+Deux parcours Chromium vérifient le retour depuis la fiche et le déplacement de la carte. La sortie de cache d’une épingle voisine conserve l’aperçu ; celle de l’épingle sélectionnée le ferme (0407ae5). Le contrôle média du coordinateur a été réparé après reproduction d’une erreur getAttribute du simulateur. La commande node automation/run.mjs ci passe sur 7 scripts, 9 cas géographiques, 6 cas média et 16 fichiers WebP (840a3c2). La prochaine vérification porte sur la navigation parmi les aperçus voisins après déplacement.
+
+## C01 — aperçus voisins après déplacement
+
+Après déplacement, le carrousel conservait le marché sorti de la zone. Il actualise désormais ses voisins en gardant la sortie sélectionnée et son focus. Les quatre parcours Chromium de carte et les 409 tests Node passent. C03 : le test de la onzième fiche cible le titre dans la liste des résultats quand une recommandation du même nom est aussi présente (7afd818).
+
+## C01 — dernier voisin et focus de la carte
+
+Au zoom, la disparition du dernier voisin conserve la sélection et place le focus sur Fermer les aperçus si Suivant était actif. La fermeture volontaire rend le focus à l’épingle. Si le déplacement retire l’épingle sélectionnée pendant que le focus est dans son aperçu, le focus revient à la carte. Quatre parcours Chromium ciblés et 409 tests Node réussis. Prochain cas : épingle en cache mais hors du cadre visible.
+
+## C01 — épingle en cache hors écran
+
+Fermer l’aperçu rend le focus à la carte si l’épingle initiale reste chargée mais a quitté le cadre. Le centre est conservé. Quatre parcours Chromium réussis. Le scénario d’éviction attend désormais le zoom de recherche et vérifie la sortie effective du cache après un déplacement déterministe.
+
+## C01 — retour de l’épingle dans le cadre
+
+Après un aller-retour de la carte, fermer l’aperçu restitue le focus à l’épingle redevenue visible, avec le même centre. Les cinq parcours Chromium de tests/offline-preview.spec.cjs passent. La CI précédente échouait en attendant un cache entièrement vide ; le scénario vérifie désormais l’éviction de la sélection indépendamment des autres épingles.
+
+## C02 — sorties sans horaire précis
+
+Depuis l’agenda mobile, la fiche affiche la date locale ou les deux bornes de la période dans son en-tête et sa rubrique « Quand ». Elle omet la fin technique. Sa fermeture rend le focus au titre initial. Six parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis sur données locales.
+
+## C02 — période incomplète dans la fiche
+
+Si la source fournit une seule borne, la fiche affiche « Période inconnue ». Pour toute période, elle invite à vérifier les jours et les horaires. Les huit parcours Chromium de tests/search-agenda.spec.cjs et les 17 contrôles de node --test tests/v321-reliability.test.cjs passent sur fixtures locales. Prochaine vérification mobile : horaire précis avec fuseau du lieu invalide.
+
+## C02 — fuseau du lieu non confirmé
+
+L’agenda et la fiche affichent le repère UTC si le fuseau manque ou est invalide. Si le jour diffère sur l’appareil, ils ajoutent son jour et son heure. Test à Tokyo : le 1er mai à 23 h 15 UTC devient le 2 mai à 8 h 15. Dix parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis. Prochain cas : passage au mois précédent dans l’aperçu carte.
+
+## C02 — changement de mois et disponibilité
+
+Le 1er mai à 01 h 30 UTC correspond au 30 avril à 18 h 30 en Californie. L’agenda et l’aperçu carte affichent les deux repères si le fuseau du lieu manque. Les filtres de disponibilité et d’agenda écartent les sorties dont la fin précède le début. Quatre parcours Chromium sur les deux interfaces et 17 tests Node de fiabilité réussis. Suite : sortie ponctuelle sans fin autour de minuit.
+
+## C02 — disponibilité autour de minuit
+
+Les filtres Aujourd’hui et Demain écartent les sorties dont la fin manque ou est déjà atteinte. Une sortie qui finit exactement à minuit appartient à la veille ; une sortie ponctuelle annoncée pour minuit figure dans le jour qui commence. Six parcours Chromium et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : vérifier la sélection des favoris disponibles.
+
+## C02 — favoris et disponibilité
+
+Mes sorties utilise la disponibilité de l’agenda. Un favori annulé, terminé ou sans date de fin fiable reste enregistré. Une fin corrigée le rend à nouveau visible. Six parcours Chromium sur les deux interfaces et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : recherche active dans les favoris lors d’une actualisation.
+
+## C02 — actualisation des favoris filtrés
+
+Mes sorties conserve la recherche et la catégorie sélectionnée quand les disponibilités changent. Une catégorie devenue vide reste sélectionnée avec un compteur à zéro. Effacer les filtres rétablit tous les univers. Deux parcours Chromium sur les deux interfaces et 285 tests Node réussis. Suite : focus après effacement des filtres.
+
+## C02 — navigation clavier dans les favoris
+
+Effacer les filtres replace le curseur dans la recherche. Une actualisation conserve le focus sur le bouton de catégorie, même si son compteur passe à zéro. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : retour à un favori après fermeture de sa fiche.
+
+## C02 — retour de fiche dans les favoris
+
+Fermer la fiche restitue le focus au titre du favori même après reconstruction de la liste. Si la sortie disparaît des résultats, le focus revient à la recherche et le texte saisi est conservé. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs réussis. Suite : retrait depuis le cœur de la fiche.
+
+## C02 — retrait du dernier favori
+
+Retirer le dernier favori depuis sa fiche vide Mes sorties et remet le compteur à zéro. À la fermeture, le focus revient à la recherche. Découvrir des sorties ouvre ensuite l’agenda et place le focus sur son onglet actif. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : rétablissement du favori avant fermeture de la fiche.
+
+## C02 — rétablissement d’un favori
+
+Retirer puis rétablir un favori dans sa fiche conserve une seule carte. À la fermeture, le titre récupère le focus. Le retrait direct au clavier dans Mes sorties rend le focus à la recherche. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : favoris portant le même titre.
+
+## C02 — favoris homonymes
+
+Les boutons de titre et de favori exposent la date et le lieu comme description accessible. Deux concerts de même nom à Lille et Lyon sont distingués lors du retour de fiche et du retrait après actualisation. Six parcours Chromium et 285 tests Node réussis. Suite : sortie en ligne portant le même titre qu’une sortie physique.
+
+## C02 — recherche des favoris en ligne
+
+Dans Mes sorties, « concert en ligne » retrouve le concert à distance. « concert lille » retrouve la sortie sur place, même si la fiche fournisseur de la sortie en ligne mentionne aussi Lille. Les descriptions accessibles et les informations pratiques distinguent les trois concerts homonymes. Six parcours Chromium et 285 tests Node réussis. Suite : lieu physique avec salle renseignée et ville absente.
+
+## C02 — salle connue sans ville
+
+Une ville vide ou composée d’espaces laisse place au nom de la salle dans le favori, sa description accessible, la fiche, l’agenda et l’aperçu carte. Six parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : sortie dont seule l’adresse est renseignée.
+
+## C02 — adresse seule
+
+Le favori et la fiche affichent l’adresse fournie quand ville et salle manquent. La recherche « concert 12 ecoles » retrouve le concert au 12 rue des Écoles, même si son homonyme en ligne mentionne la même adresse. Quatre parcours Chromium et 285 tests Node réussis. Suite : disponibilité des actions carte en l’absence de coordonnées.
+
+## C02 — action carte et coordonnées
+
+La fiche conserve l’adresse quand les coordonnées manquent. Le bouton Voir sur la carte requiert deux coordonnées valides : un booléen ou un tableau reçu du fournisseur ne peut plus créer de point. Une latitude « 0 » reste valide. Quatre parcours Chromium et 285 tests Node réussis. Suite : ouverture de la carte depuis un favori géolocalisé.
+
+## C02 — carte depuis un favori
+
+Voir sur la carte centre la carte sur les coordonnées du favori, affiche son aperçu et place le focus sur Voir la fiche. Entrée rouvre la fiche ; sa fermeture restitue le focus au même bouton. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour à la liste des favoris filtrée.
+
+## C02 — retour de carte aux favoris filtrés
+
+Mes sorties conserve la recherche lors du retour depuis la carte. Si la sortie consultée figure dans les résultats, le focus revient à son titre par identifiant. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour après retrait depuis l’aperçu carte.
+
+## C02 — retour après retrait depuis la carte
+
+Après retrait du favori depuis l’aperçu carte, Mes sorties conserve le texte recherché et place le focus dans la recherche si la sortie est absente des résultats. Le compteur reflète le favori restant et effacer les filtres le rend visible. Quatre parcours Chromium et 285 tests Node réussis. Suite : ajout depuis la carte.
+
+## C02 — ajout depuis la carte et description des actions
+
+Le favori ajouté depuis la carte est retrouvé par identifiant dans Mes sorties. Les boutons de fiche et de favori exposent le titre, le lieu et la date de l’aperçu courant, y compris lors du passage au voisin suivant. Quatre parcours Chromium ciblés dans mobile-pwa.spec.cjs, trois dans map-detail-return.spec.cjs et 285 tests Node réussis. Suite : ajout du voisin depuis l’épingle initiale.
+
+## C02 — favori depuis un aperçu voisin
+
+Le parcours au clavier vérifie que seul le voisin affiché est ajouté, avec son identifiant dans Mes sorties. Les commandes précédente et suivante exposent le titre, le lieu et la date de leur destination quand elle existe. Huit parcours Chromium et 285 tests Node réussis. Suite : remplacement des voisins lors du déplacement de la carte.

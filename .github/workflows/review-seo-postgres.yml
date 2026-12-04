@@ -1,0 +1,25 @@
+name: SEO isolated PostgreSQL fixture
+on:
+  push:
+    branches: ['review/h01-unicode-20261202']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false && (github.event_name == 'push' || (github.head_ref == 'codex/continuous-development' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/seo*.test.mjs
+      - run: docker pull postgres:17-alpine
+      - run: bash tests/seo-postgres.sh

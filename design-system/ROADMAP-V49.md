@@ -397,3 +397,566 @@ La reprise est documentée dans `automation/README.md`. B02 reste EN COURS. Proc
 1er décembre 2026. Base du lot `409b9ab`, PR brouillon #4. Le résultat de `datatourisme-period-review-v593.sql` inclut l’URI, l’état, le motif explicite, le producteur et l’identifiant de l’observation brute. Le test vérifie la jointure vers le payload exact et qu’une période archivée ne revient pas en revue. Les cinq contrôles ciblés PostgreSQL réussissent, ainsi que 107 tests Node du coordinateur et 8 régressions Node sur le périmètre de la PR. Le bloc SQL intégral est vérifiable via le workflow, dont les DDL sont rejoués dans un PostgreSQL jetable. Les quatre commits de la session couvrent le candidat atomique, le mono-jour et la panne inter-lots, la détection privée et la provenance de revue.
 
 Reprise : relire cette PR et ses CI selon `automation/README.md`. B02 reste EN COURS. Pour la publication, obtenir la définition versionnée de `import_source_event` et établir un signal explicite de retrait. B01 et A06 restent ouverts. La planification existante est horaire et le dernier cycle observé a terminé dans un fil ChatGPT. Le prompt de reprise est prêt dans le dépôt. Budget 0 €. Aucun accès au Supabase actif, déploiement ou Qwen exécuté.
+
+## 1er décembre 2026 — V59.5 à V60.0, candidats locaux J0/J1
+
+Base distante V59.4 `1b8cec0cacfe2cdc86d000b2727b24aa75b66942`, branche
+`codex/v589-datatourisme` et [PR brouillon #4](https://github.com/laforestmaxence-cloud/Ravemap/pull/4)
+vers `design/v45-5` (`f5832e1`). Les deux CI de la base
+[46622599110](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46622599110)
+et [46622588907](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46622588907)
+ont réussi les jobs régression et mobile. Elles ne contiennent aucun job SQL
+ni artefact. Les changements suivants sont des commits locaux. Le contrôle
+du SHA distant ne garantit pas l’exclusivité vis-à-vis de la tâche horaire.
+
+| Backlog | Preuve et portée | Commits locaux |
+|---|---|---|
+| B02 | RPC et panneau isolés en lecture seule. La fonction utilise le prédicat administrateur V32.1. PostgreSQL vérifie l’accès de l’administrateur, le rejet invité/intercomptes et la révocation. Chromium et WebKit vérifient le rendu de l’identifiant exact, du motif, des données hostiles traitées comme texte et l’effacement lors d’une recherche remplacée ou du démontage du panneau. | `e9092ea` |
+| B02 | Refus des pages mal formées et des sauts de curseur avant écriture. Les tests exercent la reprise du bail, la page suivante, le rejeu explicite et le retour à la page 1. La suite couvre aussi la provenance brute, l’exclusion des périodes archivées, les observations anciennes, le rollback inter-lots et la conservation de la revue. | `33c304c` |
+| B01 | Refus des dates de preuve impossibles normalisées par JavaScript. Les tests Chromium et WebKit confirment l’affichage autorisé avec crédit, le fallback local, l’absence de requête photo pour une preuve expirée, discordante ou invalide. Les garde-fous de licence et les illustrations restent en place. | `09c31f6` |
+| B03 | Rejeu de la garde géographique V578 et de l’intégration HTTP/SQL V584. Publication des seules lignes admises et conservation du brut, de la revue et de la quarantaine dans les cas de refus. | Vérification locale |
+| A05/A06/G04 | La suite PostgreSQL est reproductible via `bash automation/verify-sql.sh`. Le nouveau job PR est en lecture seule et teste le SHA de la tête. Les DDL V29.4/V30.0/V31.1 vérifient deux comptes synthétiques, un invité, les lectures et écritures refusées, la non-transférabilité du profil et les agrégats privés du carnet. | `0caa004` |
+| A08 | `pg_dump` et `pg_restore` dans le même conteneur PostgreSQL jetable. Comparaison exacte des observations, de l’historique et du résultat courant, contrôle des droits restaurés, rejeu identique et nouvelle capture. Les rôles du cluster existaient déjà. | `a0c06d8` |
+| J0 | Régression PWA exécutée avec Leaflet versionné et client fictif de démonstration. Les requêtes externes du navigateur sont bloquées. Le vrai service worker est testé sur loopback. | `3f6d04b` |
+| G02/G03 | Diagnostic du bail actif/expiré et preuve liée au SHA. Dans un dépôt Git jetable, acquisition simultanée avec un seul gagnant, rejet d’un écrivain remplacé et écriture atomique du code et de la libération sur une référence. Pause des nouvelles acquisitions avec fin normale des travaux déjà loués. Le coordinateur d’autonomie fonctionne sur le dépôt public. L’adoption du verrou par chaque agent reste à établir. | `8e6b664`, `ba11753`, `2921d8d` |
+
+Vérifications locales sur données synthétiques. 133 tests Node réussis et
+contrôles statiques du coordinateur réussis. Suite PostgreSQL 17.12 et PostgREST 12.2.3 réussie via
+`bash automation/verify-sql.sh --postgrest`, dont l’échec attendu d’une relation après blocage concurrent. 58 lignes PASS
+dans la suite navigateur d’autonomie sur les deux moteurs. Suite mobile
+Playwright 1.58.2, 7 tests réussis et 1 skip WebKit hors ligne préexistant.
+Une relance SQL sous charge a montré que le test historique pouvait
+manquer une attente de verrou entre deux sessions. Le commit `ca5198e`
+maintient la transaction ouverte jusqu’à la vérification explicite.
+La première tentative mobile sur cet hôte a échoué avant isolation des
+dépendances et par absence de bibliothèques WebKit. La relance réussie a
+chargé ces bibliothèques dans l’espace de travail. Aucun iPhone physique.
+
+L’artefact GitHub `15466119063`, sur `f5832e1`, a été téléchargé via le
+connecteur GitHub puis vérifié localement. CRC valide, 560 664 octets,
+56 entrées dont 16 WebP, inventaire et contenu de chaque entrée égaux au
+commit. SHA256 `f45ee5d5f2ed31eb7e56afdbc3676989810bd4bfce8c5711f1abc57be9e6f900`.
+
+L’archive locale V60.0 a été reconstruite depuis `9e5595e` selon le
+périmètre du workflow. CRC valide, 559 125 octets, 56 entrées dont 16 WebP,
+contenu exact du commit. SHA256
+`442a39a9d08a1c27cad6ebe9d93e4a77523ba1d43ba0ead242fa6114db70bd4f`.
+
+V60.0 `9e5595e` exerce le candidat dans PostgREST sur loopback.
+Le test utilise des jetons signés synthétiques et vérifie l’accès de
+l’administrateur, le rejet invité, membre, signature invalide et
+administrateur révoqué avec un jeton encore valide. Une observation
+concurrente ne change le résultat qu’après le commit de la capture.
+Les tests du panneau restent séparés de cette preuve HTTP.
+
+### Contrats et points de reprise
+
+- B02. Recherche dans les huit branches distantes et leur historique.
+  `import_source_event` est appelé par les fonctions historiques et défini
+  uniquement par la fixture V59.2 dans ce périmètre. Pour une intégration
+  finale, fournir une définition serveur versionnée issue d’une source
+  autorisée. Le support DATAtourisme indique que l’API v1 ne liste pas les
+  POI retirés depuis une date. La date de mise à jour producteur est distincte
+  du retraitement technique du diffuseur. Le flux CSV V362 ne fournit pas de
+  signal explicite vérifié d’annulation de période. Une omission ouvre une
+  revue humaine. [Réponse du support](https://support.datatourisme.fr/t/api-v1-mises-a-jour-massives-de-lastupdatedatatourisme-et-poi-retires/3174)
+- B01. Le lecteur `image_rights_v586` est versionné. Aucun producteur serveur
+  de cette preuve n’a été identifié dans les Edge Functions ou les SQL.
+  La documentation du diffuseur décrit les crédits et dates des médias de
+  l’API. Il faut une provenance vérifiable par média avant de l’associer
+  au rendu de catalogue. [FAQ DATAtourisme](https://www.datatourisme.fr/faq/)
+- G02. L’historique `automation/lock-test-v1` prouve des mises à jour
+  conditionnelles sur une branche de test. L’essai distinct
+  `automation/atomic-code-test-v1` est un arbre de fixture. Pour activer un
+  protocole partagé il faut un point d’écriture unique, un contrôle fiable
+  de l’échéance lors de l’écriture et l’adoption par chaque écrivain.
+- La CI des commits locaux reste à exécuter sur GitHub si l’exclusivité
+  d’écriture est établie. Coût supplémentaire 0 €. Supabase actif,
+  production, planification et branches distantes intacts.
+
+### File de reprise J0/J1
+
+| # | Backlog | Travail | État ou condition |
+|---|---|---|---|
+| 1 | J0 | Vérifier les CI de V59.4 sur la PR #4 | Passé |
+| 2 | A04 | Vérifier CRC, SHA256, inventaire et contenu du ZIP GitHub récent | Passé sur V58.8 |
+| 3 | B02 | Identifier et exercer la règle administrateur V32.1 | Passé en PostgreSQL jetable |
+| 4 | B02 | Présenter les motifs et la provenance exacte | Passé en navigateur avec RPC simulé |
+| 5 | B02 | Rejouer concurrence, observations anciennes et historique | Passé en PostgreSQL jetable |
+| 6 | B02 | Rejouer pages invalides, rollback et reprise | Passé en PostgreSQL jetable |
+| 7 | B03 | Rejouer refus de publication et conservation de la quarantaine | Passé en PostgreSQL jetable |
+| 8 | B01 | Tester preuve positive, expiration, URL et dates discordantes | Passé sur Chromium et WebKit |
+| 9 | A06 | Vérifier RLS du profil, des favoris et du carnet | Passé avec deux identités synthétiques |
+| 10 | A08 | Restaurer l’historique DATAtourisme et reprendre la capture | Passé dans le même cluster jetable |
+| 11 | G02 | Vérifier qu’un résultat obsolète ou un écrivain déplacé est refusé | Passé localement |
+| 12 | J0/G04 | Isoler la régression navigateur et rendre les tests SQL rejouables sur PR | Passé localement, CI à observer après publication autorisée |
+| 13 | B02/A06 | Tester la revue avec JWT vérifié sur PostgREST jetable | Passé sur PostgREST 12.2.3 loopback |
+| 14 | B02 | Vérifier l’import terminal mono-jour et la politique de retrait explicite | Définition versionnée et signal fournisseur requis |
+| 15 | B01 | Relier la preuve de droits photo à un écrivain serveur vérifié | Contrat de provenance par média requis |
+| 16 | G02 | Faire adopter le protocole de verrouillage par chaque écrivain réel | Coordination des automatisations requise |
+| 17 | A09 | Tester Safari sur iPhone physique | Reporté à la demande du fondateur |
+
+Le travail suivant peut avancer localement sur la provenance photo B01,
+la suppression et la révocation de médias A07, l’audit d’observabilité A08,
+la taxonomie historique B04 ou les formats et fuseaux H01. Pour B02,
+conserver le RPC de revue en lecture seule jusqu’à l’obtention du contrat
+de l’import terminal et d’une preuve d’un retrait explicite.
+
+## 1er décembre 2026 — V60.1, médias privés et reprise du coordinateur
+
+Base locale `c052455`. Branche distante toujours sur `1b8cec0`.
+A07 `bec55c1` ajoute un candidat SQL limité à PostgreSQL jetable.
+La politique restrictive exige que le propriétaire de l’objet et le
+préfixe du chemin correspondent à l’identité de session. Elle protège
+le compartiment privé même en présence d’une politique permissive
+historique. Les tests exercent les refus invités, les sessions anonymes
+authentifiées, les chemins invalides, les accès entre comptes, le refus
+de modification et la suppression par le propriétaire. Un objet d’un
+autre compartiment conserve ses accès.
+
+La taille de 5 Mio et les trois types MIME sont des paramètres de
+la fixture. Les quotas cumulés, la compression, la vérification des
+octets à l’upload et le comportement de la vraie API Storage restent à
+tester. Pour un parcours privé par défaut, le téléchargement authentifié
+évite de diffuser une URL réutilisable. En cas d’URL signée, Supabase
+documente l’invalidation d’un lien individuel par retrait ou déplacement
+de l’objet. La suppression des octets doit passer par l’API Storage.
+[Suppression d’objets](https://supabase.com/docs/guides/storage/management/delete-objects)
+· [Téléchargements et révocation](https://supabase.com/docs/guides/storage/serving/downloads)
+
+G02 `d8ff0ad` associe aussi la décision et le résultat au numéro de
+tentative et à l’échéance du bail. La reprise refuse un ancien résultat
+lorsqu’une nouvelle tentative reprend le même SHA sous le même propriétaire.
+Le test vérifie que le refus préserve l’état et qu’un nouveau résultat
+permet la finalisation.
+
+La suite PostgreSQL et PostgREST et 134 tests Node passent. L’archive
+d’aperçu conserve le contenu vérifié en V60.0. CI distante des commits
+locaux en attente. Prochaine preuve A07, éprouver l’API Storage jetable
+avec des fichiers synthétiques, notamment le refus MIME/taille et la
+suppression des octets. B01 et B02 gardent leurs prérequis fournisseur.
+Coût supplémentaire de 0 €.
+
+## 1er décembre 2026 — V60.2, médias privés via l’API Storage
+
+Le scénario A07 lance l’API Supabase Storage v1.25.7 et PostgreSQL 17
+dans un espace réseau Docker sans accès externe côté services. Il
+charge la politique V60.1 dans le catalogue migré par Storage. Les tests
+exercent l’upload et le téléchargement d’un PNG synthétique, les refus
+d’accès, de suppression et de signature pour un autre compte, ainsi que
+les limites de type déclaré et de taille. Le propriétaire récupère
+les octets par accès authentifié et via une URL signée, puis supprime
+le fichier par l’API. Le test vérifie la disparition des octets et de
+la ligne SQL et le refus de l’ancienne URL signée après suppression.
+
+Commande `bash design-system/private-media-v602.integration.sh`.
+L’image standard dépasse l’espace disponible avec le pilote Docker
+`vfs` de cet environnement. Avec `RAVEMAP_STORAGE_TEST_CRANE` pointant
+vers le binaire `crane`, le script transfère les fichiers d’origine de
+l’image amd64 épinglée directement dans le conteneur PostgreSQL jetable.
+La preuve locale utilise cette variante. Les volumes temporaires sont
+supprimés à la fin du scénario.
+
+A07 reste en cours sur la validation du contenu binaire, la compression
+et les quotas cumulés. La vérification MIME porte sur la déclaration
+HTTP. Aucun test de CDN. Les 134 tests Node et les contrôles du
+coordinateur passent. 0 € supplémentaire. Aucun push, accès au
+Supabase actif ou déploiement.
+
+## V60.3 — H01, dates du catalogue
+
+Le catalogue écarte les périodes comportant un jour impossible et conserve les périodes valides de la même page. Les fiches tolèrent les métadonnées de précision incomplètes. Quatre nouveaux tests couvrent les années bissextiles, les passages à l’heure d’été et d’hiver à Paris et le franchissement de minuit. Validation locale sur données synthétiques, 138 tests Node réussis. Les 12 tests de fiabilité passent également avec les fuseaux système de Tokyo et Los Angeles. Vérification navigateur et téléphone en attente.
+
+## V60.4 — A07, formats de photo de profil
+
+L’éditeur local et ses deux copies embarquées vérifient la signature JPEG, PNG ou WebP avant le décodage. Le navigateur système Chromium a rejeté un PNG annoncé comme JPEG puis recadré et encodé la photo valide en JPEG de 512 × 512 pixels (3 Kio). Les 141 tests Node passent. La vérification à l’entrée du stockage, le quota cumulé et la validation WebKit de cette révision restent ouverts.
+
+## V60.5 — Reprise permanente et fiche événement
+
+La branche dédiée codex/continuous-development conserve les travaux V60.0 à V60.4. AGENTS.md décrit la reprise et la coordination. La sélection recalcule les étapes admissibles à partir du tableau maître et des dépendances versionnées. Le lot H01 cba1e08 corrige la fiche événement lorsque la précision de date est nulle ou mal structurée dans le catalogue et sa démo. Deux parcours Chromium Android émulé et douze tests Node réussis localement. Vérifier WebKit dans la CI du SHA publié. Prochains lots A07-format-stockage et A07-quota-cumule, puis intégration des deux contrôles.
+
+Validation du coordinateur dans des clones Git jetables et au total 150 tests Node réussis. Les scénarios couvrent la double acquisition, l’expiration, la reprise et le refus atomique côté serveur. Un bail réel a été acquis sur GitHub pour publier ce lot.
+
+## A07 — Préparation de l’écriture privée
+
+Le décodeur f822067 a passé quatre tests synthétiques sur fichiers réels et conserve uniquement un JPEG normalisé. Le test private-quota.integration.sh vérifie dans un PostgreSQL 17 jetable que deux réservations concurrentes d’un même compte respectent un plafond synthétique et que la suppression confirmée restitue les octets une seule fois. La prochaine étape est l’intégration des deux contrôles dans un chemin d’écriture isolé exclusif avec reprise après interruption. Le chemin direct de Storage et les limites produit restent à traiter. Le script automation/resume.sh vérifie GitHub, le bail et la file au démarrage.
+
+## Reprise Cloud — A07, A08 et G03
+
+Le test private-write.integration.sh a comparé les octets JPEG enregistrés aux octets attendus. Un échec injecté après réservation annule à la fois le reçu et l’écriture. La suppression, la relance et le plafond par compte ont été vérifiés sur PostgreSQL jetable. Le prototype stocke les octets dans PostgreSQL et reçoit une identité synthétique de son appelant de confiance. Le raccordement à une identité vérifiée et au service de fichiers reste ouvert.
+
+Le candidat HTTP transverse conserve un code de diagnostic sans contenu fournisseur et reprend au prochain appel dans les huit tests du fichier transverse-http-v582.test.mjs. Le rapport de reprise G03 signale les contrôles échoués, les délais et les dépendances bloquées. Le plan local reste accessible si GitHub CLI est indisponible.
+
+## V61.6 — Récupération vérifiée et exécution réelle sur Codex Cloud
+
+Départ a636959 sur la branche dédiée. Les quatre blobs V614/V615 du SHA edaf39b49e2f57e0fc553301e3ec9a4f6182ad38 sont identiques dans 01c8d94. Node v24.22.3 a exécuté les 11 tests d’origine avec succès. Après intégration, la suite locale élargie passe 179 tests Node. Les deux suites Python passent 6 et 8 tests. Le test private-write.integration.sh passe sur PostgreSQL isolé.
+
+- A07, 6fabdba. Le registre exige une preuve liée au compte et à l’objet. Les plafonds invalides sont refusés. Les tests ajoutés couvrent la réutilisation d’une preuve d’absence pour un autre reçu de même génération. Les preuves du stockage distribué restent simulées.
+- A08 et G02, b26e1d6. L’observateur d’import transmet uniquement des étapes et résultats prédéfinis et préserve le diagnostic de la branche courante. Le sélecteur conserve les blocages transitifs et rejette une preuve terminée avant ses dépendances.
+- B04, 29bc2c8. Sur « Atelier yoga », le SQL historique V25 retourne wellness et V40.5 retourne workshop. La comparaison passe sur PostgreSQL 17 jetable avec protection des choix manuels, provenance et idempotence. L’ambiguïté V23 est documentée. La règle métier à adopter reste ouverte.
+- CI. Sur le SHA source, le run 46689246415 a échoué avant création des jobs. Le parseur YAML reproduit le défaut à la ligne 59 de la commande pip. Le correctif 9a2ea80 conserve les tests existants et ajoute les suites importées. Les runs 46739414213 et 46739428050 démarrent sur ce correctif. La branche source reste intacte.
+
+## V61.7 — Reprise nocturne, médias privés et parcours mobiles
+
+Les reçus et les octets d’un prototype local sont conservés dans deux bases SQLite distinctes. Les quatre tests private-media-store-v617 couvrent l’arrêt brutal d’un processus après écriture ou suppression, le rejet d’un écrivain ancien, la corruption des octets et la substitution de base. Le test HTTP sur Storage API 1.25.7 relit les octets sous un jeton synthétique du propriétaire et compare le SHA256 au reçu. Une lecture avec le jeton d’un autre compte ou l’absence de résultat après suppression conserve le quota. Le verrouillage des écritures tardives sur Storage lui-même reste à démontrer.
+
+Le candidat PostgreSQL déduit le compte de l’identité signée (6ee96b5). La restauration sur un cluster vierge a préservé JPEG, reçus de suppression, quotas et permissions. Une archive tronquée a été rejetée avant la restauration réussie (d3fc748). Commande de reproduction : bash design-system/private-write.integration.sh --restore.
+
+Sur carte, agenda et fiche, une sortie peut afficher le jour du lieu et celui de l’appareil quand ils diffèrent. Sur mobile, une suggestion et le bouton Réessayer restent utilisables pendant la recherche asynchrone. Tests locaux : 184 tests Node et 9 parcours Chromium mobile. Prévisualisation de 56 fichiers, dont 16 WebP, archive comparée au contenu Git, SHA256 54a06e1aed57f909a9c6d259a80af423967f825aef792e65a3f65d611520ffea. La commande python3 automation/preview-archive.py verify ARCHIVE --revision SHA reproduit la vérification.
+
+## V61.8 — Suppression durable et restauration de provenance
+
+A07, 844dcfb. Le candidat PostgreSQL réserve définitivement le chemin supprimé dans le bucket privé jetable. Après redémarrage de Storage API 1.25.7, une tentative de réécriture est refusée et un autre compte peut utiliser le même nom sous son propre chemin. Un test séparé observe une insertion PostgreSQL bloquée derrière une suppression en cours, puis refusée après commit. Un rollback conserve le chemin actif. Le registre récupère le quota une seule fois après vérification du chemin retiré, de l’absence de métadonnées et des fichiers physiques sur le backend vide. La preuve par objet avec d’autres fichiers encore présents reste ouverte. Commande locale exécutée avec le runtime officiel épinglé et le backend fichier isolé : bash design-system/private-media-v602.integration.sh.
+
+A08, 3b8df0d. La restauration DATAtourisme conserve le producteur, la date source, la licence, l’empreinte et le payload de deux POI synthétiques. Le rejeu de la page entière puis de la même page en ordre inverse conserve les observations brutes, les changements et l’état courant. La suite locale PostgreSQL et PostgREST complète a réussi. Les politiques spécifiques au test sont limitées à la copie de la base. Les deux tests d’intégration sont raccordés à la CI de la branche dédiée.
+
+## V61.9 — Quota par objet, rejeu partiel et devises
+
+- A07, b4dda66. Dans Storage API 1.25.7 avec backend fichier, le reçu de la photo supprimée est libéré une seule fois malgré deux photos voisines. Une autre photo du même compte reste imputée à son quota. Un autre compte conserve un fichier de même nom. Les deux photos sont encore téléchargeables à l’octet près. Les tests ciblés gardent le quota en cas de version physique résiduelle, de répertoire inaccessible, de génération périmée ou d’absence de preuve du retrait. La preuve dépend de la disposition disque de cette version, de la neutralisation des écrivains et du registre privé.
+- A08, aad8f7c. La suite PostgreSQL/PostgREST jetable a rejoué une page DATAtourisme restaurée avec un seul titre modifié. Un seul lien de changement est ajouté, attaché à son prédécesseur exact. Le second POI et le rejeu de la correction préservent les lignes.
+- H01, dc7cb65. Les prix du catalogue sans devise explicite affichent le montant et « Devise non communiquée ». Le formulaire de proposition garde son unité euro explicite. Tests du format EUR, JPY et KWD, des bornes inconnues et du tarif gratuit.
+
+## Revue H01 — 2 décembre 2026
+
+Branche isolée review/h01-unicode-20261202 : d102def972a649196fc40e6fa081b1b597ac4327 remplace la normalisation ASCII de index.html par Unicode, préserve les marques non latines et retire les accents latins. 86cb8d5dd78fc4a9b20e47795c97205142429e3c ajoute 11 tests sur extraction de la fonction réelle. Exécution locale Node 22.16.0 : 11/11 sur fonction reconstruite identique au texte relu sur GitHub; 11/11 sur prototype initial. Pas de validation navigateur ni régression globale. Aucun changement de production. A07 reste ouvert; bail de la branche coordinateur non acquis, aucune écriture sur cette branche.
+
+## Revue A07 — entrée HTTP locale
+
+c81daef05ccda4d70820082d1aaa2a9299baa24d : serveur loopback exclusivement, identités synthétiques, chemin dérivé du compte, validation via normaliseur historique inchangé (blob daf042e86733e5605761db10ccc2baf81b4df937), écriture JPEG atomique sans écrasement. 6a7859acf5b9f3b764614c6a110119d756a8f67f : neuf tests HTTP locaux réussis avec Pillow 12.3.0, commande python design-system/private-entry-http.test.py -v. Empreintes Git locales identiques aux blobs relus : serveur a058401d3c71aa4902c501d0c3fb25c7a80673f8, tests 5c45a621b3639a8b536f644f426943f12f1a5db5, tests H01 1a39a15a7d3d98c8626385839a105ee2dd45dda6. Aucun workflow PR retourné pour 6a7859ac. A07 demeure PROTO : pas de véritable Storage API, JWT, ACL PostgreSQL, quota ou réconciliation distribuée dans cette fixture. Prochaine étape : intégrer le normaliseur au candidat Storage réel isolé, vérifier refus direct par rôle client et quota sur reprise. H01 : exécuter la régression complète et vérifier les copies embarquées. Aucun déploiement, fusion ni dépense.
+
+## Revue H01/A07 — consolidation des contrôles
+
+Réexécution locale Node 22.16.0 : 11/11 sur extraction reconstruite de normalize; Python/Pillow 12.3.0 : 9/9 HTTP, 4.068 s. Le fichier index local ne contient pas l'application complète. eaedabd7bf5024965743f741d633093a99620ba4 ajoute .github/workflows/review-h01-a07.yml, lecture seule, branche de revue uniquement, dépôt public requis, avec tests H01, régression V321, normaliseur historique et HTTP A07. Résultats CI non attestés à ce stade. Bail relu, aucune acquisition ni écriture sur la branche coordinateur. A07 demeure prototype local sans Storage réel ni quota. Aucun déploiement, fusion ou achat.
+
+## Revue A07/A08/B04 — registre persistant et diagnostic
+
+A07 : 3560e9de892c20b589c97c33482c18af6b8775d1 et 14a4f3836f56f109acbe27b010dd330d7c36d34a. Python 3.13.5, `python design-system/private-reconcile.test.py -v` : 10/10 en 0.115 s. Blobs locaux et distants identiques e2d4126c89204fc11fd32c5463289c05949d4306 et 9a5cc32546774425a80d93aa939b2f0da990060a. SQLite BEGIN IMMEDIATE, quota réservé avant écriture, empreinte SHA256, reprise après exception aux trois points, absence/corruption conserve quota. Prototype local, racine accessible au seul écrivain de confiance, pas de normalisation HTTP raccordée, pas de suppression ni restitution, pas de preuve crash physique ni Storage/PostgreSQL distribué. Les données de test sont des octets synthétiques, pas des JPEG réels. A08 : ab896855ec0228c703877a29985df661ba9ec1a0 et a41e459a8bd459a6d02e02569581d8034387f7e8, `python design-system/private-finalize-diagnostics.test.py -v` : 3/3 en 0.034 s, blobs 29a3b30dffc082e6dd0237f98b158e36a7eda073 et 601f31b78756a44a1a2908c362c869aa57c3029e vérifiés. Adaptateur local, réponse 503 générique en cas de finalisation ambiguë, aucun détail d'exception retourné, rejeu exact. CI revue enrichie par 71903ef et e167a403; connecteur CI limité aux workflows PR, aucun résultat pour 99f3d66, validation distante non attestée. B04 : relecture du commit 29bc2c8 et classification-history.test.sql (d4de51a4d125b77213f9d607e09f3d9c40c8a959) : V25 wellness et V405 workshop pour Atelier yoga, V23 scoring remplacé par fixtures, manuel/non licencié/inconnu protégés; aucune décision de priorité ni reclassification, pas de réexécution PostgreSQL dans ce cycle. Prochaine étape : raccordement HTTP normaliseur/registre, interruption réelle multi-processus, preuve de suppression et comparaison historique SQL complète. Bail coordinateur relu sans mutation; branche de revue uniquement. Aucune dépense, fusion, modification Supabase actif ou déploiement.
+
+## Revue A07/A08 — intégration HTTP et arrêts réels
+
+35a85574f319fd6ca429b5dc27302334b8090f29 : sous-classe registre local avec verrou flock coopératif, tombstone durable, contrôle du digest avant suppression, fsync répertoire, preuve lstat et restitution après retrait. 5f15b7b69ef20ff78c817f68b71e455d975d3b4e : raccordement optionnel HTTP/normaliseur/diagnostic/registre. a5e15aedecd0219c1c884485bba5d16dfe1098a4 : cinq tests nouveaux, dont six sous-cas SIGKILL réels, retour processus -9, réouverture et reprise; PNG réel normalisé JPEG, rejeu, suppression et refus de réécriture; absence initiale/corruption conserve quota. Python 3.13.5 : python private-delete.test.py -v 5/5 (4.106 s), private-reconcile.test.py 10/10 (0.112 s), private-finalize-diagnostics.test.py 3/3 (0.035 s), private-entry-http.test.py 9/9 (4.561 s), depuis design-system. 27/27. Blobs locaux et distants vérifiés : 311c88ac4a5849d9cfeda90497afae1e46b72e71, 549b9602f57df86f10690e459215f6baba75d212, e429d42e1f194d503351cd8ab9fb723d61a681ca. CI enrichie 470ca4bbc828fd1b1fb3bf1feb6f137edc8fbf4d; aucune CI PR retournée pour d888cdb et 470ca4b. Bail relu sans mutation. B04 : sources réelles v25.0-contextual-classifier.sql blob e78dbbdce8dab5ab9f10b1e12733558ffaa57175 (wellness_workshop) et ravemap_v405_transverse_classification.sql blob b77cd76c0e477e60311c94042292afb1185b50ab (atelier->workshop), divergence confirmée statiquement. Pas de Docker/psql local, aucune réexécution SQL. Limites A07 : racine privée, tous écrivains coopérants utilisant la sous-classe, pas de lien symbolique ou manipulation externe autorisés; ancien chemin HTTP sans registre conservé uniquement pour fixtures historiques, pas de DELETE HTTP, authentification synthétique, pas de PostgreSQL/Storage distribué, pas de preuve coupure électrique. Prochaine étape : rendre registre obligatoire sur nouveau point d'entrée, interdire les anciens chemins d'écriture sur la même racine, tester concurrence interprocessus et suppression, durcir accès filesystem, puis Storage réel jetable. Aucun achat, fusion, déploiement ou modification Supabase actif.
+
+## Revue A07 — entrée obligatoire et suppression HTTP
+
+2a89a1bc9f98140abbe9819a5cfbf28d93faf30c : secure_server construit obligatoirement le registre, vérifie racine propriétaire privée, rejette alias préexistants et quota absent, DELETE authentifié synthétique, refus ancien chemin si ledger.sqlite présent. 4e41a37d1d42baf8b04fdf0871c105a72d7ea14b : cinq tests nouveaux, dont deux processus indépendants sur quota, suppression intercompte/refus sans identité/rejeu/refus recréation, permissions et symlink. Exécutés depuis design-system : python private-secure-entry.test.py -v : 5/5 (1.580 s); private-entry-http.test.py 9/9, private-reconcile.test.py 10/10, private-finalize-diagnostics.test.py 3/3, private-delete.test.py 5/5. Total 32/32. Blobs locaux et distants identiques a084b1280475efc2472e2ff36834d2be49c3a646 et dae690ee36bdc433b2cbd93496fefcad598f3b3c. CI enrichie 9ce037edf627adbc15043979df0f4fcf70ab52f9; aucune exécution PR retournée pour 63d1331, CI push non confirmée. Bail relu sans mutation; échéance enregistrée 1796194207101 antérieure à l'heure UTC du conteneur (07:12:18). A07-DISTRIBUTED-REVIEW.md fixe critères de raccordement aux candidats réels historiques, Docker/psql absents. Limites : racine dédiée et écrivains coopérants, contrôles d'alias au démarrage seulement, ancien chemin de fixture conservé, pas de protection contre processus hostile de même UID ni preuve de course suppression/upload interprocessus dans les nouveaux tests, pas de JWT réel ni intégration distribuée exécutée. Prochaine étape : test contrôlé de course suppression/upload, durcissement des accès par descripteurs et raccordement au scénario Storage isolé, puis A08/B04. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue A07/A08/C03 — descripteurs, concurrence et requêtes significatives
+
+A07 : 1bb772b4, 8c09b39f, fa99c25a, a5aa5d88 et 69fddb29 ajoutent accès par descripteurs relatifs, refus liens symboliques/physiques, vérification inode avant unlink et test suppression/écriture concurrentes. Blobs vérifiés localement 25f22fc895fe1d3eaa862fb03c8e869a46e907fa, a455e538c6f0cfb5d353b38d19a6ff13cb234cd5, c56e4e70b7d600b4b1ac52307cdd7c2ed88998cb, f4544aa9f6e9d1b4e8b7cec553b633496182d5bf. d70ef126 remplace fork par spawn dans le test multiprocessus (blob 1b9c69558d7fa27473c555d4ccc8e76f96630ca5) ; 5/5 exécutés sans avertissement de dépréciation. A08 : 419354b8 et 03f3c24a refusent résultats non textuels, test six valeurs invalides ; blobs c56c6cdbbe4330c52c700a25811de82da748c054 et 151bda94d9a78938f4c9f322d62f1786988c6468. Suite Python réexécutée avec -W error::DeprecationWarning : 38/38 (5 suppression, 9 HTTP, 5 descripteurs, 4 diagnostics, 10 réconciliation, 5 entrée sécurisée). C03 : 2dc71955 protège suggestions, lancement RPC, saisie et focus contre requêtes sans lettre/chiffre ; 95c58042 ajoute 3 tests de la fonction extraite, blob 604f494104f7adf507dd0c153d1c9ffa79d84bb5, 3/3 Node ; 11 tests Unicode précédents réexécutés, 11/11. Les tests Node locaux utilisent uniquement les fonctions reconstruites ; navigateur, RPC et régression V321 complète non exécutés. CI enrichie a7facc96 ; aucune exécution PR retournée pour 69fddb29, statut push non attesté. 632d2c74 et b41504d1 ajoutent preflight et --pull=never au scénario Storage ; bash -n réussi sur preflight, exécution locale exit 2 BLOCKED: docker unavailable. Pas de Docker/psql local, intégration distribuée et B04 SQL bloquées. Le scénario historique permet encore INSERT direct authentifié (private-media-v601.sql), à remplacer dans une nouvelle fixture avant de déclarer la normalisation obligatoire côté Storage. Limites : racine privée et écrivains coopérants, base SQLite et ses fichiers hors garanties du helper de descripteurs, pas de protection complète contre processus hostile même UID. Prochaine étape : candidat de politique Storage interdisant écriture client, passerelle normalisée avec identité vérifiée, tests isolés lorsqu'un runtime local existe ; poursuivre C04 et A08 sans attendre. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue C04/C05 — historique des deux cycles
+
+C04 : bda708a, a4f6077, 69a0fc7, b826b22, f0faf81, d61ba56, 141dd87. 26 tests parser/catalogue rapportés réussis. C05 : 81eaffc, df696d7, e6777a6, 3ae9cbc, 17fe170, 9241ece, 3e8b8e3. 84 tests ciblés rapportés réussis (38 Python, 46 Node), dont 6 strictes limites et classement. CI distante non confirmée. Tests navigateur et parcours complet non attestés. La copie locale de search-v290.js n'était qu'une extraction ; reconstruire le fichier complet avant test. Aucun déploiement.
+
+## Revue C06 — préférences explicites et ambiguïtés temporelles
+
+51882908 : distingue soirée musicale de disponibilité en soirée ; demain ce soir refusé. 99103fe3 : moteur C06 opt-in, préférences en mémoire modifiables/réinitialisables, diversification facultative sans ajouter ni supprimer de résultats, explication du bonus de catégorie. 32924736 : dix nouveaux tests. Exécution locale réelle Node v22.16.0, `node --test tests/*.test.mjs` : 56/56 (46 précédents + 10 nouveaux), 216.83 ms. Empreintes locales et distantes identiques pour desire-c04.js b6d8dbb922b60561aa5c96222e6f0f4e83c776f3, desire-c06.js 8b599ec46b90cb3079020af04c61bc0949745d24, tests/desire-c06.test.mjs 77720b2d85c534f8e4254c5b68fcb9fd1558a4b8. cf508e5e ajoute suite à CI revue. Les 38 tests Python n'ont pas été réexécutés dans ce cycle ; les tests de recherche historiques utilisent des extractions. C06 non raccordé à l'interface, pas de persistance ni profil serveur. Prochain : intégration explicite à search-v290.js et index, contrôles utilisateur, test navigateur complet et vérification des CI. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue C06 — intégration et stockage local par compte
+
+Depuis 7d86e24 : e33198db module de stockage, 25af4ff8 six tests (blobs identiques local/distant a01971b64813d8d527ce0984863443615739cb11 et 61e0603a2421433085f1ad3ae2fb847f5ec61f8a). Exécution réelle `node --test tests/*.test.mjs` : 62/62, 236.13 ms. Python : six suites private-entry-http, reconcile, finalize-diagnostics, delete, secure-entry, fd : 9+10+4+5+5+5=38/38. Total 100/100 ciblés. c66da58b intègre contrôles et classement dans search-v290.js ; fc290e1b charge modules et invalide identité dans index.html. Stockage local séparé invité/UUID, refus écritures périmées, aucun envoi de préférences ni suivi. Limites : tests du stockage avec adaptateur mémoire, pas d'exécution navigateur du véritable index/search, intégration UI publiée mais non validée dynamiquement ; localStorage n'est pas une frontière de sécurité contre scripts de même origine ; suppression du compte et synchronisation multi-onglets restent à traiter. Les tests historiques Unicode utilisent des extractions. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue C06/C08/C09 — collectif et découverte
+
+8df652eb, 6cd1820d et 1b1fb4bb : prototypes collectif (intersection des requêtes C04, centre commun) et surprise (trois intensités sur résultats éligibles), huit tests. Blobs locaux/distants identiques c36d66248005a0cd9cdb3b231e137b6d39e8b0b6, 9b4b419d9fa5dc44b012f860739e862b1e875191, 22cd1d9c289a9eab94f09fc8df074786031ba6a9. d72c5b79 et a19fd03c : relecture stockage externe et effacement compte, deux tests, blobs 2b8c72f100e536153ead9de8639e01b15cb8b367 et ce1bb4fb5708dda28d8e37723f4f7d579233b147. Exécution locale `node --test tests/*.test.mjs` 72/72 (215.50 ms) ; six suites Python 5+9+5+4+10+5=38/38. Total 110/110 ciblés. aa1fb5b3 et 081f53b2 raccordent événements storage et effacement après confirmation de suppression serveur. Limites : tests du store avec mémoire simulée, aucune validation navigateur de ces hooks, Chromium installé mais index/search locaux extraits seulement. Pas de garantie contre écritures simultanées d'onglets ni réactivation d'un compte supprimé par session obsolète ; effacement local sur cet appareil seulement. C08/C09 modules autonomes non raccordés à l'interface, pas d'invitations, votes, partage, ni positions individuelles ; résultats synthétiques en test uniquement. CI distante non confirmée. Prochain : tests Chromium multi-onglets, verrouillage des écritures après suppression, reconstruction du vrai search, interface collective et surprise. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue C06 — session supprimée
+
+61077965 et eb071ab9 : marqueur local de suppression et refus de réactivation/écriture depuis une session obsolète. 111 tests ciblés rapportés réussis (73 Node, 38 Python), empreintes 13275a16807567b886f0d9a151def945cd783f11 et 03218df1fe059f862123ad2e3874eadfeb142092. Chromium : navigation locale bloquée ERR_BLOCKED_BY_ADMINISTRATOR, aucun succès navigateur revendiqué. Marqueur local dépendant de localStorage, ne remplace pas révocation serveur. Aucun déploiement.
+
+## Revue C08/C09/D02 — interface et prototypes de groupe/voyage
+
+8601ba34 et f9490f77 : prototype mémoire invitations à usage unique 24h, votes modifiables par membre et choix de sorties par étape (fenêtre horaire et contraintes C04, pas de doublon), six tests. Blobs locaux et distants bb8fb4d53b0eeb62d004e407332e8e25076c339a et 5f8d8c3b63a0b8902417baaf577eb1b28a5246ab. f7b05d8e et 6537a417 : module UI collectif 2–12 requêtes, intensité surprise et reset invalidant les anciens clics, trois tests DOM simulé ; blobs 1cac7bd4c06bf0a021311ca08da198fa15f3ba08 et 2eec2ac056f155fe1d1c63a25823e7ae9b40e7d8. Node v22.16.0 `node --test tests/*.test.mjs` réellement exécuté : 82/82 (377.70 ms). Python six suites 9+10+4+5+5+5=38/38 réellement réexécutées. Total 120/120 ciblés. de7cf2e4 et 2e68e47c raccordent C08/C09 à search-v290.js et index.html sur catalogue existant, filtres actifs, requête actuelle et identité. Limites : intégration GitHub non exécutée dynamiquement (copies locales index/search extraites), DOM simulé seulement, pas de serveur invitations/votes ni interface D02, pas de calcul routier ou réservation, pas de vérification des chevauchements entre étapes, contrôle des filtres au clic mais pas de réévaluation complète de toutes contraintes après modification du contexte. CI distante non attestée. Prochain : revalidation complète au clic, interface D02, persistance sécurisée des groupes et preuves navigateur lorsque runtime autorisé. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue D02/D03 — étapes ordonnées et interface
+
+Depuis d8161f2 : e6a1f447 et e76ecfed ajoutent plan avec refus des chevauchements, revalidation et prototype de révélation D03. Exécution locale Node v22.16.0 `node --test tests/*.test.mjs` : 86/86 (379.10 ms), 4 nouveaux tests. Blobs locaux et distants identiques 3788e33ea6e9e4025050ce02081e510afef0dd96 et 8edce5d23e311431a32802dec6945ab2adf945ca. 65ed86f7 : interface jusqu'à 12 étapes, coordonnées, dates heure appareil, envies et budget par sortie, révélation ; `node --check desire-travel-ui.js` réussi, blob 4c7600d21668f1771639b3b49f734742f737e78f identique. 2346b756 et 165f35f8 : raccordement interface à search et index, revalidation de l'événement sélectionné au clic, reset identité. 38 tests Python précédemment réussis non réexécutés dans ce cycle, total historique ciblé 124 (86+38). Limites : UI non testée dynamiquement ; catalogue et filtres actuels, pas de calcul temps de trajet ni budget global, D03 simple révélation et non recherche de destinations ; persistance groupes/votes non développée ; revalidation complète C08/C09 encore à faire. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue D02/D03/C08 — budget activités et groupes locaux
+
+Depuis f4f5349 : c4e3dec0/f13f359b stockage groupes par UUID, génération de compte, invitations expirantes à usage unique et votes persistants en simulation ; 8b314766/2834f922 budget cumulé activités en centimes sur prix maximum documenté (EUR ou gratuit), 3 tests ; c9eb6d61/25990b6c destinations regroupées par ville/pays documentés et coordonnées disponibles, 3 tests. Exécution locale Node v22.16.0 `node --test tests/*.test.mjs` : 95/95, 432.70 ms, 9 tests nouveaux. Empreintes locales/distantes identiques dae3466ae018a416723cee5342e31a17a865ae87, 48f2d87cf3f53e0e924539238617a683e5d34a55, 13ac7d04d83af4fae52228c46549f33b1c233575, 78f1cf02ea3d322de3292d036c07e6ff07f92f60, 95ce8130615ad0f91ec72ba65929104adb21e764, b1f6386c6e40aa74a7eda7ffcd5f9f72eab0a672. 38 tests Python précédemment réussis non réexécutés, total historique ciblé 133. Limites : prototypes autonomes non raccordés à UI, identités des membres simulées, stockage non transactionnel multi-onglets, aucun partage interappareils ni sécurité serveur, budget activités uniquement et sélection gloutonne non optimale, ville/pays ne distinguent pas homonymes dans un même pays, aucun temps de trajet calculé. Tests UI voyage et D06 restent à faire. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## D06 — prototype rencontres consenties
+
+Commits a58be973 et 9d83584b ; Node v22.16.0, node --test tests/*.test.mjs : 101/101, 485.469 ms, 6 nouveaux. Blobs locaux et distants identiques c8798eefec33f3b605688dd9104934caf72729da et e20cfb5fb93d6e1f6393c8602c51f556e8c45310. Consentement mutuel non expiré/non révoqué, intérêts communs, sélection volontaire d'événement public futur et disponibilité couvrant sa durée ; projection minimale sans coordonnées ni email. Prototype synthétique uniquement : identité, statut public et révocation doivent être garantis serveur, blocages et autorisation de divulguer identifiants à prévoir. 38 tests Python historiques non réexécutés. Aucun déploiement.
+
+## Revue D06/D02/D03 — vérification et interface voyage
+
+D06 déjà publié sur la branche (voir section précédente) ; vérification locale des blobs c8798eefec33f3b605688dd9104934caf72729da et e20cfb5fb93d6e1f6393c8602c51f556e8c45310, identiques à GitHub. Node v22.16.0 : 101/101, 481.68 ms. 77301a35 et 649d1be7 ajoutent budget total et recherche destinations à l'interface et 3 tests DOM simulé ; blobs locaux/distants identiques 3473ea61c5871a3642f9e9eb72be4968387d3c06 et 673eaa12f9799a469a742f984534042545a2a72a. Exécution réelle `node --test tests/*.test.mjs` : 104/104, 435.40 ms. a2996998 et 00aab259 raccordent budget et destinations à search-v290.js/index.html et recalcul du plan entier à l'ouverture. Ces deux fichiers complets n'ont pas été exécutés localement ; CI distante et Safari non validés. 38 tests Python historiques non réexécutés, total historique 142. D06 moteur local synthétique uniquement, consentement fourni par appelant, pas de service de rencontre. Groupes et identité réelle non raccordés dans ce cycle. Budget activités uniquement, aucune durée de trajet inventée. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue D06 et groupes — interface privée et identité
+
+57ff2047/239ee7fb : session D06 opt-in, révocation, blocage et signalement locaux en mémoire, interface consentement désactivée par défaut, invalidation identité ; quatre tests DOM simulé et moteur. 4206f462/54aaa0ee : montage et chargement dans recherche/index. d7fad9db/9cce3c91 : adaptateur groupes sur UUID et génération d'identité réelle, vote au nom du compte courant, trois tests. 0e705a3f/6e9e5dfa : raccordement de l'adaptateur à authKnown/accountUser/accountEpoch et scripts. Exécution locale réelle Node v22.16.0 `node --test tests/*.test.mjs` : 111/111, 511.288 ms, 7 tests nouveaux. Empreintes locales/GitHub identiques c29f53d86556228c2697cebed053fe455462debc, 6765cee315ef6d4b24cb0810a6602ee421d8aa4e, 314d81f327a979822197fa0a2770053220380de3, b18fdb8bfd39c0d9ccff5d096055a7ce473bd590. 38 tests Python historiques non réexécutés, total historique 149. Limites : D06 UI consentement seulement, blocage/signalement moteur sans boutons ni envoi, aucun profil distant ni rencontre effective, blocages non persistants ; groupes adaptateur instancié mais aucune interface de groupe raccordée à ses méthodes, stockage local non frontière de sécurité, effacement à la suppression non garanti. Index/search complets non exécutés localement, CI distante et Safari non validés. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## D07 — décisions collectives locales
+
+Commits ee17beee97d3ff627b6d61d9a1f28dd8020a2843 et 57a3bd65764306b1063d8ff16ab0a2c16e157221. Node v22.16.0 : `node --test tests/*.test.mjs` réexécuté 114/114, 672.005173 ms. Blobs locaux identiques aux blobs publiés : 9a91d267bfef8b1907097846d9b4f3fdb9a2a7d5 et e25afb50242d745fffe5559f8006377deb0ed06a. D07 création locale, votes et unanimité, trois tests. 38 contrôles Python historiques non réexécutés ; total historique 152. Pas de service distant ni validation navigateur.
+
+## Revue D06/D07 — sécurité locale et intégration
+
+547b3a16/b90682dc : module de blocages/signalements locaux par UUID et epoch, effacement des clés D06/groupes et marqueur de retrait, trois tests. Exécution réelle Node v22.16.0 `node --test tests/*.test.mjs` : 117/117, 620.166234 ms. Blobs locaux et distants identiques 4597d1ad73ed2f86d43721afefdb7c13691150f0 et cdee5bf9e083b86c99c84c9bc7460b6a93600163. 50bb2095/3fb3460f montent D07 et D06 Safety dans search et index, reset identité/effacement. Total historique 155 dont 38 Python non réexécutés. Limites : UI D06 saisie UUID et signalements locaux seulement, filter persistant pas encore raccordé au moteur de matching, suppression groupes ne protège pas encore une session obsolète du store groupes, aucun contrôle transactionnel multi-onglets, pas d'invitations UI, pas de tests dynamiques index/search complets ni navigateur, CI distante non confirmée. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue D07 — verrouillage et interface asynchrone
+
+23b928dd et ebad179d : garde Web Locks et six tests. Blobs locaux et distants vérifiés 040a0da93a7cc9121dea8b6f27f06d584b108379 et 13fb32450c9f43480886483c851dba1953ee8173. Réexécution réelle dans conteneur Node v22.16.0 `node --test tests/*.test.mjs` : 123/123 (612.248777 ms) avant modification. Six suites Python `design-system/*test.py -q` : 5+9+5+4+10+5=38/38. Base 161/161. 348da98e/937eefa0 : interface asynchrone, édition, génération invitation locale, contrôle de génération identité, trois tests DOM simulé réellement exécutés (3/3), blobs vérifiés aa294e8bfc73b48977e9645daa1c347f21356417 et 0d6ea8c50db996de9d3241657edc4475a4aa7afa. Suite Node complète après modification 126/126 (610.199931 ms), total ciblé 164/164 avec 38 Python inchangés. 41b4aeb5/dc479c7b remplacent l'ancien montage par garde et interface asynchrone, liaison Web Locks, effacement groupes sous verrou puis effacement sécurité, adaptateur D06 match filtré. Limites : UI D06 ne charge aucun profil ni n'appelle encore le matching, code invitation généré sans parcours de consommation UI, Web Locks testés avec simulateur, intégration index/search non exécutée dynamiquement (copies locales extraites), effacement D06 après verrou groupes et non dans la même transaction, échec effacement seulement journalisé, pas de validation navigateur ni CI distante. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue invitations locales et effacement
+
+Node 22.16.0 : réexécution 126/126 avant modification (616.864341 ms), 128/128 après (685.242726 ms). 2687757a, bd940dcb, 657ea918 : consommation sous verrou par alias simulé local, expiration et rejeu concurrent, effacement des trois clés groupes/D06/C06 avec marqueur de retrait. Blobs locaux et distants identiques 224e8f99aac2e7f37a1c09b62efdc5a75baf3f57, 5184f74005fc7123141480e3107aeb06f667e57f, c9339b3bcc3af892cdca72c01c3a6aea318d7f1f. 38 Python historiques non réexécutés, total historique 166. UI consommation non testée spécifiquement, pas de membres authentifiés distants, suppression non transactionnelle entre clés, autres écritures C06/D06 ne partagent pas toutes le verrou. Erreur d'effacement affichée dans groupes; intégration complète non exécutée. MASTER : D07 désigne carnet, les groupes relèvent C08/D10 ; D08 B Prestige reste à auditer et développer, aucun seuil arbitraire. Aucun achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue D08/D09 et effacement — 2 décembre 2026
+
+Exécution conteneur Node v22.16.0 : `node --test tests/*.test.mjs` 128/128 avant (669.601867 ms), 131/131 après D09 (703.888984 ms), 132/132 après intégration effacement (694.279699 ms). a346496a/51a51e68 : récapitulatif annuel privé UTC et défi 30 expériences, distinction déclarée/vérifiée et déduplication ; blobs locaux/distants identiques 34c5bd8b3e05ad29b8505efe24d94c18f5342c32 et 5fc6a3e1496d5a37d872e03bb87b1e78f71a9644. 539db635 : test intégration trois stores après retrait, blob identique c70f582fa0347467f9a725b1009af09289c6addb. Les 18 SVG design-system/prestige/01.svg à 18.svg récupérés via connecteur, labels conformes aux 18 rangs. Moteur existant prestige-v502.mjs blob 1dc3c332f69eaa7172c97a1840b797c1a6cd9237, seuils provisoires non modifiés. D08 progression serveur non développée ni retestée ici. D09 module autonome non intégré, données synthétiques en test uniquement. Invitations UI non retestées. 38 Python historiques non réexécutés, total historique 170. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## Revue D08/F03 — vérification de la base
+
+Réexécution locale Node v22.16.0 : `node --test tests/*.test.mjs` 138/138, 727.811514 ms, aucun échec. Commits précédents e3225ed520cd617a439c334f10ab2e3c8a869233 (Prestige), dfb9392424f53fd9a29204f1f315f82c91ec5359 (SEO), 25e431b15bb3bb304fbda0de32ce58ba2240e221 (tests SEO). Git hash-object local : 8a053276a1a73e2fc663ec4c442697453e7af23a, 2867a0f8d04c114b779c4c98c17cae77d46c9c10, 0c800da64ef6cda7c511b47ddfa90ba062839c90. 38 Python historiques non compris dans cette exécution. Aucun déploiement.
+
+## F03 V2 et E08 — exécution locale
+
+Conteneur Node v22.16.0 : `node --test tests/*.test.mjs` avant 138/138 (717.323802 ms), après 146/146 (725.714784 ms). `node --test tests/seo-f03-v2.test.mjs` 5/5 (65.20228 ms). cdbf3e55/aae92a45 : F03 V2 identifiant géographique et pays, descriptions explicitement publiques, refus doublons/ambiguïtés, manifeste des chemins à retirer seulement si snapshot complet ; blobs locaux identiques aux distants 179ebc856790f4f8978ba408fe586051b24663ee et b5bd531e4fd1a3493aa8723fdfbf232d1aa30d14. a7c36aad/d90d3d3f : E08 regroupement local par territoire/catégorie, déduplication propriétaire, consentement et expiration, aucun identifiant propriétaire exporté ; trois tests, blobs e61244fb08d9e003e33881e73d2d37b673f2ac13 et 74563f9e8bec5c7ee1c3872c6b0dd6cc5f87ea2b identiques. 38 Python historiques non réexécutés, total historique 184. Limites : F03 V2 adaptateur de contrat synthétique, pas de connexion catalogue réel, pas de suppression physique, collision de slugs catégories et confiance dans indicateurs source à traiter ; E08 prototype interne, petits groupes non publiables, pas de réservations, aucun contact organisateur, aucune UI. D09 inchangé. CI distante non confirmée. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## F03 — génération physique isolée et acquis RaveWish
+
+Réexécution locale Node v22.16.0 le 2 décembre : `node --test tests/*.test.mjs` avant 150/150 (770.586785 ms), après 153/153 (772.513987 ms). RaveWish commits 646a3517e94cbe12c087065a631a768cbf58cf55, bfa4ec118d98f0c8c09ed83a421d00ad333b75a4, adae4595b39c2df810ad53877a00b3c138a8858f, 4c5fc16d8db993c3e8e9374f3e13abd872c59db0. Empreintes locales `git hash-object` conformes aux empreintes distantes précédemment relevées : 9e5966776687d5fc031b4e9d2324fa0f37924e57, 921b384e146d8b9d2b4c2f89f8cbdc1af7b71997, f8f1d496b2b32c7e3b0c2c9919a24b844f9fb7bf, cc0fa5ce15c639991604e90ff9c0407d46bbcfbf. Nouveaux commits 7df1c5e1fed75c1411284cc4787b9c53fb1ea86d et 131f3716e8d107ec8ef9663c669d9cdc3345f9aa : écriture physique dans mkdtemp neuf, chemins autorisés, fichiers exclusifs, manifeste et sitemap, nettoyage après erreur ; trois tests réels du système de fichiers (89.97581 ms). Blobs locaux et distants identiques 5287e5aa8a932cca2903585c021f8d9081640695 et bd7e6fea62c54253ff3797588bed7c1df2eb19ed. 38 Python historiques non réexécutés, total historique 191. Limites : preview de données synthétiques, aucune suppression de production, pas de validation sémantique XML, pas de catalogue géographique fiable raccordé, D09 et RaveWish UI non raccordés. Copies locales index/search extraites, pas de validation navigateur complète. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## D09/F03 — validation locale et intégration carnet
+
+Réexécution réelle dans conteneur Node v22.16.0 : `node --test tests/*.test.mjs` 158/158, 832.387263 ms. Python 3.13.5 : six suites private-entry-http, private-reconcile, private-finalize-diagnostics, private-delete, private-secure-entry, private-fd : 9+10+4+5+5+5=38/38, total 196. Commits précédents a6b948b/bbba904/c22e2d1/2de04a3 ; `git hash-object` local conforme aux blobs distants 7ef644cecbd5d780d0234d77749fa1828cec6241, 236e8854f51c3d35f28701f5d5da13eeab020392, 39b048c818c14a4e886796ef1bf305a4129d3cb8, 01e4c692b5a856dca70819725a1763402c789d6d. 0be25b2 : montage D09 dans loadExplore, partage natif volontaire et garde identité ; intégration index complet non exécutée, défi non calculable faute de dates effectives. Contrats SQL V27.2 et V31.1 retrouvés, export réel catalogue non disponible, aucun accès géographique admin accordé au frontend. RaveWish non raccordé. CI distante non confirmée. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## E08/F03 — raccordement privé et export SQL proposé
+
+Exécution observée dans le conteneur le 2 décembre : Node v22.16.0, `node --test tests/*.test.mjs` avant 158/158 (857.178285 ms), après 161/161 (840.143799 ms). Python 3.13.5, six suites avec `-W error::DeprecationWarning` : 9+10+4+5+5+5=38/38, total ciblé 199. 959a144/42d18b3 : adaptateur RaveWish identité et codes commune documentés, rejet ambiguïtés et contrôles périmés ; trois tests, blobs locaux et distants identiques cdbd7b9009c50519ff135f346867260681b84c01 et f0d181fafb1d69ffeb172ac831a04cb7b4d90ecc. 13d28ce : montage dans search, import dynamique, liste territoires et catégories vide intentionnellement faute d'export autorisé ; aucun vote dans l'application à ce stade. cd0fb0e : brouillon SQL lecture seule destiné exclusivement à copie isolée, non exécuté ; ne constitue pas une protection contre connexion accidentelle à production. Le montage search complet n'a pas été testé dans un navigateur. Les sessions RaveWish restent en mémoire et refresh les réinitialise. D09 inchangé, aucun nouveau test D09. Pas de validation CI distante. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## E08 — persistance privée et régression croisée D09
+
+Exécution réelle conteneur Node v22.16.0 : `node --test tests/*.test.mjs` avant 161/161 (939.0576 ms), après 167/167 (1003.005531 ms). Python 3.13.5, six suites `-W error::DeprecationWarning` : 9+10+4+5+5+5=38/38, total ciblé 205. Commits 4e344752/1c5af475 : store RaveWish par UUID, durée 30 jours, retrait/révocation, fermeture session, verrou commun groupes, marqueur retrait, refus stockage corrompu ou verrou absent, test croisé D09 ; six tests. `git hash-object` local et blobs distants identiques cb3bb4b9ac3954a3c9b493195233501072c943cf et 9b0b5689d47d9b46405bf92409d8ef4f2c57122e. Module asynchrone autonome, non raccordé à l'UI synchrone existante ni au signal effacement dans application. Expiration nettoyée lors des accès seulement, stockage local non chiffré, verrou simulé en Node. PostgreSQL/psql/initdb et Docker absents du conteneur ; aucun test SQL ni connexion Supabase. Recherche CI du commit fbc9e5c : tableau vide via connecteur limité aux PR ; CI push non confirmées. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## E08 — interface asynchrone persistante
+
+Conteneur Node v22.16.0 : `node --test tests/*.test.mjs` avant 167/167 (857.474895 ms), après 169/169 (1041.780623 ms). Deux tests d'interaction DOM simulé 2/2 (66.872426 ms). 9ac491a/cb8fb82 : blobs locaux et distants identiques ec7d0591e5bb4cfc03a5eeb8f25dfb99c89bd002 et 34d0c6db70ea2d194f9581822390926e6d48effe. 9571c64 : montage asynchrone dans search, suppression locale et rafraîchissement identité ; aucune source géographique autorisée fournie, création désactivée. 38 Python historiques non réexécutés, total historique 207. Index/search locaux extraits, montage navigateur non exécuté. PostgreSQL et Docker absents. CI PostgreSQL non préparée à ce stade. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## F03/E08 — CI PostgreSQL isolée et erreurs de stockage
+
+Exécution réelle locale `node --test tests/*.test.mjs` avant 169/169 (1003.498388 ms), après 171/171 (922.906873 ms). Six suites Python `-W error::DeprecationWarning` : 9+10+4+5+5+5=38/38, total 209. 3bcf89b : deux tests RaveWish quota/lecture et suppression partielle concurrente avec reprise, blob local/distant 7777d5f6376657a3ee09926dda8e071efb5f3905. 21d5bd7/0281713 : schéma synthétique et CI PostgreSQL service jetable, exécution de l'export SQL existant et assertions contre fuite des événements privés/brouillons/annulés et géographie obsolète ; blobs locaux/distants 6d9ef485d96f583681a629566305e097c7a8eba8 et 70e25c375a8d2d4e6010beba773f25905ac022ab. YAML parsé localement, PostgreSQL et Docker absents, SQL non exécuté localement, CI non confirmée. Aucune connexion Supabase, aucun secret de production ; workflow limité branche isolée et dépôt public. L'export inclut événements publics sans géographie valide, que l'adaptateur doit filtrer. Pas de test RLS réel ni d'intégration navigateur. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## F03/E09 — pipeline JSON Lines et confirmation locale
+
+Exécution réelle Node v22.16.0 : 171/171 avant (900.388044 ms), 175/175 après (933.236697 ms), 4 nouveaux tests ciblés 4/4 (88.906711 ms). Six suites Python 9+10+4+5+5+5=38/38. Total ciblé 213. a27f046/efcd6a9/8c7e1ab/8c1ea7d : pipeline export JSON Lines vers fichiers physiques et prototype confirmation intérêt, seuil configurable, expiration et retrait avant confirmation, aucune réservation. Blobs locaux et distants identiques e6d772ace5fa662c97cf56ea067fd186ac122336, db7c5fc45e6352347ef877f32dcbc38120d3487e, 72d6b7a6e518d302fc41bfdd3d3476fb7b7bacf5, d908beea0b74235e03b205e4177ff56d95434cf7. Pipeline testé avec données synthétiques JSON Lines, SQL historique ne produit pas encore ce format, aucune suppression automatique autorisée. Confirmation en mémoire, non intégrée à UI, aucune authentification serveur, pas de révocation post-confirmation. CI consultées 0281713/54e0840 : résultat vide via connecteur limité PR. PostgreSQL/Docker absents, SQL non exécuté. Aucun Qwen, achat, fusion, modification Supabase actif ou déploiement.
+
+## F03 — raccordement JSON Lines à la CI PostgreSQL
+
+Conteneur Node v22.16.0 : `node --test tests/*.test.mjs` 175/175, 898.791832 ms. `node --check tests/seo-export-ci.mjs` réussi puis `node tests/seo-export-ci.mjs /tmp/today-export-fixture.jsonl` code 0 sur fichier JSON Lines synthétique généré localement (pas de PostgreSQL). Commits a9771e1/f9a0dc2, blobs locaux et distants identiques 8d766cba1842d1a2fb28e574d9996445025611b4 et 755432f47afc12135d1bcf6e29fe2a10d6b5a0a5. 3913874 raccorde SQL JSON Lines et génération physique à CI jetable, e7b20e4 ajoute quatre tests antérieurs au workflow ciblé. PostgreSQL et Docker absents, CI non confirmée. 38 Python historiques non réexécutés ici. E09 persistance et révocation post-confirmation non réalisées. Aucun achat, Qwen, fusion, modification Supabase actif ou déploiement.
+
+## V62.0 — reprise depuis la revue 13e7dab
+
+E08/E09, D09, F03 et A07 ont été intégrés sur la branche Codex. La base de revue a reproduit 175 tests Node ciblés et 38 Python. À la révision 7ee6e5b, 208 tests Node (tests/*.test.mjs et fiabilité V321), trois parcours Chromium RaveWish et le scénario PostgreSQL vers cinq pages HTML ont réussi. Le scénario de retrait vérifie le manifeste sur deux instantanés. La passerelle Storage isolée a réussi cinq scénarios supplémentaires. Aucun parcours de réservation ni service public activé.
+
+Reprise : vérifier les contrôles GitHub exacts de la tête, notamment WebKit, et le comportement du carnet sur navigateur. Poursuivre la liaison multi-compte RaveWish à un service isolé avec identité vérifiée et valider les limites statistiques avant toute diffusion. Les preuves locales ne couvrent pas Safari sur appareil ni une restauration complète du système déployé.
+
+## V62.1 — vote multi-compte RaveWish en environnement isolé
+
+Le service privé associe des jetons opaques révocables aux comptes fournis par son hôte. Les trois scénarios vérifient les votes simultanés, l’effacement d’un compte, la révocation pendant une requête HTTP sur loopback et le retrait après le seuil de dix votants. Le registre conserve une empreinte de blocage après effacement. Les tests utilisent des comptes synthétiques. Le fournisseur d’identité et le navigateur restent à raccorder. Commande vérifiée : `node --test tests/*.test.mjs tests/v321-reliability.test.cjs`, 211 réussites.
+
+## V62.2 — identité RaveWish signée en environnement isolé
+
+Le service échange une assertion Ed25519 pour une session privée. Le renouvellement invalide le jeton précédent et préserve les votes du même compte. Le changement de compte masque les votes précédents. Les assertions expirées, rejouées, mal signées ou destinées à un autre service sont refusées. Tests locaux : 212 contrôles Node et un parcours Chromium Android sur serveur HTTP loopback. Le registre de rejeu et les sessions résident dans le processus du serveur de test. Le panneau applicatif utilise encore son stockage local.
+
+## V62.3 — protection des sessions RaveWish entre instances
+
+Deux connexions au même fichier SQLite privé partagent les assertions consommées et les empreintes des jetons. Une assertion consommée reste refusée après fermeture et réouverture. Le renouvellement enregistre la nouvelle session et révoque l’ancienne dans une transaction. Une panne injectée pendant cette révocation conserve la session initiale et permet une nouvelle tentative. Les vérifications locales ont réussi : 213 tests Node et un parcours Chromium Android. Le panneau applicatif reste à raccorder au service isolé.
+
+## V62.4 — reprise d’une demande RaveWish après coupure réseau
+
+La commande `node automation/wish-demo.mjs` ouvre un serveur sur loopback et affiche son adresse. Le panneau utilise un compte synthétique, le répertoire officiel des communes et une base SQLite en mémoire. Le test Chromium interrompt la réponse après l’écriture côté serveur puis réessaie la demande : une seule ligne apparaît et le vote aboutit. Les 213 tests Node passent. L’application habituelle conserve son stockage local. La démo crée un nouveau compte synthétique à chaque chargement de page.
+
+## V62.5 — renouvellement et fermeture de la session fictive
+
+La démo renouvelle le jeton de cinq minutes pour le même compte après un refus HTTP 401, dans une fenêtre maximale de trente minutes. Les deux jetons restent en mémoire dans la page. Fermer la session rend les deux inutilisables. Un rechargement ouvre un nouveau compte synthétique. Preuves locales : 213 tests Node et quatre parcours Chromium Android, dont expiration simulée, conservation de la demande, vote et fermeture.
+
+## V62.6 — reprise après perte de réponse et fermeture simultanée
+
+Dans la démo, fermer la session masque immédiatement le panneau. Une réponse de renouvellement retardée ne peut plus réinstaller le jeton. Si la réponse est perdue après renouvellement, une nouvelle tentative réussit et crée une seule demande. Si l’accusé de fermeture est perdu, la fermeture peut être confirmée à la tentative suivante. Vérifications locales : 213 tests Node et dix parcours Chromium Android. Prochaine vérification : effacement complet du compte fictif et invalidation du droit de renouvellement.
+
+## V62.7 — effacement, import et aperçu déconnecté
+
+- E08/E09. Un effacement retire les demandes, les sessions et le droit de renouvellement dans la même transaction. Une preuve temporaire permet de confirmer une réponse perdue. Un compte voisin conserve son accès. La délivrance d’un nouveau jeton pour un compte effacé est refusée avant écriture.
+- A07/A08. Cinq scénarios Storage/PostgreSQL ont réussi. L’exercice de restauration PostgreSQL a d’abord échoué faute d’espace ; le banc libère désormais le conteneur synthétique source après export et alloue un espace temporaire de 128 Mio par cluster. La restauration sur un nouveau cluster a contrôlé les octets, les quotas, la suppression et les droits. Le banc SQLite RaveWish restaure une copie synthétique en consultant une autorité d’effacement à jour et un point de contrôle indépendant. Il refuse une destination existante, une preuve manquante ou une base occupée.
+- B01/B04/H01. Les photos expirées reviennent à l’illustration locale sur carte visible, différée ou réattachée. Les indices de programmation distinguent le festival en plein air d’une activité isolée. Catégories de repli, UTC quand le fuseau est inconnu, recherche Unicode et diagnostic catalogue expurgé sont alignés entre application et démo.
+- B02. La page DATAtourisme contrôle la ville et la paire de coordonnées contre l’observation source. Une contradiction annule la page entière. La revue administrateur signale une modification de lieu sur une période existante lorsque le schéma historique ne permet pas de trancher son origine. Les essais SQL/PostgREST sont réalisés en environnement jetable.
+- D09/G04. Le carnet fictif affiche une sortie déclarée, un lieu, un défi à 1/30 et zéro point Prestige. Le ZIP embarque les bibliothèques et licences cartographiques. Depuis `apercu-hors-ligne.html`, la carte présente 175 géométries de pays Natural Earth, 16 sorties géolocalisées et une sortie en ligne dans l’agenda. Démarrage vérifié avec toutes les requêtes externes bloquées.
+- Reprise. Consulter `automation/session-work.json`, vérifier les CI du SHA distant et prendre le bail. Le réveil horaire de développement a été réactivé et relu le 2 décembre. Les critères de production et le test sur iPhone physique restent ouverts.
+
+## V62.8 — reprise des lots isolés
+
+A08 conserve les identifiants déjà attribués même si leur proposition a disparu. Les cinq tests de restauration couvrent le retrait d’une confirmation, la perte du seuil opérateur et un deuxième cycle de sauvegarde puis de restauration. D09 empêche un double partage du même bilan et ignore une réponse tardive après déconnexion. B01 revalide les droits et le crédit au retour sur une carte dont la preuve a changé.
+
+B02 ajoute un parcours de revue administrateur paginé par POI et lié à la révision des preuves. L’ancien RPC reste disponible. Le banc SQL local a rencontré la limite du disque VFS au démarrage de PostgREST. La première CI mono-conteneur a confirmé que le binaire manquait dans le tmpfs. Le correctif c53bb79 le copie par l’entrée standard dans le montage actif et vérifie sa version sous le rôle système postgres avant les tests HTTP. Les parcours mobiles locaux utilisent des données synthétiques, y compris le partage natif simulé. Le SHA c53bb79 a passé les 400 tests Node locaux et les trois parcours Chromium de revue. L’étape SQL/PostgREST a réussi dans le [job GitHub 143608707383](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/46922752431/job/143608707383).
+
+## V62.9 — carnet partiel et reprise
+
+D09 conserve les souvenirs datés lorsque la déclaration voisine a perdu son événement associé. Une sortie sans coordonnées reste dans les souvenirs et seule une position documentée figure sur la carte. Les 401 tests Node et les trois parcours Chromium du carnet sont passés. La prochaine vérification porte sur le fichier exporté depuis un bilan partiel.
+
+G03 sélectionne les CI du SHA distant exact. Le diagnostic signale une liste de CI vide et poursuit la lecture de la file. Essais avec les trois CI réussies de d29da4c et une réponse GitHub vide simulée.
+
+D09 export. Le contrôle des liens de la démo interceptait aussi le téléchargement local. Après correction, le navigateur enregistre le JSON annuel. La lecture du fichier confirme deux souvenirs déclarés, le marqueur de bilan partiel et aucun identifiant de compte ni coordonnées. Test mobile du carnet reproduit en échec puis réussi (3/3 sous Chromium).
+
+## Carnet annuel et contrôle de reprise du 2 décembre
+
+D09. Deux exports consécutifs isolent les années UTC, y compris une sortie du 31 décembre déclarée en janvier. Après un échec simulé de création du fichier, la démo affiche un message puis permet un nouvel export. Les quatre scénarios de tests/d09-carnet.spec.cjs passent sur Chromium mobile et la suite Node passe 401/401.
+
+G03. La liste des workflows renvoyait un tableau vide pour ea784e3 alors que neuf contrôles existaient. La reprise lit désormais les contrôles du commit avec pagination compatible avec le CLI Cloud. Huit contrôles réussis et un ignoré sur ce SHA.
+
+## Reprise du carnet privé et diagnostic CI
+
+D09 : cinq scénarios Chromium mobile réussis. Après déconnexion, une référence conservée au bouton d’export ne peut plus créer de fichier. Le double clic sur Réessayer déclenche une seule nouvelle lecture (624348f). La suite Node passe 401/401. G03 : un contrôle terminé en échec est signalé avec son lien et la file reste consultable. Vérifié en simulant un délai dépassé dans bash automation/resume.sh (2b23bce).
+
+## Diagnostic des contrôles GitHub et preuves du coordinateur
+
+G03. Les contrôles de plusieurs pages restent associés au SHA demandé ; une interruption ou un SHA étranger invalide la lecture entière. Quatre tests hors ligne dans tests/resume-ci.test.mjs. Au commit 8ada91c, huit contrôles GitHub réussis et un ignoré, 406 tests Node réussis localement.
+
+G02. Le diagnostic consigne les pauses et les baux récupérés. Une exécution revendiquée sans fichier de résultat échoue désormais au contrôle final. Une décision inconnue ne peut pas écraser le dernier rapport. Après 62ce887, 29 tests ciblés réussis avec node --test automation/{run,queue,resume-queue}.test.mjs tests/resume-ci.test.mjs. La suite porte sur une interruption entre les deux écritures de finalisation.
+
+## G02 — interruption de finalisation
+
+Une écriture bloquée de latest.json après mise à jour de state.json a reproduit la perte du rapport. Le registre conserve désormais le rapport du contrôle terminé. La répétition de finish préserve le registre octet pour octet. Le claim suivant peut rétablir le rapport sans les fichiers temporaires du premier processus. Une ancienne décision de pause est refusée après une nouvelle revendication. Les commandes sont couvertes par automation/run.test.mjs. Le jeu ciblé du coordinateur comprend 30 tests. Prochaine vérification : délai de reprise après un contrôle en échec.
+
+## G02 — reprise après un contrôle en échec
+
+Le rejeu de la finalisation après interruption conserve la première tentative, son échéance de reprise et son échec. Chaque nouvelle revendication exige son propre résultat, y compris à propriétaire et SHA identiques. Le statut vérifie aussi que le résultat temporaire correspond au rapport enregistré. Les 32 tests ciblés du coordinateur et les 409 tests Node de régression passent au commit d6b0c70. Prochain lot applicatif : export annuel depuis le ZIP autonome.
+
+## D09 — carnet dans l’archive autonome
+
+La page d’entrée indique le parcours du compte fictif au carnet. Depuis le ZIP extrait de a062706 (100 fichiers), Chromium mobile a enregistré le JSON annuel contenant uniquement la balade déclarée attendue. Aucune requête externe ni erreur navigateur ou HTTP observée. Le test tests/offline-carnet-export.cjs est raccordé à la CI mobile. Prochaine vérification : téléchargement WebKit dans les mêmes conditions.
+
+## D09 — téléchargement sous WebKit
+
+Le contrôle mobile du ZIP extrait a réussi avec Chromium puis WebKit dans le [job GitHub 143920894320](https://github.com/laforestmaxence-cloud/Ravemap/actions/runs/47008780614/job/143920894320). Chaque moteur a téléchargé le fichier annuel, vérifié son contenu et contrôlé les requêtes externes. Le bilan partagé et la carte accordent maintenant le nombre de sorties en français. Les cinq parcours Chromium du carnet et les 409 tests Node ont réussi au lot f15124a.
+
+## C03 — saisie au clavier et filtre mobile
+
+Dans la démo, une recherche Festival après la suggestion Yoga et son effacement conserve le filtre gratuit. La touche Entrée pendant la composition japonaise ne lance plus de requête prématurée. Le test envoie uniquement 東京 après validation. Une recherche vide ou en échec permet de revenir au champ. Les 30 parcours Chromium et les 25 tests Node de recherche passent ; le parcours de retour au champ a également été rejoué après 4bd3b15.
+
+## C03 — réponses tardives et retour au clavier
+
+Le test Chromium retarde un succès Yoga après la recherche poterie, puis une erreur jazz après fermeture du panneau. Les anciens résultats ne remplacent pas les nouveaux. Depuis les résultats, Échap rend le focus au champ sans relancer de requête. Une recherche par distance sans centre conserve une action de sortie au clavier. Trois parcours de saisie et le scénario de réponse tardive passent localement. Prochaine étape : sélection des résultats géolocalisés sur la carte.
+
+## C03 — résultats sur la carte et dans l’agenda
+
+La recherche « Atelier » propose l’atelier de poterie sur la carte et les deux ateliers dans l’agenda. Revenir à l’agenda depuis la carte retrouve la sortie en ligne. Réinitialiser les filtres restitue les 17 sorties fictives, dont 16 géolocalisées. Trois parcours Chromium Android et les 409 tests Node ont réussi. Prochaine vérification : consulter la fiche d’un résultat après les dix premières suggestions.
+
+## C03 — recherche longue et navigation clavier
+
+La recherche fictive TEST indique dix aperçus sur dix-sept résultats. L’agenda permet d’ouvrir la fiche Repas collectif, onzième sortie. Quand une recherche ouvre la carte ou l’agenda, le titre de la vue reçoit le focus. Sept parcours Chromium Android et 409 tests Node ont réussi. La prochaine vérification concerne le retour à la liste après fermeture de la fiche.
+
+## C03 — retour depuis une fiche
+
+Dans l’agenda filtré, fermer la onzième fiche ramène au bouton Atelier en ligne. La requête TEST, le tarif payant et les onze titres dans leur ordre sont conservés. Depuis un aperçu éphémère, le focus revient au champ Atelier. Quatre parcours Chromium d’agenda, le parcours dédié à l’aperçu et 409 tests Node ont réussi. Le prochain lot couvre le retour à la carte depuis la fiche d’un marqueur.
+
+## C02 — retour à la carte au clavier
+
+Entrée sur l’épingle de poterie place le focus sur Voir la fiche. Échap depuis la fiche restitue ce bouton sans changer le centre ni le zoom. Fermer ensuite les aperçus ramène le focus à l’épingle initiale. Trois parcours Chromium mobile et 409 tests Node ont réussi. Prochain contrôle : déplacer la carte avec un aperçu ouvert.
+
+## C01 — déplacement de la carte avec aperçu ouvert
+
+Deux parcours Chromium vérifient le retour depuis la fiche et le déplacement de la carte. La sortie de cache d’une épingle voisine conserve l’aperçu ; celle de l’épingle sélectionnée le ferme (0407ae5). Le contrôle média du coordinateur a été réparé après reproduction d’une erreur getAttribute du simulateur. La commande node automation/run.mjs ci passe sur 7 scripts, 9 cas géographiques, 6 cas média et 16 fichiers WebP (840a3c2). La prochaine vérification porte sur la navigation parmi les aperçus voisins après déplacement.
+
+## C01 — aperçus voisins après déplacement
+
+Après déplacement, le carrousel conservait le marché sorti de la zone. Il actualise désormais ses voisins en gardant la sortie sélectionnée et son focus. Les quatre parcours Chromium de carte et les 409 tests Node passent. C03 : le test de la onzième fiche cible le titre dans la liste des résultats quand une recommandation du même nom est aussi présente (7afd818).
+
+## C01 — dernier voisin et focus de la carte
+
+Au zoom, la disparition du dernier voisin conserve la sélection et place le focus sur Fermer les aperçus si Suivant était actif. La fermeture volontaire rend le focus à l’épingle. Si le déplacement retire l’épingle sélectionnée pendant que le focus est dans son aperçu, le focus revient à la carte. Quatre parcours Chromium ciblés et 409 tests Node réussis. Prochain cas : épingle en cache mais hors du cadre visible.
+
+## C01 — épingle en cache hors écran
+
+Fermer l’aperçu rend le focus à la carte si l’épingle initiale reste chargée mais a quitté le cadre. Le centre est conservé. Quatre parcours Chromium réussis. Le scénario d’éviction attend désormais le zoom de recherche et vérifie la sortie effective du cache après un déplacement déterministe.
+
+## C01 — retour de l’épingle dans le cadre
+
+Après un aller-retour de la carte, fermer l’aperçu restitue le focus à l’épingle redevenue visible, avec le même centre. Les cinq parcours Chromium de tests/offline-preview.spec.cjs passent. La CI précédente échouait en attendant un cache entièrement vide ; le scénario vérifie désormais l’éviction de la sélection indépendamment des autres épingles.
+
+## C02 — sorties sans horaire précis
+
+Depuis l’agenda mobile, la fiche affiche la date locale ou les deux bornes de la période dans son en-tête et sa rubrique « Quand ». Elle omet la fin technique. Sa fermeture rend le focus au titre initial. Six parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis sur données locales.
+
+## C02 — période incomplète dans la fiche
+
+Si la source fournit une seule borne, la fiche affiche « Période inconnue ». Pour toute période, elle invite à vérifier les jours et les horaires. Les huit parcours Chromium de tests/search-agenda.spec.cjs et les 17 contrôles de node --test tests/v321-reliability.test.cjs passent sur fixtures locales. Prochaine vérification mobile : horaire précis avec fuseau du lieu invalide.
+
+## C02 — fuseau du lieu non confirmé
+
+L’agenda et la fiche affichent le repère UTC si le fuseau manque ou est invalide. Si le jour diffère sur l’appareil, ils ajoutent son jour et son heure. Test à Tokyo : le 1er mai à 23 h 15 UTC devient le 2 mai à 8 h 15. Dix parcours Chromium dans tests/search-agenda.spec.cjs et 17 tests Node dans tests/v321-reliability.test.cjs réussis. Prochain cas : passage au mois précédent dans l’aperçu carte.
+
+## C02 — changement de mois et disponibilité
+
+Le 1er mai à 01 h 30 UTC correspond au 30 avril à 18 h 30 en Californie. L’agenda et l’aperçu carte affichent les deux repères si le fuseau du lieu manque. Les filtres de disponibilité et d’agenda écartent les sorties dont la fin précède le début. Quatre parcours Chromium sur les deux interfaces et 17 tests Node de fiabilité réussis. Suite : sortie ponctuelle sans fin autour de minuit.
+
+## C02 — disponibilité autour de minuit
+
+Les filtres Aujourd’hui et Demain écartent les sorties dont la fin manque ou est déjà atteinte. Une sortie qui finit exactement à minuit appartient à la veille ; une sortie ponctuelle annoncée pour minuit figure dans le jour qui commence. Six parcours Chromium et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : vérifier la sélection des favoris disponibles.
+
+## C02 — favoris et disponibilité
+
+Mes sorties utilise la disponibilité de l’agenda. Un favori annulé, terminé ou sans date de fin fiable reste enregistré. Une fin corrigée le rend à nouveau visible. Six parcours Chromium sur les deux interfaces et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : recherche active dans les favoris lors d’une actualisation.
+
+## C02 — actualisation des favoris filtrés
+
+Mes sorties conserve la recherche et la catégorie sélectionnée quand les disponibilités changent. Une catégorie devenue vide reste sélectionnée avec un compteur à zéro. Effacer les filtres rétablit tous les univers. Deux parcours Chromium sur les deux interfaces et 285 tests Node réussis. Suite : focus après effacement des filtres.
+
+## C02 — navigation clavier dans les favoris
+
+Effacer les filtres replace le curseur dans la recherche. Une actualisation conserve le focus sur le bouton de catégorie, même si son compteur passe à zéro. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : retour à un favori après fermeture de sa fiche.
+
+## C02 — retour de fiche dans les favoris
+
+Fermer la fiche restitue le focus au titre du favori même après reconstruction de la liste. Si la sortie disparaît des résultats, le focus revient à la recherche et le texte saisi est conservé. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs réussis. Suite : retrait depuis le cœur de la fiche.
+
+## C02 — retrait du dernier favori
+
+Retirer le dernier favori depuis sa fiche vide Mes sorties et remet le compteur à zéro. À la fermeture, le focus revient à la recherche. Découvrir des sorties ouvre ensuite l’agenda et place le focus sur son onglet actif. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : rétablissement du favori avant fermeture de la fiche.
+
+## C02 — rétablissement d’un favori
+
+Retirer puis rétablir un favori dans sa fiche conserve une seule carte. À la fermeture, le titre récupère le focus. Le retrait direct au clavier dans Mes sorties rend le focus à la recherche. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : favoris portant le même titre.
+
+## C02 — favoris homonymes
+
+Les boutons de titre et de favori exposent la date et le lieu comme description accessible. Deux concerts de même nom à Lille et Lyon sont distingués lors du retour de fiche et du retrait après actualisation. Six parcours Chromium et 285 tests Node réussis. Suite : sortie en ligne portant le même titre qu’une sortie physique.
+
+## C02 — recherche des favoris en ligne
+
+Dans Mes sorties, « concert en ligne » retrouve le concert à distance. « concert lille » retrouve la sortie sur place, même si la fiche fournisseur de la sortie en ligne mentionne aussi Lille. Les descriptions accessibles et les informations pratiques distinguent les trois concerts homonymes. Six parcours Chromium et 285 tests Node réussis. Suite : lieu physique avec salle renseignée et ville absente.
+
+## C02 — salle connue sans ville
+
+Une ville vide ou composée d’espaces laisse place au nom de la salle dans le favori, sa description accessible, la fiche, l’agenda et l’aperçu carte. Six parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : sortie dont seule l’adresse est renseignée.
+
+## C02 — adresse seule
+
+Le favori et la fiche affichent l’adresse fournie quand ville et salle manquent. La recherche « concert 12 ecoles » retrouve le concert au 12 rue des Écoles, même si son homonyme en ligne mentionne la même adresse. Quatre parcours Chromium et 285 tests Node réussis. Suite : disponibilité des actions carte en l’absence de coordonnées.
+
+## C02 — action carte et coordonnées
+
+La fiche conserve l’adresse quand les coordonnées manquent. Le bouton Voir sur la carte requiert deux coordonnées valides : un booléen ou un tableau reçu du fournisseur ne peut plus créer de point. Une latitude « 0 » reste valide. Quatre parcours Chromium et 285 tests Node réussis. Suite : ouverture de la carte depuis un favori géolocalisé.
+
+## C02 — carte depuis un favori
+
+Voir sur la carte centre la carte sur les coordonnées du favori, affiche son aperçu et place le focus sur Voir la fiche. Entrée rouvre la fiche ; sa fermeture restitue le focus au même bouton. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour à la liste des favoris filtrée.
+
+## C02 — retour de carte aux favoris filtrés
+
+Mes sorties conserve la recherche lors du retour depuis la carte. Si la sortie consultée figure dans les résultats, le focus revient à son titre par identifiant. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour après retrait depuis l’aperçu carte.
+
+## C02 — retour après retrait depuis la carte
+
+Après retrait du favori depuis l’aperçu carte, Mes sorties conserve le texte recherché et place le focus dans la recherche si la sortie est absente des résultats. Le compteur reflète le favori restant et effacer les filtres le rend visible. Quatre parcours Chromium et 285 tests Node réussis. Suite : ajout depuis la carte.
+
+## C02 — ajout depuis la carte et description des actions
+
+Le favori ajouté depuis la carte est retrouvé par identifiant dans Mes sorties. Les boutons de fiche et de favori exposent le titre, le lieu et la date de l’aperçu courant, y compris lors du passage au voisin suivant. Quatre parcours Chromium ciblés dans mobile-pwa.spec.cjs, trois dans map-detail-return.spec.cjs et 285 tests Node réussis. Suite : ajout du voisin depuis l’épingle initiale.
+
+## C02 — favori depuis un aperçu voisin
+
+Le parcours au clavier vérifie que seul le voisin affiché est ajouté, avec son identifiant dans Mes sorties. Les commandes précédente et suivante exposent le titre, le lieu et la date de leur destination quand elle existe. Huit parcours Chromium et 285 tests Node réussis. Suite : remplacement des voisins lors du déplacement de la carte.
