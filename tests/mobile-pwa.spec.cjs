@@ -384,5 +384,9 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoriteCount')).toHaveText('0');
   await expect(page.locator('#rmFavoriteQuery464')).toBeFocused();
   await expect(page.getByRole('heading',{name:'Garde tes coups de cœur'})).toBeVisible();
+  await page.getByRole('button',{name:'Découvrir des sorties',exact:true}).click();
+  await expect(page.locator('#agendaSection')).toBeVisible();
+  await expect(page.locator('#navAgenda')).toBeFocused();
+  await expect(page.locator('#navAgenda')).toHaveAttribute('aria-current','page');
  });
 }

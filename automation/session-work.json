@@ -522,6 +522,15 @@
     "next": "Vérifier le retour à Mes sorties après retrait du favori depuis sa fiche, en contrôlant la liste et le compteur.",
     "depends": [
       "C02-favoris-retour-fiche"
+    ],
+    "done": "37fd9f7 : retirer le dernier favori depuis sa fiche ramène le compteur à zéro. Découvrir des sorties ouvre l’agenda et place le focus sur sa navigation. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-retablir-fiche",
+    "priority": 35,
+    "next": "Vérifier que rétablir un favori avant de fermer sa fiche ne duplique pas la carte et restaure le focus au bon titre.",
+    "depends": [
+      "C02-favoris-retrait-fiche"
     ]
   }
 ]

@@ -582,3 +582,7 @@ Effacer les filtres replace le curseur dans la recherche. Une actualisation cons
 ## C02 — retour de fiche dans les favoris
 
 Fermer la fiche restitue le focus au titre du favori même après reconstruction de la liste. Si la sortie disparaît des résultats, le focus revient à la recherche et le texte saisi est conservé. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs réussis. Suite : retrait depuis le cœur de la fiche.
+
+## C02 — retrait du dernier favori
+
+Retirer le dernier favori depuis sa fiche vide Mes sorties et remet le compteur à zéro. À la fermeture, le focus revient à la recherche. Découvrir des sorties ouvre ensuite l’agenda et place le focus sur son onglet actif. Quatre parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : rétablissement du favori avant fermeture de la fiche.
