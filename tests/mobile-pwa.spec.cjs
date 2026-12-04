@@ -316,11 +316,16 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList .rmSaved446')).toContainText('valide');
   await expect(page.locator('#favoritesUnavailable')).toContainText('5 favori(s)');
+  await page.locator('#rmWelcomeSkip471').click();
+  const search=page.locator('#rmFavoriteQuery464');
+  await search.fill('sans-fin');
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(0);
   await page.evaluate(()=>{
    events.find(e=>e.id==='sans-fin').end_at='2030-05-01T16:00:00Z';
-   renderFavorites();
+   applyFilters();
   });
-  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(2);
+  await expect(search).toHaveValue('sans-fin');
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList')).toContainText('sans-fin');
   await expect(page.locator('#favoritesUnavailable')).toContainText('4 favori(s)');
   expect(await page.evaluate(()=>JSON.parse((typeof demoStorage475==='undefined'?localStorage:demoStorage475).getItem('ravemap_favorites_v292')))).toEqual(ids);
