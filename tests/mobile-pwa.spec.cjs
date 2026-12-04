@@ -526,5 +526,10 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:'Fermer la fiche'}).click();
   await expect(details).toBeFocused();
+  await page.locator('#navFavorites').click();
+  await expect(preview).toBeHidden();
+  await expect(page.locator('#rmFavoriteQuery464')).toHaveValue('concert 12 ecoles');
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
+  await expect(page.locator('#favoritesList [data-favorite-id]')).toHaveAttribute('data-favorite-id','concert-adresse');
  });
 }
