@@ -340,6 +340,7 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(selected).toHaveText(/ · 0$/);
   await expect(search).toHaveValue('sans-fin');
   await page.getByRole('button',{name:'Effacer les filtres'}).click();
+  await expect(search).toBeFocused();
   await expect(search).toHaveValue('');
   await expect(selected).toHaveAttribute('data-favorite-category464','all');
   expect(await page.evaluate(()=>JSON.parse((typeof demoStorage475==='undefined'?localStorage:demoStorage475).getItem('ravemap_favorites_v292')))).toEqual(ids);
