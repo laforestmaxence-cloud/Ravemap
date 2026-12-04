@@ -745,7 +745,7 @@ function normalize(value){
 
 function physicalPlaceLabel(event){
   const venue=event.venues;
-  return [venue?.city,venue?.name].find(value=>typeof value==='string' && value.trim())?.trim() || 'Lieu non renseigné';
+  return [venue?.city,venue?.name,venue?.address].find(value=>typeof value==='string' && value.trim())?.trim() || 'Lieu non renseigné';
 }
 function isOnline407(event){return event?.attribute_provenance?.online_v407?.mode==='online';}
 function categoryId(event){

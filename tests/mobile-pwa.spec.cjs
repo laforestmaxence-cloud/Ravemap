@@ -476,3 +476,27 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#mapPreview .previewCopy small').first()).toContainText('Salle Orion');
  });
 }
+
+for(const path of ['/index.html','/demo-v475.html']){
+ test('adresse seule d’une sortie sur '+path,async({page})=>{
+  await page.clock.setFixedTime(new Date('2030-05-01T12:00:00Z'));
+  await page.goto(path);
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.waitForFunction(()=>!loading && authKnown);
+  const address='12 rue des Écoles';
+  await page.evaluate(address=>{
+   const event={id:'concert-adresse',title:'Concert de quartier',category_id:'music',
+    start_at:'2030-05-01T18:00:00Z',end_at:'2030-05-01T20:00:00Z',
+    venues:{address,timezone:'Europe/Paris'}};
+   events=[event];
+   toggleFavorite(event);
+   showView('favorites');
+  },address);
+  const title=page.locator('#favoritesList .rmDiscoverTitle445');
+  await expect(title).toHaveAccessibleDescription(new RegExp(address));
+  await title.click();
+  const dialog=page.getByRole('dialog',{name:'Concert de quartier'});
+  await expect(dialog.locator('.rmDetailHeadline462')).toContainText(address);
+  await expect(dialog.locator('.detailFact').filter({has:page.getByText('Où',{exact:true})}).locator('span')).toHaveText(address);
+ });
+}
