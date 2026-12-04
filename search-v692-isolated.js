@@ -284,10 +284,15 @@ const travelGuard692=window.TodayTravelRules694.guard({
  valid:(event,stage,stages,budget,i,mystery)=>{if(!window.TodayTravelV2.revalidate(event,events,stage,discoveryOptions()))return false;const fresh=travelPlan(stages,mystery,budget);return !fresh.reason&&fresh.stages[i]?.choice?.event===event;},
  open:openEvent
 },()=>({ready:authKnown&&(!accountUser||accountReady)&&catalogComplete&&!loading&&!loadError,rows:events}));
-const travelUI=window.TodayTravelUI.mount(document,travelHost,travelGuard692);
+let travelDB696=null;try{travelDB696=window.indexedDB;}catch{}
+const travelBook696=window.TodayTravelBook696.store(travelDB696,()=>({ready:authKnown&&!!accountUser&&accountReady,id:accountUser?.id??null,epoch:accountEpoch}));
+const travelUI=window.TodayTravelUI.mount(document,travelHost,{...travelGuard692,book:travelBook696});
+const travelLocalWarning696=document.createElement('p');travelLocalWarning696.setAttribute('role','status');travelHost.append(travelLocalWarning696);
+function travelStorageFailure696(){travelLocalWarning696.textContent='Carnet : révocation ou effacement local non confirmé. Ne réutilise pas cette session.';}
+travelBook696.onRevoke(()=>{travelGuard692.invalidate();travelUI.reset();});
 window.addEventListener('today-travel-context-changed',()=>travelGuard692.invalidate());
-window.addEventListener('today-c06-identity',()=>{travelGuard692.invalidate();travelUI.reset();});
-window.addEventListener('today-c06-erased',()=>{travelGuard692.invalidate();travelUI.reset();});
+window.addEventListener('today-c06-identity',()=>{const previous=!authKnown?accountUser?.id:null;travelGuard692.invalidate();travelUI.reset();if(previous)travelBook696.revokeAccount(previous).catch(travelStorageFailure696);});
+window.addEventListener('today-c06-erased',e=>{travelGuard692.invalidate();travelUI.reset();travelBook696.revokeAccount(e.detail,{erase:true}).catch(travelStorageFailure696);});
 document.getElementById('resetButton').addEventListener('click',()=>{travelGuard692.invalidate();travelUI.reset();});
 const groupStorage=discoveryStorage;
 const groupAuth=()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch});
