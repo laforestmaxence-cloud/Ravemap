@@ -618,3 +618,7 @@ Voir sur la carte centre la carte sur les coordonnées du favori, affiche son ap
 ## C02 — retour de carte aux favoris filtrés
 
 Mes sorties conserve la recherche lors du retour depuis la carte. Si la sortie consultée figure dans les résultats, le focus revient à son titre par identifiant. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour après retrait depuis l’aperçu carte.
+
+## C02 — retour après retrait depuis la carte
+
+Après retrait du favori depuis l’aperçu carte, Mes sorties conserve le texte recherché et place le focus dans la recherche si la sortie est absente des résultats. Le compteur reflète le favori restant et effacer les filtres le rend visible. Quatre parcours Chromium et 285 tests Node réussis. Suite : ajout depuis la carte.

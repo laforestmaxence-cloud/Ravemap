@@ -540,5 +540,8 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoriteCount')).toHaveText('1');
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(0);
   await expect(page.locator('#rmFavoriteQuery464')).toHaveValue('concert 12 ecoles');
+  await expect(page.locator('#rmFavoriteQuery464')).toBeFocused();
+  await page.getByRole('button',{name:'Effacer les filtres'}).click();
+  await expect(page.locator('#favoritesList [data-favorite-id]')).toHaveAttribute('data-favorite-id','concert-web');
  });
 }

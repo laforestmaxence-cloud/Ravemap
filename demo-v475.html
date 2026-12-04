@@ -2199,7 +2199,7 @@ applyFilters();
 if(previewId!==null){
  const cards=$('favoritesList').querySelectorAll('.rmSaved446');
  const matching=[...cards].find(card=>card.querySelector('[data-favorite-id]')?.dataset.favoriteId===previewId);
- matching?.querySelector('.rmDiscoverTitle445')?.focus();
+ (matching?.querySelector('.rmDiscoverTitle445') || $('rmFavoriteQuery464')).focus();
 }
 if(view==='map'){
  map.invalidateSize();flushMarkers();setTimeout(()=>{if(currentView==='map')map.invalidateSize();},100);

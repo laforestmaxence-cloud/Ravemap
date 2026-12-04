@@ -603,6 +603,15 @@
     "next": "Vérifier le retour à Mes sorties après retrait du favori directement dans l’aperçu carte, y compris le compteur et la destination du focus.",
     "depends": [
       "C02-carte-favori-retour-liste"
+    ],
+    "done": "ae47b34 : compteur et recherche vérifiés après retrait depuis la carte. Le focus revient à la recherche et effacer les filtres retrouve le favori restant. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-carte-favori-ajout",
+    "priority": 35,
+    "next": "Vérifier l’ajout d’une sortie depuis l’aperçu carte puis son ouverture dans Mes sorties avec le bon identifiant.",
+    "depends": [
+      "C02-carte-favori-retire"
     ]
   }
 ]
