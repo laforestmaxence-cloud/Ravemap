@@ -486,6 +486,15 @@
     "next": "Vérifier que les favoris proposés comme disponibles appliquent le même critère de fin documentée que l’agenda, tout en conservant les favoris enregistrés.",
     "depends": [
       "C02-disponibilite-sans-fin"
+    ],
+    "done": "9b523cf : sélection et dédoublonnage après validation des dates. Six parcours Chromium vérifient aussi l’annulation et la réapparition après correction du catalogue."
+  },
+  {
+    "id": "C02-favoris-recherche-actualisation",
+    "priority": 35,
+    "next": "Vérifier que la recherche active dans Mes sorties reste appliquée après actualisation des dates du catalogue.",
+    "depends": [
+      "C02-favoris-disponibilite"
     ]
   }
 ]

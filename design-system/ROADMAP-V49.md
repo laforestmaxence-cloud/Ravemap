@@ -896,3 +896,7 @@ Le 1er mai à 01 h 30 UTC correspond au 30 avril à 18 h 30 en Californie. L’a
 ## C02 — disponibilité autour de minuit
 
 Les filtres Aujourd’hui et Demain écartent les sorties dont la fin manque ou est déjà atteinte. Une sortie qui finit exactement à minuit appartient à la veille ; une sortie ponctuelle annoncée pour minuit figure dans le jour qui commence. Six parcours Chromium et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : vérifier la sélection des favoris disponibles.
+
+## C02 — favoris et disponibilité
+
+Mes sorties utilise la disponibilité de l’agenda. Un favori annulé, terminé ou sans date de fin fiable reste enregistré. Une fin corrigée le rend à nouveau visible. Six parcours Chromium sur les deux interfaces et 22 tests Node de cycle de vie et de fiabilité réussis. Suite : recherche active dans les favoris lors d’une actualisation.

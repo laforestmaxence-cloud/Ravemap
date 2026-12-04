@@ -298,7 +298,7 @@ test.describe('disponibilité à minuit',()=>{
 
 for(const path of ['/index.html','/demo-v475.html']){
  test('les favoris indisponibles restent enregistrés sur '+path,async({page})=>{
-  const ids=['sans-fin','termine','inverse','valide','absent'];
+  const ids=['sans-fin','termine','inverse','valide','absent','annule'];
 
   await page.clock.setFixedTime(new Date('2030-05-01T12:00:00Z'));
   await page.goto(path);
@@ -309,11 +309,19 @@ for(const path of ['/index.html','/demo-v475.html']){
    const future='2030-05-01T14:00:00Z',later='2030-05-01T16:00:00Z';
    const valid=row('valide',future,later);
    events=[row('sans-fin',future,null),row('termine','2030-05-01T10:00:00Z','2030-05-01T12:00:00Z'),
-    row('inverse',later,future),row('valide',future,null),valid,valid];
+    row('inverse',later,future),row('valide',future,null),valid,valid,
+    {...row('annule',future,later),event_status:'cancelled'}];
    showView('favorites');
   },ids);
   await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   await expect(page.locator('#favoritesList .rmSaved446')).toContainText('valide');
+  await expect(page.locator('#favoritesUnavailable')).toContainText('5 favori(s)');
+  await page.evaluate(()=>{
+   events.find(e=>e.id==='sans-fin').end_at='2030-05-01T16:00:00Z';
+   renderFavorites();
+  });
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(2);
+  await expect(page.locator('#favoritesList')).toContainText('sans-fin');
   await expect(page.locator('#favoritesUnavailable')).toContainText('4 favori(s)');
   expect(await page.evaluate(()=>JSON.parse((typeof demoStorage475==='undefined'?localStorage:demoStorage475).getItem('ravemap_favorites_v292')))).toEqual(ids);
  });
