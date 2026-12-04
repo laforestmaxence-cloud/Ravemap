@@ -1292,7 +1292,7 @@ function openEventDetail(event,opener){
  fact('Intérêt sur RaveMap',['5-9','10-24','25-49','50+'].includes(band)?band+' utilisateurs distincts (favoris ou participation déclarée)':'Données insuffisantes');
  const actions=node('section','rmDetailActions462');node('h3','','Autour de cette sortie',actions);
  const point=coordinates(event);
- if(point){const b=node('button','rmDetailRow462','Voir sur la carte',actions);b.type='button';b.onclick=()=>{dialog.close();showView('map');requestAnimationFrame(()=>{map.invalidateSize();map.setView(point,15);renderMarkers();showMapPreview(event);});};}
+ if(point){const b=node('button','rmDetailRow462','Voir sur la carte',actions);b.type='button';b.onclick=()=>{dialog.close();showView('map');requestAnimationFrame(()=>{map.invalidateSize();map.setView(point,15);renderMarkers();showMapPreview(event);$('mapPreview').querySelector('.eventDetailButton')?.focus({preventScroll:true});});};}
  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(event.id))&&new Date(event.start_at)<=new Date()){const b=node('button','rmDetailRow462','J’ai participé · Ajouter au carnet',actions);b.type='button';b.style.marginTop='12px';b.onclick=()=>recordExploration(event);}
  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(event.id))){const b=node('button','rmDetailRow462','Sortir ensemble',actions);b.type='button';b.style.marginTop='12px';b.onclick=()=>openGroups(event);}
  if(/^[0-9a-f-]{36}$/i.test(String(event.id))){const b=node('button','rmDetailRow462 rmReport462','Signaler cet événement',actions);b.type='button';b.onclick=()=>reportContent325('event',event.id);}

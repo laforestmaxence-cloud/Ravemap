@@ -585,6 +585,15 @@
     "next": "Vérifier le parcours depuis un favori géolocalisé vers la carte, en contrôlant le centre et l’identité de la sortie affichée.",
     "depends": [
       "C02-lieu-sans-coordonnees"
+    ],
+    "done": "e025dd4 : identité et centre vérifiés à moins de 10 mètres. Depuis la carte, Entrée rouvre la fiche et sa fermeture restitue le focus. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-carte-favori-retour-liste",
+    "priority": 35,
+    "next": "Vérifier que revenir à Mes sorties depuis la carte conserve la recherche active et le favori sélectionné.",
+    "depends": [
+      "C02-lieu-carte-retour"
     ]
   }
 ]

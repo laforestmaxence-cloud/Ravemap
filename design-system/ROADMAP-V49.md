@@ -940,3 +940,7 @@ Le favori et la fiche affichent l’adresse fournie quand ville et salle manquen
 ## C02 — action carte et coordonnées
 
 La fiche conserve l’adresse quand les coordonnées manquent. Le bouton Voir sur la carte requiert deux coordonnées valides : un booléen ou un tableau reçu du fournisseur ne peut plus créer de point. Une latitude « 0 » reste valide. Quatre parcours Chromium et 285 tests Node réussis. Suite : ouverture de la carte depuis un favori géolocalisé.
+
+## C02 — carte depuis un favori
+
+Voir sur la carte centre la carte sur les coordonnées du favori, affiche son aperçu et place le focus sur Voir la fiche. Entrée rouvre la fiche ; sa fermeture restitue le focus au même bouton. Quatre parcours Chromium et 285 tests Node réussis. Suite : retour à la liste des favoris filtrée.

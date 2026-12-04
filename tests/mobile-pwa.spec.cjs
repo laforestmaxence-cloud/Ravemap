@@ -520,5 +520,11 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(preview.locator('[data-favorite-id]')).toHaveAttribute('data-favorite-id','concert-adresse');
   await expect(preview.locator('.previewCopy')).toContainText(address);
   await expect.poll(()=>page.evaluate(()=>map.getCenter().distanceTo([0,2]))).toBeLessThan(10);
+  const details=preview.getByRole('button',{name:'Voir la fiche'});
+  await expect(details).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button',{name:'Fermer la fiche'}).click();
+  await expect(details).toBeFocused();
  });
 }
