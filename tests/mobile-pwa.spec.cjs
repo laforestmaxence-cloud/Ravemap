@@ -418,16 +418,23 @@ for(const path of ['/index.html','/demo-v475.html']){
    events=['Lille','Lyon'].map(city=>({id:'concert-'+city,title:'Concert de printemps',
     category_id:'music',start_at:'2030-05-01T18:00:00Z',end_at:'2030-05-01T20:00:00Z',
     venues:{city,timezone:'Europe/Paris'}}));
+   events.push({...events[0],id:'concert-web',attribute_provenance:{online_v407:{mode:'online'}}});
    events.forEach(toggleFavorite);
    showView('favorites');
   });
   const cards=page.locator('#favoritesList .rmSaved446');
-  await expect(cards).toHaveCount(2);
-  for(const city of ['Lille','Lyon']){
+  await expect(cards).toHaveCount(3);
+  for(const city of ['Lille','Lyon','En ligne']){
    const card=cards.filter({hasText:city});
    await expect(card.getByRole('button',{name:'Concert de printemps',exact:true})).toHaveAccessibleDescription(new RegExp('1 mai.*'+city));
    await expect(card.getByRole('button',{name:'Retirer des favoris'})).toHaveAccessibleDescription(new RegExp('Concert de printemps.*1 mai.*'+city));
   }
+  const online=cards.filter({hasText:'En ligne'});
+  await online.locator('.rmDiscoverTitle445').click();
+  const webDetail=page.getByRole('dialog',{name:'Concert de printemps'});
+  await expect(webDetail.locator('.rmDetailHeadline462')).toContainText(/1 mai.*Activité en ligne/);
+  await expect(webDetail.locator('.detailFacts')).toContainText('aucun déplacement nécessaire');
+  await webDetail.getByRole('button',{name:'Fermer la fiche'}).click();
   const lyon=cards.filter({hasText:'Lyon'});
   await lyon.locator('.rmDiscoverTitle445').click();
   const dialog=page.getByRole('dialog',{name:'Concert de printemps'});
@@ -437,8 +444,9 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(lyon.locator('.rmDiscoverTitle445')).toBeFocused();
   await lyon.getByRole('button',{name:'Retirer des favoris'}).click();
   await page.evaluate(()=>applyFilters());
-  await expect(cards).toHaveCount(1);
-  await expect(cards).toContainText('Lille');
-  await expect(page.locator('#favoriteCount')).toHaveText('1');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({hasText:'Lille'})).toHaveCount(1);
+  await expect(online).toHaveCount(1);
+  await expect(page.locator('#favoriteCount')).toHaveText('2');
  });
 }
