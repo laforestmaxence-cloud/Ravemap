@@ -1639,7 +1639,7 @@ function renderFavorites(){
  }).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
  const searching=available.filter(e=>{
-   const place=isOnline407(e)?['En ligne']:[e.venues?.city,e.venues?.name];
+   const place=isOnline407(e)?['En ligne']:[e.venues?.city,e.venues?.name,e.venues?.address];
    const hay=normalize([e.title,...place,getCategory(e).label].filter(Boolean).join(' '));
    return terms.every(term=>hay.includes(term));
  });

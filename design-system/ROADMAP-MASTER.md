@@ -602,3 +602,7 @@ Dans Mes sorties, « concert en ligne » retrouve le concert à distance. « con
 ## C02 — salle connue sans ville
 
 Une ville vide ou composée d’espaces laisse place au nom de la salle dans le favori, sa description accessible, la fiche, l’agenda et l’aperçu carte. Six parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : sortie dont seule l’adresse est renseignée.
+
+## C02 — adresse seule
+
+Le favori et la fiche affichent l’adresse fournie quand ville et salle manquent. La recherche « concert 12 ecoles » retrouve le concert au 12 rue des Écoles, même si son homonyme en ligne mentionne la même adresse. Quatre parcours Chromium et 285 tests Node réussis. Suite : disponibilité des actions carte en l’absence de coordonnées.

@@ -488,10 +488,13 @@ for(const path of ['/index.html','/demo-v475.html']){
    const event={id:'concert-adresse',title:'Concert de quartier',category_id:'music',
     start_at:'2030-05-01T18:00:00Z',end_at:'2030-05-01T20:00:00Z',
     venues:{address,timezone:'Europe/Paris'}};
-   events=[event];
-   toggleFavorite(event);
+   const online={...event,id:'concert-web',attribute_provenance:{online_v407:{mode:'online'}}};
+   events=[event,online];
+   events.forEach(toggleFavorite);
    showView('favorites');
   },address);
+  await page.locator('#rmFavoriteQuery464').fill('concert 12 ecoles');
+  await expect(page.locator('#favoritesList .rmSaved446')).toHaveCount(1);
   const title=page.locator('#favoritesList .rmDiscoverTitle445');
   await expect(title).toHaveAccessibleDescription(new RegExp(address));
   await title.click();

@@ -567,6 +567,15 @@
     "next": "Vérifier la cohérence des informations pratiques lorsque la source fournit uniquement une adresse, sans ville ni nom de salle.",
     "depends": [
       "C02-favoris-lieu-manquant"
+    ],
+    "done": "d2fb01f : adresse seule dans la fiche et la description accessible. Recherche sans accent par numéro et rue, y compris en présence d’un homonyme en ligne. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-lieu-sans-coordonnees",
+    "priority": 35,
+    "next": "Vérifier depuis les favoris que la fiche d’une sortie avec adresse mais sans coordonnées ne propose pas une position cartographique inventée.",
+    "depends": [
+      "C02-lieu-adresse-seule"
     ]
   }
 ]
