@@ -545,3 +545,26 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(page.locator('#favoritesList [data-favorite-id]')).toHaveAttribute('data-favorite-id','concert-web');
  });
 }
+
+for(const path of ['/index.html','/demo-v475.html']){
+ test('ajouter un favori depuis la carte sur '+path,async({page})=>{
+  await page.goto(path);
+  await page.locator('#rmWelcomeSkip471').click();
+  await page.waitForFunction(()=>!loading && authKnown && available343(events,'all').some(e=>coordinates(e)));
+  const id=await page.evaluate(()=>{
+   const event=available343(events,'all').find(e=>coordinates(e));
+   showView('map');
+   showMapPreview(event);
+   return String(event.id);
+  });
+  const preview=page.locator('#mapPreview');
+  await preview.getByRole('button',{name:'Ajouter aux favoris'}).click();
+  await expect(preview.getByRole('button',{name:'Retirer des favoris'})).toHaveAttribute('aria-pressed','true');
+  await page.locator('#navFavorites').click();
+  await expect(page.locator('#favoriteCount')).toHaveText('1');
+  const title=page.locator('#favoritesList .rmDiscoverTitle445');
+  await expect(title).toBeFocused();
+  await title.click();
+  await expect(page.locator('#eventDetail [data-favorite-id]')).toHaveAttribute('data-favorite-id',id);
+ });
+}
