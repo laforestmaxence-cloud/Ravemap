@@ -612,6 +612,15 @@
     "next": "Vérifier l’ajout d’une sortie depuis l’aperçu carte puis son ouverture dans Mes sorties avec le bon identifiant.",
     "depends": [
       "C02-carte-favori-retire"
+    ],
+    "done": "dcda759 et 890263b : ajout depuis la carte, identité, focus et description accessible des actions vérifiés. Le parcours au clavier vérifie aussi chaque sortie voisine."
+  },
+  {
+    "id": "C02-carte-voisin-favori",
+    "priority": 35,
+    "next": "Vérifier que l’ajout depuis un aperçu voisin enregistre la sortie affichée lorsque l’épingle initiale correspond à une autre sortie.",
+    "depends": [
+      "C02-carte-favori-ajout"
     ]
   }
 ]

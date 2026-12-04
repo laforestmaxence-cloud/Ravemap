@@ -74,7 +74,12 @@ test('déplacer la carte conserve l’aperçu jusqu’à la sortie de son éping
   for(let index=0;index<neighbors.length;index++){
     await expect(next).toBeEnabled();
     await next.press('Enter');
-    visited.push(await preview.locator('.previewCopy strong').innerText());
+    const title=await preview.locator('.previewCopy strong').innerText();
+    visited.push(title);
+    const placeDate=await preview.locator('.previewCopy small').first().innerText();
+    const description=title+' '+placeDate;
+    await expect(detailButton).toHaveAccessibleDescription(description);
+    await expect(preview.locator('[data-favorite-id]')).toHaveAccessibleDescription(description);
   }
   expect(visited.sort()).toEqual(neighbors.sort());
   await expect(next).toBeDisabled();

@@ -952,3 +952,7 @@ Mes sorties conserve la recherche lors du retour depuis la carte. Si la sortie c
 ## C02 — retour après retrait depuis la carte
 
 Après retrait du favori depuis l’aperçu carte, Mes sorties conserve le texte recherché et place le focus dans la recherche si la sortie est absente des résultats. Le compteur reflète le favori restant et effacer les filtres le rend visible. Quatre parcours Chromium et 285 tests Node réussis. Suite : ajout depuis la carte.
+
+## C02 — ajout depuis la carte et description des actions
+
+Le favori ajouté depuis la carte est retrouvé par identifiant dans Mes sorties. Les boutons de fiche et de favori exposent le titre, le lieu et la date de l’aperçu courant, y compris lors du passage au voisin suivant. Quatre parcours Chromium ciblés dans mobile-pwa.spec.cjs, trois dans map-detail-return.spec.cjs et 285 tests Node réussis. Suite : ajout du voisin depuis l’épingle initiale.
