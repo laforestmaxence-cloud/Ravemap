@@ -28,3 +28,5 @@ grep -q 'Stale snapshot' "$out/stale"
 [[ "$(psql -At -c 'SELECT count(*) FROM b05_stage.review702')" == 2 ]]
 [[ "$(psql -At -c "SELECT count(*) FROM b05_stage.history WHERE proof_id LIKE 'v702%'")" == 9 ]]
 printf '%s\n' 'B05 V702 persistent review: concurrent decision, stale snapshot, history retained PASS'
+psql < design-system/catalog-registry-v703.fixture.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/catalog-registry-v703.http.test.mjs
