@@ -574,3 +574,7 @@ Mes sorties utilise la disponibilité de l’agenda. Un favori annulé, terminé
 ## C02 — actualisation des favoris filtrés
 
 Mes sorties conserve la recherche et la catégorie sélectionnée quand les disponibilités changent. Une catégorie devenue vide reste sélectionnée avec un compteur à zéro. Effacer les filtres rétablit tous les univers. Deux parcours Chromium sur les deux interfaces et 285 tests Node réussis. Suite : focus après effacement des filtres.
+
+## C02 — navigation clavier dans les favoris
+
+Effacer les filtres replace le curseur dans la recherche. Une actualisation conserve le focus sur le bouton de catégorie, même si son compteur passe à zéro. Deux parcours Chromium dans tests/mobile-pwa.spec.cjs et 285 tests Node réussis. Suite : retour à un favori après fermeture de sa fiche.

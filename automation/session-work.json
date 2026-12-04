@@ -504,6 +504,15 @@
     "next": "Vérifier la destination du focus après Effacer les filtres dans Mes sorties sur mobile.",
     "depends": [
       "C02-favoris-recherche-actualisation"
+    ],
+    "done": "53e8e38 : après Effacer les filtres, le focus revient à la recherche. La catégorie conserve le focus après actualisation. Deux parcours Chromium et 285 tests Node réussis."
+  },
+  {
+    "id": "C02-favoris-retour-fiche",
+    "priority": 35,
+    "next": "Vérifier que fermer une fiche ouverte depuis Mes sorties restitue le focus au favori et conserve la recherche.",
+    "depends": [
+      "C02-favoris-focus-reset"
     ]
   }
 ]

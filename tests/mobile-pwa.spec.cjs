@@ -337,6 +337,7 @@ for(const path of ['/index.html','/demo-v475.html']){
    applyFilters();
   });
   await expect(selected).toHaveAttribute('data-favorite-category464',selectedId);
+  await expect(selected).toBeFocused();
   await expect(selected).toHaveText(/ · 0$/);
   await expect(search).toHaveValue('sans-fin');
   await page.getByRole('button',{name:'Effacer les filtres'}).click();

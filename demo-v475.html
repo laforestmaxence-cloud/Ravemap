@@ -1626,11 +1626,17 @@ function renderFavorites(){
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
  const searching=available.filter(e=>{const hay=normalize([e.title,e.venues?.city,e.venues?.name,getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
  $('rmFavoritePrivacy446').textContent=accountUser?(accountReady?'Favoris privés, synchronisés avec ton compte.':'Favoris privés · chargement du compte.'):'Favoris privés, conservés sur cet appareil.';
- const filters=$('rmFavoriteFilters446');filters.replaceChildren();const groups=favoriteGroups446(available);
+ const filters=$('rmFavoriteFilters446');
+ const focusedCategory=filters.contains(document.activeElement) ? document.activeElement.dataset.favoriteCategory464 : null;
+ filters.replaceChildren();const groups=favoriteGroups446(available);
  if(rmFavoriteCategory446!=='all'&&!groups.some(g=>g[0]===rmFavoriteCategory446))groups.push([rmFavoriteCategory446,0]);
  for(const [id,count] of [['all',available.length],...groups]){
  const btn=document.createElement('button');btn.type='button';btn.textContent=(id==='all'?'Tous les univers':(CATEGORIES[id]?.short||'Autres'))+' · '+count;btn.setAttribute('aria-pressed',String(rmFavoriteCategory446===id));btn.dataset.favoriteCategory464=id;
  btn.onclick=()=>{rmFavoriteCategory446=id;renderFavorites();const next=[...filters.children].find(x=>x.dataset.favoriteCategory464===id);if(next){try{next.focus({preventScroll:true});}catch{next.focus();}}};filters.append(btn);}
+ if(focusedCategory){
+   const target=[...filters.children].find(button=>button.dataset.favoriteCategory464===focusedCategory);
+   (target || filters.firstElementChild).focus({preventScroll:true});
+ }
  const selected=searching.filter(e=>rmFavoriteCategory446==='all'||categoryId(e)===rmFavoriteCategory446);
  $('favoritesStatus').textContent=loading?'Chargement du catalogue…':available.length+' sortie(s) à venir ou en cours'+(query||rmFavoriteCategory446!=='all'?' · '+selected.length+' résultat(s)':'');
  if(!selected.length){
