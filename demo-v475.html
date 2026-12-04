@@ -890,11 +890,8 @@ if(isOnline407(event))return null;
 
 const venue = event.venues;
 
-if(!venue ||
-venue.latitude==null ||
-venue.longitude==null || String(venue.latitude).trim()==='' || String(venue.longitude).trim()===''){
-return null;
-}
+const numeric=value=>typeof value==='number' || (typeof value==='string' && value.trim()!=='');
+if(!numeric(venue?.latitude) || !numeric(venue?.longitude))return null;
 
 const lat = Number(venue.latitude);
 const lng = Number(venue.longitude);

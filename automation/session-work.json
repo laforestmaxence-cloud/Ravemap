@@ -576,6 +576,15 @@
     "next": "Vérifier depuis les favoris que la fiche d’une sortie avec adresse mais sans coordonnées ne propose pas une position cartographique inventée.",
     "depends": [
       "C02-lieu-adresse-seule"
+    ],
+    "done": "31a52be : adresse conservée sans bouton carte si les coordonnées manquent. Les booléens et tableaux sont aussi rejetés ; une latitude zéro numérique reste valide. Quatre parcours Chromium réussis."
+  },
+  {
+    "id": "C02-lieu-carte-retour",
+    "priority": 35,
+    "next": "Vérifier le parcours depuis un favori géolocalisé vers la carte, en contrôlant le centre et l’identité de la sortie affichée.",
+    "depends": [
+      "C02-lieu-sans-coordonnees"
     ]
   }
 ]

@@ -936,3 +936,7 @@ Une ville vide ou composée d’espaces laisse place au nom de la salle dans le 
 ## C02 — adresse seule
 
 Le favori et la fiche affichent l’adresse fournie quand ville et salle manquent. La recherche « concert 12 ecoles » retrouve le concert au 12 rue des Écoles, même si son homonyme en ligne mentionne la même adresse. Quatre parcours Chromium et 285 tests Node réussis. Suite : disponibilité des actions carte en l’absence de coordonnées.
+
+## C02 — action carte et coordonnées
+
+La fiche conserve l’adresse quand les coordonnées manquent. Le bouton Voir sur la carte requiert deux coordonnées valides : un booléen ou un tableau reçu du fournisseur ne peut plus créer de point. Une latitude « 0 » reste valide. Quatre parcours Chromium et 285 tests Node réussis. Suite : ouverture de la carte depuis un favori géolocalisé.

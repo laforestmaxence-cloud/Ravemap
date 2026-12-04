@@ -504,5 +504,14 @@ for(const path of ['/index.html','/demo-v475.html']){
   await expect(dialog.getByRole('button',{name:'Voir sur la carte'})).toHaveCount(0);
   await dialog.getByRole('button',{name:'Fermer la fiche'}).click();
   await expect(title).toBeFocused();
+  for(const [latitude,longitude,expected] of [[false,'2',0],['48',[2],0],['0','2',1]]){
+   await page.evaluate(([latitude,longitude])=>{
+    Object.assign(events[0].venues,{latitude,longitude});
+    applyFilters();
+   },[latitude,longitude]);
+   await title.click();
+   await expect(dialog.getByRole('button',{name:'Voir sur la carte'})).toHaveCount(expected);
+   await dialog.getByRole('button',{name:'Fermer la fiche'}).click();
+  }
  });
 }
