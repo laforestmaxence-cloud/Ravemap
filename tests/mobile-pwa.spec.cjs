@@ -429,12 +429,19 @@ for(const path of ['/index.html','/demo-v475.html']){
    await expect(card.getByRole('button',{name:'Concert de printemps',exact:true})).toHaveAccessibleDescription(new RegExp('1 mai.*'+city));
    await expect(card.getByRole('button',{name:'Retirer des favoris'})).toHaveAccessibleDescription(new RegExp('Concert de printemps.*1 mai.*'+city));
   }
+  const query=page.locator('#rmFavoriteQuery464');
+  await query.fill('concert lille');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Lille');
+  await query.fill('concert en ligne');
+  await expect(cards).toHaveCount(1);
   const online=cards.filter({hasText:'En ligne'});
   await online.locator('.rmDiscoverTitle445').click();
   const webDetail=page.getByRole('dialog',{name:'Concert de printemps'});
   await expect(webDetail.locator('.rmDetailHeadline462')).toContainText(/1 mai.*Activité en ligne/);
   await expect(webDetail.locator('.detailFacts')).toContainText('aucun déplacement nécessaire');
   await webDetail.getByRole('button',{name:'Fermer la fiche'}).click();
+  await query.fill('');
   const lyon=cards.filter({hasText:'Lyon'});
   await lyon.locator('.rmDiscoverTitle445').click();
   const dialog=page.getByRole('dialog',{name:'Concert de printemps'});

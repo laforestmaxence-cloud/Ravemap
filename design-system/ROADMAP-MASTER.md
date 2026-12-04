@@ -594,3 +594,7 @@ Retirer puis rétablir un favori dans sa fiche conserve une seule carte. À la f
 ## C02 — favoris homonymes
 
 Les boutons de titre et de favori exposent la date et le lieu comme description accessible. Deux concerts de même nom à Lille et Lyon sont distingués lors du retour de fiche et du retrait après actualisation. Six parcours Chromium et 285 tests Node réussis. Suite : sortie en ligne portant le même titre qu’une sortie physique.
+
+## C02 — recherche des favoris en ligne
+
+Dans Mes sorties, « concert en ligne » retrouve le concert à distance. « concert lille » retrouve la sortie sur place, même si la fiche fournisseur de la sortie en ligne mentionne aussi Lille. Les descriptions accessibles et les informations pratiques distinguent les trois concerts homonymes. Six parcours Chromium et 285 tests Node réussis. Suite : lieu physique avec salle renseignée et ville absente.

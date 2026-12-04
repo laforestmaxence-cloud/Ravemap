@@ -549,6 +549,15 @@
     "next": "Vérifier les descriptions accessibles de deux sorties homonymes dont une est en ligne, en contrôlant le lieu et la date dans la fiche.",
     "depends": [
       "C02-favoris-titres-identiques"
+    ],
+    "done": "e94bf0d : lieu, date et description accessible vérifiés pour trois concerts homonymes. La recherche par ville et par modalité concorde avec le lieu affiché. Six parcours Chromium réussis."
+  },
+  {
+    "id": "C02-favoris-lieu-manquant",
+    "priority": 35,
+    "next": "Vérifier la cohérence du lieu affiché sur la carte de favori et la fiche quand une sortie physique possède un nom de salle mais aucune ville.",
+    "depends": [
+      "C02-favoris-distinction-en-ligne"
     ]
   }
 ]
