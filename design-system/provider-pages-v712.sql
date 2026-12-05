@@ -66,7 +66,7 @@ BEGIN
  IF p->'next' IS NULL OR (p->'next'<>'null'::jsonb AND (p->'next'=p->'request' OR EXISTS(SELECT 1 FROM b05_stage.page712 WHERE batch=b AND meta->'next'=p->'next'))) THEN RAISE EXCEPTION 'Repeated cursor' USING ERRCODE='23514'; END IF;
  SELECT count(*) INTO used FROM b05_stage.identity712 WHERE batch=b;
  used:=used+jsonb_array_length(p->'ids');
- IF used>total OR (p->'next'='null'::jsonb AND used<>total) OR (p->'next'<>'null'::jsonb AND (used>=total OR jsonb_array_length(p->'ids')=0)) THEN RAISE EXCEPTION 'Incomplete terminal' USING ERRCODE='23514'; END IF;
+ IF used>total OR (p->'next'='null'::jsonb AND used<>total) OR (p->'next'<>'null'::jsonb AND (used>=total OR jsonb_array_length(p->'ids')=0 OR total-used>(32-i)*(s->>'pageSize')::int)) THEN RAISE EXCEPTION 'Incomplete terminal' USING ERRCODE='23514'; END IF;
  INSERT INTO b05_stage.page712 VALUES(b,i,raw,p->>'pageHash',p,env,rec);
  FOR item IN SELECT jsonb_array_elements_text(p->'ids') LOOP
   IF (s->>'format'='oa-after' AND item !~ '^[1-9][0-9]{0,15}$') OR (s->>'format'='dt-meta' AND item !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') THEN RAISE EXCEPTION 'Invalid identity' USING ERRCODE='23514'; END IF;

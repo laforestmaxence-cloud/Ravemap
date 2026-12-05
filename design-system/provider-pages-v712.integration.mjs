@@ -22,13 +22,13 @@ test('V712 actual SQL rollback, process-independent resume and concurrent exact 
  await sql('BEGIN; SET LOCAL ROLE b05_page_worker712; SELECT '+call+'; ROLLBACK;');
  assert.equal((await fresh.snapshot(s.dossierHash,s.batch)).pages.length,1);
  const results=await Promise.all([gateway.worker.append(d,s,b,eb),fresh.worker.append(d,s,b,eb)]);assert.equal(results.filter(x=>x.created).length,1);assert.equal(results.filter(x=>!x.created).length,1);
- const state=await fresh.snapshot(s.dossierHash,s.batch),chain=chain712(s,state.pages.map(p=>Buffer.from(p.raw,'hex')));assert.equal(chain.terminal,true);assert.equal(chain.records,3);assert.equal(chain.rows[0].signals[1],'withdrawal-review');
+ const state=await fresh.snapshot(s.dossierHash,s.batch),chain=chain712(s,state.pages.map(p=>Buffer.from(p.raw,'hex')));assert.equal(chain.terminal,true);assert.equal(chain.records,3);assert.equal((await fresh.worker.inspect(d,s)).terminal,true);assert.equal(chain.rows[0].signals[1],'withdrawal-review');
  assert.equal(await sql("SELECT count(*) FROM b05_stage.identity712 WHERE batch='fixture-v712-oa'"),'3');await assert.rejects(sql('SET ROLE b05_page_worker712; DELETE FROM b05_stage.page712'));await assert.rejects(sql('SET ROLE b05_page_worker712; SELECT b05_stage.ingest705(\'{}\',1)'));
 });
 test('V712 DATAtourisme terminal metadata, key substitution and revocation fence',async()=>{
  const {d,s,anchor,gateway,envelope}=await fixture('fixture-v712-dt','dt-meta'),url=p=>new URL('objects?page='+p+'&page_size=2&scope='+scope712(s),s.origin).href,uuid=i=>'10000000-0000-4000-8000-00000000000'+i;
  const a=fixturePage712(s,1,null,1,{meta:{total:3,page:1,page_size:2,total_pages:2,previous:null,next:url(2)},objects:[{uuid:uuid(1)},{uuid:uuid(2)}]}),b=fixturePage712(s,2,h(a),2,{meta:{total:3,page:2,page_size:2,total_pages:2,previous:url(1),next:null},objects:[{uuid:uuid(3)}]});
- const ea=await envelope(a);assert.equal((await gateway.worker.append(d,s,a,ea)).created,true);
+ const ea=await envelope(a);assert.equal((await gateway.worker.append(d,s,a,{signature:ea.signature,body:ea.body})).created,true);assert.equal((await gateway.worker.inspect(d,s)).pages,1);
  const eb=await envelope(b),snap=await gateway.snapshot(s.dossierHash,s.batch),v=verifyPage712(d,s,snap.anchor,b,eb,snap.now);
  const bad={...v,keyHash:'a'.repeat(64)},call=x=>'b05_stage.append712('+[json(s),str(scope712(s)),str(b.toString('hex')),json(eb),json(x),1].join(',')+')';
  await assert.rejects(sql('SET ROLE b05_page_worker712; SELECT '+call(bad)),/Anchor not current/);
