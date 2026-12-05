@@ -73,12 +73,39 @@ BEGIN
  RETURN ids=p->'ids' AND signals=p->'signals' AND jsonb_array_length(ids)<=ps;
 END $$;
 REVOKE ALL ON FUNCTION b05_stage.scope_hash712(jsonb),b05_stage.projection712(jsonb,text,jsonb,jsonb) FROM PUBLIC;
+-- Structural envelope parity, not a second Ed25519 verifier.
+CREATE FUNCTION b05_stage.envelope_hash712(env jsonb,body jsonb,rec jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path='' AS $$
+DECLARE canonical text; packed text;
+BEGIN
+ IF jsonb_typeof(env) IS DISTINCT FROM 'object' OR (SELECT count(*) FROM jsonb_object_keys(env))<>2 OR NOT(env ?& ARRAY['body','signature']) OR jsonb_typeof(env->'body') IS DISTINCT FROM 'string' OR jsonb_typeof(env->'signature') IS DISTINCT FROM 'string' OR length(env->>'body')>1024 OR coalesce(env->>'signature','') !~ '^[A-Za-z0-9_-]{85}[AQgw]$' OR jsonb_typeof(body) IS DISTINCT FROM 'object' OR (SELECT count(*) FROM jsonb_object_keys(body))<>9 OR NOT(body ?& ARRAY['schema','kind','issuer','dossierHash','origin','scope','observed','payloadHash','payloadBytes']) OR body->'schema' IS DISTINCT FROM '1'::jsonb OR jsonb_typeof(rec) IS DISTINCT FROM 'object' OR (SELECT count(*) FROM jsonb_object_keys(rec))<>12 OR NOT(rec ?& ARRAY['kind','providerSignature','photoRights','publication','dossierHash','issuer','origin','scope','observed','payloadHash','payloadBytes','attestationHash']) THEN RETURN false;END IF;
+ IF body->>'kind' IS DISTINCT FROM 'internal-capture-attestation' OR body->>'scope' IS DISTINCT FROM 'fixture-page-v712' OR coalesce(body->>'issuer','') !~ '^fixture-[a-z0-9-]{1,60}$' OR coalesce(body->>'dossierHash','') !~ '^[0-9a-f]{64}$' OR coalesce(body->>'origin','') !~ '^https://fixture-[a-z0-9-]+[.]invalid/$' OR coalesce(body->>'payloadHash','') !~ '^[0-9a-f]{64}$' OR jsonb_typeof(body->'observed') IS DISTINCT FROM 'number' OR coalesce(body->>'observed','') !~ '^[0-9]{1,16}$' OR jsonb_typeof(body->'payloadBytes') IS DISTINCT FROM 'number' OR coalesce(body->>'payloadBytes','') !~ '^[1-9][0-9]{0,5}$' OR body->'payloadBytes' IS DISTINCT FROM rec->'payloadBytes' THEN RETURN false;END IF;
+ canonical:=format('{"schema":1,"kind":"internal-capture-attestation","issuer":"%s","dossierHash":"%s","origin":"%s","scope":"fixture-page-v712","observed":%s,"payloadHash":"%s","payloadBytes":%s}',body->>'issuer',body->>'dossierHash',body->>'origin',body->>'observed',body->>'payloadHash',body->>'payloadBytes');
+ IF env->>'body' IS DISTINCT FROM canonical THEN RETURN false; END IF;
+ packed:=format('{"body":%s,"signature":"%s"}',to_json(canonical)::text,env->>'signature');
+ RETURN rec->>'attestationHash' IS NOT DISTINCT FROM encode(sha256(convert_to(packed,'UTF8')),'hex');
+END $$;
+CREATE FUNCTION b05_stage.cursor712(c jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path='' AS $$
+DECLARE x jsonb;t text;
+BEGIN
+ IF c='null'::jsonb THEN RETURN true; END IF;
+ IF jsonb_typeof(c) IS DISTINCT FROM 'array' OR jsonb_array_length(c) NOT BETWEEN 1 AND 10 THEN RETURN false; END IF;
+ FOR x IN SELECT value FROM jsonb_array_elements(c) LOOP
+  t:=x#>>'{}';
+  IF jsonb_typeof(x)='string' THEN IF length(t) NOT BETWEEN 1 AND 128 THEN RETURN false; END IF;
+  ELSIF jsonb_typeof(x)='number' THEN IF t !~ '^-?(0|[1-9][0-9]{0,15})$' OR abs(t::numeric)>9007199254740991 THEN RETURN false; END IF;
+  ELSE RETURN false; END IF;
+ END LOOP;
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION b05_stage.envelope_hash712(jsonb,jsonb,jsonb),b05_stage.cursor712(jsonb) FROM PUBLIC;
 -- Trusted Node verifier authenticates envelope; SQL independently fences current key and page append.
 CREATE FUNCTION b05_stage.append712(s jsonb,sh text,rawhex text,env jsonb,v jsonb,expected int) RETURNS boolean LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path='' AS $$
 DECLARE b text:=s->>'batch';p jsonb:=v->'page';rec jsonb:=v->'receipt';k b05_stage.anchor712%ROWTYPE;old b05_stage.batch712%ROWTYPE;prev b05_stage.page712%ROWTYPE;existing b05_stage.page712%ROWTYPE;raw bytea;doc jsonb;body jsonb;i int;total int;n bigint;observed bigint;used int;item text;
 BEGIN
  IF current_setting('transaction_isolation')<>'read committed' OR coalesce(b,'') !~ '^fixture-[a-z0-9-]{1,60}$' OR coalesce(sh,'') !~ '^[0-9a-f]{64}$' OR s->>'format' NOT IN ('oa-after','dt-meta') OR coalesce(rawhex,'') !~ '^[0-9a-f]+$' OR length(rawhex)>262144 OR length(rawhex)%2<>0 OR expected IS NULL OR expected NOT BETWEEN 0 AND 31 OR jsonb_typeof(p) IS DISTINCT FROM 'object' OR jsonb_typeof(rec) IS DISTINCT FROM 'object' OR jsonb_typeof(env) IS DISTINCT FROM 'object' OR jsonb_typeof(p->'ids') IS DISTINCT FROM 'array' OR jsonb_typeof(p->'signals') IS DISTINCT FROM 'array' OR jsonb_array_length(p->'ids')>100 OR jsonb_array_length(p->'signals')<>jsonb_array_length(p->'ids') OR coalesce(p->>'total','') !~ '^[0-9]{1,4}$' OR (p->>'total')::int>3200 OR (p->>'index')::int IS DISTINCT FROM expected+1 THEN RAISE EXCEPTION 'Invalid page receipt' USING ERRCODE='23514'; END IF;
  raw:=decode(rawhex,'hex');doc:=convert_from(raw,'UTF8')::jsonb;body:=(env->>'body')::jsonb;i:=expected+1;total:=(p->>'total')::int;
+ IF b05_stage.envelope_hash712(env,body,rec) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Envelope digest mismatch' USING ERRCODE='23514'; END IF;
+ IF s->>'format'='oa-after' AND (b05_stage.cursor712(p->'request') IS DISTINCT FROM true OR b05_stage.cursor712(p->'next') IS DISTINCT FROM true) THEN RAISE EXCEPTION 'Invalid capture cursor' USING ERRCODE='23514'; END IF;
  IF b05_stage.scope_hash712(s) IS DISTINCT FROM sh OR b05_stage.projection712(s,sh,doc,p) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Scope or projection mismatch' USING ERRCODE='23514'; END IF;
  IF p->>'pageHash' IS DISTINCT FROM encode(sha256(raw),'hex') OR (p->>'bytes')::int IS DISTINCT FROM octet_length(raw) OR doc->>'scopeHash' IS DISTINCT FROM sh OR doc->>'batch' IS DISTINCT FROM b OR (doc->>'index')::int IS DISTINCT FROM i OR doc->'previous' IS DISTINCT FROM p->'previous' OR doc->'request' IS DISTINCT FROM p->'request' OR body->>'payloadHash' IS DISTINCT FROM p->>'pageHash' OR body->>'kind' IS DISTINCT FROM 'internal-capture-attestation' OR body->>'scope' IS DISTINCT FROM 'fixture-page-v712' OR body->>'dossierHash' IS DISTINCT FROM s->>'dossierHash' OR body->>'origin' IS DISTINCT FROM s->>'origin' OR body->>'issuer' IS DISTINCT FROM rec->>'issuer' OR body->'observed' IS DISTINCT FROM rec->'observed' OR rec->>'kind' IS DISTINCT FROM 'internal-capture-attestation' OR rec->'providerSignature' IS DISTINCT FROM 'false'::jsonb OR rec->'photoRights' IS DISTINCT FROM 'false'::jsonb OR rec->'publication' IS DISTINCT FROM 'false'::jsonb OR rec->>'payloadHash' IS DISTINCT FROM p->>'pageHash' OR (rec->>'payloadBytes')::int IS DISTINCT FROM octet_length(raw) OR rec->>'dossierHash' IS DISTINCT FROM s->>'dossierHash' OR rec->>'origin' IS DISTINCT FROM s->>'origin' OR rec->>'scope' IS DISTINCT FROM 'fixture-page-v712' OR coalesce(rec->>'observed','') !~ '^[0-9]{1,16}$' THEN RAISE EXCEPTION 'Page digest or scope mismatch' USING ERRCODE='23514'; END IF;
  PERFORM pg_advisory_xact_lock(7020501);
