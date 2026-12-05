@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {occurrenceWindow713 as check} from '../design-system/occurrence-window-v713.mjs';
+const ms=Date.parse,w={from:ms('2026-03-29T00:00:00Z'),until:ms('2026-03-30T00:00:00Z')};
+const o=(start,end,zone='Europe/Paris')=>({start:ms(start),end:ms(end),zone});
+test('V713 half-open capture boundaries',()=>{assert.equal(check(w,o('2026-03-28T22:00Z','2026-03-29T00:00Z')).overlaps,false);assert.equal(check(w,o('2026-03-30T00:00Z','2026-03-30T01:00Z')).overlaps,false);assert.equal(check(w,o('2026-03-28T23:00Z','2026-03-29T01:00Z')).contained,false);});
+test('V713 spring DST and local midnight exclusive end',()=>{const r=check(w,o('2026-03-28T23:00Z','2026-03-29T22:00Z'));assert.equal(r.startDay,'2026-03-29');assert.equal(r.lastDay,'2026-03-29');assert.equal(r.overlaps,true);});
+test('V713 autumn repeated hour',()=>{const r=check(w,o('2026-10-25T00:30Z','2026-10-25T01:30Z'));assert.equal(r.startDay,'2026-10-25');assert.equal(r.lastDay,'2026-10-25');});
+test('V713 same UTC interval different civil days',()=>{const a='2026-03-29T00:15Z',b='2026-03-29T00:30Z';assert.equal(check(w,o(a,b,'America/New_York')).startDay,'2026-03-28');assert.equal(check(w,o(a,b,'Europe/Paris')).startDay,'2026-03-29');});
+test('V713 reject invalid or ambiguous inputs',()=>{for(const bad of [{...o('2026-03-29T00:00Z','2026-03-29T01:00Z'),zone:'+01:00'},{start:1,end:1,zone:'UTC'},{start:1,end:2,zone:'No/Such_Zone'},{start:'2026-03-29',end:2,zone:'UTC'}])assert.throws(()=>check(w,bad));assert.throws(()=>check({...w,until:w.from},o('2026-03-29T00:00Z','2026-03-29T01:00Z')));});
+test('V713 no implicit rights or publication',()=>{const r=check(w,o('2026-03-29T01:00Z','2026-03-29T02:00Z'));assert.equal(r.contained,true);for(const k of ['publication','photoRights','providerSignature'])assert.equal(r[k],false);});
