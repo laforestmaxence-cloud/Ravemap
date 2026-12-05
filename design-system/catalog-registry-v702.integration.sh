@@ -38,3 +38,6 @@ B05_DISPOSABLE_NAME="$name" node --test design-system/import-trust-v705.integrat
 
 psql < design-system/import-retry-v706.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-retry-v706.integration.mjs
+
+psql < design-system/import-review-v707.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/import-review-v707.integration.mjs
