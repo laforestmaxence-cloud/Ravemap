@@ -46,4 +46,6 @@ psql < design-system/import-session-pair-v708.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-session-pair-v708.integration.mjs
 psql < design-system/import-capacity-v709.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-capacity-archive-v709.integration.mjs
+psql < design-system/import-archive-registry-v710.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/import-archive-registry-v710.integration.mjs
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-review-v707.integration.mjs
