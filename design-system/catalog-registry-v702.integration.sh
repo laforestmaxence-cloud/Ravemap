@@ -40,4 +40,6 @@ psql < design-system/import-retry-v706.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-retry-v706.integration.mjs
 
 psql < design-system/import-review-v707.sql
+psql < design-system/import-session-v708.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/import-session-v708.integration.mjs
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-review-v707.integration.mjs
