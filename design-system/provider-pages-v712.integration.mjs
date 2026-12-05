@@ -37,3 +37,18 @@ test('V712 DATAtourisme terminal metadata, key substitution and revocation fence
  assert.equal(await sql("SELECT count(*) FROM b05_stage.page712 WHERE batch='fixture-v712-dt'"),'1');
  await assert.rejects(sql('SET ROLE b05_page_worker712; SELECT spki FROM b05_stage.anchor712'));await assert.rejects(sql('SET ROLE b05_anchor_admin712; SELECT raw FROM b05_stage.page712'));
 });
+test('V712 SQL independently rejects altered scope/projection and resumes after database restart',async()=>{
+ const {d,s,gateway,envelope}=await fixture('fixture-v712-restart','oa-after'),a=fixturePage712(s,1,null,null,{total:3,events:[{uid:'11',kind:'event'},{uid:'12',kind:'removed-record'}],after:['x']}),b=fixturePage712(s,2,h(a),['x'],{total:3,events:[{uid:'13',kind:'cancelled-event'}],after:null}),ea=await envelope(a);
+ const snap=await gateway.snapshot(s.dossierHash,s.batch),v=verifyPage712(d,s,snap.anchor,a,ea,snap.now);
+ const call=(scope,verified)=>'SET ROLE b05_page_worker712; SELECT b05_stage.append712('+[json(scope),str(scope712(s)),str(a.toString('hex')),json(ea),json(verified),0].join(',')+')';
+ await assert.rejects(sql(call({...s,window:{from:1,until:101}},v)),/Scope or projection mismatch/);
+ await assert.rejects(sql(call(s,{...v,page:{...v.page,ids:['11','99']}})),/Scope or projection mismatch/);
+ await assert.rejects(sql(call(s,{...v,page:{...v.page,signals:['event-review','event-status-review']}})),/Scope or projection mismatch/);
+ assert.equal((await gateway.snapshot(s.dossierHash,s.batch)).pages.length,0);
+ assert.equal((await gateway.worker.append(d,s,a,ea)).created,true);
+ await exec('docker',['restart','-t','5',name],{timeout:30000});
+ let ready=false;for(let i=0;i<40;i++){try{await exec('docker',['exec',name,'pg_isready','-h','127.0.0.1','-U','postgres'],{timeout:3000});ready=true;break;}catch{await new Promise(r=>setTimeout(r,250));}}assert.ok(ready);
+ const fresh=await disposablePages712(name),before=await fresh.worker.inspect(d,s);assert.equal(before.pages,1);assert.deepEqual(before.next,['x']);assert.equal(before.terminal,false);
+ assert.equal((await fresh.worker.append(d,s,b,await envelope(b))).created,true);const after=await fresh.worker.inspect(d,s);assert.equal(after.pages,2);assert.equal(after.records,3);assert.equal(after.terminal,true);
+ assert.equal(await sql("SELECT count(*) FROM b05_stage.identity712 WHERE batch='fixture-v712-restart'"),'3');
+});
