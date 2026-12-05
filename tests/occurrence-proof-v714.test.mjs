@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {occurrenceProof714 as check} from '../design-system/occurrence-proof-v714.mjs';
+const ms=Date.parse,w={from:ms('2026-03-29T00:00Z'),until:ms('2026-03-30T00:00Z')};
+const a={start:ms('2026-03-28T23:00Z'),end:ms('2026-03-29T22:00Z'),zone:'Europe/Paris',startDay:'2026-03-29',lastDay:'2026-03-29'};
+const b={start:ms('2026-03-31T10:00Z'),end:ms('2026-03-31T11:00Z'),zone:'Europe/Paris',startDay:'2026-03-31',lastDay:'2026-03-31'};
+const p=(kind,previous,current)=>({kind,previous,current,identity:'fixture-occurrence-1',evidence:'a'.repeat(64)});
+test('V714 observed overlapping DST occurrence',()=>assert.equal(check(w,p('observed',null,a)).currentInWindow,true));
+test('V714 reject out-of-scope observation and incorrect civil date',()=>{assert.throws(()=>check(w,p('observed',null,b)));assert.throws(()=>check(w,p('observed',null,{...a,lastDay:'2026-03-30'})));});
+test('V714 explicit reschedule outside window preserves old occurrence identity',()=>{const r=check(w,p('rescheduled',a,b));assert.equal(r.review,'reschedule-review');assert.equal(r.previousInWindow,true);assert.equal(r.currentInWindow,false);assert.equal(r.identity,'fixture-occurrence-1');});
+test('V714 reject unchanged or missing previous schedule',()=>{assert.throws(()=>check(w,p('rescheduled',a,a)));assert.throws(()=>check(w,p('rescheduled',null,b)));assert.throws(()=>check(w,p('rescheduled',b,a)));});
+test('V714 distinguish cancellation and withdrawal without deletion',()=>{for(const [kind,review] of [['cancelled','cancellation-review'],['withdrawn','withdrawal-review']]){const r=check(w,p(kind,a,null));assert.equal(r.review,review);for(const k of ['delete','publication','photoRights','providerSignature'])assert.equal(r[k],false);}});
+test('V714 absence, malformed proof and extra rights refused',()=>{for(const x of [p('missing',a,null),{...p('cancelled',a,null),evidence:null},{...p('withdrawn',a,null),photoRights:true},p('cancelled',a,b)])assert.throws(()=>check(w,x));});

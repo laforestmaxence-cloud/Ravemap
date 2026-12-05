@@ -58,3 +58,6 @@ B05_DISPOSABLE_NAME="$name" node --test design-system/provider-pages-v712.integr
 
 psql < design-system/provider-audit-v713.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/provider-audit-v713.integration.mjs
+
+psql < design-system/provider-history-v714.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/provider-history-v714.integration.mjs
