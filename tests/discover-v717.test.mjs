@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fixtures717 as f,select717 as select,detail717 as detail} from '../design-system/discover-v717.mjs';
+const ids=opts=>select(f,opts).map(x=>x.id);
+test('V717 default active only, immutable fixtures',()=>{assert.deepEqual(ids({}),['fixture-1','fixture-2','fixture-3']);assert.equal(f.length,6);assert.ok(Object.isFrozen(f[0]));});
+test('V717 categories OR, budget and distance AND',()=>{assert.deepEqual(ids({selected:['nature','concert'],maxPrice:10,maxKm:10}),['fixture-2']);assert.deepEqual(ids({selected:['concert','culture'],maxPrice:20,maxKm:5}),['fixture-1','fixture-3']);});
+test('V717 date bounds inclusive and free price exact',()=>{assert.deepEqual(ids({from:'2026-12-06',to:'2026-12-06',maxPrice:0}),['fixture-2']);assert.deepEqual(ids({from:'2026-12-07',to:'2026-12-07',maxPrice:0,includeInactive:true}),['fixture-4']);});
+test('V717 search accent insensitive and all terms',()=>{assert.deepEqual(ids({query:'NUITS electriques'}),['fixture-1']);assert.deepEqual(ids({query:'nuits balade'}),[]);});
+test('V717 unknown price and distance excluded when bounded',()=>{assert.ok(ids({includeInactive:true}).includes('fixture-5'));assert.ok(!ids({includeInactive:true,maxPrice:20}).includes('fixture-5'));assert.ok(!ids({includeInactive:true,maxKm:10}).includes('fixture-5'));});
+test('V717 invalid dates and negative bounds rejected',()=>{for(const opts of [{from:'2026-02-30'},{from:'2026-12-08',to:'2026-12-06'},{maxPrice:-1},{maxKm:NaN},{selected:['__proto__']}])assert.throws(()=>select(f,opts));});
+test('V717 fixture-only detail keeps status and rights distinct',()=>{assert.equal(detail(f[3]).status.kind,'cancelled');assert.equal(detail(f[5]).status.kind,'withdrawn');assert.equal(detail(f[4]).price,'Tarif non renseigné');assert.equal(detail(f[0]).photoRights,false);assert.equal(detail(f[0]).publication,false);assert.throws(()=>detail({...f[0]}));});
