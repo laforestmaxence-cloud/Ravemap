@@ -29,3 +29,47 @@ test('V706 two independent workers replay one commit and reject stale verificati
  const pending=await a.submit(f.batch('v706-revoked',[[f.event({occurrence:'v706-revoked'})]]),route),s=await snapshot(pending.ticket),candidate=trust705([s.policy],verifyTerminal704).verify(JSON.parse(s.raw),{...route,now:s.now});
  const rev={...policy,revoked:s.now};assert.equal(await register(rev,1),'2');await assert.rejects(finish({ticket:pending.ticket,expected:s.revision,trustRevision:s.trustRevision,reason:null,candidate}),/Stale trust policy/);assert.equal((await b.retry(pending.ticket)).reason,'KEY_REVOKED');assert.equal(await sql("SELECT count(*) FROM b05_stage.import704 WHERE batch='v706-revoked'"),'0');
 });
+// Probe independent sessions, not sleeps in the test driver as evidence of completion.
+async function waitForSession(app,event){
+ for(let i=0;i<60;i++){
+  const n=await sql(`SELECT count(*) FROM pg_stat_activity WHERE application_name='${app}' AND wait_event='${event}'`);
+  if(n==='1')return;
+  await new Promise(r=>setTimeout(r,100));
+ }
+ throw Error('Expected fixture session state not observed');
+}
+function candidateFor(s,route){return trust705([s.policy],verifyTerminal704).verify(JSON.parse(s.raw),{...route,now:s.now});}
+test('V706 actual interrupted SQL transaction rolls back and queue survives database restart',async()=>{
+ const {f,route,policy}=await fixture(),a=await disposableRetry706(name),q=await a.submit(f.batch('v706-interrupted',[[f.event({occurrence:'v706-interrupted'})]]),route);
+ assert.equal((await a.retry(q.ticket)).reason,'KEY_UNKNOWN');assert.equal(await register(policy,0),'1');
+ const s=await snapshot(q.ticket),p={ticket:q.ticket,expected:s.revision,trustRevision:s.trustRevision,reason:null,candidate:candidateFor(s,route)};
+ const child=sql(`BEGIN; SET LOCAL application_name='v706-interrupt'; SET LOCAL ROLE b05_queue_worker706; SELECT b05_stage.finish706(${json(p)}); SELECT pg_sleep(15); COMMIT`).then(()=>true,()=>false);
+ try{
+  await waitForSession('v706-interrupt','PgSleep');
+  assert.equal(await sql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name='v706-interrupt'"),'t');
+  assert.equal(await child,false);
+ }finally{await sql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name='v706-interrupt'");await child;}
+ assert.equal(await sql("SELECT count(*) FROM b05_stage.import704 WHERE batch='v706-interrupted'"),'0');
+ assert.equal(await sql(`SELECT count(*) FROM b05_stage.attempt706 WHERE ticket='${q.ticket}'`),'1');
+ assert.equal(await sql("SELECT count(*) FROM b05_stage.history WHERE occurrence='v706-interrupted'"),'0');
+ await exec('docker',['restart','-t','5',name],{timeout:30000});
+ let ready=false;for(let i=0;i<40;i++){try{await exec('docker',['exec',name,'pg_isready','-h','127.0.0.1','-U','postgres'],{timeout:3000});ready=true;break;}catch{await new Promise(r=>setTimeout(r,250));}}
+ assert.ok(ready,'disposable PostgreSQL restarted');
+ const resumed=await disposableRetry706(name);assert.equal((await resumed.list()).find(x=>x.ticket===q.ticket).reason,'KEY_UNKNOWN');
+ assert.equal((await resumed.retry(q.ticket)).state,'committed');assert.equal((await resumed.retry(q.ticket)).attempts,2);
+ assert.equal(await sql("SELECT count(*) FROM b05_stage.history WHERE occurrence='v706-interrupted'"),'1');
+});
+test('V706 concurrent revocation wins shared lock before a stale import can commit',async()=>{
+ const {f,route,policy}=await fixture(),a=await disposableRetry706(name);assert.equal(await register(policy,0),'1');
+ const q=await a.submit(f.batch('v706-lock-race',[[f.event({occurrence:'v706-lock-race'})]]),route),s=await snapshot(q.ticket),p={ticket:q.ticket,expected:s.revision,trustRevision:s.trustRevision,reason:null,candidate:candidateFor(s,route)};
+ const revoked={...policy,revoked:s.now};
+ const admin=sql(`BEGIN; SET LOCAL application_name='v706-revoke-lock'; SET LOCAL ROLE b05_trust_admin705; SELECT b05_stage.register705(${json(revoked)},1); SELECT pg_sleep(5); COMMIT`).then(()=>true,()=>false);
+ let result;
+ try{
+  await waitForSession('v706-revoke-lock','PgSleep');
+  result=sql(`SET application_name='v706-import-lock'; SET ROLE b05_queue_worker706; SELECT b05_stage.finish706(${json(p)})`).then(()=>({ok:true}),e=>({ok:false,error:String(e)}));
+  await waitForSession('v706-import-lock','advisory');
+  assert.equal(await admin,true);const outcome=await result;assert.equal(outcome.ok,false);assert.match(outcome.error,/Stale trust policy/);
+ }finally{await admin;if(result)await result;}
+ assert.equal((await a.retry(q.ticket)).reason,'KEY_REVOKED');assert.equal(await sql("SELECT count(*) FROM b05_stage.import704 WHERE batch='v706-lock-race'"),'0');
+});
