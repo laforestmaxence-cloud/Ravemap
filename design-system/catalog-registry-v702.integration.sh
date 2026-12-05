@@ -32,3 +32,6 @@ psql < design-system/catalog-registry-v703.fixture.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/catalog-registry-v703.http.test.mjs
 psql < design-system/import-terminal-v704.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/import-terminal-v704.integration.mjs
+
+psql < design-system/import-trust-v705.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/import-trust-v705.integration.mjs

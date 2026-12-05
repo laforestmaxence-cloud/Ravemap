@@ -1,0 +1,11 @@
+const {test,expect}=require('@playwright/test');
+const {createHash}=require('node:crypto');
+test('V705 private rejected import review redacts data and revalidates without publishing',async({page,context,request})=>{
+ const {fixture704,now}=await import('../design-system/import-terminal-v704.fixture.mjs');const {verifyTerminal704}=await import('../design-system/import-terminal-v704.mjs');const {trust705,review705}=await import('../design-system/import-trust-v705.mjs');const {startImportReview705}=await import('../design-system/import-review-v705.http.mjs');
+ const f=fixture704(),{key,source,origin}=f.options,der=key.export({type:'spki',format:'der'}),keyId=createHash('sha256').update(der).digest('hex');const entry={source,origin,authority:'fixture-admin',authorization:'fixture-contract-v1',from:now-60000,until:now+60000,revoked:null,spki:der.toString('base64url')};
+ const q=review705(),empty=trust705([],verifyTerminal704),policy=trust705([entry],verifyTerminal704);const rejected=q.submit(f.batch('private',[[f.event({title:'SECRET_FIXTURE_705'})]]),{keyId,source,origin},empty,now);const api=await startImportReview705({review:q.review,policy:()=>policy,now:()=>now});
+ try{await context.route(url=>url.origin!==api.origin,r=>r.abort());await page.goto(api.origin+'/review.html');await page.locator('#token').fill('bad');await page.locator('#open').click();await expect(page.getByRole('status')).toContainText('Accès refusé');await expect(page.locator('article')).toHaveCount(0);
+ const denied=await request.post(api.origin+'/api/list',{data:{}});expect(denied.status()).toBe(403);
+ await page.locator('#token').fill(api.token);await page.locator('#open').click();await expect(page.getByRole('status')).toHaveText('Revue autorisée');await expect(page.locator('article')).toContainText('Clé inconnue');await expect(page.locator('body')).not.toContainText('SECRET_FIXTURE_705');await page.getByRole('button',{name:'Revérifier'}).click();await expect(page.locator('article')).toContainText('Preuve vérifiée — non publiée');await expect(page.locator('article')).toContainText('Tentatives : 2');await expect(page.getByRole('button',{name:'Revérifier'})).toHaveCount(0);expect(api.candidate(rejected.ticket).rows[0].title).toBe('SECRET_FIXTURE_705');
+ }finally{await api.close()}
+});
