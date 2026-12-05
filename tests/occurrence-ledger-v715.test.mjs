@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,createHash} from 'node:crypto';
+import {dossier711,attest711} from '../design-system/provider-admission-v711.mjs';
+import {verifyTransition715 as verify,nextTransition715 as next,worker715} from '../design-system/occurrence-ledger-v715.mjs';
+const h=x=>createHash('sha256').update(x).digest('hex');
+const d={schema:1,provider:'synthetic',origin:'https://fixture-v715.invalid/',scope:'event',claims:Object.fromEntries(['rights','origin','identity','time','pagination','transitions','quota','retention'].map(k=>[k,{state:'fixture-verified',evidence:'a'.repeat(64)}]))};
+const {publicKey,privateKey}=generateKeyPairSync('ed25519'),der=publicKey.export({format:'der',type:'spki'}),policy={dossierHash:dossier711(d).digest,key:publicKey,keyId:'fixture-v715-key',from:1,until:100000};
+const anchor={dossierHash:policy.dossierHash,issuer:policy.keyId,revision:1,spki:der.toString('hex'),spkiHash:h(der),from:1,until:100000};
+const at=(start,end)=>({start,end,zone:'UTC',startDay:'1970-01-01',lastDay:'1970-01-01'}),a=at(100,200),b=at(300,400),c=at(500,600),window={from:1,until:1000};
+const identity='fixture-event-1';
+function make(kind,revision,prior,previous,current,extra={}){const raw=Buffer.from(JSON.stringify({kind,revision,prior,previous,current,identity,window,...extra}));const envelope=attest711(d,policy,privateKey,raw,{scope:'fixture-occurrence-v715',observed:1000,now:1000});return {raw,envelope,v:()=>verify(d,anchor,raw,envelope,1000)};}
+const first=()=>make('observed',1,null,null,a);
+test('V715 signed observation bound to exact bytes',()=>{const p=first(),v=p.v();assert.equal(v.payloadHash,h(p.raw));assert.equal(next(null,v).revision,1);assert.throws(()=>verify(d,anchor,Buffer.concat([p.raw,Buffer.from(' ')]),p.envelope,1000));});
+test('V715 successive reports retain identity and previous hash',()=>{const one=next(null,first().v()),two=next(one,make('rescheduled',2,one.payloadHash,a,b).v()),three=next(two,make('rescheduled',3,two.payloadHash,b,c).v());assert.equal(three.identity,identity);assert.deepEqual(three.current,c);assert.equal(three.revision,3);});
+test('V715 stale and contradictory prior state refused',()=>{const one=next(null,first().v());assert.throws(()=>next(one,make('rescheduled',2,'0'.repeat(64),a,b).v()));assert.throws(()=>next(one,make('rescheduled',2,one.payloadHash,c,b).v()));assert.throws(()=>next(one,first().v()));});
+test('V715 cancellation and withdrawal are terminal and distinct',()=>{const one=next(null,first().v());for(const kind of ['cancelled','withdrawn']){const v=make(kind,2,one.payloadHash,a,null).v(),last=next(one,v);assert.equal(last.kind,kind);assert.equal(last.delete,false);assert.throws(()=>next(last,make('rescheduled',3,last.payloadHash,a,b).v()));}});
+test('V715 reject scope and identity changes',()=>{const one=next(null,first().v());assert.throws(()=>next(one,make('rescheduled',2,one.payloadHash,a,b,{identity:'fixture-other'}).v()));assert.throws(()=>make('observed',1,null,null,a,{window:{from:800,until:900}}).v());});
+test('V715 wrong key and expired policy refuse fresh admission',()=>{const p=first();assert.throws(()=>verify(d,{...anchor,spkiHash:'0'.repeat(64)},p.raw,p.envelope,1000));assert.throws(()=>verify(d,anchor,p.raw,p.envelope,100000));});
+test('V715 concurrent compare-and-append contract rejects competing revisions',async()=>{let head=null;const port={snapshot:async()=>({now:1000,anchor,head}),append:async({verified,expected})=>{if((head?.payloadHash??null)!==expected)return false;head=next(head,verified);return true;}};const worker=worker715(port),p=first();await worker.append(d,identity,p.raw,p.envelope);const x=make('rescheduled',2,head.payloadHash,a,b),y=make('rescheduled',2,head.payloadHash,a,c);const r=await Promise.allSettled([worker.append(d,identity,x.raw,x.envelope),worker.append(d,identity,y.raw,y.envelope)]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.equal(head.revision,2);});
+test('V715 envelope ordering canonicalized, extra fields refused',()=>{const p=first(),e={signature:p.envelope.signature,body:p.envelope.body};assert.equal(verify(d,anchor,p.raw,e,1000).attestationHash,p.v().attestationHash);assert.throws(()=>verify(d,anchor,p.raw,{...e,extra:true},1000));});

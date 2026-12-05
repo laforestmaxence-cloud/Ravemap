@@ -61,3 +61,6 @@ B05_DISPOSABLE_NAME="$name" node --test design-system/provider-audit-v713.integr
 
 psql < design-system/provider-history-v714.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/provider-history-v714.integration.mjs
+
+psql < design-system/occurrence-ledger-v715.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/occurrence-ledger-v715.integration.mjs
