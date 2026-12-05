@@ -30,3 +30,5 @@ grep -q 'Stale snapshot' "$out/stale"
 printf '%s\n' 'B05 V702 persistent review: concurrent decision, stale snapshot, history retained PASS'
 psql < design-system/catalog-registry-v703.fixture.sql
 B05_DISPOSABLE_NAME="$name" node --test design-system/catalog-registry-v703.http.test.mjs
+psql < design-system/import-terminal-v704.sql
+B05_DISPOSABLE_NAME="$name" node --test design-system/import-terminal-v704.integration.mjs
