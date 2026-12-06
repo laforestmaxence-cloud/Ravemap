@@ -518,7 +518,7 @@ if(!results.length){
 message(structured?'Aucun résultat correspondant dans le catalogue actuellement chargé.':'Aucun événement publié ne correspond à cette recherche et aux filtres actifs.');
 if(structured&&window.TodayC05)for(const alternative of window.TodayC05.alternatives(intent))message(alternative);
 if(wishUI)createItem('','Demander cette activité avec RaveWish','Enregistrer une envie privée sur cet appareil',()=>{
- closeResults();wishUI.open(query);
+ closeResults();advanced750.open=true;wishUI.open(query);
 });
 
 return;
