@@ -232,7 +232,13 @@ const c06Summary=document.createElement('summary');
 c06Summary.textContent='Mes préférences de découverte';
 c06Controls.append(c06Summary);
 const c06Body=document.createElement('div');c06Controls.append(c06Body);
-panel.before(c06Controls);
+const advanced750=document.createElement('details');
+advanced750.id='rmAdvanced750';
+const advancedTitle750=document.createElement('summary');
+advancedTitle750.textContent='Plus d’options';
+advanced750.append(advancedTitle750);
+panel.before(advanced750);
+advanced750.append(c06Controls);
 function c06Sync(){return c06Store.activate(authKnown,accountUser?.id??null);}
 function c06Render(){
  const state=c06Sync();c06Body.replaceChildren();
@@ -259,7 +265,7 @@ window.addEventListener('storage',e=>{c06Sync();if(c06Store.external(e.key)){clo
 window.addEventListener('today-c06-erased',e=>{c06Store.eraseAccount(e.detail);closeResults();lastResults=[];activeSearchResults=null;c06Body.replaceChildren();});
 c06Render();
 
-const discoveryHost=document.createElement('div');panel.before(discoveryHost);
+const discoveryHost=document.createElement('div');advanced750.append(discoveryHost);
 function discoveryOptions(){
  return {origin:area?.type==='radius'?[area.lat,area.lng]:null,coordinates,categories:allThemes373,
  text:e=>[e.title,eventPresentation(e).detail,e.venues?.city,e.venues?.name,...verifiedTags372(e)].join(' '),
@@ -282,7 +288,7 @@ window.addEventListener('today-c06-erased',()=>discoveryUI.reset());
 input.addEventListener('input',()=>discoveryUI.reset());
 document.getElementById('resetButton').addEventListener('click',()=>discoveryUI.reset());
 
-const travelHost=document.createElement('div');panel.before(travelHost);
+const travelHost=document.createElement('div');advanced750.append(travelHost);
 function travelPlan(stages,mystery,budget){return budget===null?window.TodayTravelV2[mystery?'mystery':'plan'](events,stages,discoveryOptions()):window.TodayTripBudget.plan(events,stages,discoveryOptions(),budget);}
 const travelUI=window.TodayTravelUI.mount(document,travelHost,{
  plan:travelPlan,
@@ -297,20 +303,20 @@ const groupStorage=discoveryStorage;
 const groupAuth=()=>({known:authKnown,id:accountUser?.id??null,epoch:accountEpoch});
 const groupIdentity=window.TodayD07Guard.bind(window.TodayGroupStore.store(groupStorage,()=>crypto.randomUUID()),groupAuth,groupStorage,navigator.locks);
 const safety=window.TodayD06Safety.bind(groupStorage,groupAuth);
-const d06Host=document.createElement('div');panel.before(d06Host);
+const d06Host=document.createElement('div');advanced750.append(d06Host);
 const d06Session=window.TodayD06Private.session();
 function d06Identity(){d06Session.activate(safety.state().available?accountUser?.id:null);}
 d06Identity();
 const d06API={state:d06Session.state,allow:d06Session.allow,match:(g,viewer,profiles,rows,now)=>window.TodayD07Guard.match(d06Session,safety,g,viewer,profiles,rows,now)};
 const d06UI=window.TodayD06Private.mount(document,d06Host,d06API);
-const safetyHost=document.createElement('div');panel.before(safetyHost);
+const safetyHost=document.createElement('div');advanced750.append(safetyHost);
 const safetyUI=window.TodayD06Safety.mount(document,safetyHost,safety);
-const groupHost=document.createElement('div');panel.before(groupHost);
+const groupHost=document.createElement('div');advanced750.append(groupHost);
 const groupUI=window.TodayD07AsyncUI.mount(document,groupHost,groupIdentity,()=>events.filter(e=>typeof e.id==='string'&&discoveryOptions().allowed(e)),()=>crypto.randomUUID());
 window.addEventListener('today-c06-identity',()=>{groupIdentity.sync();d06Identity();d06UI.reset();safetyUI.reset();groupUI.reset();});
 window.addEventListener('today-c06-erased',async e=>{d06Session.activate(null);d06UI.reset();safetyUI.reset();groupUI.reset();const erased=await groupIdentity.erase(e.detail);safetyUI.reset();await groupUI.reset();if(!erased)groupUI.error('Effacement local non confirmé : réessaie sur cet appareil.');});
 const wishHost=document.createElement('div');
-panel.before(wishHost);
+advanced750.append(wishHost);
 let wishUI=null;
 wishHost.textContent='Chargement de RaveWish…';
 import('./desire-wish-ui.mjs').then(({bindWishPanel})=>{
