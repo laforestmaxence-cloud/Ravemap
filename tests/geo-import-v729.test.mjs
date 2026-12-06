@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {validate,capture,sha256,SOURCE} from '../geo-import-v729.mjs';
+const ref=[{country:'FR',code:'01001',label:'A'},{country:'FR',code:'2A001',label:'B'}];
+const row=(code,nom,postal=['01000'])=>({code,nom,codesPostaux:postal,centre:{type:'Point',coordinates:[3,45]}});
+const run=input=>{const b=Buffer.from(JSON.stringify(input));return validate(ref,b,sha256(b));};
+test('exact reference join, aliases, lon lat and deterministic order',()=>{const r=run([row('2A001','B',['01000','01001','01000']),row('01001','A')]);assert.equal(r.complete,true);assert.deepEqual(r.accepted.map(x=>x.code),['01001','2A001']);assert.deepEqual(r.accepted[1].postal,['01000','01001']);assert.equal(r.accepted[0].lat,45);assert.equal(r.accepted[0].lng,3);});
+test('refuse incorrect source digest',()=>assert.throws(()=>validate(ref,Buffer.from('[]'),'0'.repeat(64)),/Empreinte/));
+test('duplicates refused in both occurrences and missing reported',()=>{const r=run([row('01001','A'),row('01001','A')]);assert.equal(r.complete,false);assert.equal(r.accepted.length,0);assert.deepEqual(r.rejected.map(x=>x.reason),['duplicate_code','duplicate_code']);assert.deepEqual(r.missing,['2A001']);});
+test('contradictions never admitted',()=>{const r=run([row('01001','Other'),row('99999','A'),row('bad','A')]);assert.equal(r.accepted.length,0);assert.deepEqual(new Set(r.rejected.map(x=>x.reason)),new Set(['name_conflict','unknown_code','invalid_code']));});
+test('no guessed postal or coordinates',()=>{const r=run([row('01001','A',[1000]),{...row('2A001','B'),centre:{type:'Point',coordinates:[3,91]}}]);assert.deepEqual(r.rejected.map(x=>x.reason),['invalid_postal','invalid_point']);});
+test('malformed reference rejected',()=>{const bytes=Buffer.from('[]');assert.throws(()=>validate([...ref,ref[0]],bytes,sha256(bytes)),/Identité/);});
+test('capture fixed endpoint and refuses invalid or redirected response',async()=>{const bytes=Buffer.from('[]');const mock=async(url,opt)=>{assert.equal(url,SOURCE);assert.equal(opt.redirect,'error');return {ok:true,url,headers:new Headers({'content-type':'application/json'}),body:[bytes]};};assert.deepEqual(await capture(mock),bytes);await assert.rejects(capture(async()=>({ok:true,url:'https://example.com',headers:new Headers(),body:[bytes]})));});

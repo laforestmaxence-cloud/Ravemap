@@ -511,6 +511,8 @@ grid-template-columns:repeat(5,1fr);
 <script>RaveMap727.install(document);</script>
 <script src="ravemap-v728-directory.js"></script>
 <script>RaveMap728.install(document);</script>
+<script src="ravemap-v729-coverage.js"></script>
+<script>RaveMap729.install(document);</script>
 <script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
@@ -2181,6 +2183,7 @@ const subtitle = document.createElement('small');
 subtitle.textContent = place.subtitle;
 
 button.append(title,subtitle);
+RaveMap729.decorate(button,place);
 
 button.onclick = ()=>choosePlace(place);
 
