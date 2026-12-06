@@ -190,3 +190,22 @@ test('V735 accessible result counts and tactile cards preserve filter controls',
  expect(await page.evaluate(()=>window.originalJump735===document.getElementById('rmResultsJump735'))).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V736 quick filters share existing state and return to the correct opener',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navAgenda').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ const today=page.locator('[data-rm-period736=today]'),weekend=page.locator('[data-rm-period736=weekend]'),free=page.locator('[data-rm-free736]');
+ const initial=await page.evaluate(()=>({cats:[...selectedCategories].sort(),area:JSON.stringify(area),radius}));
+ await today.click();await free.click();await expect(today).toHaveAttribute('aria-pressed','true');await expect(free).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>[selectedPeriod,selectedPrice])).toEqual(['today','free']);
+ await today.click();await expect(today).toHaveAttribute('aria-pressed','false');await expect(free).toHaveAttribute('aria-pressed','true');
+ const opener=page.locator('#rmResultsFilters735');await opener.click();await expect(opener).toHaveAttribute('aria-expanded','true');
+ await expect(page.locator('#priceFilter')).toHaveValue('free');await page.locator('#filterPanel [data-period=weekend]').click();await page.locator('#priceFilter').selectOption('paid');
+ await expect(weekend).toHaveAttribute('aria-pressed','true');await expect(free).toHaveAttribute('aria-pressed','false');
+ await page.locator('#closeFilters').click();await expect(opener).toBeFocused();await expect(opener).toHaveAttribute('aria-expanded','false');
+ expect(await page.evaluate(()=>({cats:[...selectedCategories].sort(),area:JSON.stringify(area),radius}))).toEqual(initial);
+ const input=page.locator('#search'),clear=page.locator('#rmClearSearch736');await input.fill('concert');await expect(clear).toBeEnabled();await clear.click();await expect(input).toHaveValue('');await expect(input).toBeFocused();await expect(clear).toBeDisabled();
+ await page.locator('#filterButton').click();await page.locator('#rmFilterDismiss474').click();await expect(page.locator('#filterButton')).toBeFocused();
+ expect(await page.locator('#rmQuick736 button,#rmGeoMode727 button,#destinationButton,#rmClearSearch736').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=48))).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
