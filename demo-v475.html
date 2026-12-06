@@ -502,6 +502,7 @@ grid-template-columns:repeat(5,1fr);
 <script src="ravemap-v721-controls.js"></script>
 <script src="ravemap-v722-detail.js"></script>
 <script src="ravemap-v723-mobile.js"></script>
+<script src="ravemap-v724-sheet.js"></script>
 <script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
@@ -1476,7 +1477,7 @@ function showMapPreview(event){
  RaveMap723.bindRail(card,RaveMap719.swipeStep,step=>select(index+step));
  root.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();closeMapPreview444(true);}};
  rmPreviewSync719=()=>{const current=RaveMap719.current(markerCache,map.getBounds(),rmPreviewId444);if(!current){closeMapPreview444();return;}const fresh=rmPreviewItems444(current);if(RaveMap719.sameMembers(items,fresh))return;items=fresh;select(0);};
- root.append(head,card);select(0);const nav=document.querySelector('nav[aria-label="Navigation principale"]');if(nav)root.style.setProperty('--rm-nav-height490',nav.getBoundingClientRect().height+'px');
+ root.append(head,card);RaveMap724.attach(root,head,card);select(0);const nav=document.querySelector('nav[aria-label="Navigation principale"]');if(nav)root.style.setProperty('--rm-nav-height490',nav.getBoundingClientRect().height+'px');
 }
 let markerDirty=true;
 let mapFrame389=0;
