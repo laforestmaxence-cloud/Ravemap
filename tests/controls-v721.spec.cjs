@@ -41,3 +41,15 @@ test('V721 stable category controls, shared radius and matching detail on the hi
  expect(await page.evaluate(()=>document.querySelectorAll('#map .rmSelected725').length)).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V726 offline catalogue search and shared map/list context',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await page.locator('#destination').fill('Par');await expect(page.locator('#suggestions .suggestion')).toHaveCount(1);await expect(page.locator('#suggestions')).toContainText('Paris · FR');
+ await page.locator('#destination').press('ArrowDown');await expect(page.locator('#suggestions .suggestion')).toBeFocused();await page.locator('#suggestions .suggestion').press('Enter');
+ await expect(page.locator('#rmContext726')).toContainText('Paris · FR');expect(await page.evaluate(()=>area.type)).toBe('catalogue-city');
+ const shared=await page.locator('#rmContext726').innerText();await page.locator('#navAgenda').click();await expect(page.locator('#rmContext726')).toHaveText(shared);
+ await page.locator('#eventList .rmList726').first().click();await expect(page.locator('#mapPreview')).toBeVisible();await expect(page.locator('#rmContext726')).toHaveText(shared);
+ await page.locator('#destination').fill('Arras');await expect(page.locator('#suggestions')).toContainText('Aucune ville correspondante');expect(await page.evaluate(()=>area.type)).toBe('catalogue-city');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});

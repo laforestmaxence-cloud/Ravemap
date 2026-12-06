@@ -505,6 +505,8 @@ grid-template-columns:repeat(5,1fr);
 <script src="ravemap-v724-sheet.js"></script>
 <script src="ravemap-v725-pins.js"></script>
 <script>RaveMap725.install(document);</script>
+<script src="ravemap-v726-geo.js"></script>
+<script>RaveMap726.install(document);</script>
 <script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
@@ -544,7 +546,7 @@ html[data-rm-theme] #mapPreview .rmRailHead444 button{min-width:44px;min-height:
 
 <div class="searchRow">
 
-<input aria-label="Ville, département ou code postal" id="destination"
+<input aria-label="Ville dans le catalogue chargé" id="destination"
 type="search"
 placeholder="Où veux-tu sortir ?"
 autocomplete="off">
@@ -557,7 +559,7 @@ aria-label="Rechercher une destination">
 
 </div>
 
-<div id="suggestions" hidden></div>
+<div id="suggestions" class="rmGeo726" hidden></div>
 
 </div>
 
@@ -654,6 +656,7 @@ Afficher les résultats
 
 <div class="viewHeader rmViewHeader474"><h2 id="viewHeading">Explorer la carte</h2><div class="viewSwitch" aria-label="Mode d'affichage"><button id="viewMap" class="active" aria-pressed="true">Carte</button><button id="viewAgenda" aria-pressed="false">Liste</button></div></div><div class="rmStatusLine474"><div id="status" role="status" aria-live="polite">Chargement des événements...</div></div>
 
+<p id="rmContext726" aria-live="polite"></p>
 <section id="mapSection">
 
 <div class="mapWrapper">
@@ -1070,6 +1073,7 @@ function matchesArea(event){
 if(isOnline407(event))return true;
 
 if(!area)return true;
+if(area.type==='catalogue-city')return RaveMap726.matches(event,area);
 
 const coords = coordinates(event);
 
@@ -1823,20 +1827,12 @@ if(series408.length>1){const d=document.createElement('details');d.className='de
 if(coords){
 
 const button = document.createElement('button');
-button.textContent = 'Voir sur la carte';
-
-button.onclick = ()=>{
-
-showView('map');
-
-setTimeout(()=>{
-
-map.setView(coords,15);
-
-flushMarkers();showMapPreview(event);
-
-},150);
-
+button.textContent = 'Voir sur la carte';button.type='button';button.className='rmList726';
+button.onclick=()=>{
+ const fresh=RaveMap726.activeEvent(visibleEvents,event.id,coordinates);if(!fresh)return;
+ showView('map');const current=RaveMap726.activeEvent(visibleEvents,event.id,coordinates);if(!current)return;
+ map.setView(coordinates(current),15,{animate:false});renderMarkers();showMapPreview(current);
+ $('mapPreview').querySelector('.eventDetailButton')?.focus({preventScroll:true});
 };
 
 actions.append(button);
@@ -1946,6 +1942,7 @@ const mapped = visibleEvents.filter(
 event=>coordinates(event)!==null
 ).length;
 
+$('rmContext726').textContent=RaveMap726.context(area,radius,visibleEvents.length,mapped);
 $('status').textContent = loading
 ? 'Chargement des événements...'
 : loadError
@@ -2133,127 +2130,8 @@ return response.json();
 }
 
 async function findPlaces(query,signal){
-
-const key = normalize(query);
-
-if(geoCache.has(key)){
-return geoCache.get(key);
-}
-
-const encoded = encodeURIComponent(query);
-
-const postal = /^\d{5}$/.test(query);
-
-const departmentCode =
-/^(\d{2}|\d{3}|2A|2B)$/i.test(query);
-
-const communePath = postal
-
-? 'communes?codePostal='+encoded+
-'&fields=nom,code,codesPostaux,centre,departement,population&limit=8'
-
-: 'communes?nom='+encoded+
-'&fields=nom,code,codesPostaux,centre,departement,population&boost=population&limit=8';
-
-const departmentPath = departmentCode
-
-? 'departements?code='+encoded.toUpperCase()
-
-: 'departements?nom='+encoded;
-
-const tasks = [
-departmentCode
-? Promise.resolve([])
-: geoFetch(communePath,signal),
-
-postal
-? Promise.resolve([])
-: geoFetch(departmentPath,signal)
-];
-
-const results = await Promise.allSettled(tasks);
-
-if(signal.aborted){
-throw new DOMException('Annulé','AbortError');
-}
-
-if(results.every(r=>r.status==='rejected')){
-
-throw new Error(
-'La recherche géographique est momentanément indisponible'
-);
-
-}
-
-const communes = results[0].status==='fulfilled'
-? results[0].value : [];
-
-const departments = results[1].status==='fulfilled'
-? results[1].value : [];
-
-const places = [];
-
-for(const city of communes||[]){
-
-const coords = city.centre?.coordinates;
-
-if(!Array.isArray(coords) ||
-!Number.isFinite(coords[0]) ||
-!Number.isFinite(coords[1])){
-continue;
-}
-
-places.push({
-
-type:'city',
-name:city.nom,
-label:city.nom,
-code:city.code,
-subtitle:[
-city.departement?.nom,
-city.codesPostaux?.slice(0,3).join(', ')
-].filter(Boolean).join(' — '),
-
-lat:coords[1],
-lng:coords[0]
-
-});
-
-}
-
-for(const department of departments||[]){
-
-places.push({
-
-type:'department',
-name:department.nom,
-label:department.nom+' ('+department.code+')',
-code:department.code,
-subtitle:'Département français'
-
-});
-
-}
-
-places.sort((a,b)=>{
-
-const exactA = normalize(a.name)===key ? 1:0;
-const exactB = normalize(b.name)===key ? 1:0;
-
-return exactB-exactA||(exactA&&exactB?Number(b.type==='department')-Number(a.type==='department'):0);
-
-});
-
-if(geoCache.size>=100){
-geoCache.clear();
-}
-
-if(results.every(r=>r.status==='fulfilled')){
-geoCache.set(key,places);
-}
-
-return places;
-
+ if(signal.aborted)throw new DOMException('Annulé','AbortError');
+ return RaveMap726.destinations(events,query,coordinates);
 }
 
 function renderSuggestions(places){
@@ -2267,7 +2145,7 @@ if(!places.length){
 const empty = document.createElement('div');
 
 empty.className = 'empty';
-empty.textContent = 'Aucune destination trouvée.';
+empty.textContent = 'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.';
 
 box.append(empty);
 
@@ -2276,7 +2154,7 @@ box.append(empty);
 for(const place of places.slice(0,10)){
 
 const button = document.createElement('button');
-button.className = 'suggestion';
+button.className = 'suggestion';button.type='button';
 
 const title = document.createElement('strong');
 
@@ -2329,12 +2207,11 @@ const places = await findPlaces(query,signal);
 
 if(request!==geoRequest)return;
 
-$('geoMessage').textContent = '';
+$('geoMessage').textContent = 'Recherche locale · catalogue de démonstration non exhaustif.';
 
-const exactDepartment=places.find(p=>p.type==='department'&&normalize(p.name)===normalize(query));
-if(autoSelect && (places.length===1||exactDepartment)){
+if(autoSelect && places.length===1){
 
-await choosePlace(exactDepartment||places[0]);
+await choosePlace(places[0]);
 
 }else{
 
@@ -2450,6 +2327,17 @@ hideSuggestions();
 $('destination').value = place.name;
 $('destination').blur();
 
+if(place.type==='catalogue-city'){
+ const current=RaveMap726.destinations(events,place.name,coordinates).find(p=>p.code===place.code);
+ if(!current){$('geoMessage').textContent='Ville indisponible dans le catalogue actuel.';return;}
+ area={type:'catalogue-city',label:current.label,code:current.code};removeAreaCircle();
+ $('geoMessage').textContent='Ville du catalogue chargé · aucun centre communal calculé.';
+ showView('map');
+ const points=visibleEvents.filter(e=>RaveMap726.matches(e,area)).map(coordinates).filter(Boolean);
+ if(points.length===1)map.setView(points[0],14,{animate:false});else if(points.length>1)map.fitBounds(L.latLngBounds(points),{padding:[24,24],maxZoom:14,animate:false});
+ renderMarkers();return;
+}
+
 if(place.type==='city'){
 
 $('geoMessage').textContent = '';
@@ -2556,6 +2444,8 @@ applyFilters();
 
 }
 
+RaveMap726.keyboard($('destination'),$('suggestions'));
+$('destination').placeholder='Ville dans le catalogue chargé';
 $('destination').oninput = ()=>{
 
 cancelGeoSearch();

@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import geo from '../ravemap-v726-geo.js';
+const e=(id,city,country='FR',point=[1,2])=>({id,venues:{city,country_code:country},point});
+const coords=x=>x.point;
+test('accent-insensitive city ranking and aggregation',()=>{const r=geo.destinations([e('1','Lille'),e('2','LILLE'),e('3','Lillers'),e('4','Lillé')],'lillé',coords);assert.equal(r[0].name,'Lille');assert.equal(r[0].count,3);assert.equal(r[1].name,'Lillers');});
+test('countries are not merged and unknown locations are refused',()=>{const rows=[e(1,'Paris'),e(2,'Paris','US'),e(3,'Paris',''),e(4,'Paris','FR',null)];const r=geo.destinations(rows,'Paris',coords);assert.equal(r.length,2);assert.ok(r.every(x=>x.count===1));assert.equal(geo.matches(rows[1],r.find(x=>x.label.endsWith('FR'))),false);});
+test('postal codes and absent catalogue cities do not fabricate locations',()=>{assert.deepEqual(geo.destinations([e(1,'Paris')],'75001',coords),[]);assert.deepEqual(geo.destinations([e(1,'Paris')],'Arras',coords),[]);});
+test('selected row must still exist and be mappable',()=>{const rows=[e(1,'Paris'),e(2,'Lille','FR',null)];assert.equal(geo.activeEvent(rows,'1',coords),rows[0]);assert.equal(geo.activeEvent(rows,'2',coords),null);assert.equal(geo.activeEvent(rows,'3',coords),null);});
+test('shared context distinguishes radius and catalogue city',()=>{assert.equal(geo.context({label:'Lille',type:'radius'},25,3,2),'Lille · 25 km · 3 sortie(s) · 2 localisée(s)');assert.equal(geo.context({label:'Paris · FR',type:'catalogue-city'},50,1,1),'Paris · FR · 1 sortie(s) · 1 localisée(s)');});
