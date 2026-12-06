@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import api from '../ravemap-v720-filters.js';
+const event={price_min:8,price_max:12,currency_code:'EUR',start_at:'2026-12-06T22:30:00Z',end_at:'2026-12-07T01:00:00Z',venues:{timezone:'Europe/Paris'}};
+test('V720 maximum uses upper bound not advertised minimum',()=>{assert.equal(api.price(event,10),false);assert.equal(api.price(event,12),true);assert.equal(api.price({...event,price_min:0,price_max:0},0),true);});
+test('V720 unknown, contradictory and non-EUR price excluded by cap',()=>{for(const e of [{price_max:null},{price_max:''},{price_max:7},{price_min:false},{currency_code:'USD'},{currency_code:null}])assert.equal(api.price({...event,...e},20),false);assert.equal(api.price({...event,price_max:null},null),true);});
+test('V720 civil dates in event zone with inclusive requested days',()=>{assert.equal(api.dates(event,'2026-12-06','2026-12-06'),true);assert.equal(api.dates(event,'2026-12-07','2026-12-07'),true);assert.equal(api.dates(event,'2026-12-08',''),false);});
+test('V720 half-open midnight end, invalid timezone and dates fail closed',()=>{assert.equal(api.dates({...event,end_at:'2026-12-06T23:00:00Z'},'2026-12-07',''),false);assert.equal(api.dates({...event,venues:{timezone:'bad'}},'2026-12-06',''),false);assert.equal(api.dates({...event,end_at:'invalid'},'2026-12-06',''),false);});
+test('V720 invalid filter not silently broadened',()=>{for(const f of [{budget:'-1'},{budget:' '},{budget:'1e2'},{budget:'10001'},{from:'2026-02-30'},{from:'2026-12-07',to:'2026-12-06'}])assert.throws(()=>api.read(f));});
+test('V720 date and price combined; reset removes both bounds',()=>{assert.equal(api.matches(event,api.read({budget:'12',from:'2026-12-07'})),true);assert.equal(api.matches(event,api.read({budget:'10',from:'2026-12-07'})),false);assert.equal(api.matches(event,api.read({budget:'12',from:'2026-12-08'})),false);assert.equal(api.matches(event,api.read()),true);});

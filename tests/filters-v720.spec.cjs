@@ -1,0 +1,11 @@
+const {test,expect}=require('@playwright/test');
+test('V720 historical offline map combines categories, announced budget, local dates and selected radius',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ const dates=await page.evaluate(()=>{const e=events.find(x=>x.id==='demo-3');return [localDay441(e.start_at,e.venues.timezone),localDay441(e.end_at,e.venues.timezone)];});
+ await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await page.locator('#filterButton').click();await expect(page.locator('#rmBudget720')).toBeVisible();
+ await page.evaluate(()=>{selectedCategories=new Set(['nature','music']);applyFilters();});await page.selectOption('#rmBudget720','10');await page.fill('#rmFrom720',dates[0]);await page.fill('#rmTo720',dates[1]);await page.selectOption('#rmRadius720','10');await page.locator('#rmUseCenter720').click();
+ await expect.poll(()=>page.evaluate(()=>visibleEvents.map(e=>e.id))).toEqual(['demo-3']);await expect(page.locator('#rmZone720')).toContainText('Rayon actif : 10 km');await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3')&&!markerCache.has('demo-4'))).toBe(true);
+ await page.locator('#filterButton').click();await page.fill('#rmTo720','2000-01-01');await expect(page.locator('#rmBoundsError720')).not.toBeEmpty();await expect.poll(()=>page.evaluate(()=>visibleEvents.length)).toBe(0);
+ await page.locator('#rmFilterDismiss474').click();await page.locator('#resetButton').click();await expect.poll(()=>page.evaluate(()=>visibleEvents.length)).toBe(16);await page.locator('#filterButton').click();await expect(page.locator('#rmBudget720')).toHaveValue('');await expect(page.locator('#rmFrom720')).toHaveValue('');await expect(page.locator('#rmTo720')).toHaveValue('');await expect(page.locator('#rmBoundsError720')).toBeEmpty();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});

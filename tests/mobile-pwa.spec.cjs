@@ -83,6 +83,7 @@ test.describe('venue dates across the international date line',()=>{
      start_at:'2030-04-15T10:30:00Z',end_at:'2030-04-15T12:30:00Z',
      venues:{name:'Salle',city:'Ville '+i,timezone,latitude:48,longitude:2}
     }));
+    events=rows;activeSearchResults=null;selectedCategories=new Set(categoryIds);
     selectedPeriod='today';
     visibleEvents=rows.filter(matchesDate);
     if(available343(rows,'today').length!==2)throw Error('Le filtre de disponibilité diffère du calendrier de l’appareil');
@@ -94,7 +95,9 @@ test.describe('venue dates across the international date line',()=>{
     const agenda=await card.locator('.eventInfo span').first().textContent();
     expect(agenda).toContain(day);
     expect(agenda).toMatch(/15 avril.*sur ton appareil/);
-    await page.evaluate(index=>showMapPreview(visibleEvents[index]),i);
+    await page.evaluate(()=>{showView('map');map.setView([48,2],12,{animate:false});map.invalidateSize();renderMarkers();});
+    await expect.poll(()=>page.evaluate(index=>markerCache.has('time-zone-'+index),i)).toBe(true);
+    await page.evaluate(index=>markerCache.get('time-zone-'+index).marker.fire('click'),i);
     const map=await page.locator('#mapPreview .previewCopy small').first().textContent();
     expect(map).toContain(agenda.replace(/^📅 /,''));
    }
