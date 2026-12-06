@@ -28,6 +28,11 @@ test('V721 stable category controls, shared radius and matching detail on the hi
  await page.locator('#mapPreview .eventDetailButton').click();await expect(page.locator('#eventDetailTitle')).toContainText('Randonnée en forêt');await expect(page.locator('.rmFixtureNotice721')).toContainText('Sortie fictive');
  await expect(page.locator('#eventDetail')).toHaveClass(/rmDetail722/);await expect(page.locator('.rmNav722 button')).toHaveCount(3);
  await expect(page.locator('.rmDetailHeadline462 + .rmEventSocial513')).toHaveCount(1);
+ await expect(page.locator('#eventDetail')).toHaveClass(/rmDetail733/);
+ await expect(page.locator('#eventDetail .detailTop span')).toHaveText('Retour · Carte');
+ await expect(page.locator('#eventDetail .rmIllustration733')).toBeVisible();
+ expect(await page.locator('#eventDetail .rmEventSocial513 button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=48))).toBe(true);
+ expect(await page.evaluate(()=>document.querySelector('.rmPractical462').compareDocumentPosition(document.querySelector('.rmDetailAbout462'))===Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
  const pageY=await page.evaluate(()=>window.scrollY);await page.locator('.rmNav722').getByRole('button',{name:'Réservation'}).click();await expect(page.locator('.rmBooking443')).toBeFocused();expect(await page.evaluate(()=>window.scrollY)).toBe(pageY);
  expect(await page.locator('.rmDetailHero462').evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('dialog').getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1;})).toBe(true);
  expect(await page.locator('#eventDetail').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
