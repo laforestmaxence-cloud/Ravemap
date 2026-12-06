@@ -994,3 +994,6 @@ Base 7cbf742a39b699685185e10cf7b025571b977d67, CI 47677383014 réussie. Index co
 
 ### V75.0 — restauration visuelle (candidat)
 Priorité carte et Ember Noir, gel des nouvelles fonctionnalités jusqu'à validation utilisateur. Candidat : cadrage France, bandeau actualisé, CSS compact et aperçu en ligne avec CSP limitée aux tuiles OSM, connect-src none conservé. Test Chromium système sur maquette CSS uniquement ; intégration complète et WebKit à valider avant publication. Aucun changement production.
+
+
+V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouveau scénario navigateur 414×896 avec capture, contrôle marqueurs et navigation. Résultats en attente ; aucun déploiement autorisé avant validation.

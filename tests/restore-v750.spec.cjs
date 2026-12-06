@@ -1,0 +1,25 @@
+const {test,expect}=require('@playwright/test');
+test.use({viewport:{width:414,height:896},deviceScaleFactor:2});
+test('V750 compact map and reversible secondary options',async({page,baseURL},testInfo)=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#navMap').click();
+ const options=page.locator('#rmAdvanced750');
+ await expect(options).toBeVisible();
+ await expect(options).not.toHaveAttribute('open','');
+ await expect(options.locator('details').first()).toBeHidden();
+ await options.locator(':scope > summary').click();
+ await expect(options.locator('details').first()).toBeVisible();
+ await options.locator(':scope > summary').click();
+ await expect(options.locator('details').first()).toBeHidden();
+ await expect(page.locator('#map')).toBeVisible();
+ await page.evaluate(()=>map.fitBounds(events.map(coordinates).filter(Boolean),{animate:false}));
+ await expect.poll(()=>page.evaluate(()=>markerCache.size)).toBe(16);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('v750-iphone-map.png')});
+ await page.locator('#navAgenda').click();
+ await expect(page.locator('#agendaSection')).toBeVisible();
+ expect(errors).toEqual([]);
+});
