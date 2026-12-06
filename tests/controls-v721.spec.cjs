@@ -151,3 +151,23 @@ test('V732 immersive map collapses search without losing active filters or view'
  await grip.press('Enter');await expect(grip).toHaveAttribute('aria-expanded','false');expect(await sheet.evaluate(e=>e.clientHeight<=innerHeight*.34+2)).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V734 tab navigation restores current preview, independent scroll and exact detail focus',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await page.evaluate(()=>{map.setView([48.832,2.315],13,{animate:false});renderMarkers();});await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);
+ await page.evaluate(()=>markerCache.get('demo-3').marker.fire('click'));await expect(page.locator('#mapPreview')).toBeVisible();
+ const prior=await page.evaluate(()=>{window.scrollTo(0,100);return {y:scrollY,map:RaveMap732.snapshot(map),filters:[...selectedCategories].sort(),area:JSON.stringify(area),radius};});
+ await page.evaluate(()=>document.getElementById('navAgenda').click());await expect(page.locator('#mapPreview')).toBeHidden();
+ const y=await page.evaluate(()=>{window.scrollTo(0,500);return scrollY;});expect(y).toBeGreaterThan(0);
+ await page.evaluate(()=>document.getElementById('navMap').click());await expect(page.locator('#mapPreview')).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>rmPreviewId444)).toBe('demo-3');expect(await page.evaluate(()=>scrollY)).toBe(prior.y);
+ expect(await page.evaluate(p=>map.distance([p.lat,p.lng],map.getCenter()),prior.map)).toBeLessThan(25);
+ expect(await page.evaluate(()=>({filters:[...selectedCategories].sort(),area:JSON.stringify(area),radius}))).toEqual({filters:prior.filters,area:prior.area,radius:prior.radius});
+ await page.evaluate(()=>document.getElementById('navAgenda').click());expect(await page.evaluate(()=>scrollY)).toBe(y);
+ const opener=page.locator('#eventList>.eventCard .eventTitleButton').first();const id=await opener.getAttribute('data-rm-detail-key734');await opener.click();await expect(page.locator('#eventDetail')).toBeVisible();
+ await page.evaluate(()=>applyFilters());await page.locator('#eventDetailClose').click();
+ await expect.poll(()=>page.evaluate(()=>document.activeElement?.dataset?.rmDetailKey734)).toBe(id);
+ await page.evaluate(()=>{selectedCategories.clear();applyFilters();document.getElementById('navMap').click();});await expect(page.locator('#mapPreview')).toBeHidden();expect(await page.evaluate(()=>rmPreviewId444)).toBeNull();
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});
