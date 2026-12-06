@@ -1,0 +1,3 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {gate}=require('./ravemap-v747-viewport.js');const b=(x=0)=>({getSouth:()=>0,getWest:()=>x,getNorth:()=>1,getEast:()=>x+1});
+test('duplicate viewport skipped; changes and invalidation run',()=>{let n=0;const g=gate(),f=()=>n++;assert.equal(g.run(b(),0,f),true);assert.equal(g.run(b(),0,f),false);g.run(b(1),0,f);g.run(b(1),360,f);g.invalidate();g.run(b(1),360,f);assert.equal(n,4);});
+test('failed work is retried',()=>{const g=gate();assert.throws(()=>g.run(b(),0,()=>{throw Error('failure')}));assert.equal(g.run(b(),0,()=>{}),true);});
