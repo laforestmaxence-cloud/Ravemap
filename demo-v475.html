@@ -499,6 +499,7 @@ grid-template-columns:repeat(5,1fr);
 <script src="ravemap-v472.js?v=47.2"></script>
 <script src="ravemap-v719-preview.js"></script>
 <script src="ravemap-v720-filters.js"></script>
+<script src="ravemap-v721-controls.js"></script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
 <style>
@@ -517,6 +518,9 @@ html[data-rm-theme] #mapPreview .rmRailHead444 button{min-width:44px;min-height:
 <style>.rmMedia443[data-image-kind="illustration"] .rmMediaNote443{display:none!important}.rmMedia443.rmMediaMissing443 .rmMediaNote443{display:block!important}</style>
 <style>
 .rmBounds720{border:1px solid var(--rm-border,#66596a);border-radius:16px;padding:12px;margin:12px 0;background:var(--rm-card,#221e25);color:var(--rm-text,#f5f2ee)}.rmBounds720 h3{margin:0 0 8px}.rmBounds720 label{display:block;font-weight:600;min-width:0}.rmBounds720 input,.rmBounds720 select,.rmBounds720 button{box-sizing:border-box;min-width:0;min-height:44px;max-width:100%;font:inherit}.rmBounds720 input,.rmBounds720 select{display:block;width:100%;margin:5px 0}.rmBounds720 .rmDates720,.rmBounds720 .rmRadius720{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}.rmBoundsNote720{font-size:12px;line-height:1.45;opacity:.85;margin:6px 0 12px}.rmBounds720 #rmBoundsError720{color:#e36e6e;font-weight:600;margin:6px 0}.rmBounds720 #rmBoundsError720:empty{display:none}
+</style>
+<style>
+#categoryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#categoryGrid .categoryButton{min-width:0;min-height:60px;display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;text-align:left;gap:3px 8px;padding:10px;border-radius:14px;overflow-wrap:anywhere;opacity:1}#categoryGrid .categoryIcon{grid-row:span 2;font-size:23px}#categoryGrid .categoryCount{grid-column:2;font-size:12px;opacity:.8}#categoryGrid .categoryButton:focus-visible,#rmRadius720:focus-visible{outline:2px solid #ffc39f;outline-offset:2px}#rmCategorySummary721{font-size:13px;margin:6px 0 12px;color:var(--rm-muted,inherit)}.rmFixtureNotice721{margin:12px 0 0;padding:12px;border:1px solid var(--rm-border,#66596a);border-left:3px solid #d88a65;border-radius:10px;background:var(--rm-card,#221e25);color:var(--rm-text,#f5f2ee);font-size:13px;line-height:1.45}
 </style>
 </head>
 
@@ -621,7 +625,7 @@ Toute la France
 
 </div>
 
-<div id="categoryGrid" class="categoryGrid"></div><details id="genrePanel375"><summary id="genreSummary375">Sous-genres</summary><p>Plusieurs choix possibles : au moins un sous-genre sélectionné. Les compteurs tiennent compte des autres filtres et du catalogue chargé.</p><button type="button" id="genreClear375">Effacer les sous-genres</button><div id="genreGrid375"></div></details>
+<p id="rmCategorySummary721" role="status" aria-live="polite"></p><div id="categoryGrid" class="categoryGrid" role="group" aria-label="Catégories de sorties"></div><details id="genrePanel375"><summary id="genreSummary375">Sous-genres</summary><p>Plusieurs choix possibles : au moins un sous-genre sélectionné. Les compteurs tiennent compte des autres filtres et du catalogue chargé.</p><button type="button" id="genreClear375">Effacer les sous-genres</button><div id="genreGrid375"></div></details>
 
 <h2>Tarifs</h2>
 
@@ -1158,7 +1162,6 @@ function renderCategories(snapshot){
 renderQuickCats();renderGenres375(snapshot?.genres);
 
 const grid = $('categoryGrid');
-grid.textContent = '';
 
 const counts = snapshot?.categories||{};
 
@@ -1170,51 +1173,11 @@ for(const id of allThemes373(event))counts[id]=(counts[id]||0)+1;
 
 }
 
-for(const [id,cat] of Object.entries(CATEGORIES)){
-
-const button = document.createElement('button');
-button.className = 'categoryButton';
-
-const selected = selectedCategories.has(id);
-
-if(selected){
-
-button.classList.add('selected');
-button.style.borderColor = cat.color;
-button.style.background = cat.color+'33';
-
-}
-
-button.setAttribute('aria-pressed',String(selected));
-
-const icon = document.createElement('span');
-icon.className = 'categoryIcon';
-icon.textContent = cat.icon;
-
-const label = document.createElement('span');
-label.textContent = cat.short;
-
-const count = document.createElement('span');
-count.className = 'categoryCount';
-count.textContent = (counts[id]||0)+' sortie(s)';
-
-button.append(icon,label,count);
-
-button.onclick = ()=>{
-
-if(selectedCategories.has(id)){
-selectedCategories.delete(id);
-}else{
-selectedCategories.add(id);
-}
-
-applyFilters();
-
-};
-
-grid.append(button);
-
-}
+const summary=RaveMap721.syncCategories(grid,CATEGORIES,selectedCategories,counts,id=>{
+ if(selectedCategories.has(id))selectedCategories.delete(id);else selectedCategories.add(id);
+ applyFilters();
+});
+if($('rmCategorySummary721').textContent!==summary)$('rmCategorySummary721').textContent=summary;
 
 $('filterButton').textContent =
 'Filtres ('+selectedCategories.size+'/'+categoryIds.length+')';
@@ -1340,6 +1303,7 @@ function openEventDetail(event){
  node('span','',when,headline);
  node('span','',isOnline407(event)?'Activité en ligne':(event.venues?.city||'Lieu non renseigné'),headline);
  node('strong','',RaveMap443.priceLabel(event),headline);
+ node('p','rmFixtureNotice721','Sortie fictive · Démonstration. Les horaires, lieux et tarifs sont simulés.',intro);
  const practical=node('section','rmPractical462');node('h3','','Informations essentielles',practical);const facts=node('div','detailFacts',null,practical);
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
  fact('Quand',when);
@@ -1904,6 +1868,7 @@ draw();
 }
 
 function updateControls(){
+$('rmRadius720').value=String(radius);
 $('rmZone720').textContent=area?.type==='radius'?'Rayon actif : '+radius+' km · '+area.label:area?'Zone active : '+area.label:'Aucun rayon actif.';
 
 document.querySelectorAll('[data-period]')
@@ -1925,6 +1890,7 @@ button.classList.toggle(
 );
 
 button.hidden = area?.type!=='radius';
+button.setAttribute('aria-pressed',String(area?.type==='radius'&&Number(button.dataset.radius)===radius));
 
 });
 
@@ -2679,7 +2645,8 @@ function readBounds720(){
 }
 function resetBounds720(){for(const id of ['rmBudget720','rmFrom720','rmTo720'])$(id).value='';$('rmRadius720').value='50';readBounds720();}
 for(const id of ['rmBudget720','rmFrom720','rmTo720'])$(id).addEventListener('change',()=>{readBounds720();applyFilters();});
-$('rmUseCenter720').onclick=()=>{const center=map.getCenter(),next=Number($('rmRadius720').value);if(![10,25,50,100].includes(next))return;radius=next;setRadiusArea(center.lat,((center.lng+180)%360+360)%360-180,'Centre choisi sur la carte');};
+$('rmRadius720').onchange=()=>{const next=RaveMap721.radiusValue($('rmRadius720').value);if(next===null){$('rmRadius720').value=String(radius);return;}radius=next;if(area?.type==='radius')drawArea(true);applyFilters();};
+$('rmUseCenter720').onclick=()=>{const center=RaveMap721.centerValue(map.getCenter()),next=RaveMap721.radiusValue($('rmRadius720').value);if(!center||next===null)return;radius=next;setRadiusArea(center.lat,center.lng,'Centre choisi sur la carte');};
 
 function rmFilters474(open,restore=false){
  $('filterPanel').hidden=!open;$('filterButton').setAttribute('aria-expanded',String(open));

@@ -1,0 +1,15 @@
+const {test,expect}=require('@playwright/test');
+test('V721 stable category controls, shared radius and matching detail on the historical map',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await page.locator('#filterButton').click();await expect(page.locator('#categoryGrid button')).toHaveCount(16);
+ await page.locator('#clearAll').click();await expect(page.locator('#rmCategorySummary721')).toHaveText('Aucune catégorie sélectionnée');
+ const music=page.locator('[data-category721=music]');await music.focus();await page.evaluate(()=>{window.originalMusic721=document.activeElement;});await music.press('Space');await expect(music).toHaveAttribute('aria-pressed','true');expect(await page.evaluate(()=>document.activeElement===window.originalMusic721&&window.originalMusic721.isConnected)).toBe(true);
+ await page.locator('[data-category721=nature]').click();await expect(music).toHaveAttribute('aria-pressed','true');await expect(page.locator('#rmCategorySummary721')).toHaveText('2 catégories sélectionnées');
+ await page.selectOption('#rmRadius720','10');await expect(page.locator('#rmZone720')).toHaveText('Aucun rayon actif.');await page.locator('#rmUseCenter720').click();await expect.poll(()=>page.evaluate(()=>area?.type==='radius'&&radius===10)).toBe(true);
+ const center=await page.evaluate(()=>[area.lat,area.lng]);await page.locator('#filterButton').click();await expect(page.locator('#rmRadius720')).toHaveValue('10');await page.selectOption('#rmRadius720','100');await expect(page.locator('#rmZone720')).toContainText('Rayon actif : 100 km');expect(await page.evaluate(()=>[area.lat,area.lng])).toEqual(center);
+ await page.locator('#rmFilterDismiss474').click();await page.locator('[data-radius="25"]').click();await expect(page.locator('[data-radius="25"]')).toHaveAttribute('aria-pressed','true');await page.locator('#filterButton').click();await expect(page.locator('#rmRadius720')).toHaveValue('25');await page.locator('#rmFilterDismiss474').click();
+ await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);await page.evaluate(()=>markerCache.get('demo-3').marker.fire('click'));
+ await expect(page.locator('#mapPreview')).toBeVisible();await page.locator('#mapPreview .eventDetailButton').click();await expect(page.locator('#eventDetailTitle')).toContainText('Randonnée en forêt');await expect(page.locator('.rmFixtureNotice721')).toContainText('Sortie fictive');await page.locator('#eventDetailClose').click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
