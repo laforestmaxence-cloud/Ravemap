@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import base from '../ravemap-v727-directory.js';
+import ext from '../ravemap-v728-directory.js';
+const row=(code,label)=>({country:'FR',code,label});
+const rows=[row('59350','Lille'),row('62041','Arras'),row('59560','Seclin'),row('59009',"Villeneuve-d'Ascq"),row('59512','Roubaix'),row('75056','Paris'),row('69123','Lyon'),row('13055','Marseille'),row('33063','Bordeaux'),row('44109','Nantes'),row('31555','Toulouse'),row('35238','Rennes'),row('67482','Strasbourg'),row('59437','Noyelles-lès-Seclin')];
+const d=ext.build(base,rows);
+test('V728 preserves all identities and old pilot points',()=>{assert.equal(d.size,14);assert.equal(d.search('59113')[0].code,'59560');assert.equal(d.search('62000')[0].anchor.lat,50.293056);assert.equal(d.get('59437').anchor,null);});
+test('V728 postal data joins by INSEE and preserves leading zeros and all aliases',()=>{for(const [zip,code] of [['59491','59009'],['59100','59512'],['75116','75056'],['69009','69123'],['13016','13055'],['33800','33063'],['44300','44109'],['31500','31555'],['35700','35238'],['67200','67482']])assert.equal(d.search(zip)[0].code,code);assert.deepEqual(d.search('75056'),[]);assert.equal(d.search('INSEE 75056')[0].name,'Paris');});
+test('V728 six additional sourced mairie points and four postal-only identities',()=>{for(const code of ['59009','59512','75056','69123','33063','44109']){const p=d.get(code);assert.ok(ext.validPoint(p.anchor.lat,p.anchor.lng));assert.match(p.anchor.source,/^https:\/\/lannuaire\.service-public\.gouv\.fr\//);assert.equal(p.postalSource,'https://geo.api.gouv.fr/communes/'+code);}for(const code of ['13055','31555','35238','67482']){assert.equal(d.get(code).anchor,null);assert.ok(d.get(code).postal.length);}});
+test('V728 mismatch cannot receive coordinates or postcode',()=>{const bad=ext.build(base,[row('75056','Autre nom')]);assert.equal(bad.get('75056').anchor,null);assert.deepEqual(bad.search('75001'),[]);});
+test('V728 recenter only with valid geometry',()=>{assert.equal(ext.recenterable({type:'radius',lat:0,lng:0}),true);assert.equal(ext.recenterable({type:'radius',lat:91,lng:0}),false);assert.equal(ext.recenterable({type:'radius',lat:'50',lng:3}),false);assert.equal(ext.recenterable({type:'catalogue-city'}),false);assert.equal(ext.recenterable({type:'viewport',bounds:{}}),true);assert.equal(ext.recenterable(null),false);});

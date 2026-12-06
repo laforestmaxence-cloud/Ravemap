@@ -509,6 +509,8 @@ grid-template-columns:repeat(5,1fr);
 <script>RaveMap726.install(document);</script>
 <script src="ravemap-v727-directory.js"></script>
 <script>RaveMap727.install(document);</script>
+<script src="ravemap-v728-directory.js"></script>
+<script>RaveMap728.install(document);</script>
 <script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
@@ -590,6 +592,7 @@ autocomplete="off">
 
 </div>
 
+<button id="rmRecenter728" type="button" hidden>◎ Recentrer la zone</button>
 <button id="clearArea"
 style="width:100%;margin-top:8px;font-size:12px">
 Toute la France
@@ -741,6 +744,7 @@ let rmBounds720=RaveMap720.read();
 let radius = 50;
 let area = null;
 let areaCircle = null;
+let areaOrigin728=null;
 let userMarker = null;
 
 let currentView = 'map';
@@ -1903,6 +1907,7 @@ button.setAttribute('aria-pressed',String(area?.type==='radius'&&Number(button.d
 $('priceFilter').value = selectedPrice;
 
 $('areaPanel').hidden = !area;
+$('rmRecenter728').hidden=!RaveMap728.recenterable(area);
 
 if(area){
 
@@ -2135,7 +2140,7 @@ return response.json();
 let rmGeoMode727='catalogue',rmDirectory727=null,rmDirectoryPromise727=null;
 async function directory727(){
  if(rmDirectory727)return rmDirectory727;
- if(!rmDirectoryPromise727)rmDirectoryPromise727=import('./assets/ravewish-communes-fr.mjs').then(({default:rows})=>{rmDirectory727=RaveMap727.build(rows);return rmDirectory727;}).catch(e=>{rmDirectoryPromise727=null;throw e;});
+ if(!rmDirectoryPromise727)rmDirectoryPromise727=import('./assets/ravewish-communes-fr.mjs').then(({default:rows})=>{rmDirectory727=RaveMap728.build(RaveMap727,rows);return rmDirectory727;}).catch(e=>{rmDirectoryPromise727=null;throw e;});
  return rmDirectoryPromise727;
 }
 async function findPlaces(query,signal){
@@ -2155,7 +2160,7 @@ if(!places.length){
 const empty = document.createElement('div');
 
 empty.className = 'empty';
-empty.textContent = rmGeoMode727==='directory'?'Aucune commune trouvée avec les données disponibles. Codes postaux limités aux trois communes pilotes.':'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.';
+empty.textContent = rmGeoMode727==='directory'?'Aucune commune trouvée avec les données disponibles. Codes postaux disponibles pour 13 communes seulement.':'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.';
 
 box.append(empty);
 
@@ -2217,7 +2222,7 @@ const places = await findPlaces(query,signal);
 
 if(request!==geoRequest)return;
 
-$('geoMessage').textContent = rmGeoMode727==='directory'?'Annuaire France · noms et codes INSEE ; points et codes postaux limités à trois communes pilotes.':'Recherche locale · catalogue de démonstration non exhaustif.';
+$('geoMessage').textContent = rmGeoMode727==='directory'?'Annuaire France · noms et codes INSEE ; 13 communes avec codes postaux documentés, dont 9 points de mairie.':'Recherche locale · catalogue de démonstration non exhaustif.';
 
 if(autoSelect && places.length===1){
 
@@ -2246,6 +2251,7 @@ hideSuggestions();
 }
 
 function removeAreaCircle(){
+ if(areaOrigin728){areaOrigin728.remove();areaOrigin728=null;}
 
 if(areaCircle){
 
@@ -2268,19 +2274,20 @@ areaCircle = L.circle(
 [area.lat,area.lng],
 {
 radius:radius*1000,
-color:'#9333ea',
+color:'#c87b50',
 weight:2,
-fillColor:'#9333ea',
-fillOpacity:.06,
+fillColor:'#c87b50',
+fillOpacity:.09,
 interactive:false
 }
 ).addTo(map);
+if(area.origin728==='mairie')areaOrigin728=L.circleMarker([area.lat,area.lng],{radius:6,color:'#fff2df',weight:2,fillColor:'#c87b50',fillOpacity:1,interactive:false}).addTo(map);
 
 if(moveMap){
 
 map.fitBounds(
 areaCircle.getBounds(),
-{padding:[20,20],maxZoom:13}
+{padding:[24,24],maxZoom:13,animate:false}
 );
 
 }
@@ -2343,7 +2350,7 @@ if(place.type==='directory-city'){
  if(!current.anchor){$('geoMessage').textContent=current.label+' · Coordonnées non disponibles ; zone précédente conservée.';return;}
  const p=current.anchor;
  if(rmPreviewId444!==null)closeMapPreview444();
- area={type:'radius',lat:p.lat,lng:p.lng,label:current.name+' · mairie (INSEE '+current.code+')'};
+ area={type:'radius',lat:p.lat,lng:p.lng,label:current.name+' · mairie (INSEE '+current.code+')',origin728:'mairie'};
  $('geoMessage').textContent='Point de départ : mairie documentée par Service Public, pas centre géographique de la commune.';
  showView('map');map.invalidateSize();drawArea(true);renderMarkers();return;
 }
@@ -2472,10 +2479,10 @@ function changeGeoMode727(mode){
  cancelGeoSearch();hideSuggestions();rmGeoMode727=mode;
  const directory=mode==='directory';
  $('rmGeoCatalogue727').setAttribute('aria-pressed',String(!directory));$('rmGeoDirectory727').setAttribute('aria-pressed',String(directory));
- $('destination').placeholder=directory?'Commune, code postal pilote, INSEE…':'Ville dans le catalogue chargé';
+ $('destination').placeholder=directory?'Commune, code postal documenté, INSEE…':'Ville dans le catalogue chargé';
  $('destination').setAttribute('aria-label',directory?'Rechercher une commune dans l’annuaire France':'Ville dans le catalogue chargé');
  $('destination').value='';
- $('geoMessage').textContent=directory?'Annuaire France · coordonnées et codes postaux disponibles pour Lille, Arras et Seclin. Zone précédente conservée.':'Recherche dans le catalogue chargé. Zone précédente conservée.';
+ $('geoMessage').textContent=directory?'Annuaire France · 13 communes avec codes postaux documentés, dont 9 points de mairie. Zone précédente conservée.':'Recherche dans le catalogue chargé. Zone précédente conservée.';
  $('destination').focus({preventScroll:true});
 }
 $('rmGeoCatalogue727').onclick=()=>changeGeoMode727('catalogue');
@@ -2549,6 +2556,7 @@ applyFilters();
 });
 
 $('clearArea').onclick = ()=>clearArea();
+$('rmRecenter728').onclick=()=>{if(!RaveMap728.recenterable(area))return;if(currentView!=='map')showView('map');map.invalidateSize();drawArea(true);renderMarkers();};
 
 $('searchArea').onclick = ()=>{
 

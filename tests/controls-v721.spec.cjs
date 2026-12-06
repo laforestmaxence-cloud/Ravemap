@@ -72,3 +72,18 @@ test('V727 official offline directory identifies communes independently of event
  await page.locator('#navAgenda').click();await expect(page.locator('#rmContext726')).toContainText('Arras · mairie');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V728 extended postal directory and active radius recenter',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await page.locator('#rmGeoDirectory727').click();const input=page.locator('#destination'),suggestions=page.locator('#suggestions');
+ await input.fill('75116');await suggestions.getByRole('button',{name:/Paris · INSEE 75056/}).click();expect(await page.evaluate(()=>[area.lat,area.lng])).toEqual([48.857018,2.352848]);
+ await expect(page.locator('#rmRecenter728')).toBeVisible();expect(await page.evaluate(()=>areaOrigin728.getLatLng().lat)).toBe(48.857018);
+ await page.locator('[data-radius="25"]').click();expect(await page.evaluate(()=>areaCircle.getRadius())).toBe(25000);
+ const previous=await page.evaluate(()=>JSON.stringify(area));await page.evaluate(()=>map.setView([45,4],10,{animate:false}));await page.locator('#rmRecenter728').click();
+ await expect.poll(()=>page.evaluate(()=>map.getBounds().contains([area.lat,area.lng]))).toBe(true);expect(await page.evaluate(()=>JSON.stringify(area))).toBe(previous);expect(await page.evaluate(()=>radius)).toBe(25);
+ await input.fill('13016');await suggestions.getByRole('button',{name:/Marseille · INSEE 13055/}).click();await expect(page.locator('#geoMessage')).toContainText('Coordonnées non disponibles');expect(await page.evaluate(()=>JSON.stringify(area))).toBe(previous);
+ await input.fill('59100');await suggestions.getByRole('button',{name:/Roubaix · INSEE 59512/}).click();expect(await page.evaluate(()=>[area.lat,area.lng])).toEqual([50.691216,3.174044]);
+ await page.locator('#clearArea').click();await expect(page.locator('#rmRecenter728')).toBeHidden();expect(await page.evaluate(()=>areaOrigin728===null&&areaCircle===null)).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
