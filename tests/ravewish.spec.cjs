@@ -36,6 +36,7 @@ async function syntheticLogin(page) {
 }
 async function requestActivity(panel, name) {
  await panel.getByLabel('Rechercher une commune par nom ou code INSEE').fill('69123');
+ await expect(panel.getByLabel('Commune de la demande').locator('option[value="FR-69123"]')).toHaveCount(1);
  await panel.getByLabel('Commune de la demande').selectOption('FR-69123');
  await panel.getByLabel('Type d’activité').selectOption('workshop');
  await panel.getByLabel('Nom de l’activité souhaitée').fill(name);
@@ -51,7 +52,7 @@ test('une recherche sans résultat mène à une demande privée, conservée puis
  await page.evaluate(() => { db.rpc = async () => ({data:[], error:null}); });
  await page.locator('#smartSearch').fill('Vannerie');
  await page.getByRole('button', {name:/Demander cette activité avec RaveWish/}).click();
- const panel = page.locator('details').filter({has:page.getByText('RaveWish — demander une activité', {exact:true})});
+ const panel = page.locator('details').filter({has:page.locator('summary').getByText('RaveWish — demander une activité', {exact:true})}).last();
  await expect(panel.getByLabel('Nom de l’activité souhaitée')).toHaveValue('Vannerie');
  await requestActivity(panel, 'Vannerie');
  await panel.getByRole('button', {name:'Voter pour cette demande'}).click();
@@ -59,7 +60,8 @@ test('une recherche sans résultat mène à une demande privée, conservée puis
  await expect(panel.getByText('Intérêt confirmé', {exact:true})).toBeVisible();
  await page.reload();
  await syntheticLogin(page);
- await panel.locator('summary').click();
+ await page.locator('#rmAdvanced750 > summary').click();
+ await panel.locator(':scope > summary').click();
  await expect(panel.getByText('Intérêt confirmé', {exact:true})).toBeVisible();
  await panel.getByRole('button', {name:'Révoquer mon intérêt et effacer la demande'}).click();
  await expect(panel.getByText('Aucune demande en cours.')).toBeVisible();
