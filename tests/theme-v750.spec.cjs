@@ -1,0 +1,24 @@
+const {test,expect}=require('@playwright/test');
+test.use({viewport:{width:414,height:896},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+test('V750 light default, dark toggle and persistent choice',async({page,baseURL},info)=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1');
+ await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#navMap').click();
+ const root=page.locator('html'), toggle=page.locator('#rmThemeToggle750');
+ await expect(root).toHaveAttribute('data-rm-theme','light');
+ await expect(toggle).toBeVisible();
+ await page.screenshot({path:info.outputPath('iphone-light.png')});
+ await toggle.click();
+ await expect(root).toHaveAttribute('data-rm-theme','dark');
+ await expect(page.locator('#map .leaflet-tile-pane')).toHaveAttribute('data-rm-map-theme','dark');
+ await page.screenshot({path:info.outputPath('iphone-dark.png')});
+ await page.reload();
+ await expect(root).toHaveAttribute('data-rm-theme','dark');
+ await page.locator('#rmWelcomeSkip471').click({timeout:3000}).catch(()=>{});
+ await toggle.click();
+ await expect(root).toHaveAttribute('data-rm-theme','light');
+ await page.reload();
+ await expect(root).toHaveAttribute('data-rm-theme','light');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
