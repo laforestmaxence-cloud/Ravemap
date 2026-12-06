@@ -497,13 +497,14 @@ grid-template-columns:repeat(5,1fr);
 <link rel="stylesheet" href="ravemap-v470.css?v=47.0">
 <link rel="stylesheet" href="ravemap-v471.css?v=47.1">
 <script src="ravemap-v472.js?v=47.2"></script>
+<script src="ravemap-v719-preview.js"></script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
 <style>
 /* V49.0 — family beta feedback */
 html[data-rm-theme] .mapMode #mapPreview.rmRail444:not([hidden]){
  position:fixed;inset:auto 8px calc(var(--rm-nav-height490,76px) + 8px) 8px;
- margin:0 auto;width:auto;max-width:620px;max-height:36vh;max-height:36dvh;
+ margin:0 auto;width:auto;max-width:620px;max-height:34vh;max-height:34dvh;
  overflow:auto;overscroll-behavior:contain;z-index:990;
  background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border);
  border-radius:18px;box-shadow:0 6px 30px #0005;
@@ -1460,7 +1461,7 @@ return container;
 }
 
 /* V44.4 — bounded, touch-friendly map preview rail. */
-let rmPreviewId444=null;
+let rmPreviewId444=null,rmPreviewSync719=null;
 function rmPreviewItems444(selected){
  const bounds=map.getBounds(),center=map.getCenter(),rows=[];
  for(const item of markerCache.values()){
@@ -1471,21 +1472,23 @@ function rmPreviewItems444(selected){
  rows.sort((a,b)=>a.distance-b.distance||String(a.event.id).localeCompare(String(b.event.id)));
  return [selected,...rows.slice(0,11).map(x=>x.event)];
 }
-function closeMapPreview444(){const root=$('mapPreview');rmPreviewId444=null;root.hidden=true;root.replaceChildren();map.closePopup();}
+function closeMapPreview444(restore=false){const root=$('mapPreview'),marker=restore?markerCache.get(rmPreviewId444)?.marker:null;rmPreviewId444=null;rmPreviewSync719=null;root.hidden=true;root.replaceChildren();map.closePopup();const el=marker?.getElement?.();if(el?.isConnected)el.focus({preventScroll:true});}
 function showMapPreview(event){
- const root=$('mapPreview'),items=rmPreviewItems444(event);
+ const selected=RaveMap719.current(markerCache,map.getBounds(),event.id);if(!selected)return;
+ const root=$('mapPreview');let items=rmPreviewItems444(selected),rendered=null;
  root.replaceChildren();root.hidden=false;root.classList.add('rmRail444');root.setAttribute('role','region');root.setAttribute('aria-label','Aperçus des sorties sur la carte');
  let index=0,touch=null;
  const head=document.createElement('div');head.className='rmRailHead444';
  const count=document.createElement('span');count.setAttribute('aria-live','polite');
  const button=(label,text,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;return b;};
- const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',closeMapPreview444);
+ const prev=button('Sortie précédente','‹',()=>select(index-1)),next=button('Sortie suivante','›',()=>select(index+1)),close=button('Fermer les aperçus','×',()=>closeMapPreview444(true));
  head.append(count,prev,next,close);
  const card=document.createElement('div');card.className='rmRailCard444';
  function select(n){
   if(n<0||n>=items.length)return;
   index=n;const e=items[n],cat=getCategory(e);rmPreviewId444=String(e.id);
   root.style.setProperty('--category-accent',cat.color);count.textContent=(n+1)+' / '+items.length+' sorties';prev.disabled=n===0;next.disabled=n===items.length-1;
+  if(rendered===e)return;rendered=e;
   const art=document.createElement('div');art.className='rmPreviewArt442';art.append(RaveMap443.media(e.image_url,categoryId(e),{compact:true}));
   const copy=document.createElement('div');copy.className='previewCopy';
   const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;
@@ -1494,9 +1497,11 @@ function showMapPreview(event){
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
   copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));
  }
- card.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+ card.addEventListener('touchstart',e=>{touch=null;if(e.touches.length!==1||e.target.closest('button,a,input,select,textarea'))return;const t=e.touches[0];touch={id:t.identifier,x:t.clientX,y:t.clientY};},{passive:true});
  card.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
- card.addEventListener('touchend',e=>{if(!touch||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)select(index+(dx<0?1:-1));},{passive:true});
+ card.addEventListener('touchend',e=>{const t=e.changedTouches[0];const step=RaveMap719.swipeStep(touch,t?{id:t.identifier,x:t.clientX,y:t.clientY}:null);touch=null;if(step)select(index+step);},{passive:true});
+ root.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();closeMapPreview444(true);}};
+ rmPreviewSync719=()=>{const current=RaveMap719.current(markerCache,map.getBounds(),rmPreviewId444);if(!current){closeMapPreview444();return;}const fresh=rmPreviewItems444(current);if(RaveMap719.sameMembers(items,fresh))return;items=fresh;select(0);};
  root.append(head,card);select(0);const nav=document.querySelector('nav[aria-label="Navigation principale"]');if(nav)root.style.setProperty('--rm-nav-height490',nav.getBoundingClientRect().height+'px');
 }
 let markerDirty=true;
@@ -1535,12 +1540,10 @@ function flushMarkers(){
  const remove=[],add=[];
  for(const [id,old] of markerCache)if(wanted.get(id)!==old)remove.push(old.marker);
  for(const [id,next] of wanted)if(markerCache.get(id)!==next)add.push(next.marker);
- if(remove.length){
-  if(rmPreviewId444!==null)closeMapPreview444();
-  markers.removeLayers(remove);
- }
+ if(remove.length)markers.removeLayers(remove);
  if(add.length)markers.addLayers(add);
  markerCache.clear();for(const [id,next] of wanted)markerCache.set(id,next);
+ rmPreviewSync719?.();
 }
 
 function featuredSection(sorted,list){
@@ -1947,7 +1950,6 @@ function filterSnapshot486(rows){
  return {visible,genres,categories};
 }
 function applyFilters(){
- if(rmPreviewId444!==null)closeMapPreview444();
 
 const snapshot=filterSnapshot486(activeSearchResults||events);
 visibleEvents=snapshot.visible;rmNextExpiry525=visibleEvents.reduce((min,e)=>{const end=Date.parse(e.end_at);return Number.isFinite(end)?Math.min(min,end):min},Infinity);
