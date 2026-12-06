@@ -507,6 +507,8 @@ grid-template-columns:repeat(5,1fr);
 <script>RaveMap725.install(document);</script>
 <script src="ravemap-v726-geo.js"></script>
 <script>RaveMap726.install(document);</script>
+<script src="ravemap-v727-directory.js"></script>
+<script>RaveMap727.install(document);</script>
 <script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
@@ -543,6 +545,7 @@ html[data-rm-theme] #mapPreview .rmRailHead444 button{min-width:44px;min-height:
 <div class="brandLine"><div class="brandLockup"><div class="brandMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 1 8 8c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 8-8Z"/><path d="M5 10h4l2-4 3 8 2-4h3"/></svg></div><div><h1>RaveMap<span class="brandDot">.</span></h1><p class="brandCaption">Toutes les sorties, à ta façon.</p></div></div><button id="pwaInstall" type="button">Installer</button><span class="edition">V47.5 TEST</span></div><div class="discoveryIntro"><span class="eyebrow">À explorer</span><h2>Sorties autour de toi ✨</h2><p>Trouve ta prochaine sortie, où que tu sois.</p></div>
 
 <div class="rmSearch442"><div class="destinationBox">
+<div id="rmGeoMode727" role="group" aria-label="Source de recherche géographique"><button type="button" id="rmGeoCatalogue727" aria-pressed="true">Catalogue chargé</button><button type="button" id="rmGeoDirectory727" aria-pressed="false">Annuaire France</button></div>
 
 <div class="searchRow">
 
@@ -1915,16 +1918,16 @@ $('areaTitle').textContent =
 
 /* V48.6 — per-pass snapshot, no persistent event metadata or time-dependent cache. */
 function filterSnapshot486(rows){
- const visible=[],genres=new Map(),categories={};
+ const visible=[],genres=new Map(),categories={};let total=0;
  for(const e of rows){
   if(!matchesOtherFilters(e))continue;
   const themes=allThemes373(e),cat=themes.some(k=>selectedCategories.has(k)),sub=subgenres374(e),genreOK=!selectedGenres375.size||sub.some(g=>selectedGenres375.has(g.slug));
   if(cat)for(const slug of new Set(sub.map(g=>g.slug)))genres.set(slug,(genres.get(slug)||0)+1);
   if(!genreOK)continue;
   for(const id of themes)categories[id]=(categories[id]||0)+1;
-  if(cat&&(currentView!=='map'||!isOnline407(e)))visible.push(e);
+  if(cat){total++;if(currentView!=='map'||!isOnline407(e))visible.push(e);}
  }
- return {visible,genres,categories};
+ return {visible,genres,categories,total};
 }
 function applyFilters(){
 
@@ -1942,7 +1945,7 @@ const mapped = visibleEvents.filter(
 event=>coordinates(event)!==null
 ).length;
 
-$('rmContext726').textContent=RaveMap726.context(area,radius,visibleEvents.length,mapped);
+$('rmContext726').textContent=RaveMap726.context(area,radius,snapshot.total,mapped);
 $('status').textContent = loading
 ? 'Chargement des événements...'
 : loadError
@@ -2129,8 +2132,15 @@ return response.json();
 
 }
 
+let rmGeoMode727='catalogue',rmDirectory727=null,rmDirectoryPromise727=null;
+async function directory727(){
+ if(rmDirectory727)return rmDirectory727;
+ if(!rmDirectoryPromise727)rmDirectoryPromise727=import('./assets/ravewish-communes-fr.mjs').then(({default:rows})=>{rmDirectory727=RaveMap727.build(rows);return rmDirectory727;}).catch(e=>{rmDirectoryPromise727=null;throw e;});
+ return rmDirectoryPromise727;
+}
 async function findPlaces(query,signal){
  if(signal.aborted)throw new DOMException('Annulé','AbortError');
+ if(rmGeoMode727==='directory'){const index=await directory727();if(signal.aborted)throw new DOMException('Annulé','AbortError');return index.search(query);}
  return RaveMap726.destinations(events,query,coordinates);
 }
 
@@ -2145,7 +2155,7 @@ if(!places.length){
 const empty = document.createElement('div');
 
 empty.className = 'empty';
-empty.textContent = 'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.';
+empty.textContent = rmGeoMode727==='directory'?'Aucune commune trouvée avec les données disponibles. Codes postaux limités aux trois communes pilotes.':'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.';
 
 box.append(empty);
 
@@ -2207,7 +2217,7 @@ const places = await findPlaces(query,signal);
 
 if(request!==geoRequest)return;
 
-$('geoMessage').textContent = 'Recherche locale · catalogue de démonstration non exhaustif.';
+$('geoMessage').textContent = rmGeoMode727==='directory'?'Annuaire France · noms et codes INSEE ; points et codes postaux limités à trois communes pilotes.':'Recherche locale · catalogue de démonstration non exhaustif.';
 
 if(autoSelect && places.length===1){
 
@@ -2326,6 +2336,17 @@ hideSuggestions();
 
 $('destination').value = place.name;
 $('destination').blur();
+
+if(place.type==='directory-city'){
+ const current=rmDirectory727?.get(place.code);
+ if(!current||current.name!==place.name){$('geoMessage').textContent='Commune indisponible dans cet annuaire.';return;}
+ if(!current.anchor){$('geoMessage').textContent=current.label+' · Coordonnées non disponibles ; zone précédente conservée.';return;}
+ const p=current.anchor;
+ if(rmPreviewId444!==null)closeMapPreview444();
+ area={type:'radius',lat:p.lat,lng:p.lng,label:current.name+' · mairie (INSEE '+current.code+')'};
+ $('geoMessage').textContent='Point de départ : mairie documentée par Service Public, pas centre géographique de la commune.';
+ showView('map');map.invalidateSize();drawArea(true);renderMarkers();return;
+}
 
 if(place.type==='catalogue-city'){
  const current=RaveMap726.destinations(events,place.name,coordinates).find(p=>p.code===place.code);
@@ -2446,6 +2467,19 @@ applyFilters();
 
 RaveMap726.keyboard($('destination'),$('suggestions'));
 $('destination').placeholder='Ville dans le catalogue chargé';
+function changeGeoMode727(mode){
+ if(mode===rmGeoMode727)return;
+ cancelGeoSearch();hideSuggestions();rmGeoMode727=mode;
+ const directory=mode==='directory';
+ $('rmGeoCatalogue727').setAttribute('aria-pressed',String(!directory));$('rmGeoDirectory727').setAttribute('aria-pressed',String(directory));
+ $('destination').placeholder=directory?'Commune, code postal pilote, INSEE…':'Ville dans le catalogue chargé';
+ $('destination').setAttribute('aria-label',directory?'Rechercher une commune dans l’annuaire France':'Ville dans le catalogue chargé');
+ $('destination').value='';
+ $('geoMessage').textContent=directory?'Annuaire France · coordonnées et codes postaux disponibles pour Lille, Arras et Seclin. Zone précédente conservée.':'Recherche dans le catalogue chargé. Zone précédente conservée.';
+ $('destination').focus({preventScroll:true});
+}
+$('rmGeoCatalogue727').onclick=()=>changeGeoMode727('catalogue');
+$('rmGeoDirectory727').onclick=()=>changeGeoMode727('directory');
 $('destination').oninput = ()=>{
 
 cancelGeoSearch();

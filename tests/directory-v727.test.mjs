@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import directory from '../ravemap-v727-directory.js';
+const row=(code,label)=>({country:'FR',code,label});
+const data=[row('59350','Lille'),row('62041','Arras'),row('59560','Seclin'),row('59437','Noyelles-lès-Seclin'),row('01001','Saint-Martin'),row('02001','Saint-Martin'),row('2A001','Évisa')];
+test('pilot points and postal codes join only by matching official identity',()=>{const d=directory.build(data);for(const [q,code] of [['Lille','59350'],['Arras','62041'],['Seclin','59560'],['59113','59560'],['59800','59350'],['62000','62041']]){const p=d.search(q)[0];assert.equal(p.code,code);assert.ok(p.anchor.source.startsWith('https://lannuaire.service-public.gouv.fr/'));assert.ok(Number.isFinite(p.anchor.lat));}assert.equal(d.get('59560').anchor.postalScope,'mairie');});
+test('homonyms stay distinct; accents and INSEE prefix work',()=>{const d=directory.build(data);assert.deepEqual(d.search('saint martin').map(x=>x.code),['01001','02001']);assert.equal(d.search('evisa')[0].code,'2A001');assert.equal(d.search('INSEE 2a001')[0].code,'2A001');});
+test('postal codes do not masquerade as INSEE codes',()=>{const d=directory.build(data);assert.deepEqual(d.search('59350'),[]);assert.equal(d.search('INSEE 59350')[0].name,'Lille');});
+test('missing coordinates remain unavailable and wrong identity never inherits an anchor',()=>{const d=directory.build([row('59350','Autre nom'),row('01001','Saint-Martin')]);assert.equal(d.get('59350').anchor,null);assert.equal(d.get('01001').anchor,null);assert.deepEqual(d.search('59000'),[]);assert.equal(d.get('12345'),null);});
+test('reject duplicate codes and malformed reference rows',()=>{for(const r of [[row('01001','A'),row('01001','B')],[row('bad','A')],[{country:'ES',code:'01001',label:'A'}]])assert.throws(()=>directory.build(r));});
