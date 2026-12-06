@@ -6,6 +6,6 @@
   for(const [index,row] of rows.entries()){let b=existing.get(row.id);if(!b){b=doc.createElement('button');b.type='button';b.dataset.quickCategory482=row.id;const icon=doc.createElement('span');icon.className='rmQuickEmoji473';icon.setAttribute('aria-hidden','true');const label=doc.createElement('span');label.className='rmQuickLabel730';b.append(icon,label);}existing.delete(row.id);b.setAttribute('aria-pressed',String(row.active));b.setAttribute('aria-label',row.name);b.children[0].textContent=iconFor(row.id);b.children[1].textContent=row.label;b.onclick=()=>onChoose(row.id);if(host.children[index]!==b)host.insertBefore(b,host.children[index]||null);}
   for(const b of existing.values())b.remove();if(host.scrollLeft!==left)host.scrollLeft=left;
  }
- function initialTheme(value){return ['light','dark','sunset'].includes(value)?value:'dark';}
+ function initialTheme(value){return ['light','dark'].includes(value)?value:'light';}
  const api=Object.freeze({quickRows,syncQuick,initialTheme});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap730=api;
 })(globalThis);
