@@ -1508,3 +1508,10 @@ Priorité carte et Ember Noir, gel des nouvelles fonctionnalités jusqu'à valid
 
 
 V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouveau scénario navigateur 414×896 avec capture, contrôle marqueurs et navigation. Résultats en attente ; aucun déploiement autorisé avant validation.
+
+
+## V75.0 — Décisions obligatoires du fondateur
+- Thème blanc par défaut, Ember Noir facultatif, bouton soleil/lune et mémorisation.
+- Consulter le fondateur et obtenir son accord avant toute décision importante de design, navigation, fonctionnalités ou stratégie.
+- Suspendre toute nouvelle fonctionnalité jusqu’à validation visuelle du fondateur.
+- Aperçu Render uniquement après validation Chromium et WebKit, captures iPhone 11 et fond OpenStreetMap. Aucune modification de production ou Supabase, aucune dépense, fusion, Qwen ou Codex.
