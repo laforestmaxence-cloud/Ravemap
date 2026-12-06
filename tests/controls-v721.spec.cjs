@@ -209,3 +209,22 @@ test('V736 quick filters share existing state and return to the correct opener',
  expect(await page.locator('#rmQuick736 button,#rmGeoMode727 button,#destinationButton,#rmClearSearch736').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=48))).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V737 category tiles and geographic suggestion counts preserve the existing data and controls',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await page.locator('#filterButton').click();const grid=page.locator('#categoryGrid');await expect(grid.locator('button')).toHaveCount(16);await expect(grid.locator('.categoryIcon svg')).toHaveCount(16);await expect(page.locator('#rmCategoryHint737')).toContainText('plusieurs catégories');
+ await page.locator('#clearAll').click();const music=grid.locator('[data-category721=music]');await music.focus();await page.evaluate(()=>{window.original737=document.activeElement;});await music.press('Space');await expect(music).toBeFocused();
+ await grid.locator('[data-category721=nature]').click();await expect(grid.locator('[aria-pressed=true]')).toHaveCount(2);await expect(page.locator('#rmCategorySummary721')).toHaveText('2 catégories sélectionnées');
+ expect(await page.evaluate(()=>window.original737===document.querySelector('[data-category721=music]'))).toBe(true);
+ expect(await grid.locator('button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=84&&b.scrollWidth<=b.clientWidth+1))).toBe(true);
+ expect(await page.evaluate(()=>[...document.querySelectorAll('#categoryGrid button')].every(b=>b.children[1].textContent===CATEGORIES[b.dataset.category721].label))).toBe(true);
+ await page.locator('#selectAll').click();await page.locator('#rmFilterDismiss474').click();
+ await page.locator('#destination').fill('Par');const suggestions=page.locator('#suggestions');await expect(suggestions.locator('.suggestion')).toHaveCount(1);
+ const expected=await page.evaluate(()=>RaveMap737.catalogueCount(RaveMap726.destinations(events,'Par',coordinates)[0]));
+ await expect(suggestions.locator('.rmGeoCount737')).toHaveText(expected);expect(await suggestions.locator('button').first().evaluate(b=>b.getBoundingClientRect().height>=64)).toBe(true);
+ await page.locator('#destination').press('ArrowDown');await expect(suggestions.locator('button').first()).toBeFocused();await page.locator('#destination').press('Escape');
+ await page.locator('#rmGeoDirectory727').click();await page.locator('#destination').fill('13016');
+ const city=suggestions.getByRole('button',{name:/Marseille · INSEE 13055/});await expect(city.locator('.rmGeoCoverage729')).toHaveAttribute('data-state','postal');await expect(city.locator('.rmGeoCount737')).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
