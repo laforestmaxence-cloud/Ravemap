@@ -204,7 +204,8 @@ test('V736 quick filters share existing state and return to the correct opener',
  await expect(weekend).toHaveAttribute('aria-pressed','true');await expect(free).toHaveAttribute('aria-pressed','false');
  await page.locator('#closeFilters').click();await expect(opener).toBeFocused();await expect(opener).toHaveAttribute('aria-expanded','false');
  expect(await page.evaluate(()=>({cats:[...selectedCategories].sort(),area:JSON.stringify(area),radius}))).toEqual(initial);
- const input=page.locator('#search'),clear=page.locator('#rmClearSearch736');await input.fill('concert');await expect(clear).toBeEnabled();await clear.click();await expect(input).toHaveValue('');await expect(input).toBeFocused();await expect(clear).toBeDisabled();
+ const input=page.locator('#smartSearch'),clear=page.locator('#rmClearSearch736');await expect(page.locator('#search')).toBeHidden();await expect(input).toBeVisible();await input.fill('concert');await expect(clear).toBeEnabled();await clear.click();await expect(input).toHaveValue('');await expect(input).toBeFocused();await expect(clear).toBeDisabled();expect(await page.evaluate(()=>activeSearchResults)).toBeNull();
+ await input.fill('concert');await expect(clear).toBeEnabled();await page.locator('#resetButton').click();await expect(input).toHaveValue('');await expect(clear).toBeDisabled();
  await page.locator('#filterButton').click();await page.locator('#rmFilterDismiss474').click();await expect(page.locator('#filterButton')).toBeFocused();
  expect(await page.locator('#rmQuick736 button,#rmGeoMode727 button,#destinationButton,#rmClearSearch736').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=48))).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);

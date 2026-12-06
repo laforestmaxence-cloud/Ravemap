@@ -13,6 +13,10 @@ input.placeholder = 'Artiste, événement, activité…';
 originalInput.hidden = true;
 originalInput.after(input);
 
+const quick736=typeof rmQuick736!=='undefined'?rmQuick736:null;
+quick736?.attachInput(input);
+function setSmartValue736(value){input.value=value;quick736?.sync();}
+
 const style = document.createElement('style');
 
 style.textContent = `
@@ -247,7 +251,7 @@ function c06Render(){
  reset.onclick=()=>{c06Sync();if(c06Store.reset(state.generation)){c06Render();if(!panel.hidden&&searchableQuery(input.value))search(input.value);}};
  c06Body.append(reset);
 }
-window.addEventListener('today-c06-identity',()=>{c06Sync();closeResults();input.value='';lastResults=[];activeSearchResults=null;c06Render();});
+window.addEventListener('today-c06-identity',()=>{c06Sync();closeResults();setSmartValue736('');lastResults=[];activeSearchResults=null;c06Render();});
 window.addEventListener('storage',e=>{c06Sync();if(c06Store.external(e.key)){closeResults();lastResults=[];activeSearchResults=null;c06Render();applyFilters();}});
 window.addEventListener('today-c06-erased',e=>{c06Store.eraseAccount(e.detail);closeResults();lastResults=[];activeSearchResults=null;c06Body.replaceChildren();});
 c06Render();
@@ -344,7 +348,7 @@ longitude:result.longitude
 }
 
 function openEvent(event){
-closeResults();input.value=event.title;input.blur();openEventDetail(event);
+closeResults();setSmartValue736(event.title);input.blur();openEventDetail(event);
 }
 
 function showResultsOnMap(results){
@@ -389,7 +393,7 @@ activity[0],
 
 ()=>{
 
-input.value = activity[0];
+setSmartValue736(activity[0]);
 
 search(activity[0]);
 
@@ -559,7 +563,7 @@ clearButton.textContent =
 
 clearButton.onclick = ()=>{
 
-input.value = '';
+setSmartValue736('');
 activeSearchResults=null;
 closeResults();
 applyFilters();
@@ -678,7 +682,7 @@ document.getElementById('resetButton')
 
 .addEventListener('click',()=>{
 
-input.value = '';
+setSmartValue736('');
 
 lastResults = [];
 activeSearchResults=null;
