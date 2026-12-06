@@ -229,3 +229,22 @@ test('V737 category tiles and geographic suggestion counts preserve the existing
  const city=suggestions.getByRole('button',{name:/Marseille · INSEE 13055/});await expect(city.locator('.rmGeoCoverage729')).toHaveAttribute('data-state','postal');await expect(city.locator('.rmGeoCount737')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V738 bottom navigation fits the screen and favorites restore focus after removal',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length===17&&authKnown&&!accountUser)).toBe(true);
+ const nav=page.locator('nav[aria-label="Navigation principale"]'),buttons=nav.locator('button:not([hidden])');
+ await expect(buttons).toHaveCount(5);await expect(page.locator('#navMap')).toHaveAttribute('aria-current','page');
+ expect(await buttons.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=56&&b.getBoundingClientRect().width>=44))).toBe(true);
+ expect(await buttons.first().evaluate(b=>getComputedStyle(b).transitionDuration)).toBe('0s');
+ await expect.poll(()=>page.evaluate(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--rm-nav-height738'))-document.querySelector('nav[aria-label="Navigation principale"]').getBoundingClientRect().height))).toBeLessThan(1);
+ await page.locator('#navAgenda').click();await expect(page.locator('#navAgenda')).toHaveAttribute('aria-current','page');
+ const hearts=page.locator('#eventList>.eventCard .favoriteHeart');await hearts.nth(0).click();await hearts.nth(1).click();await expect(page.locator('#favoriteCount')).toHaveText('2');
+ await page.locator('#navFavorites').click();await expect(page.locator('#navFavorites')).toHaveAttribute('aria-current','page');
+ const saved=page.locator('#favoritesList .favoriteHeart');await expect(saved).toHaveCount(2);const remaining=await saved.nth(1).getAttribute('data-favorite-id');
+ await saved.first().focus();await saved.first().press('Space');await expect(saved).toHaveCount(1);await expect(saved.first()).toHaveAttribute('data-favorite-id',remaining);await expect(saved.first()).toBeFocused();await expect(page.locator('#favoriteCount')).toHaveText('1');
+ await saved.first().press('Space');await expect(saved).toHaveCount(0);await expect(page.locator('#favoritesList .rmEmptyAction446')).toBeFocused();await expect(page.locator('#favoriteCount')).toHaveText('0');
+ expect(await page.locator('#rmFavoriteQuery464').evaluate(b=>b.getBoundingClientRect().height>=48)).toBe(true);
+ await page.locator('#navProfile').click();await expect(page.locator('#accountSheet')).toBeVisible();await page.locator('#accountClose').click();await expect(page.locator('#navFavorites')).toHaveAttribute('aria-current','page');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
