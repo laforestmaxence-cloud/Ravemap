@@ -1,0 +1,25 @@
+/* V74.0 — community and proposal panels, existing theme tokens. */
+html[data-rm-theme] :is(#socialSheet,#groupsSheet,#proposalSheet) .socialCard{box-sizing:border-box;min-width:0;padding:14px;margin:10px 0;border:1px solid var(--rm-border);border-radius:18px;background:var(--rm-card);color:var(--rm-text);overflow-wrap:anywhere}
+html[data-rm-theme] :is(#socialSheet,#groupsSheet,#proposalSheet) .socialCard h3{color:var(--rm-text);font-size:20px;line-height:1.25;margin:6px 0}
+html[data-rm-theme] :is(#socialSheet,#groupsSheet,#proposalSheet) .accountBody button:not([hidden]){min-height:48px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:12px}
+html[data-rm-theme] :is(#socialSheet,#groupsSheet,#proposalSheet) .socialCard progress{width:100%;accent-color:var(--rm-accent);height:12px}
+html[data-rm-theme] #groupsSheet .rmGroupMember467{border-top:1px solid var(--rm-border);padding:10px 0;overflow-wrap:anywhere}
+html[data-rm-theme] #socialSheet .socialInterests button{min-height:48px;white-space:normal}
+html[data-rm-theme] #proposalSheet .rmProposalSteps468{padding:12px;border:1px solid var(--rm-border);border-radius:16px;background:var(--rm-card)}
+html[data-rm-theme] #proposalSheet .rmProposalLabels468{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
+html[data-rm-theme] #proposalSheet .rmProposalLabels468 span{min-width:0;font-size:10px;overflow-wrap:anywhere;color:var(--rm-muted)}
+html[data-rm-theme] #proposalSheet .rmProposalLabels468 .rmCurrent468{color:var(--rm-accent);font-weight:750}
+html[data-rm-theme] #proposalSheet .proposalActions{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0 max(12px,env(safe-area-inset-bottom));background:var(--rm-bg);border-top:1px solid var(--rm-border);z-index:4}
+html[data-rm-theme] #proposalSheet #proposalDraft{grid-column:1/-1}
+html[data-rm-theme] #proposalSheet [data-proposal-step] h3:focus-visible{outline:2px solid var(--rm-accent);outline-offset:3px}
+html[data-rm-theme] .rmInviteSheet513{box-sizing:border-box;max-width:100%;max-height:85dvh;overflow:auto;overscroll-behavior:contain;background:var(--rm-bg);color:var(--rm-text);border:1px solid var(--rm-border);padding:16px 16px max(16px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0}
+html[data-rm-theme] .rmInviteSheet513 h2{font-size:25px;line-height:1.2;margin:0 0 8px;overflow-wrap:anywhere}
+html[data-rm-theme] .rmInviteSheet513 p{color:var(--rm-muted);overflow-wrap:anywhere}
+html[data-rm-theme] .rmInviteSheet513 .rmInviteNote740{padding:10px;border:1px solid var(--rm-border);border-radius:12px;background:var(--rm-card);font-size:13px}
+html[data-rm-theme] .rmInviteSheet513 input[type=search]{box-sizing:border-box;width:100%;min-height:48px;font-size:16px;background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border)}
+html[data-rm-theme] .rmInviteChoices513 label{box-sizing:border-box;min-height:48px;padding:10px;border-bottom:1px solid var(--rm-border);overflow-wrap:anywhere}
+html[data-rm-theme] .rmInviteChoices513 input{flex:0 0 24px;width:24px;height:24px;accent-color:var(--rm-accent)}
+html[data-rm-theme] .rmInviteSheet513 button{box-sizing:border-box;width:100%;min-height:48px;margin-top:8px;white-space:normal;border-radius:12px}
+html[data-rm-theme] .rmInviteSheet513 .tasteButton{background:var(--rm-accent);color:var(--rm-on)}
+html[data-rm-theme] .rmInviteSheet513 :is(button,input):focus-visible{outline:2px solid var(--rm-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html[data-rm-theme] :is(#socialSheet,#groupsSheet,#proposalSheet,.rmInviteSheet513) :is(button,.journeyProgress i){animation:none!important;transition:none!important}}

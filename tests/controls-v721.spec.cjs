@@ -266,3 +266,21 @@ test('V739 private profile and portrait progress keep scoped controls and access
  expect(await journey.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);await page.locator('#journeyNext').click();await expect(journey).toBeHidden();expect(await page.evaluate(()=>validStyle(outingStyle))).toBe(true);
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V740 community panels preserve guest gates and simulated invitation controls',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length===17&&authKnown&&!accountUser)).toBe(true);
+ await page.locator('#navAdd').click();const proposal=page.locator('#proposalSheet');await expect(proposal).toBeVisible();await expect(page.locator('#proposalStatus')).toContainText('Connecte-toi');await expect(page.locator('#proposalForm')).toBeHidden();
+ await page.locator('#proposalClose').click();await page.locator('#navProfile').click();await page.locator('#rmCommunity441').click();const social=page.locator('#socialSheet');await expect(social).toBeVisible();await expect(page.locator('#socialForm')).toBeHidden();await expect(page.locator('#socialGuest')).toBeVisible();
+ await page.locator('#socialGroups').click();const groups=page.locator('#groupsSheet');await expect(groups).toBeVisible();await expect(page.locator('#groupsStatus')).toContainText('Connecte-toi');await expect(page.locator('#groupsList button')).toHaveCount(1);expect(await page.locator('#groupsList button').evaluate(b=>b.getBoundingClientRect().height>=48)).toBe(true);await page.locator('#groupsClose').click();
+ await page.evaluate(()=>{if(document.getElementById('accountSheet').open)document.getElementById('accountSheet').close();rmInviteSheet513(events[0],document.createElement('p'));});
+ const invite=page.locator('.rmInviteSheet513');await expect(invite).toBeVisible();await expect(invite.locator('.rmInviteNote740')).toContainText('aucun message réel');await expect(invite.locator('.tasteButton')).toBeDisabled();await expect(invite.locator('.tasteButton')).toContainText('simulation');expect(await invite.locator('input[type=search]').evaluate(b=>b.getBoundingClientRect().height>=48)).toBe(true);expect(await invite.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+ await invite.getByRole('button',{name:'Fermer',exact:true}).click();await expect(invite).toHaveCount(0);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
+test('V740 authenticated laboratory proposal uses existing five steps without submitting',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>authKnown)).toBe(true);
+ await page.locator('#demoLogin475').click();await expect.poll(()=>page.evaluate(()=>!!accountUser&&accountReady)).toBe(true);const welcome=page.locator('#rmWelcome471');if(await welcome.isVisible())await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#navAdd').click();await page.getByRole('button',{name:'Créer une nouvelle sortie',exact:true}).click();
+ const bar=page.locator('#rmProposalProgress740');await expect(bar).toHaveAttribute('aria-valuenow','1');await page.locator('#proposalCategories button').first().click();await page.locator('#proposalNext').click();await expect(bar).toHaveAttribute('aria-valuenow','2');await expect(page.locator('[data-proposal-step="1"] h3')).toBeFocused();
+ await page.locator('#proposalName').fill('Sortie de test non publiée');await page.locator('#proposalBack').click();await expect(bar).toHaveAttribute('aria-valuenow','1');await page.locator('#proposalNext').click();await expect(page.locator('#proposalName')).toHaveValue('Sortie de test non publiée');await page.locator('#proposalClose').click();await expect(page.locator('#proposalSheet')).toBeHidden();
+});

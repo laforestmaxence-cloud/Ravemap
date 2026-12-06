@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import ui from '../ravemap-v740-community.js';
+test('V740 five steps describe navigation not validation',()=>{assert.deepEqual(ui.proposal(0),{value:1,max:5,text:'Étape 1 sur 5 · Univers'});assert.equal(ui.proposal(4).text,'Étape 5 sur 5 · Prévisualisation');for(const n of [-1,5,0.5,NaN])assert.equal(ui.proposal(n),null);});
+test('V740 accessible proposal progress is exact',()=>{const attrs={},bar={setAttribute:(k,v)=>attrs[k]=v},doc={getElementById:()=>bar};assert.equal(ui.syncProposal(doc,2),true);assert.equal(attrs['aria-valuenow'],'3');assert.equal(attrs['aria-valuemax'],'5');assert.equal(ui.syncProposal(doc,5),false);assert.equal(attrs['aria-valuenow'],'3');});
+test('V740 simulated invitation clearly labelled, empty and busy disabled',()=>{assert.deepEqual(ui.invitation(0),{disabled:true,text:'Inviter 0 ami(s) · simulation'});assert.equal(ui.invitation(2).disabled,false);assert.equal(ui.invitation(2,true).disabled,true);assert.match(ui.invitation(2,true).text,/simulé/);assert.equal(ui.invitation(-1),null);});
+test('V740 updates button without creating action or changing handlers',()=>{const handler=()=>{},button={onclick:handler};assert.equal(ui.updateInvite(button,3),true);assert.equal(button.textContent,'Inviter 3 ami(s) · simulation');assert.equal(button.onclick,handler);assert.equal(ui.updateInvite(button,3,true),true);assert.equal(button.disabled,true);assert.equal(ui.updateInvite(button,NaN),false);});
