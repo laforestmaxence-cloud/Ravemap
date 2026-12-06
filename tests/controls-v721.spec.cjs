@@ -284,3 +284,13 @@ test('V740 authenticated laboratory proposal uses existing five steps without su
  const bar=page.locator('#rmProposalProgress740');await expect(bar).toHaveAttribute('aria-valuenow','1');await page.locator('#proposalCategories button').first().click();await page.locator('#proposalNext').click();await expect(bar).toHaveAttribute('aria-valuenow','2');await expect(page.locator('[data-proposal-step="1"] h3')).toBeFocused();
  await page.locator('#proposalName').fill('Sortie de test non publiée');await page.locator('#proposalBack').click();await expect(bar).toHaveAttribute('aria-valuenow','1');await page.locator('#proposalNext').click();await expect(page.locator('#proposalName')).toHaveValue('Sortie de test non publiée');await page.locator('#proposalClose').click();await expect(page.locator('#proposalSheet')).toBeHidden();
 });
+
+test('V741 group read failure can be retried without replaying a write',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>authKnown)).toBe(true);
+ await page.locator('#demoLogin475').click();await expect.poll(()=>page.evaluate(()=>!!accountUser&&accountReady)).toBe(true);if(await page.locator('#rmWelcome471').isVisible())await page.locator('#rmWelcomeSkip471').click();
+ await page.evaluate(()=>{window.read741=0;window.write741=0;const original=db.rpc.bind(db);db.rpc=async(name,args)=>{if(name==='ravemap_v302_groups'&&++window.read741===1)return {data:null,error:{message:'Lecture de test indisponible'}};if(name==='ravemap_v302_action')window.write741++;return original(name,args);};openGroups();});
+ const panel=page.locator('#rmgroupsRead741'),retry=panel.locator('button');await expect(panel).toHaveAttribute('data-state741','error');await expect(retry).toBeVisible();expect(await retry.evaluate(b=>b.getBoundingClientRect().height>=48)).toBe(true);
+ await retry.click();await expect(panel).toBeHidden();expect(await page.evaluate(()=>[window.read741,window.write741])).toEqual([2,0]);await page.locator('#groupsClose').click();
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});

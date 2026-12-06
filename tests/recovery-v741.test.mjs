@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import ui from '../ravemap-v741-recovery.js';
+function fixture(){const note={},button={},host={dataset:{},querySelector:s=>s.includes('note')?note:button};return {host,note,button};}
+test('V741 read states, explicit retry, duplicate tap blocked',()=>{const {host,note,button}=fixture();let calls=0;const cycle=ui.begin(host,()=>true,()=>calls++);assert.equal(host.dataset.state741,'loading');assert.equal(button.disabled,true);cycle.fail();assert.equal(button.hidden,false);button.onclick();button.onclick();assert.equal(calls,1);assert.equal(host.dataset.state741,'loading');cycle.done();assert.equal(host.hidden,true);assert.equal(note.textContent,'');});
+test('V741 stale identity or closed panel cannot alter state or retry',()=>{const {host,button}=fixture();let active=true,calls=0;const cycle=ui.begin(host,()=>active,()=>calls++);cycle.fail();active=false;button.onclick();assert.equal(calls,0);assert.equal(cycle.done(),false);assert.equal(cycle.fail(),false);});
+test('V741 unsaved editor prevents reload and preserves error state',()=>{const {host,button,note}=fixture();let calls=0;const cycle=ui.begin(host,()=>true,()=>calls++,()=>false);cycle.fail('Lecture incomplète');assert.equal(note.textContent,'Lecture incomplète');assert.equal(button.hidden,true);button.onclick();assert.equal(calls,0);});
+test('V741 clears retry callbacks when editor opens or guest state replaces read',()=>{const {host,button}=fixture();ui.begin(host,()=>true,()=>{}).fail();ui.clear(host);assert.equal(host.hidden,true);assert.equal(button.onclick,null);assert.equal(button.disabled,true);assert.equal(ui.begin(null,()=>true,()=>{}),null);});
