@@ -171,3 +171,22 @@ test('V734 tab navigation restores current preview, independent scroll and exact
  await page.evaluate(()=>{selectedCategories.clear();applyFilters();document.getElementById('navMap').click();});await expect(page.locator('#mapPreview')).toBeHidden();expect(await page.evaluate(()=>rmPreviewId444)).toBeNull();
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V735 accessible result counts and tactile cards preserve filter controls',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navAgenda').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ const panel=page.locator('#rmResults735'),jump=page.locator('#rmResultsJump735');
+ await expect(panel).toBeVisible();await expect(jump).toBeEnabled();
+ const expected=await page.evaluate(()=>RaveMap735.describe({groups:groupSeries408(visibleEvents).length,occurrences:visibleEvents.length,loading,error:!!loadError,capped}));
+ await expect(panel.locator('[data-rm-result-title735]')).toHaveText(expected.title);await expect(panel.locator('[data-rm-result-note735]')).toHaveText(expected.note);
+ await page.evaluate(()=>{window.originalJump735=document.getElementById('rmResultsJump735');});
+ await jump.click();await expect(page.locator('#upcomingHeading')).toBeFocused();
+ const card=page.locator('#eventList>.eventCard').first();await expect(card).toBeVisible();
+ expect(await card.locator('.eventTitleButton,.eventActions button,.favoriteHeart').evaluateAll(bs=>bs.length>=3&&bs.every(b=>b.getBoundingClientRect().height>=48))).toBe(true);
+ expect(await card.locator('.eventDetailButton').evaluate(b=>getComputedStyle(b).transitionDuration)).toBe('0s');
+ await page.locator('#rmResultsFilters735').click();await expect(page.locator('#filterPanel')).toBeVisible();await page.locator('#clearAll').click();
+ await expect(panel.locator('[data-rm-result-title735]')).toHaveText('Aucune sortie correspondante');await expect(jump).toBeDisabled();
+ await page.locator('#selectAll').click();await expect(jump).toBeEnabled();await page.locator('#rmFilterDismiss474').click();
+ expect(await page.evaluate(()=>window.originalJump735===document.getElementById('rmResultsJump735'))).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});

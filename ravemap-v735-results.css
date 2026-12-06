@@ -1,0 +1,29 @@
+/* V73.5 — tactile event cards, preserving theme tokens and media credits. */
+html[data-rm-theme] #rmResults735{box-sizing:border-box;margin:8px clamp(10px,4vw,24px) 16px;padding:14px;border:1px solid var(--rm-border);border-radius:18px;background:var(--rm-card);color:var(--rm-text);overflow-wrap:anywhere;box-shadow:0 6px 18px #0002}
+#rmResults735 h2{margin:0 0 4px;font-size:clamp(20px,5.5vw,27px);line-height:1.2;color:var(--rm-text)}
+#rmResults735 p{margin:0;color:var(--rm-muted);font-size:13px;line-height:1.4}
+#rmResults735 .rmResultsActions735{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#rmResults735 button{min-width:0;min-height:48px;box-sizing:border-box;padding:8px;border:1px solid var(--rm-border);border-radius:12px;background:var(--rm-hero);color:var(--rm-text);font-weight:650;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#rmResults735 button[data-rm-result-jump735]:not(:disabled){background:var(--rm-accent);color:var(--rm-on);border-color:transparent}
+#rmResults735 button:disabled{opacity:.55}
+html[data-rm-theme] #eventList>.eventCard{position:relative;box-sizing:border-box;min-width:0;padding:12px;margin-bottom:16px;border:1px solid var(--rm-border);border-radius:22px;background:var(--rm-card);color:var(--rm-text);box-shadow:0 7px 20px #0002;overflow-wrap:anywhere}
+html[data-rm-theme] #eventList>.eventCard>.rmMedia443{display:block;position:relative;margin:0 0 10px;border-radius:15px;overflow:hidden}
+html[data-rm-theme] #eventList>.eventCard>.rmMedia443 .rmPhoto443{aspect-ratio:16/10;width:100%;height:auto;max-height:300px;object-fit:cover;display:block}
+html[data-rm-theme] #eventList>.eventCard .cardTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+html[data-rm-theme] #eventList>.eventCard .categoryBadge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html[data-rm-theme] #eventList>.eventCard .cardThumb{display:none}
+html[data-rm-theme] #eventList>.eventCard .eventTitleButton{min-height:48px;font-size:clamp(21px,5.6vw,29px);line-height:1.2;color:var(--rm-text);overflow-wrap:anywhere}
+html[data-rm-theme] #eventList>.eventCard .eventInfo{display:grid;gap:5px;color:var(--rm-muted);font-size:14px;line-height:1.5}
+html[data-rm-theme] #eventList>.eventCard .eventInfo>span{display:block;padding:7px 10px;border:1px solid var(--rm-border);border-radius:10px;background:var(--rm-bg)}
+html[data-rm-theme] #eventList>.eventCard .eventSummary{color:var(--rm-muted);font-size:14px;line-height:1.55}
+html[data-rm-theme] #eventList>.eventCard .eventActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-rm-theme] #eventList>.eventCard .eventActions button{box-sizing:border-box;min-width:0;min-height:48px;padding:8px;border-radius:12px;white-space:normal;overflow-wrap:anywhere;font-weight:650}
+html[data-rm-theme] #eventList>.eventCard .eventActions .eventDetailButton{background:var(--rm-accent);color:var(--rm-on);border-color:transparent}
+html[data-rm-theme] #eventList>.eventCard .eventActions .rmList726{background:var(--rm-bg);color:var(--rm-text);border-color:var(--rm-border)}
+html[data-rm-theme] #eventList>.eventCard .eventActions button:only-child{grid-column:1/-1}
+html[data-rm-theme] :is(#agendaSection,#favoritesSection) .favoriteHeart{width:48px;min-width:48px;min-height:48px;flex-basis:48px}
+html[data-rm-theme] :is(#agendaSection,#favoritesSection) .rmDiscoverTitle445{min-height:48px;overflow-wrap:anywhere}
+html[data-rm-theme] :is(#rmResults735,#eventList,#favoritesList) button:focus-visible{outline:2px solid var(--rm-accent);outline-offset:2px}
+@media(max-width:350px){html[data-rm-theme] #eventList>.eventCard .eventActions,#rmResults735 .rmResultsActions735{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){html[data-rm-theme] :is(#rmResults735,#eventList,#favoritesList) button{transition:background-color .15s,border-color .15s,box-shadow .15s}html[data-rm-theme] #eventList>.eventCard:focus-within{border-color:var(--rm-accent)}}
+@media(prefers-reduced-motion:reduce){html[data-rm-theme] :is(#rmResults735,#eventList,#favoritesList) button{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
