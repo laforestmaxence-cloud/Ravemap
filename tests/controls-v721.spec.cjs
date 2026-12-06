@@ -305,3 +305,15 @@ test('V742 pending identical search is not repeated and stale completion is igno
  await page.evaluate(()=>window.releases742[1]());await expect(panel).toHaveAttribute('aria-busy','false');await expect(panel).toHaveAttribute('data-search742','ready');await input.press('Enter');await expect.poll(()=>page.evaluate(()=>window.calls742.length)).toBe(3);await page.evaluate(()=>window.releases742[2]());await expect(panel).toHaveAttribute('aria-busy','false');
  await page.locator('#rmClearSearch736').click();await expect(panel).toBeHidden();await expect(page.locator('.rmRefresh469')).toBeEnabled();expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V743 batched agenda pagination preserves cards, ordering and keyboard focus',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length===17&&!loading)).toBe(true);
+ await page.evaluate(()=>{const sample=events.find(e=>coordinates(e)&&!e.attribute_provenance?.transverse_v402?.uid);if(!sample)throw Error('Missing fixture');const start=Date.now()+86400000;events=Array.from({length:105},(_,i)=>({...sample,id:'v743-'+String(i).padStart(3,'0'),title:'Sortie V743 '+i,start_at:new Date(start+i*60000).toISOString(),end_at:new Date(start+i*60000+3600000).toISOString(),attribute_provenance:{}}));selectedCategories=new Set(Object.keys(CATEGORIES));selectedGenres375.clear();selectedPeriod='all';selectedPrice='all';area=null;activeSearchResults=null;showView('agenda');});
+ const cards=page.locator('#eventList>.eventCard'),more=page.getByRole('button',{name:'Afficher plus de sorties',exact:true});await expect(cards).toHaveCount(50);await expect(cards.first().locator('.eventTitleButton')).toHaveText('Sortie V743 0');
+ await page.evaluate(()=>{window.firstCard743=document.querySelector('#eventList>.eventCard');});
+ await more.click();await expect(cards).toHaveCount(100);await expect(cards.nth(50).locator('.eventTitleButton')).toHaveText('Sortie V743 50');await expect(cards.nth(50).locator('.eventTitleButton')).toBeFocused();
+ expect(await page.evaluate(()=>window.firstCard743===document.querySelector('#eventList>.eventCard'))).toBe(true);
+ await more.click();await expect(cards).toHaveCount(105);await expect(cards.nth(100).locator('.eventTitleButton')).toBeFocused();await expect(cards.last().locator('.eventTitleButton')).toHaveText('Sortie V743 104');await expect(more).toHaveCount(0);
+ await cards.last().locator('.eventTitleButton').click();await expect(page.locator('#eventDetail')).toBeVisible();expect(errors).toEqual([]);expect(external).toEqual([]);
+});
