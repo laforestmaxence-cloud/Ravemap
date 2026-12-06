@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import pins from '../ravemap-v725-pins.js';
+const event=(id,title=id)=>({id,title});
+function marker(){const classes=new Set(),attrs=new Map([['role','button']]);const el={classList:{toggle:(k,v)=>v?classes.add(k):classes.delete(k)},getAttribute:k=>attrs.get(k),setAttribute:(k,v)=>attrs.set(k,v)};return {getElement:()=>el,classes,attrs};}
+test('V725 selection switches and clears without stale markers',()=>{const a=marker(),b=marker(),cache=new Map([['a',{marker:a}],['b',{marker:b}]]);pins.sync(cache,'a');assert.equal(a.attrs.get('aria-pressed'),'true');pins.sync(cache,'b');assert.equal(a.attrs.get('aria-pressed'),'false');assert.equal(b.classes.has('rmSelected725'),true);pins.sync(cache,null);assert.equal(b.classes.has('rmSelected725'),false);});
+test('V725 replacement marker receives selection and previous is cleared',()=>{const a=marker(),b=marker(),cache=new Map([['a',{marker:a}]]);pins.sync(cache,'a');cache.set('a',{marker:b});pins.sync(cache,'a');assert.equal(a.classes.has('rmSelected725'),false);assert.equal(b.attrs.get('aria-pressed'),'true');cache.clear();pins.sync(cache,'a');assert.equal(b.attrs.get('aria-pressed'),'false');});
+test('V725 reconcile retains surviving order and uses current objects',()=>{const a=event('a'),b=event('b'),c=event('c'),updated=event('b','new');const result=pins.reconcile([a,b],[updated,c,a],'b');assert.deepEqual(result.items,[a,updated,c]);assert.equal(result.index,1);assert.equal(result.items[1],updated);});
+test('V725 reconcile drops removed events and reports missing selection',()=>{const a=event('a'),b=event('b'),c=event('c');assert.deepEqual(pins.reconcile([a,b],[c,b],'a'),{items:[b,c],index:-1});assert.deepEqual(pins.reconcile([],[],null),{items:[],index:-1});});
+test('V725 absent clustered element is safe and can be redecorated',()=>{const cache=new Map([['a',{marker:{getElement:()=>null}}]]);assert.doesNotThrow(()=>pins.sync(cache,'a'));const m=marker();cache.set('a',{marker:m});pins.sync(cache,'a');assert.equal(m.attrs.get('aria-pressed'),'true');});

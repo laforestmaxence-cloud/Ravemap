@@ -503,6 +503,8 @@ grid-template-columns:repeat(5,1fr);
 <script src="ravemap-v722-detail.js"></script>
 <script src="ravemap-v723-mobile.js"></script>
 <script src="ravemap-v724-sheet.js"></script>
+<script src="ravemap-v725-pins.js"></script>
+<script>RaveMap725.install(document);</script>
 <script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
@@ -1449,7 +1451,7 @@ function rmPreviewItems444(selected){
  rows.sort((a,b)=>a.distance-b.distance||String(a.event.id).localeCompare(String(b.event.id)));
  return [selected,...rows.slice(0,11).map(x=>x.event)];
 }
-function closeMapPreview444(restore=false){const root=$('mapPreview'),marker=restore?markerCache.get(rmPreviewId444)?.marker:null;rmPreviewId444=null;rmPreviewSync719=null;root.hidden=true;root.replaceChildren();map.closePopup();const el=marker?.getElement?.();if(el?.isConnected)el.focus({preventScroll:true});}
+function closeMapPreview444(restore=false){const root=$('mapPreview'),marker=restore?markerCache.get(rmPreviewId444)?.marker:null;RaveMap725.sync(markerCache,null);rmPreviewId444=null;rmPreviewSync719=null;root.hidden=true;root.replaceChildren();map.closePopup();const el=marker?.getElement?.();if(el?.isConnected)el.focus({preventScroll:true});}
 function showMapPreview(event){
  const selected=RaveMap719.current(markerCache,map.getBounds(),event.id);if(!selected)return;
  const root=$('mapPreview');let items=rmPreviewItems444(selected),rendered=null;
@@ -1463,20 +1465,20 @@ function showMapPreview(event){
  const card=document.createElement('div');card.className='rmRailCard444';
  function select(n){
   if(n<0||n>=items.length)return;
-  index=n;const e=items[n],cat=getCategory(e);rmPreviewId444=String(e.id);
-  root.style.setProperty('--category-accent',cat.color);count.textContent=(n+1)+' / '+items.length+' sorties';prev.disabled=n===0;next.disabled=n===items.length-1;
-  if(rendered===e)return;rendered=e;
+  index=n;const e=items[n],cat=getCategory(e);rmPreviewId444=String(e.id);RaveMap725.sync(markerCache,rmPreviewId444);
+  root.style.setProperty('--category-accent',cat.color);const label=(n+1)+' / '+items.length+' sorties';if(count.textContent!==label)count.textContent=label;prev.disabled=n===0;next.disabled=n===items.length-1;
+  if(rendered===e)return;const focus=RaveMap725.focusKind(card);rendered=e;
   const art=document.createElement('div');art.className='rmPreviewArt442';art.append(RaveMap443.media(e.image_url,categoryId(e),{compact:true}));
   const copy=document.createElement('div');copy.className='previewCopy';
-  const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.short;
+  const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.label;
   const title=document.createElement('strong');title.textContent=e.title;
   const meta=document.createElement('small');meta.textContent=[e.venues?.city,formatEventDate(e)].filter(Boolean).join(' · ');
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
-  copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));
+  copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));RaveMap725.restoreFocus(card,focus);
  }
  RaveMap723.bindRail(card,RaveMap719.swipeStep,step=>select(index+step));
  root.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();closeMapPreview444(true);}};
- rmPreviewSync719=()=>{const current=RaveMap719.current(markerCache,map.getBounds(),rmPreviewId444);if(!current){closeMapPreview444();return;}const fresh=rmPreviewItems444(current);if(RaveMap719.sameMembers(items,fresh))return;items=fresh;select(0);};
+ rmPreviewSync719=()=>{const current=RaveMap719.current(markerCache,map.getBounds(),rmPreviewId444);if(!current){closeMapPreview444();return;}const state=RaveMap725.reconcile(items,rmPreviewItems444(current),rmPreviewId444);if(state.index<0){closeMapPreview444();return;}items=state.items;select(state.index);};
  root.append(head,card);RaveMap724.attach(root,head,card);select(0);const nav=document.querySelector('nav[aria-label="Navigation principale"]');if(nav)root.style.setProperty('--rm-nav-height490',nav.getBoundingClientRect().height+'px');
 }
 let markerDirty=true;
@@ -1506,8 +1508,9 @@ function flushMarkers(){
   const catId=categoryId(event),cat=getCategory(event);
   const old=markerCache.get(id);
   if(old&&old.event===event&&old.catId===catId&&old.coords[0]===coords[0]&&old.coords[1]===coords[1]&&old.lng===lng){wanted.set(id,old);continue;}
-  if(!markerIcons.has(catId))markerIcons.set(catId,L.divIcon({className:'',html:'<div class="markerIcon rmPin442 rmEmojiPin473" style="--pin-color:'+cat.color+'"><span aria-hidden="true">'+rmEmoji473(catId)+'</span></div>',iconSize:[42,42],iconAnchor:[21,21],popupAnchor:[0,-23]}));
+  if(!markerIcons.has(catId))markerIcons.set(catId,L.divIcon({className:'',html:'<div class="markerIcon rmPin442 rmEmojiPin473" style="--pin-color:'+cat.color+'"><span aria-hidden="true">'+rmEmoji473(catId)+'</span></div>',iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-24]}));
   const marker=L.marker([coords[0],lng],{icon:markerIcons.get(catId),title:event.title,alt:event.title,keyboard:true});
+  marker.on('add',()=>RaveMap725.decorate(marker,String(event.id)===rmPreviewId444));
   marker.on('click',()=>showMapPreview(event));
   marker.on('keypress',e=>{if(e.originalEvent?.key==='Enter'||e.originalEvent?.key===' ')showMapPreview(event);});
   wanted.set(id,{marker,event,catId,coords,lng});

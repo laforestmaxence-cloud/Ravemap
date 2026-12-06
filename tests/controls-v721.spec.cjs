@@ -12,6 +12,11 @@ test('V721 stable category controls, shared radius and matching detail on the hi
  await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);await page.evaluate(()=>markerCache.get('demo-3').marker.fire('click'));
  await expect(page.locator('#mapPreview')).toBeVisible();await expect(page.locator('#mapPreview')).toBeVisible();expect(await page.locator('#mapPreview').evaluate(e=>e.clientHeight<=innerHeight*.42+2)).toBe(true);const panel=page.locator('#mapPreview'),grip=panel.locator('.rmSheetGrip724');
  await expect(grip).toHaveAttribute('aria-expanded','false');
+ await expect(panel.locator('.categoryBadge')).toHaveText(await page.evaluate(()=>getCategory(markerCache.get('demo-3').event).label));
+ const next725=panel.getByRole('button',{name:'Sortie suivante'}),prev725=panel.getByRole('button',{name:'Sortie précédente'});
+ await expect(next725).toBeEnabled();await next725.click();
+ expect(await page.evaluate(()=>rmPreviewId444)).not.toBe('demo-3');
+ await prev725.click();expect(await page.evaluate(()=>rmPreviewId444)).toBe('demo-3');
  const viewBefore=await page.evaluate(()=>[map.getCenter().lat,map.getCenter().lng,map.getZoom(),rmPreviewId444]);
  await page.evaluate(()=>{window.originalDetail724=document.querySelector('#mapPreview .eventDetailButton');});
  await grip.click();await expect(grip).toHaveAttribute('aria-expanded','true');
@@ -28,5 +33,11 @@ test('V721 stable category controls, shared radius and matching detail on the hi
  expect(await page.locator('#eventDetail').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
  await page.locator('#eventDetailClose').click();await expect(page.locator('#mapPreview .eventDetailButton')).toBeFocused();await page.locator('#mapPreview .eventDetailButton').click();await expect(page.locator('.rmNav722')).toHaveCount(1);await expect(page.locator('#rmDetailStyle722')).toHaveCount(1);await page.locator('#eventDetailClose').click();
  const gestures=await page.evaluate(()=>{const card=document.createElement('div'),target=document.createElement('span'),steps=[];card.append(target);RaveMap723.bindRail(card,RaveMap719.swipeStep,n=>steps.push(n));function emit(type,x,y,n=1){const a={identifier:1,clientX:x,clientY:y};const e=new Event(type,{bubbles:true});Object.defineProperties(e,{touches:{value:type==='touchend'?[]:n===1?[a]:[a,{...a,identifier:2}]},changedTouches:{value:[a]}});target.dispatchEvent(e);}emit('touchstart',100,100);emit('touchmove',90,150);emit('touchend',0,102);emit('touchstart',100,100);emit('touchmove',80,102,2);emit('touchend',0,100);emit('touchstart',100,100);emit('touchcancel',100,100);emit('touchend',0,100);emit('touchstart',100,100);emit('touchend',0,102);return steps;});expect(gestures).toEqual([1]);
+ await page.evaluate(()=>map.setView(markerCache.get('demo-3').marker.getLatLng(),17,{animate:false}));
+ await expect.poll(()=>page.evaluate(()=>markerCache.get('demo-3')?.marker?.getElement()?.classList.contains('rmSelected725')||false)).toBe(true);
+ expect(await page.evaluate(()=>markerCache.get('demo-3').marker.getElement().getAttribute('aria-pressed'))).toBe('true');
+ expect(await page.evaluate(()=>markerCache.get('demo-3').marker.getElement().getBoundingClientRect().width)).toBe(44);
+ await panel.getByRole('button',{name:'Fermer les aperçus'}).click();await expect(panel).toBeHidden();
+ expect(await page.evaluate(()=>document.querySelectorAll('#map .rmSelected725').length)).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
