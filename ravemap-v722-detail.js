@@ -15,7 +15,7 @@
   for(const [selector,label] of [['.rmDetailAbout462','À propos'],['.rmPractical462','Infos pratiques'],['.rmBooking443','Réservation']]){
    const section=body.querySelector(selector);if(!section)continue;
    const button=doc.createElement('button');button.type='button';button.textContent=label;
-   button.addEventListener('click',()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:'instant'});});nav.append(button);
+   button.addEventListener('click',()=>{if(window.RaveMap723){RaveMap723.jump(dialog,section);}else{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:'instant'});}});nav.append(button);
   }
   if(nav.childElementCount)hero.after(nav);
   return true;

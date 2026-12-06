@@ -3,7 +3,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {fixture704,now} from './import-terminal-v704.fixture.mjs';
+import {fixture704} from './import-terminal-v704.fixture.mjs';
 import {verifyTerminal704} from './import-terminal-v704.mjs';
 import {trust705} from './import-trust-v705.mjs';
 import {disposableRetry706} from './import-retry-v706.adapter.mjs';
@@ -14,7 +14,7 @@ const json=p=>`convert_from(decode('${Buffer.from(JSON.stringify(p)).toString('b
 const register=(p,rev)=>sql(`SET ROLE b05_trust_admin705; SELECT b05_stage.register705(${json(p)},${rev})`);
 const snapshot=async t=>JSON.parse(await sql(`SET ROLE b05_queue_worker706; SELECT b05_stage.snapshot706('${t}')`));
 const finish=p=>sql(`SET ROLE b05_queue_worker706; SELECT b05_stage.finish706(${json(p)})`);
-async function fixture(){const f=fixture704(),{key,source,origin}=f.options,der=key.export({type:'spki',format:'der'}),keyId=createHash('sha256').update(der).digest('hex');const dbNow=Number(await sql('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint'));return {f,route:{keyId,source,origin},policy:{keyId,source,origin,authority:'fixture-admin',authorization:'fixture-v706',from:Math.min(now,dbNow)-60000,until:dbNow+3600000,revoked:null,spki:der.toString('base64url'),scope:'event'}};}
+async function fixture(){const dbNow=Number(await sql('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint'));const f=fixture704(dbNow),{key,source,origin}=f.options,der=key.export({type:'spki',format:'der'}),keyId=createHash('sha256').update(der).digest('hex');return {f,route:{keyId,source,origin},policy:{keyId,source,origin,authority:'fixture-admin',authorization:'fixture-v706',from:dbNow-60000,until:dbNow+3600000,revoked:null,spki:der.toString('base64url'),scope:'event'}};}
 test('V706 persistent refusal, new worker, atomic B05 commit and replay',async()=>{
  const {f,route,policy}=await fixture(),a=await disposableRetry706(name),bundle=f.batch('v706-first',[[f.event({occurrence:'v706-a',title:'PRIVATE_FIXTURE_706'})]]),q=await a.submit(bundle,route);assert.equal(q.state,'pending');assert.equal((await a.retry(q.ticket)).reason,'KEY_UNKNOWN');
  assert.equal((await a.submit(bundle,route)).attempts,1);assert.equal(await register(policy,0),'1');

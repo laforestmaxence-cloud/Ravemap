@@ -501,6 +501,8 @@ grid-template-columns:repeat(5,1fr);
 <script src="ravemap-v720-filters.js"></script>
 <script src="ravemap-v721-controls.js"></script>
 <script src="ravemap-v722-detail.js"></script>
+<script src="ravemap-v723-mobile.js"></script>
+<script>RaveMap723.install(document);</script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
 <style>
@@ -1282,7 +1284,7 @@ function rmInviteSheet513(event,status){
  function render(){list.replaceChildren();const q=search.value.trim().toLocaleLowerCase('fr');for(const name of rmInviteFriends513.filter(n=>n.toLocaleLowerCase('fr').includes(q))){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.disabled=already.has(name);box.checked=already.has(name)||selected.has(name);box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);update()};label.append(box,document.createTextNode(name+(already.has(name)?' · Déjà invité':'')));list.append(label)}if(!list.children.length)list.textContent='Aucun ami trouvé.';update()}
  search.oninput=render;close.onclick=()=>sheet.close();send.onclick=()=>{if(durable){if(busy)return;busy=true;update();const names=[...selected];rmSocialCommit566({type:'invite',eventId:id,names},owner,epoch).then(ok=>{busy=false;if(!sheet.open)return;if(ok){status.textContent=(rmInviteLedger513.get(id)?.size||0)+' invitation(s) simulée(s) enregistrée(s)';sheet.close()}else{status.textContent='Invitation non enregistrée. Réessayez.';context.textContent='Invitation refusée ou stockage indisponible. Réessayez.';update()}});return}let count=0;for(const name of selected)if(rmInviteFriends513.includes(name)&&!already.has(name)){already.add(name);count++}rmInviteLedger513.set(id,already);status.textContent=count+' invitation(s) simulée(s) · '+already.size+' au total';sheet.close()};sheet.append(heading,context,search,list,send,close);document.body.append(sheet);sheet.addEventListener('close',()=>sheet.remove(),{once:true});render();sheet.showModal();
 }
-function openEventDetail(event){
+function openEventDetail(event,opener=document.activeElement){
  rmGalleryEvent524=String(event.id??'').trim()||null;rememberEvent525(event);
  const dialog=$('eventDetail'),root=$('eventDetailBody'),cat=getCategory(event),p=eventPresentation(event);
  root.replaceChildren();
@@ -1377,11 +1379,12 @@ function openEventDetail(event){
  for(const x of links443.secondary)link443(x,true);
  if(links443.primary)node('small','','Vérifie les informations et conditions auprès de la source avant de te déplacer.',booking443);
  if(window.RaveMap722)RaveMap722.enhance(dialog,root);
+ RaveMap723.remember(dialog,opener,()=>currentView==='map'?markerCache.get(String(event.id))?.marker?.getElement?.():null);
  if(!dialog.open){dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
  dialog.scrollTop=0;
 }
 function detailButton(event,cls){
- const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event);return b;
+ const b=document.createElement('button');b.type='button';b.className=cls||'eventDetailButton';b.textContent='Voir la fiche';b.onclick=()=>openEventDetail(event,b);return b;
 }
 $('eventDetailClose').onclick=()=>$('eventDetail').close();
 
@@ -1450,7 +1453,7 @@ function showMapPreview(event){
  const selected=RaveMap719.current(markerCache,map.getBounds(),event.id);if(!selected)return;
  const root=$('mapPreview');let items=rmPreviewItems444(selected),rendered=null;
  root.replaceChildren();root.hidden=false;root.classList.add('rmRail444');root.setAttribute('role','region');root.setAttribute('aria-label','Aperçus des sorties sur la carte');
- let index=0,touch=null;
+ let index=0;
  const head=document.createElement('div');head.className='rmRailHead444';
  const count=document.createElement('span');count.setAttribute('aria-live','polite');
  const button=(label,text,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;return b;};
@@ -1470,9 +1473,7 @@ function showMapPreview(event){
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
   copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));
  }
- card.addEventListener('touchstart',e=>{touch=null;if(e.touches.length!==1||e.target.closest('button,a,input,select,textarea'))return;const t=e.touches[0];touch={id:t.identifier,x:t.clientX,y:t.clientY};},{passive:true});
- card.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
- card.addEventListener('touchend',e=>{const t=e.changedTouches[0];const step=RaveMap719.swipeStep(touch,t?{id:t.identifier,x:t.clientX,y:t.clientY}:null);touch=null;if(step)select(index+step);},{passive:true});
+ RaveMap723.bindRail(card,RaveMap719.swipeStep,step=>select(index+step));
  root.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();closeMapPreview444(true);}};
  rmPreviewSync719=()=>{const current=RaveMap719.current(markerCache,map.getBounds(),rmPreviewId444);if(!current){closeMapPreview444();return;}const fresh=rmPreviewItems444(current);if(RaveMap719.sameMembers(items,fresh))return;items=fresh;select(0);};
  root.append(head,card);select(0);const nav=document.querySelector('nav[aria-label="Navigation principale"]');if(nav)root.style.setProperty('--rm-nav-height490',nav.getBoundingClientRect().height+'px');
