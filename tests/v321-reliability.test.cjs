@@ -98,7 +98,7 @@ test('unknown venue timezone falls back to explicitly labelled UTC in both inter
   for (const source of [html,demo]) {
     const a=source.indexOf('function localDay441'), b=source.indexOf('function getPrice',a);
     assert.ok(a>=0 && b>a);
-    const {ctx}=harness(source.slice(a,b));
+    const {ctx}=harness(source.slice(a,b),{RaveMap743:require('../ravemap-v743-render.js')});
     const event={start_at:'2026-05-01T22:30:00Z',venues:{timezone:'Unknown/Zone'}};
     assert.match(ctx.formatEventDate(event), /1 mai.*22:30.*Fuseau du lieu non confirmé/);
     event.venues.timezone='Asia/Tokyo';

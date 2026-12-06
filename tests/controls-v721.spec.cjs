@@ -317,3 +317,21 @@ test('V743 batched agenda pagination preserves cards, ordering and keyboard focu
  await more.click();await expect(cards).toHaveCount(105);await expect(cards.nth(100).locator('.eventTitleButton')).toBeFocused();await expect(cards.last().locator('.eventTitleButton')).toHaveText('Sortie V743 104');await expect(more).toHaveCount(0);
  await cards.last().locator('.eventTitleButton').click();await expect(page.locator('#eventDetail')).toBeVisible();expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V744 captured filters and Leaflet viewport projection preserve exact results',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length===17&&!loading)).toBe(true);
+ const report=await page.evaluate(()=>{
+  const original=events.slice(),now=Date.now();const pool=Array.from({length:1000},(_,i)=>({...original[i%original.length],id:'v744-'+i,start_at:new Date(now+(i%11)*86400000).toISOString(),end_at:new Date(now+(i%11)*86400000+3600000).toISOString()}));let checked=0;
+  for(const period of ['all','today','week','weekend'])for(const price of ['all','free','paid']){selectedPeriod=period;selectedPrice=price;
+   const pass=RaveMap744.capture(id=>document.getElementById(id).value,dateRange,normalize);
+   const before=pool.filter(e=>matchesOtherFilters(e)).map(e=>e.id),after=pool.filter(e=>matchesOtherFilters(e,pass)).map(e=>e.id);if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Filter mismatch');checked+=pool.length;
+  }
+  selectedPeriod='all';selectedPrice='all';applyFilters();let projections=0;
+  for(const center of [-180,-20,0,180,360]){const b=L.latLngBounds([-20,center-15],[20,center+15]),v=RaveMap744.viewport(b,center);for(let i=0;i<1000;i++){const c=[(i*7919%18001)/100-90,(i*3571%36001)/100-180],lng=c[1]+360*Math.round((center-c[1])/360);if(v.project(c)!==(b.contains([c[0],lng])?lng:null))throw Error('Leaflet mismatch');projections++;}}
+  return {checked,projections};
+ });
+ expect(report).toEqual({checked:12000,projections:5000});
+ await page.locator('#navMap').click();await page.evaluate(()=>{map.setView([48.85,2.35],11,{animate:false});renderMarkers();});expect(await page.evaluate(()=>{const b=map.getBounds().pad(.25),center=map.getCenter().lng,expected=new Set();for(const e of visibleEvents){const c=coordinates(e);if(c&&b.contains([c[0],c[1]+360*Math.round((center-c[1])/360)]))expected.add(String(e.id));}return JSON.stringify([...markerCache.keys()])===JSON.stringify([...expected]);})).toBe(true);
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});
