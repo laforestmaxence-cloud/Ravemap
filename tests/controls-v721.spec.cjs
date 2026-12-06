@@ -93,10 +93,10 @@ test('V728 extended postal directory and active radius recenter',async({page,bas
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
 
-test('V730 Ember Noir welcome, stable categories and navigation',async({page,baseURL})=>{
+test('V750 light welcome, stable categories and navigation',async({page,baseURL})=>{
  const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
  await page.goto('/demo-v475.html?offline=1');await expect(page.locator('#rmWelcome471')).toBeVisible();
- await expect(page.locator('html')).toHaveAttribute('data-rm-theme','dark');await expect(page.locator('.rmWelcomeSteps730')).toHaveText('8 questions · à ton rythme');
+ await expect(page.locator('html')).toHaveAttribute('data-rm-theme','light');await expect(page.locator('.rmWelcomeSteps730')).toHaveText('8 questions · à ton rythme');
  expect(await page.locator('#rmWelcome471').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
  await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
  await expect(page.locator('#quickCats button')).toHaveCount(17);
