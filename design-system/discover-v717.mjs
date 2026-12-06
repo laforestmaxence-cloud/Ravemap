@@ -12,11 +12,11 @@ export const fixtures717=Object.freeze([
  ['fixture-5','Jardin secret','nature','2026-12-08',null,null,'unknown','Un rendez-vous fictif dont certains renseignements restent inconnus.'],
  ['fixture-6','Les rythmes du soir','concert','2026-12-08',8,6,'withdrawn','Une sortie fictive retirée du catalogue.']
 ].map(([id,title,category,date,price,km,status,description])=>Object.freeze({id,title,category,date,price,km,status,description})));
-export function select717(rows,f={}){
+export function select717(rows,f={},allowed=categories){
  const {query='',selected=[],from='',to='',maxPrice=null,maxKm=null,includeInactive=false}=f;
- if(typeof query!=='string'||!Array.isArray(selected)||selected.some(c=>!categories.includes(c))||(from!==''&&!day(from))||(to!==''&&!day(to))||(from&&to&&from>to)||(maxPrice!==null&&!nonnegative(maxPrice))||(maxKm!==null&&!nonnegative(maxKm))||typeof includeInactive!=='boolean')throw Error('Filtres invalides');
+ if(typeof query!=='string'||!Array.isArray(selected)||selected.some(c=>!allowed.includes(c))||(from!==''&&!day(from))||(to!==''&&!day(to))||(from&&to&&from>to)||(maxPrice!==null&&!nonnegative(maxPrice))||(maxKm!==null&&!nonnegative(maxKm))||typeof includeInactive!=='boolean')throw Error('Filtres invalides');
  const q=norm(query).split(/\s+/).filter(Boolean);
- return rows.filter(r=>r&&/^fixture-\d+$/.test(r.id)&&categories.includes(r.category)&&day(r.date)&&statuses.includes(r.status)&&(includeInactive||['observed','rescheduled'].includes(r.status))&&(!selected.length||selected.includes(r.category))&&(!from||r.date>=from)&&(!to||r.date<=to)&&(maxPrice===null||(nonnegative(r.price)&&r.price<=maxPrice))&&(maxKm===null||(nonnegative(r.km)&&r.km<=maxKm))&&q.every(t=>norm(r.title+' '+r.description).includes(t))).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+ return rows.filter(r=>r&&/^fixture-\d+$/.test(r.id)&&allowed.includes(r.category)&&day(r.date)&&statuses.includes(r.status)&&(includeInactive||['observed','rescheduled'].includes(r.status))&&(!selected.length||selected.includes(r.category))&&(!from||r.date>=from)&&(!to||r.date<=to)&&(maxPrice===null||(nonnegative(r.price)&&r.price<=maxPrice))&&(maxKm===null||(nonnegative(r.km)&&r.km<=maxKm))&&q.every(t=>norm(r.title+' '+r.description).includes(t))).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
 // Deliberately fixture-only adapter; never infer status from a real catalogue field.
 export function detail717(r){

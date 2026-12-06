@@ -1,0 +1,22 @@
+import {select717} from './discover-v717.mjs';
+import {eventStatus716} from './event-status-v716.mjs';
+// Same keys, short labels and icons as CATEGORIES in index.html. Parity checked in CI.
+export const taxonomy718=Object.freeze([
+ ['online','En ligne','💻'],['music','Musique','🎵'],['festival','Festivals','🎪'],['party','Fêtes','🎉'],['culture','Culture','🎭'],['art','Art','🎨'],['market','Marchés','🛍️'],['nature','Nature','🌳'],['associative','Associations','🤝'],['workshop','Ateliers','🛠️'],['wellness','Bien-être','🧘'],['food','Gastronomie','🍴'],['sport','Sport','⚽'],['family','Famille','👪'],['heritage','Patrimoine','🏰'],['other','Autres','📍']
+].map(Object.freeze));
+const keys=taxonomy718.map(x=>x[0]);
+const names=['Conférence à distance','Nuits électriques','Festival des lanternes','Soirée dansante','Théâtre du soir','Exposition lumière','Marché des artisans','Balade des pins','Rencontre associative','Atelier du bois','Yoga du matin','Dégustation locale','Randonnée sportive','Jeux en famille','Visite du château','Rencontre découverte'];
+export const fixtures718=Object.freeze(keys.map((category,i)=>Object.freeze({id:'fixture-'+(101+i),title:names[i],description:'Sortie de démonstration · '+taxonomy718[i][1],category,date:'2026-12-'+String(6+i%3).padStart(2,'0'),price:i===15?null:i%4*6,km:i===0||i===15?null:i%10+1,status:i===2?'rescheduled':i===3?'cancelled':i===14?'withdrawn':i===15?'unknown':'observed'})));
+export const select718=f=>select717(fixtures718,f,keys);
+export function date718(day){if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)throw Error('Date invalide');return new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));}
+// Only exact immutable fixtures may supply a status. No real catalogue inference.
+export function detail718(row){if(!fixtures718.includes(row))throw Error('Hors laboratoire');return {title:row.title,date:date718(row.date),price:row.price===null?'Tarif inconnu':row.price===0?'Gratuit':row.price+' €',distance:row.km===null?'Distance inconnue':row.km+' km simulés',status:eventStatus716(row.status),source:'Démonstration fictive',photoRights:false,publication:false};}
+export function mount718(root){
+ const $=s=>root.querySelector(s),form=$('form'),grid=$('#categories'),results=$('#results'),panel=$('#preview');let active=null;
+ const selected=new Set();
+ for(const [key,label,icon] of taxonomy718){const b=document.createElement('button');b.type='button';b.dataset.cat=key;b.setAttribute('aria-pressed','false');b.textContent=icon+' '+label;b.onclick=()=>{selected.has(key)?selected.delete(key):selected.add(key);render();};grid.append(b);}
+ function dismiss(){panel.hidden=true;const previous=active;active=null;if(previous?.isConnected)previous.focus();}
+ function render(){panel.hidden=true;active=null;for(const b of grid.children)b.setAttribute('aria-pressed',String(selected.has(b.dataset.cat)));$('#selection').textContent=selected.size?selected.size+' envies':'Toutes les envies';let rows=[];try{rows=select718({selected:[...selected],query:$('#query').value,from:$('#from').value,to:$('#to').value,maxPrice:$('#price').value===''?null:Number($('#price').value),maxKm:$('#km').value===''?null:Number($('#km').value),includeInactive:$('#inactive').checked});$('#error').textContent='';}catch{$('#error').textContent='Vérifie les dates et les filtres.';}$('#count').textContent=rows.length+' résultat(s)';results.replaceChildren();
+ for(const row of rows){const d=detail718(row),b=document.createElement('button');b.type='button';b.className='event';b.dataset.id=row.id;b.textContent=d.title+' · '+d.price;b.onclick=()=>{active=b;for(const [k,v] of Object.entries({title:d.title,date:d.date,price:d.price,distance:d.distance,status:d.status.label,note:d.status.detail,source:d.source}))panel.querySelector('[data-field='+k+']').textContent=v;panel.hidden=false;$('#close').focus();};results.append(b);}if(!rows.length)results.textContent='Aucune sortie correspondante.';}
+ form.addEventListener('input',render);form.addEventListener('submit',e=>e.preventDefault());$('#reset').onclick=()=>{selected.clear();HTMLFormElement.prototype.reset.call(form);render();};$('#close').onclick=dismiss;panel.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();});render();
+}

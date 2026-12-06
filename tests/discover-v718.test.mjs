@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {taxonomy718,fixtures718 as f,select718 as select,date718,detail718} from '../design-system/discover-v718.mjs';
+test('V718 exactly 16 unique host category keys',()=>{assert.equal(taxonomy718.length,16);assert.equal(new Set(taxonomy718.map(x=>x[0])).size,16);assert.deepEqual(taxonomy718.map(x=>x[0]),['online','music','festival','party','culture','art','market','nature','associative','workshop','wellness','food','sport','family','heritage','other']);});
+test('V718 category OR and combined budget/distance AND',()=>{assert.deepEqual(select({selected:['nature','sport'],maxPrice:10,maxKm:10}).map(x=>x.category),['sport']);assert.equal(select({selected:['nature','sport']}).length,2);});
+test('V718 unknown distance not zero including online',()=>{assert.equal(select({selected:['online']}).length,1);assert.equal(select({selected:['online'],maxKm:10}).length,0);assert.equal(select({selected:['other'],includeInactive:true,maxPrice:20}).length,0);});
+test('V718 local civil date stable across zone',()=>{assert.equal(date718('2026-12-06'),'dimanche 6 décembre 2026');assert.throws(()=>date718('2026-02-30'));});
+test('V718 status exact fixture only, rights denied',()=>{assert.equal(detail718(f[2]).status.kind,'rescheduled');assert.equal(detail718(f[3]).status.kind,'cancelled');assert.equal(detail718(f[14]).status.kind,'withdrawn');assert.equal(detail718(f[15]).status.kind,'unknown');assert.equal(detail718(f[2]).photoRights,false);assert.throws(()=>detail718({...f[2]}));});
+test('V718 default active excludes unknown and reset is deterministic',()=>{assert.equal(select({}).length,13);assert.equal(select({includeInactive:true}).length,16);assert.deepEqual(select({}),select({}));assert.throws(()=>select({selected:['concert']}));});
