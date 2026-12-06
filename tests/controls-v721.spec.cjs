@@ -87,3 +87,20 @@ test('V728 extended postal directory and active radius recenter',async({page,bas
  await page.locator('#clearArea').click();await expect(page.locator('#rmRecenter728')).toBeHidden();expect(await page.evaluate(()=>areaOrigin728===null&&areaCircle===null)).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V730 Ember Noir welcome, stable categories and navigation',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await expect(page.locator('#rmWelcome471')).toBeVisible();
+ await expect(page.locator('html')).toHaveAttribute('data-rm-theme','dark');await expect(page.locator('.rmWelcomeSteps730')).toHaveText('8 questions · à ton rythme');
+ expect(await page.locator('#rmWelcome471').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
+ await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await expect(page.locator('#quickCats button')).toHaveCount(17);
+ const last=page.locator('#quickCats button').last();await last.focus();await page.evaluate(()=>{window.quickOriginal730=document.activeElement;window.quickLeft730=document.getElementById('quickCats').scrollLeft;});
+ await last.press('Space');await expect(last).toHaveAttribute('aria-pressed','true');await expect(last).toBeFocused();
+ expect(await page.evaluate(()=>window.quickOriginal730===document.activeElement&&window.quickOriginal730.isConnected&&Math.abs(document.getElementById('quickCats').scrollLeft-window.quickLeft730)<=1)).toBe(true);
+ await page.locator('#quickCats [data-quick-category482=all]').click();
+ await expect(page.locator('#quickCats [data-quick-category482=all]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#navAgenda').click();await expect(page.locator('#navAgenda')).toHaveAttribute('aria-current','page');await page.locator('#navMap').click();await expect(page.locator('#navMap')).toHaveAttribute('aria-current','page');
+ expect(await page.locator('nav[aria-label="Navigation principale"] button:visible').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44))).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
