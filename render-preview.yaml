@@ -13,7 +13,7 @@ services:
       rm -rf dist-preview;
       mkdir dist-preview;
       python3 -m zipfile -e "$tmp/preview.zip" dist-preview;
-      printf '%s\n' '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=demo-v475.html?offline=1"><title>Today — aperçu isolé</title><a href="demo-v475.html?offline=1">Ouvrir la démonstration</a></html>' > dist-preview/index.html;
+      printf '%s\n' '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=demo-v475.html"><title>Today — aperçu isolé</title><a href="demo-v475.html">Ouvrir la démonstration</a></html>' > dist-preview/index.html;
       printf 'User-agent: *\nDisallow: /\n' > dist-preview/robots.txt;
       git rev-parse HEAD > dist-preview/preview-commit.txt
     staticPublishPath: ./dist-preview
@@ -23,7 +23,7 @@ services:
         value: noindex, nofollow
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self' data:; object-src 'none'; form-action 'none'; worker-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'none'; font-src 'self' data:; object-src 'none'; form-action 'none'; worker-src 'none'; frame-ancestors 'none'; base-uri 'self'"
       - path: /*
         name: Referrer-Policy
         value: no-referrer
