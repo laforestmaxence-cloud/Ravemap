@@ -49,7 +49,7 @@ jobs:
           path: |
             test-results/**/iphone-light.png
             test-results/**/iphone-dark.png
-            test-results/**/osm*.png
+            test-results/**/v750-iphone-online.png
           retention-days: 1
           if-no-files-found: warn
       - name: Verify photo rights after expiry in Chromium and WebKit
