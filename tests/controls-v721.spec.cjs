@@ -117,3 +117,32 @@ test('V731 editorial discovery shows honest visual labels and direct list access
  expect(await page.locator('.rmAllShortcut731').evaluate(b=>b.getBoundingClientRect().height>=44)).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V732 immersive map collapses search without losing active filters or view',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navMap').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await page.locator('#rmGeoDirectory727').click();await page.locator('#destination').fill('75116');await page.locator('#suggestions').getByRole('button',{name:/Paris · INSEE 75056/}).click();
+ await page.locator('[data-radius="25"]').click();await page.locator('#filterButton').click();await page.locator('#clearAll').click();
+ await page.locator('[data-category721=music]').click();await page.locator('[data-category721=nature]').click();await page.selectOption('#rmBudget720','20');await page.locator('#rmFilterDismiss474').click();
+ await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);
+ const toggle=page.locator('#rmMapSearchToggle732'),search=page.locator('#rmMapSearchPanel732'),cats=page.locator('#quickCats');
+ const original=await page.evaluate(()=>{window.originalDestination732=document.getElementById('destination');window.originalQuick732=document.querySelector('[data-quick-category482=music]');return {area:JSON.stringify(area),radius,categories:[...selectedCategories].sort(),budget:document.getElementById('rmBudget720').value,query:document.getElementById('destination').value,context:document.getElementById('rmContext726').textContent,view:RaveMap732.snapshot(map),mapTop:document.getElementById('map').getBoundingClientRect().top+scrollY,height:document.getElementById('map').clientHeight};});
+ await expect(toggle).toHaveAttribute('aria-expanded','true');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','false');
+ await expect(search).toBeHidden();await expect(cats).toBeHidden();await expect(page.locator('#filterButton')).toBeVisible();await expect(page.locator('#rmContext726')).toHaveText(original.context);
+ const compact=await page.evaluate(()=>({view:RaveMap732.snapshot(map),mapTop:document.getElementById('map').getBoundingClientRect().top+scrollY,height:document.getElementById('map').clientHeight}));
+ expect(compact.mapTop).toBeLessThan(original.mapTop-60);expect(compact.height).toBeGreaterThanOrEqual(original.height);expect(compact.view.zoom).toBe(original.view.zoom);
+ expect(await page.evaluate(p=>map.distance([p.lat,p.lng],map.getCenter()),original.view)).toBeLessThan(25);
+ expect(await page.evaluate(()=>({area:JSON.stringify(area),radius,categories:[...selectedCategories].sort(),budget:document.getElementById('rmBudget720').value,query:document.getElementById('destination').value}))).toEqual({area:original.area,radius:original.radius,categories:original.categories,budget:original.budget,query:original.query});
+ await page.locator('#navAgenda').click();await expect(search).toBeVisible();await expect(cats).toBeVisible();await expect(toggle).toBeHidden();
+ await page.locator('#navMap').click();await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(search).toBeHidden();
+ await toggle.click();await expect(search).toBeVisible();await expect(cats).toBeVisible();await expect(toggle).toHaveAttribute('aria-expanded','true');
+ expect(await page.evaluate(()=>window.originalDestination732===document.getElementById('destination')&&window.originalQuick732===document.querySelector('[data-quick-category482=music]'))).toBe(true);
+ await expect(page.locator('#destination')).toHaveValue(original.query);await expect(page.locator('[data-radius="25"]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-quick-category482=music]')).toHaveAttribute('aria-pressed','true');
+ await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);await page.evaluate(()=>markerCache.get('demo-3').marker.fire('click'));
+ const sheet=page.locator('#mapPreview'),grip=sheet.locator('.rmSheetGrip724');await expect(sheet).toBeVisible();await expect(grip).toHaveAttribute('aria-expanded','false');
+ await expect.poll(()=>page.evaluate(()=>Math.abs(parseFloat(document.getElementById('mapPreview').style.getPropertyValue('--rm-nav-height490'))-document.querySelector('nav[aria-label="Navigation principale"]').getBoundingClientRect().height))).toBeLessThan(1);
+ expect(await sheet.locator('.rmRailHead444 button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44))).toBe(true);
+ await grip.click();await expect(grip).toHaveAttribute('aria-expanded','true');expect(await sheet.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.clientHeight<=innerHeight*.58+2)).toBe(true);
+ await grip.press('Enter');await expect(grip).toHaveAttribute('aria-expanded','false');expect(await sheet.evaluate(e=>e.clientHeight<=innerHeight*.34+2)).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});
