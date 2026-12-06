@@ -294,3 +294,14 @@ test('V741 group read failure can be retried without replaying a write',async({p
  await retry.click();await expect(panel).toBeHidden();expect(await page.evaluate(()=>[window.read741,window.write741])).toEqual([2,0]);await page.locator('#groupsClose').click();
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V742 pending identical search is not repeated and stale completion is ignored',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length===17&&!loading)).toBe(true);
+ await page.evaluate(()=>{window.calls742=[];window.releases742=[];const rpc=db.rpc.bind(db);db.rpc=(name,args)=>name==='ravemap_v290_search'?new Promise(resolve=>{window.calls742.push(args.search_query);window.releases742.push(()=>resolve({data:[],error:null}));}):rpc(name,args);});
+ const input=page.locator('#smartSearch'),panel=page.locator('.smartResults');await input.fill('poterie');await input.press('Enter');await expect.poll(()=>page.evaluate(()=>window.calls742.length)).toBe(1);await expect(panel).toHaveAttribute('aria-busy','true');
+ await input.press('Enter');await input.press('Enter');expect(await page.evaluate(()=>window.calls742.length)).toBe(1);
+ await input.fill('reggae');await input.press('Enter');await expect.poll(()=>page.evaluate(()=>window.calls742.length)).toBe(2);await page.evaluate(()=>window.releases742[0]());await expect(panel).toHaveAttribute('aria-busy','true');
+ await page.evaluate(()=>window.releases742[1]());await expect(panel).toHaveAttribute('aria-busy','false');await expect(panel).toHaveAttribute('data-search742','ready');await input.press('Enter');await expect.poll(()=>page.evaluate(()=>window.calls742.length)).toBe(3);await page.evaluate(()=>window.releases742[2]());await expect(panel).toHaveAttribute('aria-busy','false');
+ await page.locator('#rmClearSearch736').click();await expect(panel).toBeHidden();await expect(page.locator('.rmRefresh469')).toBeEnabled();expect(errors).toEqual([]);expect(external).toEqual([]);
+});

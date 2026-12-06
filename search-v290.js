@@ -149,6 +149,8 @@ const ACTIVITIES = [
 
 let timer;
 let requestNumber = 0;
+const gate742=window.RaveMap742?.gate();
+const searchState742=state=>window.RaveMap742?.searchState(panel,state);
 let lastResults = [];
 
 function heading(label){
@@ -177,6 +179,7 @@ function closeResults(){
 
 clearTimeout(timer);
 requestNumber++;
+gate742?.cancel();searchState742('idle');
 
 panel.hidden = true;
 panel.textContent = '';
@@ -410,8 +413,12 @@ async function search(value){
 clearTimeout(timer);
 
 const query = value.trim();
+const ticket742=searchableQuery(query)?gate742?.begin(query):null;
+if(gate742&&searchableQuery(query)&&!ticket742)return;
+if(!searchableQuery(query))gate742?.cancel();
+const needsRefresh742=activeSearchResults!==null||!gate742;
 activeSearchResults=null;
-applyFilters();
+if(needsRefresh742)applyFilters();
 
 const request = ++requestNumber;
 
@@ -419,19 +426,20 @@ panel.textContent = '';
 
 if(!searchableQuery(query)){
 
-panel.hidden = true;
+panel.hidden = true;searchState742('idle');
 
 return;
 
 }
 
-panel.hidden = false;
+panel.hidden = false;searchState742('loading');
 
 renderSuggestions(query);
 
 const loadingMessage = document.createElement('div');
 
 loadingMessage.className = 'smartMessage';
+loadingMessage.setAttribute('role','status');
 
 loadingMessage.textContent =
 'Recherche dans les événements...';
@@ -594,9 +602,9 @@ retry.type = 'button';
 retry.className = 'smartAction';
 retry.textContent = 'Réessayer';
 retry.onclick = ()=>search(input.value);
-panel.append(retry);
+panel.append(retry);searchState742('error');
 
-}
+}finally{gate742?.end(ticket742);if(request===requestNumber&&panel.dataset.search742!=='error')searchState742(panel.hidden?'idle':'ready');}
 
 }
 
@@ -605,6 +613,7 @@ input.addEventListener('input',()=>{
 clearTimeout(timer);
 
 requestNumber++;
+gate742?.cancel();
 
 const value = input.value.trim();
 const hadResults=activeSearchResults!==null;
@@ -626,6 +635,8 @@ panel.textContent = '';
 panel.hidden = false;
 
 renderSuggestions(value);
+searchState742('waiting');
+if(gate742){const waiting=document.createElement('p');waiting.className='smartMessage';waiting.setAttribute('role','status');waiting.textContent='Recherche en préparation…';panel.append(waiting);}
 
 timer = setTimeout(
 ()=>search(value),
