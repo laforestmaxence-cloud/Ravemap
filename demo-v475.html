@@ -500,6 +500,7 @@ grid-template-columns:repeat(5,1fr);
 <script src="ravemap-v719-preview.js"></script>
 <script src="ravemap-v720-filters.js"></script>
 <script src="ravemap-v721-controls.js"></script>
+<script src="ravemap-v722-detail.js"></script>
 <link rel="stylesheet" href="ravemap-v473.css?v=47.3">
 <link rel="stylesheet" href="ravemap-v474.css?v=47.4">
 <style>
@@ -1375,6 +1376,7 @@ function openEventDetail(event){
  if(links443.primary)link443(links443.primary);else node('small','','Lien d’information ou de réservation non renseigné.',booking443);
  for(const x of links443.secondary)link443(x,true);
  if(links443.primary)node('small','','Vérifie les informations et conditions auprès de la source avant de te déplacer.',booking443);
+ if(window.RaveMap722)RaveMap722.enhance(dialog,root);
  if(!dialog.open){dialog.showModal();try{$('eventDetailClose').focus({preventScroll:true});}catch{$('eventDetailClose').focus();}}
  dialog.scrollTop=0;
 }

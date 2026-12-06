@@ -10,6 +10,11 @@ test('V721 stable category controls, shared radius and matching detail on the hi
  const center=await page.evaluate(()=>[area.lat,area.lng]);await page.locator('#filterButton').click();await expect(page.locator('#rmRadius720')).toHaveValue('10');await page.selectOption('#rmRadius720','100');await expect(page.locator('#rmZone720')).toContainText('Rayon actif : 100 km');expect(await page.evaluate(()=>[area.lat,area.lng])).toEqual(center);
  await page.locator('#rmFilterDismiss474').click();await page.locator('[data-radius="25"]').click();await expect(page.locator('[data-radius="25"]')).toHaveAttribute('aria-pressed','true');await page.locator('#filterButton').click();await expect(page.locator('#rmRadius720')).toHaveValue('25');await page.locator('#rmFilterDismiss474').click();
  await page.evaluate(()=>map.setView([48.832,2.315],13,{animate:false}));await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);await page.evaluate(()=>markerCache.get('demo-3').marker.fire('click'));
- await expect(page.locator('#mapPreview')).toBeVisible();await page.locator('#mapPreview .eventDetailButton').click();await expect(page.locator('#eventDetailTitle')).toContainText('Randonnée en forêt');await expect(page.locator('.rmFixtureNotice721')).toContainText('Sortie fictive');await page.locator('#eventDetailClose').click();
+ await expect(page.locator('#mapPreview')).toBeVisible();await page.locator('#mapPreview .eventDetailButton').click();await expect(page.locator('#eventDetailTitle')).toContainText('Randonnée en forêt');await expect(page.locator('.rmFixtureNotice721')).toContainText('Sortie fictive');
+ await expect(page.locator('#eventDetail')).toHaveClass(/rmDetail722/);await expect(page.locator('.rmNav722 button')).toHaveCount(3);
+ await expect(page.locator('.rmDetailHeadline462 + .rmEventSocial513')).toHaveCount(1);
+ await page.locator('.rmNav722').getByRole('button',{name:'Réservation'}).click();await expect(page.locator('.rmBooking443')).toBeFocused();
+ expect(await page.locator('#eventDetail').evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
+ await page.locator('#eventDetailClose').click();await page.locator('#mapPreview .eventDetailButton').click();await expect(page.locator('.rmNav722')).toHaveCount(1);await expect(page.locator('#rmDetailStyle722')).toHaveCount(1);await page.locator('#eventDetailClose').click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
