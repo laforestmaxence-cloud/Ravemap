@@ -1,0 +1,26 @@
+/* V73.9 — private profile and secondary sheets, existing theme tokens. */
+html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet){box-sizing:border-box;max-width:620px;max-height:94vh;max-height:94dvh;background:var(--rm-bg);color:var(--rm-text);border:1px solid var(--rm-border);border-radius:24px;overscroll-behavior:contain;overflow:auto;scroll-padding-top:110px;scroll-padding-bottom:132px}
+html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet)::backdrop{background:#09070bd1}
+html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) .tasteHead{box-sizing:border-box;position:sticky;top:0;z-index:5;padding:16px 16px 12px;background:var(--rm-bg);color:var(--rm-text);border-bottom:1px solid var(--rm-border)}
+html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) .tasteHead h2{font-size:clamp(25px,6.8vw,36px);line-height:1.15;overflow-wrap:anywhere;margin-right:55px;color:var(--rm-text)}
+html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) .detailClose{width:48px;min-width:48px;height:48px;padding:0;border-radius:15px;background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border)}
+html[data-rm-theme] :is(#accountSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) .accountBody{box-sizing:border-box;padding:16px clamp(12px,4vw,24px) 28px;color:var(--rm-text);overflow-wrap:anywhere}
+html[data-rm-theme] :is(#accountSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) .accountBody :is(p,label,small){color:var(--rm-muted)}
+html[data-rm-theme] :is(#accountSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) .accountBody :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;max-width:100%;min-height:48px;font-size:16px;background:var(--rm-card);color:var(--rm-text);border-color:var(--rm-border)}
+html[data-rm-theme] #accountSheet .rmProfileGroup446{box-sizing:border-box;padding:14px;margin:12px 0;border:1px solid var(--rm-border);border-radius:19px;background:var(--rm-card)}
+html[data-rm-theme] #accountSheet .rmProfileGroup446 h3{margin:0 0 8px}
+html[data-rm-theme] #accountSheet .rmProfileGroup446 button{min-height:54px;white-space:normal;overflow-wrap:anywhere;color:var(--rm-text);border-color:var(--rm-border)}
+html[data-rm-theme] #accountSheet .rmProfileStats446 button{min-width:0;overflow-wrap:anywhere}
+html[data-rm-theme] #accountSheet .rmTheme button{min-width:0;min-height:76px;white-space:normal;overflow-wrap:anywhere}
+html[data-rm-theme] #accountSheet .rmPortrait465{border:1px solid var(--rm-border)}
+html[data-rm-theme] #journeySheet .journeyBody{padding:16px clamp(12px,4vw,24px)}
+html[data-rm-theme] #journeySheet .journeyChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html[data-rm-theme] #journeySheet .journeyChoice{box-sizing:border-box;min-width:0;position:relative;min-height:132px;border:2px solid var(--rm-border);white-space:normal;overflow-wrap:anywhere}
+html[data-rm-theme] #journeySheet .journeyChoice[aria-pressed=true]{border-color:var(--rm-accent);outline:none;box-shadow:inset 0 -3px var(--rm-accent)}
+html[data-rm-theme] #journeySheet .journeyChoice[aria-pressed=true]::after{content:'✓';position:absolute;top:8px;right:8px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rm-accent);color:var(--rm-on);font-weight:800}
+html[data-rm-theme] #rmJourneyStep739{font-size:13px;font-weight:650;color:var(--rm-accent);margin:8px 0}
+html[data-rm-theme] #journeySheet .tasteFooter{box-sizing:border-box;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:var(--rm-bg);border-top:1px solid var(--rm-border)}
+html[data-rm-theme] :is(#journeySheet,#tasteSheet) .tasteFooter button{min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere}
+html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) :is(button,input,summary,h3):focus-visible{outline:2px solid var(--rm-accent);outline-offset:-2px}
+@media(max-width:600px){html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet){position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+@media(prefers-reduced-motion:reduce){html[data-rm-theme] :is(#accountSheet,#journeySheet,#tasteSheet,#exploreSheet,#socialSheet,#groupsSheet,#proposalSheet) :is(button,.journeyProgress i){animation:none!important;transition:none!important}}

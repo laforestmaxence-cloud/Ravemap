@@ -248,3 +248,21 @@ test('V738 bottom navigation fits the screen and favorites restore focus after r
  await page.locator('#navProfile').click();await expect(page.locator('#accountSheet')).toBeVisible();await page.locator('#accountClose').click();await expect(page.locator('#navFavorites')).toHaveAttribute('aria-current','page');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V739 private profile and portrait progress keep scoped controls and accessible focus',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length===17&&authKnown&&!accountUser)).toBe(true);
+ await page.locator('#navProfile').click();const account=page.locator('#accountSheet');await expect(account).toBeVisible();await expect(page.locator('#rmGuest446')).toBeVisible();await expect(page.locator('#accountProfile')).toBeHidden();
+ expect(await account.locator('.detailClose').evaluate(b=>b.getBoundingClientRect().height>=48)).toBe(true);expect(await account.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().width<=innerWidth+1)).toBe(true);
+ await page.locator('#rmGuestJourney446').click();const journey=page.locator('#journeySheet'),progress=page.locator('#rmJourneyProgress739'),step=page.locator('#rmJourneyStep739');await expect(account).toBeHidden();await expect(journey).toBeVisible();
+ await expect(step).toHaveText('Question 1 sur 8');await expect(progress).toHaveAttribute('aria-valuenow','0');await expect(page.locator('#journeyNext')).toBeDisabled();
+ const first=journey.locator('.journeyChoice').first();await first.focus();await first.press('Space');await expect(first).toHaveAttribute('aria-pressed','true');await expect(first).toBeFocused();
+ expect(await journey.locator('.journeyChoice').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=132&&b.scrollWidth<=b.clientWidth+1))).toBe(true);
+ await page.locator('#journeyNext').click();await expect(step).toHaveText('Question 2 sur 8');await expect(progress).toHaveAttribute('aria-valuenow','1');await expect(journey.locator('.journeyBody h3')).toBeFocused();
+ await page.locator('#journeyBack').click();await expect(first).toHaveAttribute('aria-pressed','true');await expect(progress).toHaveAttribute('aria-valuenow','0');
+ await page.locator('#rmJourneyLater471').click();await expect(journey).toBeHidden();await page.locator('#navProfile').click();await page.locator('#rmGuestJourney446').click();await expect(first).toHaveAttribute('aria-pressed','true');await expect(step).toHaveText('Question 1 sur 8');
+ for(let i=0;i<8;i++){await journey.locator('.journeyChoice').first().click();await page.locator('#journeyNext').click();}
+ await expect(step).toHaveText('Portrait prêt à enregistrer');await expect(progress).toHaveAttribute('aria-valuenow','8');await expect(journey.locator('.journeyScore progress')).toHaveCount(5);
+ expect(await journey.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);await page.locator('#journeyNext').click();await expect(journey).toBeHidden();expect(await page.evaluate(()=>validStyle(outingStyle))).toBe(true);
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});
