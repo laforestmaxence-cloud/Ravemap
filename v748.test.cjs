@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{build}=require('./ravemap-v748-spatial.js');
+const bounds=(s,n)=>({getSouth:()=>s,getNorth:()=>n});
+test('order, duplicates, antimeridian and poles',()=>{const rows=[{c:[1,179]},{c:[-90,0]},{c:[0,-179]},{c:[1,179]},{c:[90,0]},{c:null}];const index=build(rows,e=>e.c);assert.deepEqual(index.query(bounds(0,1)),[rows[0],rows[2],rows[3]]);assert.deepEqual(index.query(bounds(-90,-90)),[rows[1]]);assert.deepEqual(index.query(bounds(90,90)),[rows[4]]);assert.equal(index.query(bounds(-90,90)),rows);});
+test('candidate superset across many windows',()=>{const rows=Array.from({length:25000},(_,i)=>({c:[i%180-90+(i%7)/7,i%360-180]}));const index=build(rows,e=>e.c);for(let s=-90;s<90;s+=3.7){const n=s+4.2;assert.deepEqual(index.query(bounds(s,n)).filter(e=>e.c[0]>=s&&e.c[0]<=n),rows.filter(e=>e.c[0]>=s&&e.c[0]<=n));}});

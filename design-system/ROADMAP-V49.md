@@ -1488,3 +1488,7 @@ Base ddc31e611c619ba7638c2aa5422d6d88e9fcaa3a; CI 47634669684 réussie pour les 
 
 ### V74.7 — Identical viewport deduplication
 Two Node tests passed. Chromium synthetic 30 identical viewport notifications, median of nine trials, 1000/5000/25000 rows: 2.6/9.7/146.2 ms before, 0.1/0.2/4.3 ms after. One planner execution instead of 30, same final marker count. Filter rendering invalidates gate; preview synchronization retained. No real Leaflet rendering, peak heap or physical iPhone measurement: dependencies unavailable (DNS/404). CI mobile V74.6 pending at measurement. No production changes.
+
+
+### V74.8 — Latitude candidate index
+Lazy index rebuilt after filter snapshot replacement; exact V744 projection and V746 marker reconciliation retained. Two local Node tests pass (order, duplicates, poles, antimeridian candidates and 25000 rows). Previous isolated Chromium synthetic benchmark 180 movements: 7.9→1.5, 17.3→3.9, 24.5→11.4 ms for 1000/5000/25000 rows. Memory inconclusive; full Leaflet/iPhone integration not locally measured. No production changes.
