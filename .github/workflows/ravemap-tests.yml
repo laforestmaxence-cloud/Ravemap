@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/*.test.mjs tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs design-system/private-media-store-v617.test.mjs design-system/private-media-object-files-v619.test.mjs
+      - run: node --test v749.test.cjs tests/*.test.mjs tests/v321-reliability.test.cjs automation/resume-queue.test.mjs automation/session.test.mjs automation/writer-session.test.mjs design-system/transverse-http-v582.test.mjs design-system/private-media-reconcile-v614.test.mjs design-system/private-media-ledger-v615.test.mjs design-system/private-media-store-v617.test.mjs design-system/private-media-object-files-v619.test.mjs
       - name: Build and compare preview ZIP to Git
         run: python3 automation/preview-archive.py build "$RUNNER_TEMP/ravemap-preview.zip"
       - name: Save verified offline preview for this PR
