@@ -104,3 +104,16 @@ test('V730 Ember Noir welcome, stable categories and navigation',async({page,bas
  expect(await page.locator('nav[aria-label="Navigation principale"] button:visible').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44))).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('V731 editorial discovery shows honest visual labels and direct list access',async({page,baseURL})=>{
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route(url=>url.origin!==new URL(baseURL).origin,r=>{external.push(r.request().url());return r.abort();});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await page.locator('#navAgenda').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ await expect(page.locator('.rmEditorialIntro461>small')).toHaveText('EXPLORER · RAVEMAP');await expect(page.locator('.rmCover461 .rmIllustration731')).toBeVisible();
+ await expect(page.locator('.rmCover461 .rmMedia443')).toHaveAttribute('data-image-kind','illustration');
+ const hero=page.locator('.rmCover461'),image=hero.locator('img');expect(await image.getAttribute('src')).toMatch(/^assets\/categories\//);
+ await hero.locator('.rmCoverTitle461').click();await expect(page.locator('#eventDetail')).toBeVisible();await page.locator('#eventDetailClose').click();
+ await page.locator('.rmAllShortcut731').click();await expect(page.locator('#upcomingHeading')).toBeFocused();
+ await expect(page.locator('#eventList>.eventCard').first().locator('.rmIllustration731')).toBeVisible();
+ expect(await page.locator('.rmAllShortcut731').evaluate(b=>b.getBoundingClientRect().height>=44)).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);expect(external).toEqual([]);
+});

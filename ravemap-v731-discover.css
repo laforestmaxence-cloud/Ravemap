@@ -1,0 +1,40 @@
+/* V73.1 — editorial discovery; existing image renderer remains the sole owner of sources and credits. */
+html[data-rm-theme] #agendaSection #eventList{padding-inline:clamp(10px,4vw,24px);box-sizing:border-box}
+#agendaSection .rmEditorialIntro461{display:grid;gap:6px;margin-bottom:12px}
+#agendaSection .rmEditorialIntro461>small{color:var(--rm-accent);letter-spacing:.13em}
+#agendaSection .rmEditorialIntro461 h2{font-size:clamp(30px,8vw,48px);line-height:1.04;overflow-wrap:anywhere}
+#agendaSection .rmEditorialIntro461 p{margin:0;color:var(--rm-muted)}
+#agendaSection .rmCover461{min-height:clamp(290px,44dvh,430px);border:1px solid var(--rm-border);border-radius:24px;background:#211a22;box-shadow:0 12px 30px #0003}
+#agendaSection .rmCover461:after{background:linear-gradient(0deg,#151216fa 0%,#151216b0 35%,#15121630 68%,#15121605 100%)}
+#agendaSection .rmCoverCopy461{padding:80px 16px 20px;box-sizing:border-box}
+#agendaSection .rmCoverCopy461 small{color:#ffd3b8}
+#agendaSection .rmCoverTitle461{font-size:clamp(26px,7vw,40px);line-height:1.1}
+#agendaSection .rmCoverCopy461>span{font-size:13px;overflow-wrap:anywhere}
+#agendaSection .rmEditorialActions731{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#agendaSection .rmEditorialActions731 button{flex:1 1 130px;min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere;margin:0;padding:9px 10px;border:1px solid var(--rm-border);border-radius:12px;text-align:center;background:var(--rm-card);color:var(--rm-text);font-size:13px;font-weight:650}
+#agendaSection .rmEditorialActions731 .rmAllShortcut731{background:var(--rm-accent);color:var(--rm-on);border-color:transparent}
+#agendaSection #upcomingHeading{scroll-margin-block-start:90px;outline-offset:4px}
+#agendaSection .rmShelf445{margin-block:24px}
+#agendaSection .rmShelfControls445 h2{min-width:0;overflow-wrap:anywhere;font-size:clamp(21px,5.5vw,29px)}
+#agendaSection .rmShelfControls445 button{flex:0 0 44px;min-height:44px}
+#agendaSection .rmShelfControls445 button:disabled{opacity:.42}
+#agendaSection .rmDiscoveryRail445{gap:12px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+#agendaSection .rmDiscoverCard445{flex-basis:clamp(212px,74vw,300px);border:1px solid var(--rm-border);border-radius:20px;background:var(--rm-card);overflow:hidden;box-shadow:0 4px 14px #0002}
+#agendaSection .rmDiscoverCard445>.rmMedia443{border-radius:0;margin:0}
+#agendaSection .rmDiscoverCard445 .rmPhoto443{aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;display:block;margin:0}
+#agendaSection .rmDiscoverCard445 .rmDiscoverBody445{padding:12px;gap:6px;min-width:0;overflow-wrap:anywhere}
+#agendaSection .rmDiscoverTitle445{font-size:clamp(19px,5vw,24px);line-height:1.2}
+#agendaSection .rmDiscoverBody445>strong{color:var(--rm-accent);font-size:15px}
+#agendaSection .rmDiscoverBody445 .rmReason461{border-top:1px solid var(--rm-border);padding-top:7px}
+#agendaSection .rmUniverseRail461{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior-x:contain}
+#agendaSection .rmUniverseRail461 button{min-height:124px}
+#agendaSection .rmMedia443{position:relative}
+#agendaSection .rmCover461>.rmMedia443{position:absolute}
+.rmIllustration731{display:none}
+#agendaSection .rmMedia443[data-image-kind="illustration"]:not(.rmMediaMissing443)>.rmIllustration731{display:block;position:absolute;top:8px;left:8px;max-width:calc(100% - 64px);padding:4px 7px;border-radius:7px;background:#151216e8;color:#fff2e9;font-size:10px;line-height:1.25;overflow-wrap:anywhere;z-index:3;pointer-events:none}
+#agendaSection .rmMediaNote443{overflow-wrap:anywhere;max-width:calc(100% - 56px)}
+#agendaSection .eventCard>.rmMedia443 .rmPhoto443{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;margin:0}
+#agendaSection .eventCard .eventActions{display:flex;flex-wrap:wrap;gap:8px}
+#agendaSection .eventCard .eventActions button{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){#agendaSection :is(.rmDiscoverCard445,.eventCard,.rmAllShortcut731){transition:border-color .15s,box-shadow .15s,background-color .15s}#agendaSection :is(.rmDiscoverCard445,.eventCard):focus-within{border-color:var(--rm-accent);box-shadow:0 0 0 1px var(--rm-accent)}}
+@media(prefers-reduced-motion:reduce){#agendaSection *{scroll-behavior:auto!important;transition:none!important}}
