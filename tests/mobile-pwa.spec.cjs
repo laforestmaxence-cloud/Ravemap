@@ -137,6 +137,8 @@ test('demo search loads all discovery controls and keeps preferences in demo mem
  await page.addInitScript(key=>localStorage.setItem(key,'{"enabled":true}'),key);
  await page.goto('/demo-v475.html');
  await page.locator('#rmWelcomeSkip471').click();
+ await page.locator('#rmAdvanced750 > summary').click();
+ await expect(page.locator('#rmAdvanced750')).toHaveAttribute('open','');
  await page.getByText('Mes préférences de découverte',{exact:true}).click();
  const personalize=page.getByLabel('Personnaliser les recommandations',{exact:true});
  await expect(personalize).toBeEnabled();
