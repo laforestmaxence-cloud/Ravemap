@@ -1528,3 +1528,8 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - CI 47859723749 (a90627e2) : 176 tests navigateur réussis, 1 échec de seuil de distance (3753,98 contre 25), 1 ignoré. CI 47859748133 (adb03b79, même code applicatif) : 177 réussis, 1 ignoré ; Node, médias et PostgreSQL jetable réussis. Intermittence à investiguer, assertions conservées.
 - OpenStreetMap réel non confirmé ; succès des tests simulés distinct de la disponibilité fournisseur. Respecter attribution, Referer, cache et interdiction de préchargement massif.
 - Proposition Render non appliquée : remplacer demo-v475.html?offline=1 par demo-v475.html dans la redirection de build, conserver SHA et robots noindex. Aucun déploiement ni fusion.
+
+
+### V75.1 — restauration du centre cartographique
+- CI 47863499176 : 176 réussis, 1 échec, 1 ignoré ; controls-v721.spec.cjs:165, déplacement 3753,98 m contre seuil strict 25 m.
+- Candidats 3caf7af07f7f0f2219c6b8e77c9b70f35d0523c4 et f86e5319b98b96edd6991c86f581549e4cf125ee : annulation du délai obsolète, arrêt du mouvement en quittant la carte, compensation du centre Leaflet lors du resize. Tests inchangés ; validation CI et OSM réel encore requise. Render inchangé.
