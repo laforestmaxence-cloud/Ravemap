@@ -4,7 +4,7 @@
  function layout(view,compact){const isMap=view==='map';return {toggleVisible:isMap,collapsed:isMap&&compact===true};}
  function snapshot(map){const c=map.getCenter(),zoom=map.getZoom();return {lat:c.lat,lng:c.lng,zoom};}
  function resize(map,prior,refresh){
-  map.invalidateSize({pan:false,animate:false});
+  map.invalidateSize({pan:true,animate:false,debounceMoveend:false});
   const now=map.getCenter();
   if(Math.abs(now.lat-prior.lat)>1e-8||Math.abs(now.lng-prior.lng)>1e-8||map.getZoom()!==prior.zoom)map.setView([prior.lat,prior.lng],prior.zoom,{animate:false});
   refresh();
