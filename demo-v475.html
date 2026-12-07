@@ -929,7 +929,21 @@ function rmMapTheme470(target,theme){
   return;
  }
  const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
- layer.addTo(target);layer.bringToBack();rmTileLayers470.set(target,{layer});
+ let loaded=0, failed=0, fallback=false, timer;
+ const rescue=()=>{
+  if(fallback||loaded>0)return;
+  fallback=true;clearTimeout(timer);layer.off('loading',start);layer.off('tileload',success);layer.off('tileerror',error);layer.off('load',finish);
+  target.removeLayer(layer);
+  const local=L.geoJSON(null,{pane:'tilePane',interactive:false,style:{color:'#576c68',weight:1,fillColor:'#b9cbb9',fillOpacity:0.72},attribution:'Natural Earth · Secours hors ligne · Sans rues'}).addTo(target);
+  rmTileLayers470.set(target,{layer:local});
+  import('./assets/natural-earth-countries-110m.mjs').then(({default:countries})=>local.addData(countries)).catch(()=>target.attributionControl.addAttribution('Fond local indisponible'));
+ };
+ function start(){loaded=0;failed=0;clearTimeout(timer);timer=setTimeout(rescue,12000);}
+ function success(){loaded++;clearTimeout(timer);}
+ function error(){failed++;}
+ function finish(){clearTimeout(timer);if(failed>0&&loaded===0)rescue();}
+ layer.on('loading',start);layer.on('tileload',success);layer.on('tileerror',error);layer.on('load',finish);
+ rmTileLayers470.set(target,{layer});layer.addTo(target);layer.bringToBack();
 }
 let rmInitialTheme470=RaveMap730.initialTheme(null);try{rmInitialTheme470=RaveMap730.initialTheme(localStorage.getItem('ravemap_theme_460'));}catch{}
 rmMapTheme470(map,rmInitialTheme470);
