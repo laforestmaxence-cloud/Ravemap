@@ -1023,3 +1023,9 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 ### V75.1 — restauration du centre cartographique
 - CI 47863499176 : 176 réussis, 1 échec, 1 ignoré ; controls-v721.spec.cjs:165, déplacement 3753,98 m contre seuil strict 25 m.
 - Candidats 3caf7af07f7f0f2219c6b8e77c9b70f35d0523c4 et f86e5319b98b96edd6991c86f581549e4cf125ee : annulation du délai obsolète, arrêt du mouvement en quittant la carte, compensation du centre Leaflet lors du resize. Tests inchangés ; validation CI et OSM réel encore requise. Render inchangé.
+
+
+### V75.1 — preuves intermédiaires CI
+- CI 47873375310 et 47873429556 : mobile réussi ; dernière suite 177 réussis, 1 ignoré. Node 665/666 : ancien contrat de resize attendu.
+- b6bd6d1113878d803580172a424545ad156db424 : assertion stricte du nouveau contrat et test supplémentaire de conservation exacte. CI 47890993288 et 47891587912 : 667/667 Node, zéro échec. Archive de prévisualisation vérifiée.
+- 5d76c26f et 414ff2b6 : test réel OSM borné à une tuile, activation sur branche publique isolée. CI 47891587912 encore en cours lors du relevé ; aucune preuve de succès OSM réel à ce stade. Render inchangé, aucune fusion ni publication.
