@@ -1522,3 +1522,9 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - Tests Chromium/WebKit avec interception des tuiles : d4331c32d7f6efcf51720a649b4f31bb01ff6fac ; résultats CI à confirmer. Ces tests ne prouvent pas la disponibilité réelle du fournisseur.
 - Entrée Render hors ligne par défaut : correction encore requise dans la configuration de build externe au dépôt. Aucun changement Render ni déploiement autorisé.
 - Conserver le design validé et les événements fictifs ; aucune nouvelle fonctionnalité avant validation visuelle du fondateur.
+
+
+### V75.1 — validation complémentaire
+- CI 47859723749 (a90627e2) : 176 tests navigateur réussis, 1 échec de seuil de distance (3753,98 contre 25), 1 ignoré. CI 47859748133 (adb03b79, même code applicatif) : 177 réussis, 1 ignoré ; Node, médias et PostgreSQL jetable réussis. Intermittence à investiguer, assertions conservées.
+- OpenStreetMap réel non confirmé ; succès des tests simulés distinct de la disponibilité fournisseur. Respecter attribution, Referer, cache et interdiction de préchargement massif.
+- Proposition Render non appliquée : remplacer demo-v475.html?offline=1 par demo-v475.html dans la redirection de build, conserver SHA et robots noindex. Aucun déploiement ni fusion.
