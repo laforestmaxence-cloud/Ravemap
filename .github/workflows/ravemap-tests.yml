@@ -41,6 +41,11 @@ jobs:
       - run: npm install --no-save --no-package-lock @playwright/test@1.58.2 leaflet@1.9.4 leaflet.markercluster@1.5.3
       - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
+      - name: Verify one genuine OpenStreetMap tile
+        if: github.ref == 'refs/heads/chatgpt/validation-v751' && github.event.repository.private == false
+        run: npx playwright test tests/osm-live-v751.spec.cjs --project='Android Chromium'
+        env:
+          RAVEMAP_OSM_LIVE: '1'
       - name: Save V750 synthetic screenshots
         if: always() && github.ref == 'refs/heads/chatgpt/validation-v750'
         uses: actions/upload-artifact@v4
