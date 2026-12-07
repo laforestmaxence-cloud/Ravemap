@@ -941,7 +941,7 @@ function rmMapTheme470(target,theme){
  function start(){loaded=0;failed=0;clearTimeout(timer);timer=setTimeout(rescue,12000);}
  function success(){loaded++;clearTimeout(timer);}
  function error(){failed++;}
- function finish(){clearTimeout(timer);if(failed>0&&loaded===0)rescue();}
+ function finish(){clearTimeout(timer);if(failed>0&&loaded===0)timer=setTimeout(rescue,0);}
  layer.on('loading',start);layer.on('tileload',success);layer.on('tileerror',error);layer.on('load',finish);
  rmTileLayers470.set(target,{layer});layer.addTo(target);layer.bringToBack();
 }
