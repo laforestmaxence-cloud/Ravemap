@@ -1515,3 +1515,10 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - Consulter le fondateur et obtenir son accord avant toute décision importante de design, navigation, fonctionnalités ou stratégie.
 - Suspendre toute nouvelle fonctionnalité jusqu’à validation visuelle du fondateur.
 - Aperçu Render uniquement après validation Chromium et WebKit, captures iPhone 11 et fond OpenStreetMap. Aucune modification de production ou Supabase, aucune dépense, fusion, Qwen ou Codex.
+
+
+### V75.1 — correctif cartographique en validation isolée
+- Secours Natural Earth sur échec complet des tuiles ou délai de 12 secondes : candidat 9085e5754b8932c248a387576b0b3d2db6e536e9.
+- Tests Chromium/WebKit avec interception des tuiles : d4331c32d7f6efcf51720a649b4f31bb01ff6fac ; résultats CI à confirmer. Ces tests ne prouvent pas la disponibilité réelle du fournisseur.
+- Entrée Render hors ligne par défaut : correction encore requise dans la configuration de build externe au dépôt. Aucun changement Render ni déploiement autorisé.
+- Conserver le design validé et les événements fictifs ; aucune nouvelle fonctionnalité avant validation visuelle du fondateur.
