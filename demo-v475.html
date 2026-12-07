@@ -904,7 +904,8 @@ console.warn(error);
 
 loadPreferences();
 
-const map = L.map('map').setView([46.6,2.4],6);
+const map = L.map('map',{trackResize:false}).setView([46.6,2.4],6);
+window.addEventListener('resize',()=>{if(!$('mapSection').hidden){const prior=RaveMap732.snapshot(map);RaveMap732.resize(map,prior,()=>{});}});
 const rmTileStyles470={
  light:'none',
  dark:'invert(1) hue-rotate(180deg) saturate(.72) brightness(.84) contrast(1.05)',
@@ -2171,7 +2172,7 @@ $('viewHeading').textContent=view==='map'?'Explorer la carte':view==='favorites'
 applyFilters();
 if(view==='map'){
  RaveMap732.resize(map,prior,renderMarkers);
- rmResizeTimer734=setTimeout(()=>{if(currentView==='map'&&epoch===rmViewEpoch734)RaveMap732.resize(map,RaveMap732.snapshot(map),renderMarkers);},100);
+ // Layout is measured synchronously; no delayed resize may overwrite a later view.
 }
 if(changed){
  if(restoreContext)rmNavigation734.restore(view,{preview:id=>{const current=markerCache.get(id)?.event;if(current)showMapPreview(current);}});
