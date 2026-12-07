@@ -10,7 +10,7 @@ test('V732 resize restores exact view when invalidation shifts the map',()=>{
  const calls=[];let center={lat:48.8,lng:2.3},zoom=13;
  const map={getCenter:()=>center,getZoom:()=>zoom,invalidateSize:o=>{calls.push(o);center={lat:48.81,lng:2.31};},setView:(p,z,o)=>{calls.push([p,z,o]);center={lat:p[0],lng:p[1]};zoom=z;}};
  const prior=ui.snapshot(map);ui.resize(map,prior,()=>calls.push('refresh'));
- assert.deepEqual(calls,[{pan:false,animate:false},[[48.8,2.3],13,{animate:false}],'refresh']);assert.deepEqual(ui.snapshot(map),prior);
+ assert.deepEqual(calls,[{pan:true,animate:false,debounceMoveend:false},[[48.8,2.3],13,{animate:false}],'refresh']);assert.deepEqual(ui.snapshot(map),prior);
 });
 test('V732 resize avoids redundant map navigation if view did not move',()=>{
  const calls=[];const map={getCenter:()=>({lat:0,lng:0}),getZoom:()=>6,invalidateSize:()=>calls.push('resize'),setView:()=>calls.push('unwanted')};
@@ -19,4 +19,10 @@ test('V732 resize avoids redundant map navigation if view did not move',()=>{
 test('V732 sheet inset follows actual navigation height and ignores hidden geometry',()=>{
  let height=56,value='',writes=0;const nav={getBoundingClientRect:()=>({height})};const preview={style:{getPropertyValue:()=>value,setProperty:(k,v)=>{assert.equal(k,'--rm-nav-height490');value=v;writes++;}}};
  assert.equal(ui.sheetInset(nav,preview),true);assert.equal(value,'56px');ui.sheetInset(nav,preview);assert.equal(writes,1);height=72;ui.sheetInset(nav,preview);assert.equal(value,'72px');height=0;assert.equal(ui.sheetInset(nav,preview),false);assert.equal(value,'72px');
+});
+
+test('V751 compensated resize preserves exact center and zoom without redundant navigation',()=>{
+ const prior={lat:48.832,lng:2.315,zoom:13};let refreshed=0;
+ const map={getCenter:()=>({lat:prior.lat,lng:prior.lng}),getZoom:()=>prior.zoom,invalidateSize:o=>assert.deepEqual(o,{pan:true,animate:false,debounceMoveend:false}),setView:()=>assert.fail('unexpected navigation')};
+ ui.resize(map,prior,()=>refreshed++);assert.deepEqual(ui.snapshot(map),prior);assert.equal(refreshed,1);
 });
