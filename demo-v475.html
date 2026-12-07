@@ -2141,7 +2141,7 @@ function showView(view,{restoreContext=false}={}){
  const changed=view!==currentView;
  if(restoreContext&&!changed)return;
  clearTimeout(rmResizeTimer734);const epoch=++rmViewEpoch734;
- if(changed&&currentView==='map')map.stop();
+ if(changed&&currentView==='map'){const leaving=RaveMap732.snapshot(map);map.stop();RaveMap732.resize(map,leaving,()=>{});}
  if(changed){
   rmNavigation734.capture(currentView,rmPreviewId444);
   if(currentView==='map')rmMapView734={view:RaveMap732.snapshot(map),area:JSON.stringify(area)};
@@ -2176,6 +2176,7 @@ if(view==='map'){
 if(changed){
  if(restoreContext)rmNavigation734.restore(view,{preview:id=>{const current=markerCache.get(id)?.event;if(current)showMapPreview(current);}});
  else window.scrollTo({top:0,left:0,behavior:'instant'});
+ if(view==='map'&&restoreContext)RaveMap732.resize(map,prior,renderMarkers);
 }
 }
 
@@ -2675,7 +2676,7 @@ function rmFilters474(open,restore=false,opener=$('filterButton')){
  if(open)rmFilterFocus736?.remember(opener);
  $('filterPanel').hidden=!open;$('filterButton').setAttribute('aria-expanded',String(open));$('rmResultsFilters735').setAttribute('aria-expanded',String(open));
  if(open){$('rmFilterDismiss474').focus({preventScroll:true});$('filterPanel').scrollIntoView({block:'nearest'});}
- else{if(currentView==='map')map.invalidateSize();if(rmFilterFocus736?.close($('filterButton'),restore)&&document.activeElement===$('rmResultsFilters735'))$('rmResultsFilters735').scrollIntoView({block:'nearest',behavior:'instant'});}
+ else{if(currentView==='map'&&!$('mapSection').hidden)RaveMap732.resize(map,RaveMap732.snapshot(map),()=>{});if(rmFilterFocus736?.close($('filterButton'),restore)&&document.activeElement===$('rmResultsFilters735'))$('rmResultsFilters735').scrollIntoView({block:'nearest',behavior:'instant'});}
 }
 $('filterButton').onclick=()=>rmFilters474($('filterPanel').hidden,true);
 $('closeFilters').onclick=()=>rmFilters474(false,true);
