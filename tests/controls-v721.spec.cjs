@@ -157,6 +157,8 @@ test('V734 tab navigation restores current preview, independent scroll and exact
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
  await page.evaluate(()=>{map.setView([48.832,2.315],13,{animate:false});renderMarkers();});await expect.poll(()=>page.evaluate(()=>markerCache.has('demo-3'))).toBe(true);
  await page.evaluate(()=>markerCache.get('demo-3').marker.fire('click'));await expect(page.locator('#mapPreview')).toBeVisible();
+ page.on('console',m=>{if(m.text().startsWith('V751_TRACE '))console.log(m.text());});
+ await page.evaluate(()=>{const log=(event)=>{const c=map.getCenter(),d=map.getContainer().getBoundingClientRect();console.info('V751_TRACE '+JSON.stringify({event,lat:c.lat,lng:c.lng,zoom:map.getZoom(),width:d.width,height:d.height,view:currentView,hidden:document.getElementById('mapSection').hidden,scroll:scrollY}));};for(const e of ['movestart','move','moveend','resize','zoomend'])map.on(e,()=>log(e));for(const id of ['navMap','navAgenda']){const el=document.getElementById(id);el.addEventListener('click',()=>log(id+':before'),true);el.addEventListener('click',()=>log(id+':after'));}log('initial');});
  const prior=await page.evaluate(()=>{window.scrollTo(0,100);return {y:scrollY,map:RaveMap732.snapshot(map),filters:[...selectedCategories].sort(),area:JSON.stringify(area),radius};});
  await page.evaluate(()=>document.getElementById('navAgenda').click());await expect(page.locator('#mapPreview')).toBeHidden();
  const y=await page.evaluate(()=>{window.scrollTo(0,500);return scrollY;});expect(y).toBeGreaterThan(0);
