@@ -1018,3 +1018,8 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - Correctif a90627e2f46555fe7f0ddfbc31afca55710c8f5b : retrait différé, assertions inchangées ; nouvelle CI à confirmer.
 - Render : proposition non appliquée, remplacer uniquement la destination de redirection demo-v475.html?offline=1 par demo-v475.html dans la commande de build existante, conserver SHA et robots noindex ; vérifier après autorisation. Aucun déploiement.
 - OpenStreetMap réel : non confirmé pour ce candidat. Respecter https://operations.osmfoundation.org/policies/tiles/ ; pas de préchargement massif, conserver attribution et Referer. Validation visuelle requise.
+
+
+### V75.1 — restauration du centre cartographique
+- CI 47863499176 : 176 réussis, 1 échec, 1 ignoré ; controls-v721.spec.cjs:165, déplacement 3753,98 m contre seuil strict 25 m.
+- Candidats 3caf7af07f7f0f2219c6b8e77c9b70f35d0523c4 et f86e5319b98b96edd6991c86f581549e4cf125ee : annulation du délai obsolète, arrêt du mouvement en quittant la carte, compensation du centre Leaflet lors du resize. Tests inchangés ; validation CI et OSM réel encore requise. Render inchangé.
