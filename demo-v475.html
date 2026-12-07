@@ -2136,10 +2136,12 @@ setInterval(rmRefreshTime525,15000);document.addEventListener('visibilitychange'
 const rmImmersive732=RaveMap732.bind(document,{before:()=>RaveMap732.snapshot(map),after:prior=>RaveMap732.resize(map,prior,renderMarkers)});
 const rmSection734=view=>$({map:'mapSection',agenda:'agendaSection',favorites:'favoritesSection'}[view]);
 const rmNavigation734=RaveMap734.create(window,rmSection734);
-let rmMapView734=null;
+let rmMapView734=null,rmResizeTimer734=null,rmViewEpoch734=0;
 function showView(view,{restoreContext=false}={}){
  const changed=view!==currentView;
  if(restoreContext&&!changed)return;
+ clearTimeout(rmResizeTimer734);const epoch=++rmViewEpoch734;
+ if(changed&&currentView==='map')map.stop();
  if(changed){
   rmNavigation734.capture(currentView,rmPreviewId444);
   if(currentView==='map')rmMapView734={view:RaveMap732.snapshot(map),area:JSON.stringify(area)};
@@ -2169,7 +2171,7 @@ $('viewHeading').textContent=view==='map'?'Explorer la carte':view==='favorites'
 applyFilters();
 if(view==='map'){
  RaveMap732.resize(map,prior,renderMarkers);
- setTimeout(()=>{if(currentView==='map')RaveMap732.resize(map,RaveMap732.snapshot(map),renderMarkers);},100);
+ rmResizeTimer734=setTimeout(()=>{if(currentView==='map'&&epoch===rmViewEpoch734)RaveMap732.resize(map,RaveMap732.snapshot(map),renderMarkers);},100);
 }
 if(changed){
  if(restoreContext)rmNavigation734.restore(view,{preview:id=>{const current=markerCache.get(id)?.event;if(current)showMapPreview(current);}});
