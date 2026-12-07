@@ -1011,3 +1011,10 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - Tests Chromium/WebKit avec interception des tuiles : d4331c32d7f6efcf51720a649b4f31bb01ff6fac ; résultats CI à confirmer. Ces tests ne prouvent pas la disponibilité réelle du fournisseur.
 - Entrée Render hors ligne par défaut : correction encore requise dans la configuration de build externe au dépôt. Aucun changement Render ni déploiement autorisé.
 - Conserver le design validé et les événements fictifs ; aucune nouvelle fonctionnalité avant validation visuelle du fondateur.
+
+
+### V75.1 — preuves de validation complémentaires
+- CI 47857665213 et 47858219463 : régression et PostgreSQL jetable réussis, mobile en échec. CI 47858268063 du SHA 8578c221 : échec. Journal mobile 146764864238 : 175 réussis, 2 échecs, 1 ignoré ; retrait synchrone de la couche Leaflet pendant le callback load, erreur _fadeAnimated sur Chromium et WebKit.
+- Correctif a90627e2f46555fe7f0ddfbc31afca55710c8f5b : retrait différé, assertions inchangées ; nouvelle CI à confirmer.
+- Render : proposition non appliquée, remplacer uniquement la destination de redirection demo-v475.html?offline=1 par demo-v475.html dans la commande de build existante, conserver SHA et robots noindex ; vérifier après autorisation. Aucun déploiement.
+- OpenStreetMap réel : non confirmé pour ce candidat. Respecter https://operations.osmfoundation.org/policies/tiles/ ; pas de préchargement massif, conserver attribution et Referer. Validation visuelle requise.
