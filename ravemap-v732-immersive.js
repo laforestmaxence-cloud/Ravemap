@@ -6,7 +6,7 @@
  function resize(map,prior,refresh){
   map.invalidateSize({pan:true,animate:false,debounceMoveend:false});
   const now=map.getCenter();
-  if(Math.abs(now.lat-prior.lat)>1e-8||Math.abs(now.lng-prior.lng)>1e-8||map.getZoom()!==prior.zoom)map.setView([prior.lat,prior.lng],prior.zoom,{animate:false});
+  if(Math.abs(now.lat-prior.lat)>1e-8||Math.abs(now.lng-prior.lng)>1e-8||map.getZoom()!==prior.zoom)map.setView([prior.lat,prior.lng],prior.zoom,{animate:false,reset:true});
   refresh();
  }
  function sheetInset(nav,preview){if(!nav||!preview)return false;const h=nav.getBoundingClientRect().height;if(!Number.isFinite(h)||h<=0)return false;const value=h+'px';if(preview.style.getPropertyValue('--rm-nav-height490')!==value)preview.style.setProperty('--rm-nav-height490',value);return true;}
