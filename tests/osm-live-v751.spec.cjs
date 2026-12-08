@@ -11,7 +11,8 @@ test('V751 genuine OpenStreetMap tile loads in the map',async({page,baseURL,brow
   new MutationObserver(records=>{for(const r of records)for(const [event,nodes] of [['added',r.addedNodes],['removed',r.removedNodes]])for(const n of nodes){report(event,n);if(n instanceof Element)for(const img of n.querySelectorAll('img'))report(event,img);}}).observe(document,{childList:true,subtree:true});
  });
  await page.route('https://tile.openstreetmap.org/**',route=>{
-  if(allowed)return route.abort();
+  // Startup switches from zoom 6 to zoom 5; do not spend the single request on discarded tiles.
+  if(allowed||!/^https:\/\/tile\.openstreetmap\.org\/5\/\d+\/\d+\.png$/.test(route.request().url()))return route.abort();
   allowed=true;tileURL=route.request().url();console.log('V751_OSM_ALLOWED '+tileURL);return route.continue();
  });
  await page.goto('/demo-v475.html');
