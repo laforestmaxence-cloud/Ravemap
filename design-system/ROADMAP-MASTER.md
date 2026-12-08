@@ -1068,3 +1068,5 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - V76.1 clôturée : CI 48133157232 réussie (regression, mobile, private-media-python), promotion sans force effectuée. Job disposable-sql non exécuté selon conditions du workflow.
 
 - V76.2 candidat : recherche par nom français du pays et par adresse/code postal dans les favoris ; tests de non-invention et de qualité. Validation complète avant promotion.
+
+- V76.2 : synthèse de complétude raccordée à la fiche événement, sans prétendre à une vérification des sources. Validation CI du commit final requise avant promotion.
