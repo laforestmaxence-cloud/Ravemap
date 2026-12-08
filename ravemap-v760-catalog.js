@@ -23,19 +23,20 @@ function dateLabel(value,zone,formatters){
  if(!formatter)formatter=formatters.get('event','UTC');
  const parts=formatter.formatToParts(d),label=parts.map(p=>p.value).join('');
  if(!confirmed)return label+' · Fuseau du lieu non confirmé';
- const venueDay=formatters.get('day',zone).format(d),deviceDay=new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+ const venueDay=formatters.get('day',zone).format(d),deviceDay=[String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  if(venueDay===deviceDay)return label;
  return label+' · '+d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' sur ton appareil';
 }
+// Rows originate in JSON responses. Compare all fields only for repeated identities.
+const canonical=value=>value!==null&&typeof value==='object'?Array.isArray(value)?value.map(canonical):Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
 function review(rows){
  const byId=new Map(),similar=new Map(),result=[],replays=[],conflicts=[];
  for(const row of rows){
   if(!row||row.id==null||!String(row.id).trim())continue;
   const id=String(row.id),v=row.venues||{},point=coordinates(row),start=Date.parse(row.start_at),end=Date.parse(row.end_at);
-  const signature=JSON.stringify([row.title,row.start_at,row.end_at,row.period_start,row.period_end,row.event_status,row.category_id,row.description,row.ticket_url,row.image_url,row.price_min,row.price_max,v.name,v.address,v.city,v.country_code,v.timezone,point]);
-  if(byId.has(id)){(byId.get(id)===signature?replays:conflicts).push(id);continue;}
-  byId.set(id,signature);result.push(row);
-  if(!point||!norm(row.title)||!norm(v.city)||!norm(v.country_code)||!Number.isFinite(start)||!Number.isFinite(end)||row.period_start)continue;
+  if(byId.has(id)){(JSON.stringify(canonical(byId.get(id)))===JSON.stringify(canonical(row))?replays:conflicts).push(id);continue;}
+  byId.set(id,row);result.push(row);
+  if(!point||!norm(row.title)||!norm(v.city)||!norm(v.country_code)||!Number.isFinite(start)||!Number.isFinite(end)||end<start||row.period_start)continue;
   const key=JSON.stringify([norm(row.title),norm(v.city),norm(v.country_code),point,start,end]);
   if(!similar.has(key))similar.set(key,[]);similar.get(key).push(id);
  }

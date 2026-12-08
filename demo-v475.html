@@ -2069,9 +2069,9 @@ for(let offset=0;offset<maxEvents;offset+=pageSize){
  if(offset+pageSize>=maxEvents)capped=true;
 }
 const review760=RaveMap760.review([...all,...periods,...duplicateRows760]);
-if(review760.conflicts.length)throw Error('Catalogue : identités contradictoires');
+if(review760.conflicts.length){$('catalogReview760').textContent='Catalogue contradictoire · actualisation refusée';throw Error('Catalogue : identités contradictoires');}
 events=review760.rows;catalogComplete=true;
-$('catalogReview760').textContent=review760.replays.length+' répétition(s) écartée(s) · '+review760.candidates.length+' rapprochement(s) à vérifier · aucune fusion automatique';
+$('catalogReview760').textContent='Doublons écartés : '+review760.replays.length+' · À examiner : '+review760.candidates.length;
 
 }catch(error){
 
