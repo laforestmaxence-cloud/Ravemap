@@ -1167,8 +1167,7 @@ if(/^festivals?$/.test(search)&&!RaveMap472.classify(event).include)return false
 const text = normalize([
 event.title,
 eventPresentation(event).detail,
-event.venues?.city,
-event.venues?.name,
+...RaveMap760.searchFields(event),
 getCategory(event).label,...verifiedTags372(event)
 ].join(' '));
 
@@ -1347,6 +1346,7 @@ function openEventDetail(event,opener=document.activeElement){
  if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at,event.venues?.timezone));
  fact('Où',RaveMap760.location(event,{full:true}));
  if(!isOnline407(event))fact('Localisation',coordinates(event)?'Coordonnées disponibles · à vérifier auprès de la source':'Coordonnées non renseignées ou invalides');
+ const missing761=RaveMap760.missing(event);if(missing761.length)fact('Informations à confirmer',missing761.join(' · '));
  fact('Tarif',RaveMap443.priceLabel(event));
  fact('Animaux',event.pets_allowed===true?'Acceptés selon la source':event.pets_allowed===false?'Non acceptés selon la source':'Non renseigné');
  fact('Environnement',({indoor:'Intérieur',outdoor:'Extérieur',mixed:'Intérieur et extérieur'})[event.setting]||'Non renseigné');
@@ -2071,7 +2071,8 @@ for(let offset=0;offset<maxEvents;offset+=pageSize){
 const review760=RaveMap760.review([...all,...periods,...duplicateRows760]);
 if(review760.conflicts.length){$('catalogReview760').textContent='Catalogue contradictoire · actualisation refusée';throw Error('Catalogue : identités contradictoires');}
 events=review760.rows;catalogComplete=true;
-$('catalogReview760').textContent='Doublons écartés : '+review760.replays.length+' · À examiner : '+review760.candidates.length;
+const quality761=RaveMap760.reviewIncomplete(events);
+$('catalogReview760').textContent='Doublons écartés : '+review760.replays.length+' · À examiner : '+(review760.candidates.length+quality761.candidates.length)+' · Fiches incomplètes : '+quality761.incomplete.length;
 
 }catch(error){
 

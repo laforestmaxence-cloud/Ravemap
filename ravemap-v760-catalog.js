@@ -42,5 +42,28 @@ function review(rows){
  }
  return {rows:result,replays,conflicts,candidates:[...similar.values()].filter(ids=>ids.length>1)};
 }
-const api=Object.freeze({coordinates,location,dateLabel,review});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap760=api;
+function searchFields(event){
+ const v=event?.venues||{};
+ return [v.city,v.name,v.address,v.postal_code,v.country_code,v.country].map(clean).filter(Boolean);
+}
+function missing(event){
+ const v=event?.venues||{},online=event?.attribute_provenance?.online_v407?.mode==='online',out=[];
+ if(!clean(event?.title))out.push('titre');
+ if(!Number.isFinite(Date.parse(event?.start_at))&&!clean(event?.period_start))out.push('date');
+ if(!online){if(!clean(v.city))out.push('ville');if(!clean(v.address))out.push('adresse');if(!coordinates(event))out.push('coordonnées');}
+ return out;
+}
+function reviewIncomplete(rows){
+ const groups=new Map(),incomplete=[];
+ for(const row of rows){
+  const fields=missing(row);if(fields.length)incomplete.push({id:row.id,fields});
+  const v=row.venues||{},title=norm(row.title),city=norm(v.city),country=norm(v.country_code),venue=norm(v.name),address=norm(v.address),start=Date.parse(row.start_at);
+  if(row.period_start||!title||!city||!country||!venue||!address||!Number.isFinite(start))continue;
+  const key=JSON.stringify([title,city,country,venue,address,start]);
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);
+ }
+ const candidates=[...groups.values()].filter(g=>g.length>1&&g.some(r=>!coordinates(r))).map(g=>g.map(r=>r.id));
+ return {incomplete,candidates};
+}
+const api=Object.freeze({coordinates,location,dateLabel,review,searchFields,missing,reviewIncomplete});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap760=api;
 })(globalThis);
