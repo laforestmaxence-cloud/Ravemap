@@ -1574,3 +1574,5 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - **Clôture du lot de démonstration V76 :** CI 48115272818 réussie sur c98f9f83 ; 685/685 Node, Chromium/WebKit et registre B05 isolé validés. Branche chatgpt/validation-v751 avancée sans force. Année, localisation, rapprochements non destructifs et adaptateur de revue B05 validés en démonstration. Admission réelle B01/B02 et publication de catalogue réel restent ouvertes. Méthode 70/20/10 maintenue.
 
 - V76.1 candidat : recherche adresse/code postal/pays, informations manquantes explicites, rapprochements prudents sans coordonnées, compteur de qualité. Aucun rapprochement destructif. Validation CI requise avant promotion ; aucune admission réelle ni modification de design.
+
+- V76.1 clôturée : CI 48133157232 réussie (regression, mobile, private-media-python), promotion sans force effectuée. Job disposable-sql non exécuté selon conditions du workflow.
