@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {pack} from '../catalog-manifest-v703.mjs';import {reviewRegistry} from '../catalog-registry-review-v760.mjs';
+const now='2026-12-08T00:00:00.000Z',row={source:'fixture',occurrence:'a',updated:'2026-12-07T10:00:00.000Z',observed:'2026-12-07T11:00:00.000Z',status:'scheduled',title:'Concert',start:'2027-01-01T10:00:00.000Z',end:'2027-01-01T12:00:00.000Z',venue:'v',department:'59',verified:true,url:'https://fixture.invalid/a'};
+const jsonl=[{kind:'observation',proofId:'p',origin:'https://fixture.invalid/',row},{kind:'state',source:'fixture',occurrence:'a',state:'scheduled',updated:row.updated,observed:row.observed,currentProof:'p'}].map(JSON.stringify).join('\n')+'\n';
+const snapshot=pack({version:'a'.repeat(64),jsonl,observations:1,states:1},Date.parse(now));
+test('registry proof never authorizes publication or license',()=>{const r=reviewRegistry(snapshot,{now,locations:[{source:'fixture',occurrence:'a',lat:50,lon:3}]});assert.equal(r.diagnostic.total,1);assert.equal(r.diagnostic.issues.missingProvenance,1);assert.equal(r.diagnostic.issues.invalidCoordinates,undefined);assert.equal(r.publicationAllowed,false);assert.equal(r.admission.B05,'snapshot-verified');assert.equal(r.admission.B01,'pending');});
+test('tampered snapshots and ambiguous location joins fail closed',()=>{assert.throws(()=>reviewRegistry({...snapshot,jsonl:''},{now}));const loc={source:'fixture',occurrence:'a',lat:50,lon:3};assert.throws(()=>reviewRegistry(snapshot,{now,locations:[loc,loc]}));});
