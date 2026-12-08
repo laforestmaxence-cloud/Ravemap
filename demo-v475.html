@@ -1167,7 +1167,7 @@ if(/^festivals?$/.test(search)&&!RaveMap472.classify(event).include)return false
 const text = normalize([
 event.title,
 eventPresentation(event).detail,
-...RaveMap760.searchFields(event),
+...RaveMap760.locationSearchFields(event),
 getCategory(event).label,...verifiedTags372(event)
 ].join(' '));
 
@@ -1571,7 +1571,7 @@ function renderFavorites(){
  const now=Date.now(),seen=new Set();
  const available=events.filter(e=>{const id=String(e.id);if(!favoriteIds.has(id)||seen.has(id)||!(Number(new Date(e.end_at||e.start_at))>=now))return false;seen.add(id);return true;}).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
- const searching=available.filter(e=>{const hay=normalize([e.title,e.venues?.city,e.venues?.name,getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
+ const searching=available.filter(e=>{const hay=normalize([e.title,...RaveMap760.locationSearchFields(e),getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
  $('rmFavoritePrivacy446').textContent=accountUser?(accountReady?'Favoris privés, synchronisés avec ton compte.':'Favoris privés · chargement du compte.'):'Favoris privés, conservés sur cet appareil.';
  const filters=$('rmFavoriteFilters446');filters.replaceChildren();const groups=favoriteGroups446(available);
  if(rmFavoriteCategory446!=='all'&&!groups.some(g=>g[0]===rmFavoriteCategory446))rmFavoriteCategory446='all';

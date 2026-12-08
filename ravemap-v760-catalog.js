@@ -65,5 +65,17 @@ function reviewIncomplete(rows){
  const candidates=[...groups.values()].filter(g=>g.length>1&&g.some(r=>!coordinates(r))).map(g=>g.map(r=>r.id));
  return {incomplete,candidates};
 }
-const api=Object.freeze({coordinates,location,dateLabel,review,searchFields,missing,reviewIncomplete});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap760=api;
+function locationSearchFields(event){
+ const fields=searchFields(event);
+ const v=event?.venues||{};
+ if(typeof v.country_code==='string'&&/^[A-Za-z]{2}$/.test(v.country_code.trim())){
+  try{const name=new Intl.DisplayNames(['fr'],{type:'region',fallback:'none'}).of(v.country_code.trim().toUpperCase());if(name)fields.push(name);}catch{}
+ }
+ return fields;
+}
+function qualitySummary(event){
+ const fields=missing(event);
+ return fields.length?'À confirmer : '+fields.join(' · '):'Informations principales renseignées';
+}
+const api=Object.freeze({coordinates,location,dateLabel,review,searchFields,missing,reviewIncomplete,locationSearchFields,qualitySummary});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap760=api;
 })(globalThis);
