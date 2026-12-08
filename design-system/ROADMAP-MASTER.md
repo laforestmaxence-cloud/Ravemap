@@ -1035,3 +1035,8 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - CI 48039634494 sur 6afad47f : 667/667 Node, PostgreSQL jetable réussi, suite navigateur 177 réussis et 3 ignorés. Seuil strict 25 m validé sur Chromium et WebKit. Traces : déplacement Chromium précédent 1678,83 m ; après correction environ 6,6 m, WebKit environ 5,3 m, zoom 13 conservé.
 - Test OSM réel exécuté séparément : échec du prédicat image décodée après 10 s ; cause réseau/fournisseur/cycle de vie non établie. CI globale en échec, contrôle photo après expiration non exécuté dans cette CI.
 - b402db4 : instrumentation HTTP, erreurs réseau et cycle de vie DOM de la tuile, assertions et limite d'une requête réelle conservées. Validation en attente. Render inchangé, aucune fusion ni publication.
+
+### V75.1 — preuve OSM et validation multi-zoom
+- CI 48048963227 : 672 Node réussis, 187 navigateur réussis, 3 ignorés ; zooms 5/6/10/13/19 validés sur Chromium et WebKit. PostgreSQL jetable réussi.
+- OSM réel : HTTP 200 image/png, largeur décodée 256, image connectée au DOM au chargement ; assertion de présence finale échouée. Cause exacte de disparition non confirmée.
+- cbbe607d : scénario de validation limité au viewport normal (32 URL distinctes maximum), assertion ciblée sur la carte principale, sans simulation ni préchargement. CI finale requise. Render inchangé.
