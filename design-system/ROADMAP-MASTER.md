@@ -1060,3 +1060,5 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - Design validé conservé, thème blanc par défaut, carte OSM au premier plan. Aucune dépense, Codex, Qwen, fusion, déploiement, accès Supabase actif ou production. Consulter le fondateur avant toute décision importante.
 
 - Validation du candidat : 7 nouveaux tests Node exécutés localement et réussis ; CI 48114684993 a identifié la dépendance RaveMap760 manquante dans le harnais historique d'extraction des fonctions de date. Injection du vrai module dans ce harnais, aucune assertion supprimée. Comparaison exhaustive des champs des doublons, coût de formatage réduit, nouveau scénario navigateur sur fiche de démonstration ; nouvelle CI complète requise.
+
+- **Clôture du lot de démonstration V76 :** CI 48115272818 réussie sur c98f9f83 ; 685/685 Node, Chromium/WebKit et registre B05 isolé validés. Branche chatgpt/validation-v751 avancée sans force. Année, localisation, rapprochements non destructifs et adaptateur de revue B05 validés en démonstration. Admission réelle B01/B02 et publication de catalogue réel restent ouvertes. Méthode 70/20/10 maintenue.
