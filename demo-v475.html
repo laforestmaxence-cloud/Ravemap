@@ -568,6 +568,7 @@ html[data-rm-theme] #mapPreview .rmRailHead444 button{min-width:44px;min-height:
 <script src="ravemap-v747-viewport.js"></script>
 <script src="ravemap-v748-spatial.js"></script>
 <script src="ravemap-v749-spatial.js"></script>
+<script src="ravemap-v760-catalog.js"></script>
 <style>
 html[data-rm-theme] body.mapMode header{padding:8px 12px}
 html[data-rm-theme] body.mapMode .brandLine{margin:0 0 6px}
@@ -973,27 +974,7 @@ map.addLayer(markers);
 
 function coordinates(event){
 if(isOnline407(event))return null;
-
-const venue = event.venues;
-
-if(!venue ||
-venue.latitude==null ||
-venue.longitude==null || String(venue.latitude).trim()==='' || String(venue.longitude).trim()===''){
-return null;
-}
-
-const lat = Number(venue.latitude);
-const lng = Number(venue.longitude);
-
-if(!Number.isFinite(lat) ||
-!Number.isFinite(lng) ||
-Math.abs(lat)>90 ||
-Math.abs(lng)>180){
-return null;
-}
-
-return [lat,lng];
-
+return RaveMap760.coordinates(event.venues);
 }
 
 function localDay441(value,tz){try{if(!value||!tz)return null;return RaveMap743.formatters.get('day',tz).format(new Date(value));}catch{return null;}}
@@ -1021,7 +1002,10 @@ function formatDateWithoutTime(event){
   return dateOnly || wholeDay441(event) ? day(localDay)+' · Horaire non communiqué' : null;
 }
 function formatEventDate(event){
-  return formatDateWithoutTime(event) || formatDate(event.start_at,event.venues?.timezone);
+  const civil=formatDateWithoutTime(event);if(civil)return civil;
+  const zone=event.venues?.timezone;
+  const start=formatDate(event.start_at,zone);
+  return RaveMap760.crossesYear(event.start_at,event.end_at,zone)?start+' · Fin : '+formatDate(event.end_at,zone):start;
 }
 function formatDate(value,timezone){
 
@@ -1039,8 +1023,9 @@ if(timezone){
   const parts=RaveMap743.formatters.get('event',timezone).formatToParts(date);
   const venueTime=parts.map(part=>part.value).join('');
   // A single instant spans at most two calendar boundaries between time zones.
-  const venueDay=Number(parts.find(part=>part.type==='day').value);
-  if(venueDay===date.getDate())return venueTime;
+  const venueDay=localDay441(value,timezone);
+  const deviceDay=RaveMap760.civilDay(value,Intl.DateTimeFormat().resolvedOptions().timeZone);
+  if(venueDay&&venueDay===deviceDay)return venueTime;
   const deviceTime=date.toLocaleString('fr-FR',options);
   return venueTime+' · '+deviceTime+' sur ton appareil';
  }catch{}
@@ -1213,8 +1198,7 @@ if(/^festivals?$/.test(search)&&!RaveMap472.classify(event).include)return false
 const text = normalize([
 event.title,
 eventPresentation(event).detail,
-event.venues?.city,
-event.venues?.name,
+...RaveMap760.locationTerms(event.venues),
 getCategory(event).label,...verifiedTags372(event)
 ].join(' '));
 
@@ -1384,7 +1368,7 @@ function openEventDetail(event,opener=document.activeElement){
  const knownDay = formatDateWithoutTime(event);
  const when = knownDay || formatDate(event.start_at,event.venues?.timezone) || 'Date non renseignée';
  node('span','',when,headline);
- node('span','',isOnline407(event)?'Activité en ligne':(event.venues?.city||'Lieu non renseigné'),headline);
+ node('span','',isOnline407(event)?'Activité en ligne':RaveMap760.locationLabel(event.venues),headline);
  node('strong','',RaveMap443.priceLabel(event),headline);
  node('p','rmFixtureNotice721','Sortie fictive · Démonstration. Les horaires, lieux et tarifs sont simulés.',intro);
  const practical=node('section','rmPractical462');node('h3','','Informations essentielles',practical);const facts=node('div','detailFacts',null,practical);
@@ -1485,7 +1469,7 @@ info.className = 'popupInfo';
 info.textContent = [
 cat.label,
 formatEventDate(event),
-event.venues?.city||'',
+RaveMap760.locationLabel(event.venues),
 getPrice(event).label
 ].filter(Boolean).join(' • ');
 
@@ -1551,7 +1535,7 @@ function showMapPreview(event){
   const copy=document.createElement('div');copy.className='previewCopy';
   const badge=document.createElement('span');badge.className='categoryBadge';badge.style.background=cat.color;badge.textContent=cat.label;
   const title=document.createElement('strong');title.textContent=e.title;
-  const meta=document.createElement('small');meta.textContent=[e.venues?.city,formatEventDate(e)].filter(Boolean).join(' · ');
+  const meta=document.createElement('small');meta.textContent=[RaveMap760.locationLabel(e.venues),formatEventDate(e)].filter(Boolean).join(' · ');
   const price=document.createElement('small');price.className='rmPreviewPrice442';price.textContent=RaveMap443.priceLabel(e);
   copy.append(badge,title,meta,price,detailButton(e));card.replaceChildren(art,copy,favoriteButton(e));RaveMap725.restoreFocus(card,focus);
  }
@@ -1617,7 +1601,7 @@ function renderFavorites(){
  const now=Date.now(),seen=new Set();
  const available=events.filter(e=>{const id=String(e.id);if(!favoriteIds.has(id)||seen.has(id)||!(Number(new Date(e.end_at||e.start_at))>=now))return false;seen.add(id);return true;}).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
- const searching=available.filter(e=>{const hay=normalize([e.title,e.venues?.city,e.venues?.name,getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
+ const searching=available.filter(e=>{const hay=normalize([e.title,...RaveMap760.locationTerms(e.venues),getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
  $('rmFavoritePrivacy446').textContent=accountUser?(accountReady?'Favoris privés, synchronisés avec ton compte.':'Favoris privés · chargement du compte.'):'Favoris privés, conservés sur cet appareil.';
  const filters=$('rmFavoriteFilters446');filters.replaceChildren();const groups=favoriteGroups446(available);
  if(rmFavoriteCategory446!=='all'&&!groups.some(g=>g[0]===rmFavoriteCategory446))rmFavoriteCategory446='all';
@@ -1697,7 +1681,7 @@ function discoveryCard445(e,reason){
  const body=document.createElement('div');body.className='rmDiscoverBody445';
  const tag=document.createElement('small');tag.className='rmDiscoveryCategory461';tag.textContent=getCategory(e).label;
  const title=document.createElement('button');title.type='button';title.className='rmDiscoverTitle445';title.textContent=e.title;RaveMap734.tag(title,e);title.onclick=()=>openEventDetail(e,title);
- const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':e.venues?.city].filter(Boolean).join(' · ');
+ const meta=document.createElement('small');meta.textContent=[formatEventDate(e),isOnline407(e)?'En ligne':RaveMap760.locationLabel(e.venues)].filter(Boolean).join(' · ');
  const price=document.createElement('strong');price.textContent=RaveMap443.priceLabel(e);body.append(tag,title,meta,price);if(reason){const why=document.createElement('small');why.className='rmReason461';why.textContent=reason;body.append(why);}card.append(body);return card;
 }
 function discoveryShelf445(list,title,note,rows){
@@ -1730,7 +1714,7 @@ function renderTastePanel(sorted,list){
  const copy=document.createElement('div');copy.className='rmCoverCopy461';
  const label=document.createElement('small');label.textContent='À DÉCOUVRIR · '+getCategory(feature).short;
  const title=document.createElement('button');title.type='button';title.className='rmCoverTitle461';title.textContent=feature.title;RaveMap734.tag(title,feature);title.onclick=()=>openEventDetail(feature,title);
- const meta=document.createElement('span');meta.textContent=[formatEventDate(feature),isOnline407(feature)?'En ligne':feature.venues?.city,RaveMap443.priceLabel(feature)].filter(Boolean).join(' · ');
+ const meta=document.createElement('span');meta.textContent=[formatEventDate(feature),isOnline407(feature)?'En ligne':RaveMap760.locationLabel(feature.venues),RaveMap443.priceLabel(feature)].filter(Boolean).join(' · ');
  copy.append(label,title,meta);cover.append(copy,favoriteButton(feature));hero.append(cover);
  }
  const edit=document.createElement('button');edit.type='button';edit.className='rmEditTaste461';edit.textContent=tasteIds.size?'Mes centres d’intérêt':'Personnaliser mes découvertes';edit.onclick=openTaste;const actions731=document.createElement('div');actions731.className='rmEditorialActions731';actions731.append(edit);if(sorted.length)actions731.append(RaveMap731.shortcut(document));hero.append(actions731);list.append(hero);
@@ -1879,7 +1863,7 @@ const coords = coordinates(event);
 
 const details = [
 '📅 '+formatEventDate(event),
-isOnline407(event)?'💻 En ligne':'📍 '+(event.venues?.city||'Lieu inconnu'),
+isOnline407(event)?'💻 En ligne':'📍 '+RaveMap760.locationLabel(event.venues),
 '💶 '+RaveMap443.priceLabel(event)
 ];
 

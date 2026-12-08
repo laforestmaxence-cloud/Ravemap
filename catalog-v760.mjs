@@ -1,3 +1,4 @@
+import presentation from './ravemap-v760-catalog.js';
 export function diagnoseCatalog(rows, {now, maxAgeDays=30}={}) {
   if (!Array.isArray(rows) || !Number.isFinite(Date.parse(now)) || !Number.isFinite(maxAgeDays) || maxAgeDays<0) throw new TypeError('Invalid diagnostic input');
   const regions=new Map(), sources=new Map(), issues={}, seen=new Set();
@@ -21,4 +22,10 @@ export function diagnoseCatalog(rows, {now, maxAgeDays=30}={}) {
     if(!flags.length)eligible++;
   }
   return {total:rows.length,eligibleForReview:eligible,issues,regions:Object.fromEntries(regions),sources:Object.fromEntries(sources),publicationAllowed:false};
+}
+
+// Review only: preserve every observation and never confer publication rights.
+export function reviewCatalog(rows,options){
+ const diagnostic=diagnoseCatalog(rows,options);
+ return {...diagnostic,duplicates:presentation.reviewDuplicates(rows)};
 }
