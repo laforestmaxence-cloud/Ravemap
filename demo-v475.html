@@ -2142,10 +2142,12 @@ function showView(view,{restoreContext=false}={}){
  const changed=view!==currentView;
  if(restoreContext&&!changed)return;
  clearTimeout(rmResizeTimer734);const epoch=++rmViewEpoch734;
- if(changed&&currentView==='map'){const leaving=RaveMap732.snapshot(map);map.stop();RaveMap732.resize(map,leaving,()=>{});}
  if(changed){
   rmNavigation734.capture(currentView,rmPreviewId444);
-  if(currentView==='map')rmMapView734={view:RaveMap732.snapshot(map),area:JSON.stringify(area)};
+  if(currentView==='map'){
+   rmMapView734={view:RaveMap732.snapshot(map),area:JSON.stringify(area)};
+   map.stop();
+  }
  }
  const prior=view==='map'?(restoreContext&&rmMapView734?.area===JSON.stringify(area)?rmMapView734.view:RaveMap732.snapshot(map)):null;
  if(view!=='map'&&rmPreviewId444!==null)closeMapPreview444();
