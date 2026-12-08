@@ -1347,6 +1347,8 @@ function openEventDetail(event,opener=document.activeElement){
  fact('Où',RaveMap760.location(event,{full:true}));
  if(!isOnline407(event))fact('Localisation',coordinates(event)?'Coordonnées disponibles · à vérifier auprès de la source':'Coordonnées non renseignées ou invalides');
  fact('Qualité des informations',RaveMap760.qualitySummary(event));
+ fact('Fiabilité des horaires',RaveMap760.dateStatus(event));
+ fact('Lien et provenance',RaveMap760.sourceSummary(event));
  fact('Tarif',RaveMap443.priceLabel(event));
  fact('Animaux',event.pets_allowed===true?'Acceptés selon la source':event.pets_allowed===false?'Non acceptés selon la source':'Non renseigné');
  fact('Environnement',({indoor:'Intérieur',outdoor:'Extérieur',mixed:'Intérieur et extérieur'})[event.setting]||'Non renseigné');

@@ -77,5 +77,22 @@ function qualitySummary(event){
  const fields=missing(event);
  return fields.length?'À confirmer : '+fields.join(' · '):'Informations principales renseignées';
 }
-const api=Object.freeze({coordinates,location,dateLabel,review,searchFields,missing,reviewIncomplete,locationSearchFields,qualitySummary});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap760=api;
+function dateStatus(event){
+ if(event?.period_start||event?.period_end){
+  const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+  return validDay(event.period_start)&&validDay(event.period_end)&&event.period_start<=event.period_end?'Période annoncée · jours et horaires à confirmer':'Période incohérente · à confirmer';
+ }
+ const instant=s=>typeof s==='string'&&/T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/i.test(s)&&Number.isFinite(Date.parse(s));
+ if(!instant(event?.start_at))return 'Date ou fuseau de départ à confirmer';
+ if(event.end_at&&(!instant(event.end_at)||Date.parse(event.end_at)<Date.parse(event.start_at)))return 'Date de fin incohérente · à confirmer';
+ if(!event.end_at)return 'Horaire de fin non renseigné';
+ try{if(!event.venues?.timezone)throw Error();new Intl.DateTimeFormat('fr',{timeZone:event.venues.timezone});}catch{return 'Fuseau du lieu non confirmé';}
+ return 'Horaires renseignés · à confirmer auprès de la source';
+}
+function sourceSummary(event){
+ const raw=event?.ticket_url;
+ if(typeof raw!=='string')return 'Lien externe non renseigné';
+ try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return 'Lien externe non exploitable';return 'Lien externe : '+u.hostname+' · origine des données non certifiée';}catch{return 'Lien externe non exploitable';}
+}
+const api=Object.freeze({coordinates,location,dateLabel,review,searchFields,missing,reviewIncomplete,locationSearchFields,qualitySummary,dateStatus,sourceSummary});if(typeof module==='object'&&module.exports)module.exports=api;else root.RaveMap760=api;
 })(globalThis);
