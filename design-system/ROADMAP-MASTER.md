@@ -1029,3 +1029,9 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - CI 47873375310 et 47873429556 : mobile réussi ; dernière suite 177 réussis, 1 ignoré. Node 665/666 : ancien contrat de resize attendu.
 - b6bd6d1113878d803580172a424545ad156db424 : assertion stricte du nouveau contrat et test supplémentaire de conservation exacte. CI 47890993288 et 47891587912 : 667/667 Node, zéro échec. Archive de prévisualisation vérifiée.
 - 5d76c26f et 414ff2b6 : test réel OSM borné à une tuile, activation sur branche publique isolée. CI 47891587912 encore en cours lors du relevé ; aucune preuve de succès OSM réel à ce stade. Render inchangé, aucune fusion ni publication.
+
+
+### V75.1 — validation du centre et diagnostic OSM
+- CI 48039634494 sur 6afad47f : 667/667 Node, PostgreSQL jetable réussi, suite navigateur 177 réussis et 3 ignorés. Seuil strict 25 m validé sur Chromium et WebKit. Traces : déplacement Chromium précédent 1678,83 m ; après correction environ 6,6 m, WebKit environ 5,3 m, zoom 13 conservé.
+- Test OSM réel exécuté séparément : échec du prédicat image décodée après 10 s ; cause réseau/fournisseur/cycle de vie non établie. CI globale en échec, contrôle photo après expiration non exécuté dans cette CI.
+- b402db4 : instrumentation HTTP, erreurs réseau et cycle de vie DOM de la tuile, assertions et limite d'une requête réelle conservées. Validation en attente. Render inchangé, aucune fusion ni publication.
