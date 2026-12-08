@@ -337,3 +337,9 @@ test('V744 captured filters and Leaflet viewport projection preserve exact resul
  await page.locator('#navMap').click();await page.evaluate(()=>{map.setView([48.85,2.35],11,{animate:false});renderMarkers();});expect(await page.evaluate(()=>{const b=map.getBounds().pad(.25),center=map.getCenter().lng,expected=new Set();for(const e of visibleEvents){const c=coordinates(e);if(c&&b.contains([c[0],c[1]+360*Math.round((center-c[1])/360)]))expected.add(String(e.id));}return JSON.stringify([...markerCache.keys()])===JSON.stringify([...expected]);})).toBe(true);
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+for(const zoom of [5,6,10,13,19])test('V751 Leaflet resize preserves center within 25m at zoom '+zoom,async({page})=>{
+ await page.goto('/demo-v475.html?offline=1');await page.locator('#rmWelcomeSkip471').click();await expect.poll(()=>page.evaluate(()=>events.length)).toBe(17);
+ const result=await page.evaluate(z=>{map.setView([46.604167162931844,2.39501953125],z,{animate:false,reset:true});const prior=RaveMap732.snapshot(map);const el=map.getContainer();const old=el.style.height;try{el.style.height=(el.clientHeight+3)+'px';RaveMap732.resize(map,prior,()=>{});return {distance:map.distance([prior.lat,prior.lng],map.getCenter()),zoom:map.getZoom()};}finally{el.style.height=old;}},zoom);
+ expect(result.zoom).toBe(zoom);expect(result.distance).toBeLessThan(25);
+});
