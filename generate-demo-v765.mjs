@@ -1,0 +1,1 @@
+import {generateDemo765} from './catalog-demo-v765.mjs';import {writeFileSync} from 'node:fs';writeFileSync('catalog-demo-v765.json',JSON.stringify(generateDemo765(Date.UTC(2026,11,9)),null,2)+'\n');
