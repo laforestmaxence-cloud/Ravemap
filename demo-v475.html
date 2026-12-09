@@ -13,6 +13,7 @@
 
 <script src="assets/vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="assets/vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js"></script>
+<script src="catalog-demo-v765.js"></script>
 <script src="demo-v475.js"></script>
 
 <style>
@@ -2002,8 +2003,7 @@ if(currentView==='agenda')RaveMap735.update($('rmResults735'),{groups:groupSerie
 
 try{
 if(new URLSearchParams(location.search).get('catalog-demo')==='1'){
- const response=await fetch('./catalog-demo-v765.json',{cache:'no-store'});if(!response.ok)throw Error('Catalogue fictif indisponible');
- const fixture=await response.json();if(fixture.mode!=='fixture-only'||fixture.publicationAllowed!==false||!Array.isArray(fixture.events)||!fixture.events.every(e=>e.synthetic===true&&e.id.startsWith('fixture-demo-')&&e.title.startsWith('[FICTIF]')))throw Error('Catalogue fictif invalide');
+ const fixture=globalThis.RaveMapDemoCatalog765;if(!fixture)throw Error('Catalogue fictif indisponible');if(fixture.mode!=='fixture-only'||fixture.publicationAllowed!==false||!Array.isArray(fixture.events)||!fixture.events.every(e=>e.synthetic===true&&e.id.startsWith('fixture-demo-')&&e.title.startsWith('[FICTIF]')))throw Error('Catalogue fictif invalide');
  const shift=Date.now()-Date.UTC(2026,11,9);
  events=fixture.events.map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));activeSearchResults=null;catalogComplete=true;
  $('catalogReview760').textContent='DÉMONSTRATION · '+events.length+' événements fictifs · dates simulées';

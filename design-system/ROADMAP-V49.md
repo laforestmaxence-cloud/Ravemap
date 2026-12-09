@@ -1588,3 +1588,5 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - V76.4 validée CI 48247608433 et promue sans force. V76.5 candidat : générateur de 90 événements fictifs sur six villes et quinze catégories, passage par import attesté V764, mode explicite catalog-demo=1 isolé du catalogue normal, dates simulées. Génération JSON et validation requises.
 
 - V76.5 : génération Node locale de 90 fiches réalisée ; JSON intégré et test navigateur du catalogue, filtre et fiche ajouté. Validation CI requise. Dates décalées uniquement en démonstration ; aucune preuve fournisseur réelle.
+
+- V76.5 : CI 48253809938, 189 tests navigateur réussis, deux échecs du nouveau catalogue. Correction du chargement sous CSP connect-src none par script local identique au JSON ; CSP inchangée. Nouvelle validation requise.
