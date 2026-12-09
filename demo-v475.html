@@ -14,6 +14,7 @@
 <script src="assets/vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="assets/vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js"></script>
 <script src="catalog-demo-v765.js"></script>
+<script src="catalog-demo-v766.js"></script>
 <script src="demo-v475.js"></script>
 
 <style>
@@ -1348,6 +1349,7 @@ function openEventDetail(event,opener=document.activeElement){
  fact('Où',RaveMap760.location(event,{full:true}));
  if(!isOnline407(event))fact('Localisation',coordinates(event)?'Coordonnées disponibles · à vérifier auprès de la source':'Coordonnées non renseignées ou invalides');
  fact('Qualité des informations',RaveMap760.qualitySummary(event));
+ if(event.synthetic===true&&event.fixturePractical){fact('Accessibilité (simulation)',event.fixturePractical.accessibility);fact('Animaux acceptés (simulation)',event.fixturePractical.pets);}
  fact('Fiabilité des horaires',RaveMap760.dateStatus(event));
  fact('Lien et provenance',RaveMap760.sourceSummary(event));
  fact('Tarif',RaveMap443.priceLabel(event));
@@ -2005,7 +2007,7 @@ try{
 if(new URLSearchParams(location.search).get('catalog-demo')==='1'){
  const fixture=globalThis.RaveMapDemoCatalog765;if(!fixture)throw Error('Catalogue fictif indisponible');if(fixture.mode!=='fixture-only'||fixture.publicationAllowed!==false||!Array.isArray(fixture.events)||!fixture.events.every(e=>e.synthetic===true&&e.id.startsWith('fixture-demo-')&&e.title.startsWith('[FICTIF]')))throw Error('Catalogue fictif invalide');
  const shift=Date.now()-Date.UTC(2026,11,9);
- events=fixture.events.map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));activeSearchResults=null;catalogComplete=true;
+ events=(new URLSearchParams(location.search).get('catalog-enriched')==='1'?RaveMap766.enrich(fixture.events):fixture.events).map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));activeSearchResults=null;catalogComplete=true;
  $('catalogReview760').textContent='DÉMONSTRATION · '+events.length+' événements fictifs · dates simulées';
  return;
 }

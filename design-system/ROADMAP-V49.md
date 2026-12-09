@@ -1590,3 +1590,5 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - V76.5 : génération Node locale de 90 fiches réalisée ; JSON intégré et test navigateur du catalogue, filtre et fiche ajouté. Validation CI requise. Dates décalées uniquement en démonstration ; aucune preuve fournisseur réelle.
 
 - V76.5 : CI 48253809938, 189 tests navigateur réussis, deux échecs du nouveau catalogue. Correction du chargement sous CSP connect-src none par script local identique au JSON ; CSP inchangée. Nouvelle validation requise.
+
+- V76.6 candidat : mode enrichi explicite catalog-demo=1&catalog-enriched=1, 96 fiches dérivées fictives, 16 catégories dont en ligne sans coordonnées, horaires variés, festivals multi-jours, tarifs et informations pratiques simulées. Les preuves originales ne sont pas attribuées aux fiches transformées. V76.5 CI 48327865907 en cours ; promotion après validation.
