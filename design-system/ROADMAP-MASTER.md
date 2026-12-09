@@ -1076,3 +1076,5 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - V76.2 et V76.3 validées et promues sans force (CI 48143394575 et 48143573450). V76.4 candidat : import hors ligne de pages synthétiques attestées V711, contrôle de chaîne et total, conversion de fiches, quarantaine des conflits, provenance par fiche. Sept tests. Aucun fournisseur réel admis, aucune publication de données.
 
 - V76.4 validée CI 48247608433 et promue sans force. V76.5 candidat : générateur de 90 événements fictifs sur six villes et quinze catégories, passage par import attesté V764, mode explicite catalog-demo=1 isolé du catalogue normal, dates simulées. Génération JSON et validation requises.
+
+- V76.5 : génération Node locale de 90 fiches réalisée ; JSON intégré et test navigateur du catalogue, filtre et fiche ajouté. Validation CI requise. Dates décalées uniquement en démonstration ; aucune preuve fournisseur réelle.
