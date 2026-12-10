@@ -93,3 +93,32 @@ test('V769 test mode stays gated and report is discarded on reload',async({page,
  await expect(page.locator('#rmTestNote768')).toHaveValue('');
  await expect(page.locator('#rmTestResult768')).toBeHidden();
 });
+
+test('V771 normalized provider drafts reach map search list and detail without admitting data',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#catalogReview760')).toContainText('3 brouillons fictifs');
+ await expect(page.locator('#catalogReview760')).toContainText('2 en revue');
+ expect(await page.evaluate(()=>({count:events.length,mapped:events.filter(e=>coordinates(e)).length,visible:visibleEvents.length}))).toEqual({count:3,mapped:2,visible:3});
+ await page.evaluate(()=>map.setView([50.6292,3.0573],10));
+ await expect.poll(()=>page.evaluate(()=>Array.from(markerCache.values()).some(x=>x.event.title.includes('Concert acoustique pilote')))).toBe(true);
+ await page.evaluate(()=>{document.getElementById('search').value='Concert acoustique pilote Lille';applyFilters();});
+ expect(await page.evaluate(()=>visibleEvents.map(e=>e.venues.city))).toEqual(['Lille']);
+ await page.evaluate(()=>openEventDetail(visibleEvents[0]));
+ await expect(page.locator('#eventDetailBody')).toContainText('Structure OpenAgenda · brouillon non vérifié');
+ await expect(page.locator('#eventDetailBody')).toContainText('ABC123');
+ await page.locator('#eventDetailClose').click();
+ await page.evaluate(()=>{document.getElementById('search').value='Rencontre pilote Seclin';applyFilters();});
+ expect(await page.evaluate(()=>({count:visibleEvents.length,mapped:visibleEvents.filter(e=>coordinates(e)).length}))).toEqual({count:1,mapped:0});
+ await page.locator('#viewAgenda').click();
+ await page.locator('.eventTitleButton').filter({hasText:'Rencontre pilote'}).click();
+ await expect(page.locator('#eventDetailBody')).toContainText('Coordonnées non renseignées ou invalides');
+ await expect(page.locator('#eventDetailBody')).toContainText('Seclin');
+});
+test('V771 provider catalogue requires explicit demo opt-in and does not change legacy demo',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1');
+ await expect(page.locator('#catalogReview760')).toContainText('90 événements fictifs');
+ expect(await page.evaluate(()=>events.every(e=>!e.id.startsWith('fixture-provider-')))).toBe(true);
+});

@@ -15,6 +15,7 @@
 <script src="assets/vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js"></script>
 <script src="catalog-demo-v765.js"></script>
 <script src="catalog-demo-v766.js"></script>
+<script src="catalog-provider-demo-v771.js"></script>
 <script src="demo-v475.js"></script>
 
 <style>
@@ -1132,7 +1133,8 @@ return map.distance(
 
 function matchesExplore34(event,pass=null){const val=k=>pass?pass.explore[k]:$('v34_'+k).value;const bool=(v,x)=>v==='all'||(v==='unknown'?x==null:v==='yes'?x===true:x===false);const pick=(v,x)=>v==='all'||(v==='unknown'?x==null:v===x);return pick(val('country'),event.venues?.country_code)&&bool(val('pets'),event.synthetic===true?RaveMap766.practical(event,'pets'):event.pets_allowed)&&bool(val('access'),event.synthetic===true?RaveMap766.practical(event,'accessibility'):event.wheelchair_accessible)&&pick(val('setting'),event.setting);}
 for(const key of ['country','pets','access','setting'])$('v34_'+key).addEventListener('change',()=>applyFilters());
-const demoSchedule767=new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-enriched')==='1';
+const demoProvider771=new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-provider')==='1';
+const demoSchedule767=!demoProvider771&&new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-enriched')==='1';
 $('rmSchedule767').hidden=!demoSchedule767;
 for(const id of ['rmHours767','rmDuration767'])$(id).addEventListener('change',()=>applyFilters());
 $('resetButton').addEventListener('click',()=>{for(const id of ['rmHours767','rmDuration767'])$(id).value='all';});
@@ -1366,6 +1368,7 @@ function openEventDetail(event,opener=document.activeElement){
  if(event.synthetic===true&&event.fixturePractical){fact('Accessibilité (simulation)',event.fixturePractical.accessibility);fact('Animaux acceptés (simulation)',event.fixturePractical.pets);}
  fact('Fiabilité des horaires',RaveMap760.dateStatus(event));
  fact('Lien et provenance',RaveMap760.sourceSummary(event));
+ if(demoProvider771&&event.synthetic===true&&event.admission==='review-only'&&event.id.startsWith('fixture-provider-')){fact('Origine simulée','Structure OpenAgenda · brouillon non vérifié · aucune publication');fact('Identifiant de séance (simulation)',event.sourceIdentity?.timingId);}
  fact('Tarif',RaveMap443.priceLabel(event));
  fact('Animaux',event.pets_allowed===true?'Acceptés selon la source':event.pets_allowed===false?'Non acceptés selon la source':'Non renseigné');
  fact('Environnement',({indoor:'Intérieur',outdoor:'Extérieur',mixed:'Intérieur et extérieur'})[event.setting]||'Non renseigné');
@@ -2018,6 +2021,15 @@ RaveMap742.syncCatalog($('status'),document.querySelector('.rmRefresh469'),{load
 if(currentView==='agenda')RaveMap735.update($('rmResults735'),{groups:groupSeries408(visibleEvents).length,occurrences:visibleEvents.length,loading,error:false,capped:previousCapped});
 
 try{
+if(demoProvider771){
+ const f=globalThis.RaveMapProviderDemo771;
+ if(!f||f.schema!==1||f.mode!=='fixture-review-only'||f.publicationAllowed!==false||f.providerAdmission!==false||f.photoRights!==false||!Array.isArray(f.events)||f.events.length>100||!f.events.every(e=>e?.synthetic===true&&e.admission==='review-only'&&e.publicationAllowed===false&&e.photoRights===false&&typeof e.id==='string'&&/^fixture-provider-[a-f0-9]{40}$/.test(e.id)&&typeof e.title==='string'&&e.title.startsWith('[FICTIF]')&&Number.isFinite(Date.parse(e.start_at))&&Number.isFinite(Date.parse(e.end_at))&&!e.ticket_url)||new Set(f.events.map(e=>e.id)).size!==f.events.length)throw Error('Catalogue fournisseur fictif invalide');
+ const shift=Math.floor(Date.now()/86400000)*86400000-Date.UTC(2026,11,10);
+ events=f.events.map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));activeSearchResults=null;catalogComplete=true;
+ $('rmPreviewVersion769').textContent='APERÇU V77.1 · DONNÉES FICTIVES';
+ $('catalogReview760').textContent='DÉMONSTRATION FOURNISSEURS · '+events.length+' brouillons fictifs · '+f.reviewCount+' en revue · aucune publication';
+ return;
+}
 if(new URLSearchParams(location.search).get('catalog-demo')==='1'){
  const fixture=globalThis.RaveMapDemoCatalog765;if(!fixture)throw Error('Catalogue fictif indisponible');if(fixture.mode!=='fixture-only'||fixture.publicationAllowed!==false||!Array.isArray(fixture.events)||!fixture.events.every(e=>e.synthetic===true&&e.id.startsWith('fixture-demo-')&&e.title.startsWith('[FICTIF]')))throw Error('Catalogue fictif invalide');
  const shift=Date.now()-Date.UTC(2026,11,9);
@@ -3105,7 +3117,7 @@ if(typeof accountUser!=='undefined')rmSwitchMemories543(accountUser);
 <script>
 (function(){
  const p=new URLSearchParams(location.search);
- if(p.get('catalog-demo')!=='1'||p.get('catalog-enriched')!=='1'||p.get('user-test')!=='1')return;
+ if(p.get('catalog-demo')!=='1'||p.get('catalog-enriched')!=='1'||p.get('user-test')!=='1'||p.get('catalog-provider')==='1')return;
  const by=id=>document.getElementById(id),d=by('rmTest768'),open=by('rmTestOpen768'),note=by('rmTestNote768'),result=by('rmTestResult768'),report=by('rmTestReport768');
  const fields=Array.from(d.querySelectorAll('select[data-rm-test-label]'));
  function invalidate(){result.hidden=true;report.value='';by('rmTestProgress768').textContent=fields.filter(f=>f.value!=='Non essayé').length+' / '+fields.length+' parcours essayés';}
