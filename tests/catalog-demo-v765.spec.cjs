@@ -245,6 +245,40 @@ test('V776 local favorite alerts can be acknowledged without removing history or
  expect(await page.evaluate(ids=>ids.every(id=>favoriteIds.has(id)),ids)).toBe(true);
 });
 
+test('V777 mobile history filters and touch controls keep acknowledgement scoped to displayed alerts',async({page,baseURL})=>{
+ await page.setViewportSize({width:375,height:667});
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1&catalog-provider-changes=1&catalog-provider-alerts=1&catalog-provider-mobile=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.7');
+ await expect.poll(()=>page.evaluate(()=>authKnown)).toBe(true);
+ const ids=await page.evaluate(()=>events.filter(e=>['ABD101','ABD102'].includes(e.sourceIdentity.timingId)).map(e=>e.id));
+ for(const id of ids){await page.evaluate(id=>openEventDetail(events.find(e=>e.id===id)),id);await page.locator('#eventDetail [data-favorite-id="'+id+'"]').click();await page.locator('#eventDetailClose').click();}
+ await page.locator('#rmApplyChanges775').click();
+ await page.locator('#rmHistoryOpen776').click();
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(4);
+ await expect(page.locator('#rmHistoryCount776')).toContainText('2 non lu(s)');
+ const dimensions=await page.locator('#rmHistory776').evaluate(d=>({w:d.getBoundingClientRect().width,h:d.getBoundingClientRect().height,viewportW:innerWidth,viewportH:innerHeight,close:d.querySelector('#rmHistoryClose776').getBoundingClientRect().height,scroll:d.querySelector('#rmHistoryRows776').scrollHeight,client:d.querySelector('#rmHistoryRows776').clientHeight}));
+ expect(dimensions.w).toBeLessThanOrEqual(dimensions.viewportW+1);
+ expect(dimensions.h).toBeLessThanOrEqual(dimensions.viewportH+1);
+ expect(dimensions.close).toBeGreaterThanOrEqual(44);
+ expect(dimensions.scroll).toBeGreaterThan(dimensions.client);
+ await page.locator('#rmHistoryOnlyUnread777').check();
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(2);
+ await page.locator('#rmHistoryKind777').selectOption('cancelled');
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(1);
+ await page.locator('#rmHistoryReadAll776').click();
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(0);
+ await expect(page.locator('#rmHistoryReadAll776')).toBeDisabled();
+ await page.locator('#rmHistoryKind777').selectOption('all');
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(1);
+ await page.locator('#rmHistoryOnlyUnread777').uncheck();
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(4);
+ await page.locator('#rmHistoryClose776').click();
+ await expect(page.locator('#rmHistoryOpen776')).toBeFocused();
+ expect(await page.evaluate(ids=>ids.every(id=>favoriteIds.has(id)),ids)).toBe(true);
+});
+
 test('V776 alert mode initializes without uncaught startup errors',async({page,baseURL})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
