@@ -121,6 +121,7 @@ jobs:
             catalog-provider-demo-v771.js
             catalog-provider-demo-v772.js
             catalog-provider-demo-v774.js
+            ravemap-v783-lab.js
             assets/**
             ravemap-v*.css
             ravemap-v*.js
