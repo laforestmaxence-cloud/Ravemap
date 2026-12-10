@@ -23,6 +23,7 @@
 <script src="ravemap-v775-provider-transitions.js"></script>
 <script src="ravemap-v776-provider-alerts.js"></script>
 <script src="ravemap-v777-history.js"></script>
+<script src="ravemap-v778-user-trial.js"></script>
 <link rel="stylesheet" href="ravemap-v777-history.css">
 <script src="demo-v475.js"></script>
 
@@ -1148,6 +1149,7 @@ const demoProviderSeries774=demoProviderEnriched772&&new URLSearchParams(locatio
 const demoProviderChanges775=demoProviderSeries774&&new URLSearchParams(location.search).get('catalog-provider-changes')==='1';
 const demoProviderAlerts776=demoProviderChanges775&&new URLSearchParams(location.search).get('catalog-provider-alerts')==='1';
 const demoProviderMobile777=demoProviderAlerts776&&new URLSearchParams(location.search).get('catalog-provider-mobile')==='1';
+const demoProviderTrial778=demoProviderMobile777&&RaveMap778.enabled(location.search);
 if(demoProviderMobile777)document.body.setAttribute('data-rm-history777','');
 const rmAlertState776=RaveMap776.create();let rmHistoryOpener776=null;
 let rmChangesApplied775=false;
@@ -2053,7 +2055,7 @@ if(demoProvider771){
  const sourceRows=demoProviderChanges775&&rmChangesApplied775?RaveMap775.apply(f.events):f.events;
  events=sourceRows.map(e=>RaveMap775.shift(e,shift));if(demoProviderGeo773)events=events.map(RaveMap773.enrich);activeSearchResults=null;catalogComplete=true;
  if(demoProviderChanges775){rmChangesButton775.disabled=rmChangesApplied775;rmChangesButton775.textContent=rmChangesApplied775?'Mises à jour simulées appliquées':'Simuler les mises à jour';}
- $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderMobile777?'V77.7':demoProviderAlerts776?'V77.6':demoProviderChanges775?'V77.5':demoProviderSeries774?'V77.4':demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
+ $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderTrial778?'V77.8':demoProviderMobile777?'V77.7':demoProviderAlerts776?'V77.6':demoProviderChanges775?'V77.5':demoProviderSeries774?'V77.4':demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
  $('catalogReview760').textContent='DÉMONSTRATION FOURNISSEURS · '+events.length+' brouillons fictifs · '+f.reviewCount+' en revue · aucune publication'+(demoProviderChanges775&&rmChangesApplied775?' · 4 mises à jour simulées':'');
  return;
 }
@@ -3147,15 +3149,24 @@ if(typeof accountUser!=='undefined')rmSwitchMemories543(accountUser);
 <script>
 (function(){
  const p=new URLSearchParams(location.search);
- if(p.get('catalog-demo')!=='1'||p.get('catalog-enriched')!=='1'||p.get('user-test')!=='1'||p.get('catalog-provider')==='1')return;
+ if(!demoProviderTrial778&&(p.get('catalog-demo')!=='1'||p.get('catalog-enriched')!=='1'||p.get('user-test')!=='1'||p.get('catalog-provider')==='1'))return;
  const by=id=>document.getElementById(id),d=by('rmTest768'),open=by('rmTestOpen768'),note=by('rmTestNote768'),result=by('rmTestResult768'),report=by('rmTestReport768');
+ if(demoProviderTrial778){
+  by('rmTestTitle768').textContent='Essai utilisateur · V77.8';
+  for(const field of d.querySelectorAll('select[data-rm-test-label]')){d.querySelector('label[for="'+field.id+'"]').remove();field.remove();}
+  d.querySelector('label[for="rmTestNote768"]').hidden=true;note.hidden=true;note.disabled=true;
+  const instructions=document.createElement('p');instructions.textContent='Fermez ce guide pour effectuer chaque tâche, puis revenez indiquer votre résultat. Pour tester une alerte, ajoutez le favori avant de lancer la simulation. Les changements ne sont pas réinitialisés par ce formulaire.';by('rmTestProgress768').before(instructions);
+  for(const task of RaveMap778.tasks){const label=document.createElement('label'),select=document.createElement('select');select.id='rmTrial778_'+task.id;select.dataset.rmTestLabel=task.label;select.dataset.trialId=task.id;label.htmlFor=select.id;label.textContent=task.label;for(const value of RaveMap778.outcomes){const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option);}note.before(label,select);}
+  by('rmTestClose768').textContent='Reprendre mon essai';
+ }
  const fields=Array.from(d.querySelectorAll('select[data-rm-test-label]'));
+ const values778=()=>Object.fromEntries(fields.map(f=>[f.dataset.trialId,f.value]));
  function invalidate(){result.hidden=true;report.value='';by('rmTestProgress768').textContent=fields.filter(f=>f.value!=='Non essayé').length+' / '+fields.length+' parcours essayés';}
  fields.forEach(f=>f.addEventListener('change',invalidate));note.addEventListener('input',invalidate);
- by('rmPreviewVersion769').textContent='APERÇU V76.9 · DONNÉES FICTIVES';
+ by('rmPreviewVersion769').textContent='APERÇU '+(demoProviderTrial778?'V77.8':'V76.9')+' · DONNÉES FICTIVES';invalidate();
  open.hidden=false;open.addEventListener('click',()=>d.showModal());by('rmTestClose768').addEventListener('click',()=>d.close());
  by('rmTestReset768').addEventListener('click',()=>{fields.forEach(f=>f.selectedIndex=0);note.value='';invalidate();});
- by('rmTestGenerate768').addEventListener('click',()=>{report.value=['RaveMap V76.9 — essai sur données fictives',...fields.map(f=>f.dataset.rmTestLabel+' : '+f.value),...(note.value.trim()?['Remarque : '+note.value.trim()]:[])].join('\n');result.hidden=false;report.focus();report.select();});
+ by('rmTestGenerate768').addEventListener('click',()=>{report.value=demoProviderTrial778?RaveMap778.report(values778()):['RaveMap V76.9 — essai sur données fictives',...fields.map(f=>f.dataset.rmTestLabel+' : '+f.value),...(note.value.trim()?['Remarque : '+note.value.trim()]:[])].join('\n');result.hidden=false;report.focus();report.select();});
  d.addEventListener('close',()=>open.focus());
 })();
 </script>

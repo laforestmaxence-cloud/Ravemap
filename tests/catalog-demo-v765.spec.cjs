@@ -278,3 +278,33 @@ test('V777 mobile history filters and touch controls keep acknowledgement scoped
  await expect(page.locator('#rmHistoryOpen776')).toBeFocused();
  expect(await page.evaluate(ids=>ids.every(id=>favoriteIds.has(id)),ids)).toBe(true);
 });
+
+test('V778 opt-in synthetic user trial has seven tasks and private self-reported summary',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ const path='/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1&catalog-provider-changes=1&catalog-provider-alerts=1&catalog-provider-mobile=1';
+ await page.goto(path);
+ await expect(page.locator('#rmTestOpen768')).toBeHidden();
+ await page.goto(path+'&user-test=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.8');
+ await page.locator('#rmTestOpen768').click();
+ await expect(page.locator('#rmTest768 select[data-trial-id]')).toHaveCount(7);
+ await expect(page.locator('#rmTestProgress768')).toHaveText('0 / 7 parcours essayés');
+ await expect(page.locator('#rmTestNote768')).toBeHidden();
+ await page.locator('#rmTrial778_geo').selectOption('Réussi');
+ await page.locator('#rmTrial778_sessions').selectOption('Difficile');
+ await page.locator('#rmTestClose768').click();
+ await expect(page.locator('#rmTestOpen768')).toBeFocused();
+ await page.locator('#rmTestOpen768').click();
+ await expect(page.locator('#rmTestProgress768')).toHaveText('2 / 7 parcours essayés');
+ await page.locator('#rmTestGenerate768').click();
+ await expect(page.locator('#rmTestReport768')).toHaveValue(/V77\.8.*[\s\S]*2 \/ 7 parcours essayés/);
+ await page.locator('#rmTrial778_history').selectOption('Bloqué');
+ await expect(page.locator('#rmTestResult768')).toBeHidden();
+ await page.locator('#rmTestReset768').click();
+ await expect(page.locator('#rmTestProgress768')).toHaveText('0 / 7 parcours essayés');
+ await page.locator('#rmTrial778_map').selectOption('Réussi');
+ await page.reload();if(await skip.isVisible())await skip.click();
+ await page.locator('#rmTestOpen768').click();
+ await expect(page.locator('#rmTestProgress768')).toHaveText('0 / 7 parcours essayés');
+});
