@@ -120,6 +120,7 @@ jobs:
             catalog-demo-v766.js
             catalog-provider-demo-v771.js
             catalog-provider-demo-v772.js
+            catalog-provider-demo-v774.js
             assets/**
             ravemap-v*.css
             ravemap-v*.js

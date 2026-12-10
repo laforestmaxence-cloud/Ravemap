@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {generateProviderDemo772} from '../catalog-provider-demo-v772.mjs';
+import {generateProviderDemo774} from '../catalog-provider-demo-v774.mjs';
+import series from '../ravemap-v774-provider-series.js';
+import grouping from '../ravemap-v745-group.js';
+import catalog from '../ravemap-v760-catalog.js';
+const data=generateProviderDemo774(),rows=data.events,first=rows.find(e=>e.sourceIdentity.eventUid==='101');
+test('V774 browser asset reproducible from normalized explicit timings',()=>{const c={};runInNewContext(readFileSync('catalog-provider-demo-v774.js','utf8'),c);assert.equal(JSON.stringify(c.RaveMapProviderDemo774),JSON.stringify(data));});
+test('V774 preserves 12 original occurrences and adds six with no fabricated coordinates or rights',()=>{assert.equal(rows.length,18);assert.equal(new Set(rows.map(e=>e.id)).size,18);assert.equal(rows.filter(catalog.coordinates).length,14);for(const original of generateProviderDemo772().events)assert.deepEqual(rows.find(e=>e.id===original.id),original);assert.ok(rows.every(e=>e.synthetic&&e.publicationAllowed===false&&e.photoRights===false&&e.admission==='review-only'));assert.equal(data.providerAdmission,false);});
+test('V774 groups by provider and origin and event UID, preserving separate timing IDs',()=>{const groups=grouping.group(rows,e=>series.key(e)||e.id);assert.equal(groups.length,12);assert.deepEqual(groups.filter(g=>g.length>1).map(g=>g.length),[3,3,3]);const sameTitle={...first,sourceIdentity:{...first.sourceIdentity,originAgenda:'999'}};assert.notEqual(series.key(first),series.key(sameTitle));assert.equal(series.key({...first,synthetic:false}),null);});
+test('V774 sessions ordered, filtered pool honored, conflicting timing excluded',()=>{const list=series.sessions(first,rows);assert.equal(list.length,3);assert.equal(list[0].id,first.id);assert.ok(list.every((e,i)=>!i||Date.parse(e.start_at)>Date.parse(list[i-1].start_at)));assert.deepEqual(series.sessions(first,[list[2]]),[list[2]]);assert.equal(series.sessions(first,[...list,list[0]]).length,3);assert.equal(series.sessions(first,[...list,{...list[0],start_at:'2026-12-11T09:00:00Z'}]).length,2);});

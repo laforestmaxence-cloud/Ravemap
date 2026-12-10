@@ -164,3 +164,26 @@ test('V773 geographical search keeps missing map points and supports locality co
  await expect(page.locator('#eventDetailBody')).toContainText('Hauts-de-France');
  await expect(page.locator('#eventDetailBody')).toContainText('Coordonnées non renseignées ou invalides');
 });
+
+test('V774 recurring catalogue groups list and lets detail select an exact occurrence',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.4');
+ expect(await page.evaluate(()=>({count:events.length,mapped:events.filter(e=>coordinates(e)).length,groups:groupSeries408(visibleEvents).length}))).toEqual({count:18,mapped:14,groups:12});
+ await page.evaluate(()=>{document.getElementById('search').value='Concert acoustique pilote Lille';applyFilters();showView('agenda');});
+ await expect(page.locator('.eventTitleButton').filter({hasText:'Concert acoustique pilote'})).toHaveCount(1);
+ await page.locator('.eventTitleButton').filter({hasText:'Concert acoustique pilote'}).click();
+ const sessions=page.locator('#rmSessions774 button');
+ await expect(sessions).toHaveCount(3);
+ const chosen=await sessions.nth(1).getAttribute('data-session-id');
+ await sessions.nth(1).click();
+ await expect(page.locator('#rmSessions774 button[aria-pressed="true"]')).toHaveAttribute('data-session-id',chosen);
+ await expect(page.locator('#eventDetailBody')).toContainText('ABD101');
+ await page.locator('#eventDetailClose').click();
+ await page.evaluate(()=>{document.getElementById('rmHours767').value='evening';applyFilters();});
+ expect(await page.evaluate(()=>visibleEvents.map(e=>e.sourceIdentity.timingId))).toEqual(['ABD102']);
+ await page.locator('.eventTitleButton').filter({hasText:'Concert acoustique pilote'}).click();
+ await expect(page.locator('#rmSessions774')).toHaveCount(0);
+ await expect(page.locator('#eventDetailBody')).toContainText('ABD102');
+});

@@ -18,6 +18,8 @@
 <script src="catalog-provider-demo-v771.js"></script>
 <script src="catalog-provider-demo-v772.js"></script>
 <script src="ravemap-v773-provider-geo.js"></script>
+<script src="catalog-provider-demo-v774.js"></script>
+<script src="ravemap-v774-provider-series.js"></script>
 <script src="demo-v475.js"></script>
 
 <style>
@@ -1137,7 +1139,8 @@ function matchesExplore34(event,pass=null){const val=k=>pass?pass.explore[k]:$('
 for(const key of ['country','pets','access','setting'])$('v34_'+key).addEventListener('change',()=>applyFilters());
 const demoProvider771=new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-provider')==='1';
 const demoProviderEnriched772=demoProvider771&&new URLSearchParams(location.search).get('catalog-provider-enriched')==='1';
-const demoProviderGeo773=demoProviderEnriched772&&new URLSearchParams(location.search).get('catalog-provider-geo')==='1';
+const demoProviderSeries774=demoProviderEnriched772&&new URLSearchParams(location.search).get('catalog-provider-series')==='1';
+const demoProviderGeo773=demoProviderEnriched772&&(demoProviderSeries774||new URLSearchParams(location.search).get('catalog-provider-geo')==='1');
 const demoSchedule767=demoProviderEnriched772||(!demoProvider771&&new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-enriched')==='1');
 $('rmSchedule767').hidden=!demoSchedule767;
 for(const id of ['rmHours767','rmDuration767'])$(id).addEventListener('change',()=>applyFilters());
@@ -1362,6 +1365,7 @@ function openEventDetail(event,opener=document.activeElement){
  node('span','',RaveMap760.location(event),headline);
  node('strong','',RaveMap443.priceLabel(event),headline);
  node('p','rmFixtureNotice721','Sortie fictive · Démonstration. Les horaires, lieux et tarifs sont simulés.',intro);
+ if(demoProviderSeries774){const sessions=RaveMap774.sessions(event,visibleEvents);if(sessions.length>1){const section=node('section','rmPractical462');section.id='rmSessions774';node('h3','',''+sessions.length+' séances correspondant aux filtres (simulation)',section);for(const item of sessions){const b=node('button','rmDetailRow462',formatEventDate(item)+(item.id===event.id?' · Séance sélectionnée':''),section);b.type='button';b.style.minHeight='44px';b.style.width='100%';b.dataset.sessionId=item.id;b.setAttribute('aria-pressed',String(item.id===event.id));b.onclick=()=>{const fresh=visibleEvents.find(e=>e.id===item.id);if(!fresh||RaveMap774.key(fresh)!==RaveMap774.key(event))return;openEventDetail(fresh,opener);const next=[...document.querySelectorAll('#rmSessions774 button')].find(x=>x.dataset.sessionId===fresh.id);next?.focus({preventScroll:true});};}}}
  const practical=node('section','rmPractical462');node('h3','','Informations essentielles',practical);const facts=node('div','detailFacts',null,practical);
  function fact(label,value){const row=node('div','detailFact',null,facts);node('strong','',label,row);node('span','',value||'Non renseigné',row);}
  fact('Quand',when);
@@ -1784,7 +1788,7 @@ $('journeyClose').onclick=()=>{if(!journeySaving){rmKeepJourney471();$('journeyS
 $('journeyBack').onclick=()=>{if(journeyStep>0&&!journeySaving){journeyStep--;rmKeepJourney471();drawJourney({move:true});}};
 $('journeyNext').onclick=async()=>{if(journeySaving)return;if(journeyStep<journeyQuestions.length){if(journeyAnswers[journeyStep]==null)return;journeyStep++;rmKeepJourney471();drawJourney({move:true});return;}if(!authKnown||(accountUser&&!accountReady)||journeyScope!==(accountUser?.id||null)){alert('Le compte a changé ou n’est pas prêt. Recommence le parcours.');$('journeySheet').close();return;}journeySaving=true;drawJourney();try{const result=journeyScore(journeyAnswers);if(accountUser)await saveAccountProfile({outing_style:result});else demoStorage475.setItem('ravemap_outing_style_v300',JSON.stringify(result));if(!authKnown||journeyScope!==(accountUser?.id||null))return;outingStyle=result;rmJourneyDrafts471.delete(rmWelcomeScope471());if(!accountUser){try{demoStorage475.removeItem('ravemap_guest_journey_draft_471');}catch{}}rmWelcomeSeen471.add(rmWelcomeScope471());updateProfile446();$('journeySheet').close();if(currentView==='agenda')renderAgenda();}catch{alert('Enregistrement impossible. Réessaie.');}finally{journeySaving=false;drawJourney();}};
 
-function seriesKey408(e){const uid=e.attribute_provenance?.transverse_v402?.uid;return uid&&/^[0-9]+$/.test(String(uid))?'oa:'+uid+':'+(isOnline407(e)?'online':'physical'):'event:'+String(e.id);}
+function seriesKey408(e){if(demoProviderSeries774){const key=RaveMap774.key(e);if(key)return key;}const uid=e.attribute_provenance?.transverse_v402?.uid;return uid&&/^[0-9]+$/.test(String(uid))?'oa:'+uid+':'+(isOnline407(e)?'online':'physical'):'event:'+String(e.id);}
 function groupSeries408(pool){return RaveMap745.group(pool,seriesKey408);}
 function uniqueSeries408(pool){return groupSeries408(pool).map(g=>g[0]);}
 function renderAgenda(){
@@ -2027,11 +2031,11 @@ if(currentView==='agenda')RaveMap735.update($('rmResults735'),{groups:groupSerie
 
 try{
 if(demoProvider771){
- const f=demoProviderEnriched772?globalThis.RaveMapProviderDemo772:globalThis.RaveMapProviderDemo771;
+ const f=demoProviderSeries774?globalThis.RaveMapProviderDemo774:demoProviderEnriched772?globalThis.RaveMapProviderDemo772:globalThis.RaveMapProviderDemo771;
  if(!f||f.schema!==1||f.mode!=='fixture-review-only'||f.publicationAllowed!==false||f.providerAdmission!==false||f.photoRights!==false||!Array.isArray(f.events)||f.events.length>100||!f.events.every(e=>e?.synthetic===true&&e.admission==='review-only'&&e.publicationAllowed===false&&e.photoRights===false&&typeof e.id==='string'&&/^fixture-provider-[a-f0-9]{40}$/.test(e.id)&&typeof e.title==='string'&&e.title.startsWith('[FICTIF]')&&Number.isFinite(Date.parse(e.start_at))&&Number.isFinite(Date.parse(e.end_at))&&!e.ticket_url)||new Set(f.events.map(e=>e.id)).size!==f.events.length)throw Error('Catalogue fournisseur fictif invalide');
  const shift=Math.floor(Date.now()/86400000)*86400000-Date.UTC(2026,11,10);
  events=f.events.map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));if(demoProviderGeo773)events=events.map(RaveMap773.enrich);activeSearchResults=null;catalogComplete=true;
- $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
+ $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderSeries774?'V77.4':demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
  $('catalogReview760').textContent='DÉMONSTRATION FOURNISSEURS · '+events.length+' brouillons fictifs · '+f.reviewCount+' en revue · aucune publication';
  return;
 }
