@@ -116,6 +116,8 @@ jobs:
             apercu-hors-ligne.html
             demo-v475.html
             demo-v475.js
+            catalog-demo-v765.js
+            catalog-demo-v766.js
             assets/**
             ravemap-v*.css
             ravemap-v*.js

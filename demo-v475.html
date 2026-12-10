@@ -706,6 +706,7 @@ Toute la France
 
 <section class="rmBounds720" aria-labelledby="rmBoundsTitle720"><h3 id="rmBoundsTitle720">Budget, dates et distance</h3><p class="rmBoundsNote720">Ces critères se combinent avec tes catégories et les autres filtres.</p><label for="rmBudget720">Budget maximum annoncé (EUR)</label><select id="rmBudget720"><option value="">Sans plafond</option><option value="0">Gratuit uniquement</option><option value="10">10 € maximum</option><option value="20">20 € maximum</option><option value="50">50 € maximum</option><option value="100">100 € maximum</option></select><p class="rmBoundsNote720">Le tarif maximal annoncé doit être connu et respecter ton budget.</p><div class="rmDates720"><label for="rmFrom720">Du<input id="rmFrom720" type="date"></label><label for="rmTo720">Au<input id="rmTo720" type="date"></label></div><p class="rmBoundsNote720">Dates locales de chaque événement, jours inclus.</p><label for="rmRadius720">Rayon autour du centre de la carte</label><div class="rmRadius720"><select id="rmRadius720"><option value="10">10 km</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option></select><button id="rmUseCenter720" type="button">Utiliser ce centre</button></div><p class="rmBoundsNote720">Centre choisi au moment du clic, sans géolocalisation. Les sorties en ligne restent dans l’agenda.</p><p id="rmZone720" class="rmBoundsNote720" aria-live="polite">Aucun rayon actif.</p><p id="rmBoundsError720" role="alert"></p></section>
 <details class="rmAdvanced474"><summary>Plus de critères</summary><p>Les données non confirmées restent inconnues.</p><label for="v34_country">Pays</label><select id="v34_country"><option value="all">Tous</option><option value="FR">France</option><option value="BE">Belgique</option><option value="DE">Allemagne</option><option value="ES">Espagne</option><option value="PT">Portugal</option><option value="unknown">Non renseigné</option></select><label for="v34_pets">Animaux acceptés</label><select id="v34_pets"><option value="all">Tous</option><option value="yes">Oui</option><option value="no">Non</option><option value="unknown">Non renseigné</option></select><label for="v34_access">Accessible en fauteuil roulant</label><select id="v34_access"><option value="all">Tous</option><option value="yes">Oui</option><option value="no">Non</option><option value="unknown">Non renseigné</option></select><label for="v34_setting">Environnement</label><select id="v34_setting"><option value="all">Tous</option><option value="indoor">Intérieur</option><option value="outdoor">Extérieur</option><option value="mixed">Mixte</option><option value="unknown">Non renseigné</option></select>
+<div id="rmSchedule767" hidden><label for="rmHours767">Heure de début (locale)</label><select id="rmHours767"><option value="all">Toutes</option><option value="morning">Matin (6 h–12 h)</option><option value="afternoon">Après-midi (12 h–18 h)</option><option value="evening">Soir (18 h–minuit)</option><option value="night">Nuit (minuit–6 h)</option></select><label for="rmDuration767">Durée</label><select id="rmDuration767"><option value="all">Toutes</option><option value="short">Moins de 24 h</option><option value="long">24 h ou plus</option></select></div>
 </details><button id="closeFilters"
 class="primary"
 style="width:100%;margin-top:15px">
@@ -1121,8 +1122,12 @@ return map.distance(
 
 }
 
-function matchesExplore34(event,pass=null){const val=k=>pass?pass.explore[k]:$('v34_'+k).value;const bool=(v,x)=>v==='all'||(v==='unknown'?x==null:v==='yes'?x===true:x===false);const pick=(v,x)=>v==='all'||(v==='unknown'?x==null:v===x);return pick(val('country'),event.venues?.country_code)&&bool(val('pets'),event.pets_allowed)&&bool(val('access'),event.wheelchair_accessible)&&pick(val('setting'),event.setting);}
+function matchesExplore34(event,pass=null){const val=k=>pass?pass.explore[k]:$('v34_'+k).value;const bool=(v,x)=>v==='all'||(v==='unknown'?x==null:v==='yes'?x===true:x===false);const pick=(v,x)=>v==='all'||(v==='unknown'?x==null:v===x);return pick(val('country'),event.venues?.country_code)&&bool(val('pets'),event.synthetic===true?RaveMap766.practical(event,'pets'):event.pets_allowed)&&bool(val('access'),event.synthetic===true?RaveMap766.practical(event,'accessibility'):event.wheelchair_accessible)&&pick(val('setting'),event.setting);}
 for(const key of ['country','pets','access','setting'])$('v34_'+key).addEventListener('change',()=>applyFilters());
+const demoSchedule767=new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-enriched')==='1';
+$('rmSchedule767').hidden=!demoSchedule767;
+for(const id of ['rmHours767','rmDuration767'])$(id).addEventListener('change',()=>applyFilters());
+$('resetButton').addEventListener('click',()=>{for(const id of ['rmHours767','rmDuration767'])$(id).value='all';});
 $('resetButton').addEventListener('click',()=>{for(const key of ['country','pets','access','setting'])$('v34_'+key).value='all';applyFilters();});
 $('surprise341').onclick=()=>{if(loading){alert('Catalogue en cours de chargement.');return;}const pool=visibleEvents.filter(e=>matchesOtherFilters(e)&&categoryMatches373(e,selectedCategories));if(!pool.length){alert('Aucune sortie ne correspond aux filtres actuels.');return;}openEventDetail(pool[Math.floor(Math.random()*pool.length)]);};
 $('weekend341').onclick=()=>{selectedPeriod='weekend';applyFilters();};
@@ -1150,6 +1155,7 @@ function verifiedInterest372(e,interests){
 function matchesOtherFilters(event,pass=null){
 if(!rmBounds720||!RaveMap720.matches(event,rmBounds720))return false;
 if(!matchesExplore34(event,pass))return false;
+if(demoSchedule767&&!RaveMap766.matchesSchedule(event,pass?.hours767??$('rmHours767').value,pass?.duration767??$('rmDuration767').value))return false;
 
 if(!matchesDate(event,pass) ||
 !matchesArea(event)){
@@ -1951,7 +1957,7 @@ $('areaTitle').textContent =
 
 /* V48.6 — per-pass snapshot, no persistent event metadata or time-dependent cache. */
 function filterSnapshot486(rows){
- const pass=RaveMap744.capture(id=>$(id).value,dateRange,normalize);
+ const pass={...RaveMap744.capture(id=>$(id).value,dateRange,normalize),hours767:$('rmHours767').value,duration767:$('rmDuration767').value};
  return RaveMap746.snapshot(rows,{matches:e=>matchesOtherFilters(e,pass),themes:allThemes373,subgenres:subgenres374,categories:selectedCategories,genres:selectedGenres375,view:currentView,online:isOnline407});
 }
 function applyFilters(){
