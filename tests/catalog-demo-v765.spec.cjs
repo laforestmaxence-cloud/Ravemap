@@ -218,3 +218,29 @@ test('V775 simulated updates keep exact favorites while removing inactive sessio
  await expect(page.locator('#eventDetailBody')).toContainText('Séance reportée à une nouvelle date');
  await expect(page.locator('#eventDetail [data-favorite-id="'+ids[2]+'"]')).toHaveAttribute('aria-pressed','true');
 });
+
+test('V776 local favorite alerts can be acknowledged without removing history or favorites',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1&catalog-provider-changes=1&catalog-provider-alerts=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.6');
+ await expect.poll(()=>page.evaluate(()=>authKnown)).toBe(true);
+ const ids=await page.evaluate(()=>events.filter(e=>['ABD101','ABD102'].includes(e.sourceIdentity.timingId)).map(e=>e.id));
+ for(const id of ids){await page.evaluate(id=>openEventDetail(events.find(e=>e.id===id)),id);await page.locator('#eventDetail [data-favorite-id="'+id+'"]').click();await page.locator('#eventDetailClose').click();}
+ await page.locator('#rmApplyChanges775').click();
+ await expect(page.locator('#rmHistoryOpen776')).toContainText('2 nouvelle(s) alerte(s)');
+ await page.locator('#navFavorites').click();
+ await expect(page.locator('#favoritesList .rmUnread776')).toHaveCount(2);
+ await page.locator('#rmFavoriteHistory776').click();
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(2);
+ await page.locator('#rmHistoryRows776').getByRole('button',{name:'Marquer comme lu',exact:true}).first().click();
+ await expect(page.locator('#rmFavoriteAlertCount776')).toContainText('1 changement(s) non lu(s)');
+ await page.locator('#rmHistoryReadAll776').click();
+ await expect(page.locator('#rmFavoriteAlertCount776')).toContainText('Aucun nouveau changement');
+ await page.locator('#rmHistoryOnlyFavorites776').uncheck();
+ await expect(page.locator('#rmHistoryRows776 section')).toHaveCount(4);
+ await expect(page.locator('#rmHistoryRows776')).toContainText('Aucune nouvelle date confirmée');
+ await page.locator('#rmHistoryClose776').click();
+ await expect(page.locator('#favoritesList .rmUnread776')).toHaveCount(0);
+ expect(await page.evaluate(ids=>ids.every(id=>favoriteIds.has(id)),ids)).toBe(true);
+});
