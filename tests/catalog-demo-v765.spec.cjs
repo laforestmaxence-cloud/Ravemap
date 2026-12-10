@@ -187,3 +187,34 @@ test('V774 recurring catalogue groups list and lets detail select an exact occur
  await expect(page.locator('#rmSessions774')).toHaveCount(0);
  await expect(page.locator('#eventDetailBody')).toContainText('ABD102');
 });
+
+test('V775 simulated updates keep exact favorites while removing inactive sessions from discovery',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1&catalog-provider-changes=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.5');
+ await expect.poll(()=>page.evaluate(()=>authKnown)).toBe(true);
+ const tids=['ABD101','ABD103','ABD102','ABD105'];
+ const ids=await page.evaluate(tids=>tids.map(t=>events.find(e=>e.sourceIdentity.timingId===t).id),tids);
+ for(const id of ids){
+  await page.evaluate(id=>openEventDetail(events.find(e=>e.id===id)),id);
+  await page.locator('#eventDetail [data-favorite-id="'+id+'"]').click();
+  await expect(page.locator('#eventDetail [data-favorite-id="'+id+'"]')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#eventDetailClose').click();
+ }
+ await page.locator('#rmApplyChanges775').click();
+ await expect(page.locator('#catalogReview760')).toContainText('4 mises à jour simulées');
+ expect(await page.evaluate(ids=>({total:events.length,visible:visibleEvents.length,retained:ids.every(id=>favoriteIds.has(id)),inactiveVisible:visibleEvents.filter(RaveMap775.inactive).length}),ids)).toEqual({total:18,visible:16,retained:true,inactiveVisible:0});
+ await page.locator('#navFavorites').click();
+ await expect(page.locator('#favoritesList .rmChange775')).toHaveCount(4);
+ await expect(page.locator('#favoritesList')).toContainText('Séance annulée');
+ await expect(page.locator('#favoritesList')).toContainText('nouvelle date inconnue');
+ await page.evaluate(id=>openEventDetail(events.find(e=>e.id===id)),ids[0]);
+ await expect(page.locator('#eventDetailBody')).toContainText('Ancien début (simulation)');
+ await expect(page.locator('#eventDetailBody')).toContainText('Séance annulée');
+ await expect(page.locator('#eventDetailBody').getByRole('button',{name:'Voir sur la carte'})).toHaveCount(0);
+ await page.locator('#eventDetailClose').click();
+ await page.evaluate(id=>openEventDetail(events.find(e=>e.id===id)),ids[2]);
+ await expect(page.locator('#eventDetailBody')).toContainText('Séance reportée à une nouvelle date');
+ await expect(page.locator('#eventDetail [data-favorite-id="'+ids[2]+'"]')).toHaveAttribute('aria-pressed','true');
+});
