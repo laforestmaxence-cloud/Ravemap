@@ -1118,3 +1118,18 @@ V75.0 validation : regroupement réversible des sept panneaux secondaires ; nouv
 - V77.6 correctif 068e10b12e8fce5624715acaeef86dbe4a2b7a41 (CI 48569758536) : appels d’alertes avant chargement du script final corrigés, contrôle démarrage ajouté ; V77.7 reprise 651ab6e0eeba2d7011926a1f47b0d964c8c05136 et V77.8 reprises linéaires sur ce correctif, code et tests V777/V778 conservés, CI distinctes obligatoires. Anciennes branches préservées.
 
 - V77.9 candidat : validation intégrée du lot V77, trois tests Node transversaux (identités/admission, découverte/géographie/séries, historique/favoris/essai) et un scénario navigateur de bout en bout. Documentation design-system/VALIDATION-V779.md avec critères de clôture et proposition V78 soumise au fondateur, non approuvée. V77.5 promue ; V77.6 CI 48567596214 échouée sur démarrage alertes, correctif 068e10b12e8fce5624715acaeef86dbe4a2b7a41 ; reprises linéaires V77.7 651ab6e0eeba2d7011926a1f47b0d964c8c05136 et V77.8 e1125127ae5b565c92f29e6416c2fe204c6bf540 ; anciennes branches conservées. Promotions et clôture V77 conditionnées à CI complètes des commits corrigés puis V779. Aucun essai réel ou physique déclaré effectué. Aucun fournisseur réel, publication de données, écrit B05, accès Supabase actif, production, fusion, déploiement, Qwen ou Codex ; aucune dépense supplémentaire. Méthode 70/20/10.
+
+## V77 — clôture technique du 10 décembre 2026
+
+Les quatre CI corrigées ont été vérifiées sur GitHub (jobs et journaux Node/Playwright), puis les commits ont été promus successivement sur `chatgpt/validation-v751`, sans force et avec SHA attendu à chaque étape :
+
+| Version | Commit | CI | Node réussis | Navigateurs réussis |
+|---|---|---|---:|---:|
+| V77.6 | 068e10b12e8fce5624715acaeef86dbe4a2b7a41 | 48569758536 | 749/749 | 215 |
+| V77.7 | 651ab6e0eeba2d7011926a1f47b0d964c8c05136 | 48570066113 | 753/753 | 217 |
+| V77.8 | e1125127ae5b565c92f29e6416c2fe204c6bf540 | 48570189613 | 757/757 | 219 |
+| V77.9 | 71cf35b4e775bc4f3a31e972d5891c304fbcf9ee | 48570584910 | 760/760 | 221 |
+
+SHA initial de promotion V77.6 : 57362b9b8948cea667b7f8165f454e84885f1998. Les promotions V77.7 à V77.9 utilisent le SHA de la version immédiatement précédente. Archive comparée à Git et private-media-python (dont PostgreSQL temporaire) réussis dans les quatre CI. Le contrôle spécifique OSM réel, les captures V750 et le job disposable-sql ont été ignorés par condition, pas comptés comme réussis. Aucun test physique ni essai utilisateur réel revendiqué.
+
+**V77 clôturée sur le périmètre du catalogue normalisé fictif uniquement** : 12 événements, 18 séances, recherche géographique, séries, simulations de changement, historique et favoris, guide d'essai déclaratif. Pas de fournisseur réel, aucune admission ni écriture B05 réelle, aucune notification réseau, aucune modification du Supabase actif, aucune fusion ou publication de production, aucun déploiement, aucune dépense supplémentaire, ni Qwen ni Codex utilisés pour cette clôture. Méthode 70/20/10 maintenue ; ChatGPT standard prioritaire, Codex uniquement en dernier recours sur blocage concret non résolu autrement, sans dépense supplémentaire. V78 reste une proposition soumise au fondateur dans `design-system/VALIDATION-V779.md` ; aucune activation ou décision stratégique anticipée.
