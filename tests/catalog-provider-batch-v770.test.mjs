@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reviewProviderBatch770 as review} from '../catalog-provider-batch-v770.mjs';
+const now='2026-12-10T00:00:00Z';
+const oa=(title='Concert',date='2027-01-01')=>({provider:'openagenda',input:{fixture:true,kind:'event',record:{uid:123,originAgenda:{uid:456},state:2,status:1,timezone:'Europe/Paris',rights:{license:{id:'etalab-2.0'},licensor:{name:'Fixture'},publisher:{agendaUid:456}},timings:[{id:'ABC123',begin:date+'T10:00:00+01:00',end:date+'T12:00:00+01:00'}]},displayFixture:{title,city:'Lille',latitude:50.6,longitude:3.1}}});
+const run=items=>review(items,{now});
+test('stable review identity does not depend on dates or display title',()=>{assert.equal(run([oa()]).drafts[0].id,run([oa('Autre','2027-01-02')]).drafts[0].id);});
+test('exact replay is deduplicated and conflict quarantined regardless of order',()=>{const a=oa(),b=oa('Autre');assert.equal(run([a,a]).drafts.length,1);assert.equal(run([a,a]).replayedIdentities,1);for(const items of [[a,b],[b,a]]){const r=run(items);assert.equal(r.drafts.length,0);assert.equal(r.conflictingIdentities,1);assert.equal(r.review[0].reason,'CONFLICTING_OCCURRENCE');}});
+test('quality bridge never manufactures provenance or admission',()=>{const r=run([oa()]);assert.equal(r.diagnostic.total,1);assert.equal(r.diagnostic.eligibleForReview,0);assert.equal(r.diagnostic.issues.missingProvenance,1);assert.equal(r.diagnostic.issues.unknownFreshness,1);assert.equal(r.diagnostic.issues.notActive,1);assert.equal(r.providerAdmission,false);assert.equal(r.publicationAllowed,false);assert.equal(r.photoRights,false);});
+test('uncertain DATAtourisme and nonfixtures remain review only',()=>{const dt={provider:'datatourisme',input:{fixture:true,record:{uuid:'12345678-1234-1234-1234-123456789abc',takesPlaceAt:[{startDate:'2027-01-01',endDate:'2027-01-02'}]}}};const real=oa();real.input.fixture=false;const r=run([dt,real]);assert.equal(r.drafts.length,0);assert.deepEqual(r.review.map(x=>x.reason),['POI_NOT_STABLE_OCCURRENCE','FIXTURE_REQUIRED']);});
+test('batch and clock are bounded',()=>{assert.throws(()=>run(Array(101).fill(oa())));assert.throws(()=>review([],{now:'invalid'}));});
