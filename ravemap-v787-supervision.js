@@ -63,7 +63,7 @@ return Object.freeze({enabled,photoReview,create,plan,apply,summary,select});
 })(lab);if(typeof module==='object'&&module.exports)module.exports=api;else{root.RaveMap787=api;document.addEventListener('DOMContentLoaded',function mount(){
  const api=globalThis.RaveMap787,lab=document.getElementById('rmLab783'),host=document.getElementById('rmSupervision787');
  if(!host||!lab||!api.enabled(location.search))return;
- const find=k=>host.querySelector('[data-'+k+']'),run=lab.querySelector('[data-run]'),size=lab.querySelector('[data-size]'),seeds=globalThis.RaveMapProviderDemo774.events;
+ const find=k=>host.querySelector('[data-'+(k==='more'?'super-more':k)+']'),run=lab.querySelector('[data-run]'),size=lab.querySelector('[data-size]'),seeds=globalThis.RaveMapProviderDemo774.events;
  const status={eligible:'Conforme en simulation',review:'À revoir',rejected:'Refusé',replay:'Rejeu exact'},photos={illustration:'Illustration signalée',missing:'Absent',expired:'Droits expirés',external:'Lien interdit',unverified:'Droits non prouvés'},changes={cancelled:'Annulé',postponed:'Report sans date',rescheduled:'Report daté','time-changed':'Horaire modifié'};
  let state=null,limit=20;
  const el=(tag,txt,parent)=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n;};
