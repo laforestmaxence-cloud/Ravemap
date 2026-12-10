@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import api from '../ravemap-v806-onboarding.js';
+import beta from '../ravemap-v803-beta.js';
+const [a,b]=api.ids;
+const run=(s,type,actor,extra={})=>api.apply(s,{fixture:true,expectedRevision:s.revision,type,actor,...extra});
+const pair=()=>run(run(api.initial(),'register',a),'register',b);
+test('V804 supplier dossier remains disabled even with seven fixture proofs',()=>{const proofs=Object.fromEntries(api.fields.map(k=>[k,{fixture:true,ref:'fixture:'+k.toLowerCase()}]));const p=api.supplierPlan('openagenda',proofs);assert.equal(p.fixtureComplete,true);assert.equal(p.realEvidenceVerified,false);assert.equal(p.activationAllowed,false);assert.equal(p.networkAllowed,false);assert.throws(()=>api.supplierPlan('openagenda',{license:{fixture:false,ref:'real'}}));assert.throws(()=>api.supplierPlan('unknown'));assert.equal(api.enabled('?beta-onboarding=1'),false);assert.equal(api.enabled('?'+beta.path.split('?')[1]+'&beta-onboarding=1'),true);});
+test('V805 actual local role, stale revision, privacy and cascade guards pass',()=>{const c=api.checks();assert.equal(Object.keys(c).length,6);assert.ok(Object.values(c).every(Boolean));});
+test('V806 invitation accepts, declines or revokes only with correct roles and versions',()=>{const s=run(pair(),'invite',a,{target:b}),id=s.invites[0].id;assert.throws(()=>run(s,'accept',a,{inviteId:id}));assert.throws(()=>run(s,'invite',a,{target:b}));const accepted=run(s,'accept',b,{inviteId:id});assert.equal(accepted.invites[0].status,'accepted');assert.throws(()=>run(accepted,'decline',b,{inviteId:id}));assert.equal(run(accepted,'revoke',a,{inviteId:id}).invites[0].status,'revoked');assert.equal(run(s,'decline',b,{inviteId:id}).invites[0].status,'declined');assert.equal(s.invites[0].status,'pending');});
+test('V806 no real input or persisted account, delete removes related invitations',()=>{const s=run(pair(),'invite',a,{target:b});assert.throws(()=>run(s,'register','real-person'));assert.throws(()=>run(api.initial(),'register',a,{email:'test@example.invalid'}));const d=run(s,'delete',b);assert.equal(d.profiles.length,1);assert.equal(d.invites.length,0);assert.equal(d.publicationAllowed,false);assert.equal(d.networkAllowed,false);assert.equal(api.initial().profiles.length,0);});
