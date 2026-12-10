@@ -38,7 +38,7 @@ function plan(state){
  });
 }
 function apply(state,changes){
- if(!state||state.revision!==0||!Array.isArray(state.items)||state.items.length>960||!Array.isArray(changes)||!changes.length||changes.length>960||state.items.some(x=>x.row&&!trusted(x.row)))throw Error('Invalid or already applied fixture batch');
+ if(!state||state.revision!==0||!Array.isArray(state.items)||state.items.length>24000||!Array.isArray(changes)||!changes.length||changes.length>24000||state.items.some(x=>x.row&&!trusted(x.row)))throw Error('Invalid or already applied fixture batch');
  const eligible=new Map(state.items.filter(x=>x.status==='eligible').map(x=>[x.row.id,x])),seen=new Set(),patches=new Map();
  for(const c of changes){
  const x=eligible.get(c?.id),r=x?.row;

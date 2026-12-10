@@ -1,7 +1,7 @@
 /* V78.0–V78.3: bounded synthetic laboratory, no admission or network. */
 (function(root){const api=(function factory(){
 'use strict';
-const sizes=Object.freeze([60,240,960]),clock='2026-12-10T00:00:00.000Z';
+const sizes=Object.freeze([60,240,960]),scaleSizes=Object.freeze([2400,9600,24000]),maxBatch=24000,clock='2026-12-10T00:00:00.000Z';
 const aliases=Object.freeze({music:'music',concert:'music',market:'market',marché:'market',art:'art',exposition:'art',nature:'nature',randonnée:'nature',culture:'culture',théâtre:'culture',wellness:'wellness',yoga:'wellness',family:'family',famille:'family',sport:'sport',food:'food',cuisine:'food',heritage:'heritage',patrimoine:'heritage',workshop:'workshop',atelier:'workshop',other:'other'});
 const clean=x=>typeof x==='string'?x.normalize('NFC').trim().replace(/\s+/gu,' '):'';
 const lower=x=>clean(x).toLocaleLowerCase('fr');
@@ -32,7 +32,7 @@ function normalize(raw){
  return {row:{id:identity,source:'fixture-v78',sourceIdentity:{originAgenda:ident[0],eventUid:ident[1],timingId:ident[2]},title,category_id:category,start_at:start,end_at:end,venues:{city,address,country_code:country,latitude:coords?.[0]??null,longitude:coords?.[1]??null},price_min:price?.[0]??null,price_max:price?.[1]??null,currency_code:price?'EUR':null,synthetic:true,admission:'review-only',publicationAllowed:false,providerAdmission:false,photoRights:false},errors,warnings};
 }
 function generate(size,seeds){
- if(!sizes.includes(size)||!Array.isArray(seeds)||!seeds.length||seeds.some(e=>e.synthetic!==true||e.publicationAllowed!==false||e.photoRights!==false))throw Error('Invalid synthetic fixture seed');
+ if((!sizes.includes(size)&&!scaleSizes.includes(size))||!Array.isArray(seeds)||!seeds.length||seeds.some(e=>e.synthetic!==true||e.publicationAllowed!==false||e.photoRights!==false))throw Error('Invalid synthetic fixture seed');
  const valid=seeds.filter(e=>Number.isFinite(e.venues?.latitude)&&Number.isFinite(e.venues?.longitude));if(!valid.length)throw Error('Missing fixture coordinates');
  const out=[];
  for(let i=0;i<size;i++){
@@ -54,7 +54,7 @@ function generate(size,seeds){
  return out;
 }
 function review(input){
- if(!Array.isArray(input)||input.length>960)throw Error('Invalid bounded fixture batch');
+ if(!Array.isArray(input)||input.length>maxBatch)throw Error('Invalid bounded fixture batch');
  const items=input.map((raw,index)=>{const n=normalize(raw);return {index,...n,status:n.errors.length?'rejected':n.warnings.length?'review':'eligible'};});
  const identities=new Map(),similar=new Map();
  for(const x of items){if(!x.row?.id)continue;const key=x.row.id;if(!identities.has(key))identities.set(key,[]);identities.get(key).push(x);}

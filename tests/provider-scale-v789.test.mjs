@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import lab from '../ravemap-v783-lab.js';
+import supervision from '../ravemap-v787-supervision.js';
+import scale from '../ravemap-v789-scale.js';
+import {generateProviderDemo774} from '../catalog-provider-demo-v774.mjs';
+const seed=generateProviderDemo774().events;
+const mode='?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1&catalog-provider-lab=1&catalog-provider-supervision=1';
+test('V788 scale opt-in, bounded size and legacy size contract',()=>{assert.equal(scale.enabled(mode),false);assert.equal(scale.enabled(mode+'&catalog-provider-scale=1'),true);assert.equal(scale.enabled('?catalog-provider-scale=1'),false);assert.deepEqual(lab.sizes,[60,240,960]);assert.throws(()=>scale.run(24001,seed));assert.throws(()=>lab.generate(24001,seed));assert.throws(()=>lab.review(Array(24001)));});
+test('V788 actual V783 and V787 pipeline scales to 2400, 9600 and 24000 entries',()=>{const before=JSON.stringify(seed);for(const n of scale.sizes){const r=scale.run(n,seed);assert.equal(r.passed,true,JSON.stringify(r.checks));assert.equal(r.summary.changed,n/12);assert.equal(r.summary.inactive,n/24);assert.equal(r.summary.references,18);assert.ok(Object.values(r.checks).every(Boolean));assert.ok(r.timingMs.importReview>=0&&r.timingMs.updates>=0);}assert.equal(JSON.stringify(seed),before);});
+test('V789 deterministic report excludes timing, no admission or photo rights',()=>{const a=scale.run(2400,seed),b=scale.run(2400,seed);assert.equal(scale.report(a),scale.report(b));assert.equal(a.publicationAllowed,false);assert.equal(a.providerAdmission,false);assert.equal(a.photoRights,false);assert.match(scale.report(a),/Aucun fournisseur contacté/);assert.throws(()=>scale.report({}));});
+test('V789 max batch maintains original lifecycle guards and reference identity',()=>{const a=supervision.create(24000,seed),p=supervision.plan(a);assert.throws(()=>supervision.apply(a,[{...p[0],revision:1}]));const b=supervision.apply(a,p);assert.equal(b.items.length,24000);assert.throws(()=>supervision.apply(b,p));assert.ok(b.items.every(x=>x.row.publicationAllowed===false));});
