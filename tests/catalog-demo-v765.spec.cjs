@@ -142,3 +142,25 @@ test('V772 enriched provider catalogue shows unknowns and combines practical and
  await expect(page.locator('#eventDetailBody')).toContainText('Tarif (simulation)');
  await expect(page.locator('#eventDetailBody')).toContainText('à confirmer');
 });
+
+test('V773 geographical search keeps missing map points and supports locality codes and regions',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-geo=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.3');
+ const outcome=await page.evaluate(()=>{
+  const q=document.getElementById('search');
+  const search=value=>{q.value=value;applyFilters();return visibleEvents.map(e=>e.venues.city).sort();};
+  const code=search('59113'),mixed=search('peinture 59'),region=search('Île-de-France'),unknown=search('75000');
+  q.value='';applyFilters();return {code,mixed,region,unknown,mapped:events.filter(e=>coordinates(e)).length};
+ });
+ expect(outcome).toEqual({code:['Seclin','Seclin','Seclin'],mixed:['Lille'],region:['Paris'],unknown:[],mapped:10});
+ const places=await page.evaluate(()=>findPlaces('62',new AbortController().signal));
+ expect(places.map(x=>x.name)).toEqual(['Arras']);
+ await page.evaluate(async()=>{const p=await findPlaces('59113',new AbortController().signal);await choosePlace(p[0]);});
+ expect(await page.evaluate(()=>visibleEvents.map(e=>e.venues.city))).toEqual(['Seclin','Seclin','Seclin']);
+ await page.evaluate(()=>openEventDetail(visibleEvents.find(e=>!coordinates(e))));
+ await expect(page.locator('#eventDetailBody')).toContainText('59113');
+ await expect(page.locator('#eventDetailBody')).toContainText('Hauts-de-France');
+ await expect(page.locator('#eventDetailBody')).toContainText('Coordonnées non renseignées ou invalides');
+});

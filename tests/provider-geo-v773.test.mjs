@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateProviderDemo772} from '../catalog-provider-demo-v772.mjs';
+import geo from '../ravemap-v773-provider-geo.js';
+import base from '../ravemap-v726-geo.js';
+import catalog from '../ravemap-v760-catalog.js';
+const original=generateProviderDemo772().events,rows=original.map(geo.enrich);
+const city=(name)=>rows.filter(e=>e.venues.city===name);
+test('V773 locality enrichment preserves every identity, location and missing point',()=>{assert.equal(rows.length,12);for(let i=0;i<rows.length;i++){assert.equal(rows[i].id,original[i].id);assert.deepEqual(rows[i].venues,original[i].venues);assert.equal(rows[i].publicationAllowed,false);assert.equal(rows[i].fixtureGeo773.scope,'locality-fixture-only');}assert.equal(rows.filter(e=>catalog.coordinates(e)).length,10);assert.ok(city('Paris').every(e=>e.fixtureGeo773.postal===null));assert.ok(city('Lyon').every(e=>e.fixtureGeo773.postal===null));});
+test('V773 never enriches real or unsupported localities',()=>{const r={...original[0],synthetic:false};assert.equal(geo.enrich(r),r);const x={...original[0],venues:{...original[0].venues,city:'Inconnue'}};assert.equal(geo.enrich(x),x);});
+test('V773 combined activity and geographical search handles accents and exact codes',()=>{const hit=(q)=>rows.filter(e=>geo.matchesWords(e,q.split(' '),e.title));assert.equal(hit('peinture 59').length,1);assert.equal(hit('59113').length,3);assert.equal(hit('59000').length,3);assert.equal(hit('75000').length,0);assert.equal(hit('ile de france').length,1);assert.equal(hit('hauts de france').length,9);assert.equal(hit('59 62').length,0);});
+test('V773 destination suggestions support departments, postal and regional names with no invented map points',()=>{const find=q=>geo.destinations(rows,q,catalog.coordinates,base).map(p=>p.name);assert.deepEqual(find('59113'),['Seclin']);assert.deepEqual(find('62'),['Arras']);assert.deepEqual(find('Hauts-de-France'),['Arras','Lille','Seclin']);assert.deepEqual(find('75000'),[]);assert.deepEqual(find('Île-de-France'),['Paris']);assert.deepEqual(find('59113 62'),[]);});
+test('V773 locality with no mapped event does not acquire a fabricated destination',()=>{const noPoint=city('Seclin').filter(e=>!catalog.coordinates(e));assert.equal(noPoint.length,2);assert.deepEqual(geo.destinations(noPoint,'59113',catalog.coordinates,base),[]);assert.ok(noPoint.every(e=>geo.matchesWords(e,['59113'],e.title)));});

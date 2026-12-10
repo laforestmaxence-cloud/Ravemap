@@ -17,6 +17,7 @@
 <script src="catalog-demo-v766.js"></script>
 <script src="catalog-provider-demo-v771.js"></script>
 <script src="catalog-provider-demo-v772.js"></script>
+<script src="ravemap-v773-provider-geo.js"></script>
 <script src="demo-v475.js"></script>
 
 <style>
@@ -1136,6 +1137,7 @@ function matchesExplore34(event,pass=null){const val=k=>pass?pass.explore[k]:$('
 for(const key of ['country','pets','access','setting'])$('v34_'+key).addEventListener('change',()=>applyFilters());
 const demoProvider771=new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-provider')==='1';
 const demoProviderEnriched772=demoProvider771&&new URLSearchParams(location.search).get('catalog-provider-enriched')==='1';
+const demoProviderGeo773=demoProviderEnriched772&&new URLSearchParams(location.search).get('catalog-provider-geo')==='1';
 const demoSchedule767=demoProviderEnriched772||(!demoProvider771&&new URLSearchParams(location.search).get('catalog-demo')==='1'&&new URLSearchParams(location.search).get('catalog-enriched')==='1');
 $('rmSchedule767').hidden=!demoSchedule767;
 for(const id of ['rmHours767','rmDuration767'])$(id).addEventListener('change',()=>applyFilters());
@@ -1191,9 +1193,9 @@ eventPresentation(event).detail,
 getCategory(event).label,...verifiedTags372(event)
 ].join(' '));
 
-if(!(pass?pass.words:search.split(' ')).every(
+if(!(demoProviderGeo773?RaveMap773.matchesWords(event,pass?pass.words:search.split(' '),text):(pass?pass.words:search.split(' ')).every(
 word=>/^festivals?$/.test(word)&&/^festivals?$/.test(search)?RaveMap472.classify(event).include:text.includes(word)
-)){
+))){
 return false;
 }
 
@@ -1365,6 +1367,7 @@ function openEventDetail(event,opener=document.activeElement){
  fact('Quand',when);
  if(!knownDay&&event.end_at&&event.end_at!==event.start_at)fact('Fin annoncée',formatDate(event.end_at,event.venues?.timezone));
  fact('Où',RaveMap760.location(event,{full:true}));
+ if(demoProviderGeo773&&event.synthetic===true&&event.fixtureGeo773?.scope==='locality-fixture-only'){const g=event.fixtureGeo773;fact('Département (simulation)',g.department+' · '+g.departmentCode);fact('Région (simulation)',g.region);fact('Code postal de la commune (simulation)',g.postal||'Non renseigné');}
  if(!isOnline407(event))fact('Localisation',coordinates(event)?'Coordonnées disponibles · à vérifier auprès de la source':'Coordonnées non renseignées ou invalides');
  fact('Qualité des informations',RaveMap760.qualitySummary(event));
  if(event.synthetic===true&&event.fixturePractical){fact('Accessibilité (simulation)',event.fixturePractical.accessibility);fact('Animaux acceptés (simulation)',event.fixturePractical.pets);}
@@ -1595,7 +1598,7 @@ function renderFavorites(){
  const now=Date.now(),seen=new Set();
  const available=events.filter(e=>{const id=String(e.id);if(!favoriteIds.has(id)||seen.has(id)||!(Number(new Date(e.end_at||e.start_at))>=now))return false;seen.add(id);return true;}).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
  const field=$('rmFavoriteQuery464'),query=normalize(field.value.trim()),terms=query.split(' ').filter(Boolean);
- const searching=available.filter(e=>{const hay=normalize([e.title,...RaveMap760.locationSearchFields(e),getCategory(e).label].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t));});
+ const searching=available.filter(e=>{const hay=normalize([e.title,...RaveMap760.locationSearchFields(e),getCategory(e).label].filter(Boolean).join(' '));return demoProviderGeo773?RaveMap773.matchesWords(e,terms,hay):terms.every(t=>hay.includes(t));});
  $('rmFavoritePrivacy446').textContent=accountUser?(accountReady?'Favoris privés, synchronisés avec ton compte.':'Favoris privés · chargement du compte.'):'Favoris privés, conservés sur cet appareil.';
  const filters=$('rmFavoriteFilters446');filters.replaceChildren();const groups=favoriteGroups446(available);
  if(rmFavoriteCategory446!=='all'&&!groups.some(g=>g[0]===rmFavoriteCategory446))rmFavoriteCategory446='all';
@@ -2027,8 +2030,8 @@ if(demoProvider771){
  const f=demoProviderEnriched772?globalThis.RaveMapProviderDemo772:globalThis.RaveMapProviderDemo771;
  if(!f||f.schema!==1||f.mode!=='fixture-review-only'||f.publicationAllowed!==false||f.providerAdmission!==false||f.photoRights!==false||!Array.isArray(f.events)||f.events.length>100||!f.events.every(e=>e?.synthetic===true&&e.admission==='review-only'&&e.publicationAllowed===false&&e.photoRights===false&&typeof e.id==='string'&&/^fixture-provider-[a-f0-9]{40}$/.test(e.id)&&typeof e.title==='string'&&e.title.startsWith('[FICTIF]')&&Number.isFinite(Date.parse(e.start_at))&&Number.isFinite(Date.parse(e.end_at))&&!e.ticket_url)||new Set(f.events.map(e=>e.id)).size!==f.events.length)throw Error('Catalogue fournisseur fictif invalide');
  const shift=Math.floor(Date.now()/86400000)*86400000-Date.UTC(2026,11,10);
- events=f.events.map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));activeSearchResults=null;catalogComplete=true;
- $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
+ events=f.events.map(e=>({...e,start_at:new Date(Date.parse(e.start_at)+shift).toISOString(),end_at:new Date(Date.parse(e.end_at)+shift).toISOString()}));if(demoProviderGeo773)events=events.map(RaveMap773.enrich);activeSearchResults=null;catalogComplete=true;
+ $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
  $('catalogReview760').textContent='DÉMONSTRATION FOURNISSEURS · '+events.length+' brouillons fictifs · '+f.reviewCount+' en revue · aucune publication';
  return;
 }
@@ -2228,7 +2231,7 @@ async function directory727(){
 async function findPlaces(query,signal){
  if(signal.aborted)throw new DOMException('Annulé','AbortError');
  if(rmGeoMode727==='directory'){const index=await directory727();if(signal.aborted)throw new DOMException('Annulé','AbortError');return index.search(query);}
- return RaveMap726.destinations(events,query,coordinates);
+ return demoProviderGeo773?RaveMap773.destinations(events,query,coordinates,RaveMap726):RaveMap726.destinations(events,query,coordinates);
 }
 
 function renderSuggestions(places){
@@ -2242,7 +2245,7 @@ if(!places.length){
 const empty = document.createElement('div');
 
 empty.className = 'empty';
-empty.textContent = rmGeoMode727==='directory'?'Aucune commune trouvée avec les données disponibles. Codes postaux disponibles pour 13 communes seulement.':'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.';
+empty.textContent = rmGeoMode727==='directory'?'Aucune commune trouvée avec les données disponibles. Codes postaux disponibles pour 13 communes seulement.':(demoProviderGeo773?'Aucune commune localisable correspondant à cette ville, région, département ou code postal simulé.':'Aucune ville correspondante dans le catalogue chargé. Les codes postaux et départements ne sont pas disponibles dans cette démonstration.');
 
 box.append(empty);
 
@@ -2557,13 +2560,13 @@ applyFilters();
 }
 
 RaveMap726.keyboard($('destination'),$('suggestions'));
-$('destination').placeholder='Ville dans le catalogue chargé';
+$('destination').placeholder=demoProviderGeo773?'Ville, code postal, département, région':'Ville dans le catalogue chargé';
 function changeGeoMode727(mode){
  if(mode===rmGeoMode727)return;
  cancelGeoSearch();hideSuggestions();rmGeoMode727=mode;
  const directory=mode==='directory';
  $('rmGeoCatalogue727').setAttribute('aria-pressed',String(!directory));$('rmGeoDirectory727').setAttribute('aria-pressed',String(directory));
- $('destination').placeholder=directory?'Commune, code postal documenté, INSEE…':'Ville dans le catalogue chargé';
+ $('destination').placeholder=directory?'Commune, code postal documenté, INSEE…':demoProviderGeo773?'Ville, code postal, département, région':'Ville dans le catalogue chargé';
  $('destination').setAttribute('aria-label',directory?'Rechercher une commune dans l’annuaire France':'Ville dans le catalogue chargé');
  $('destination').value='';
  $('geoMessage').textContent=directory?'Annuaire France · 13 communes avec codes postaux documentés, dont 9 points de mairie. Zone précédente conservée.':'Recherche dans le catalogue chargé. Zone précédente conservée.';
