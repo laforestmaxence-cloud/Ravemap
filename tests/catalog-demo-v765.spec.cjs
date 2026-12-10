@@ -122,3 +122,23 @@ test('V771 provider catalogue requires explicit demo opt-in and does not change 
  await expect(page.locator('#catalogReview760')).toContainText('90 événements fictifs');
  expect(await page.evaluate(()=>events.every(e=>!e.id.startsWith('fixture-provider-')))).toBe(true);
 });
+
+test('V772 enriched provider catalogue shows unknowns and combines practical and duration filters',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#catalogReview760')).toContainText('12 brouillons fictifs');
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.2');
+ const result=await page.evaluate(()=>{
+  const a=document.getElementById('v34_access'),p=document.getElementById('v34_pets'),d=document.getElementById('rmDuration767');
+  const initial=visibleEvents.length,mapped=events.filter(e=>coordinates(e)).length;
+  a.value=p.value='yes';applyFilters();const practical=visibleEvents.length,practicalOk=visibleEvents.every(e=>RaveMap766.practical(e,'pets')===true&&RaveMap766.practical(e,'accessibility')===true);
+  d.value='long';applyFilters();const long=visibleEvents.length,longOk=visibleEvents.every(e=>Date.parse(e.end_at)-Date.parse(e.start_at)>=86400000);
+  document.getElementById('resetButton').click();return {initial,mapped,practical,practicalOk,long,longOk,reset:visibleEvents.length};
+ });
+ expect(result).toEqual({initial:12,mapped:10,practical:3,practicalOk:true,long:1,longOk:true,reset:12});
+ await page.evaluate(()=>{document.getElementById('search').value='Visite patrimoine pilote Seclin';applyFilters();openEventDetail(visibleEvents[0]);});
+ await expect(page.locator('#eventDetailBody')).toContainText('Coordonnées non renseignées ou invalides');
+ await expect(page.locator('#eventDetailBody')).toContainText('Tarif (simulation)');
+ await expect(page.locator('#eventDetailBody')).toContainText('à confirmer');
+});

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {generateProviderDemo771} from '../catalog-provider-demo-v771.mjs';
+import {generateProviderDemo772} from '../catalog-provider-demo-v772.mjs';
+const data=generateProviderDemo772();
+test('V772 offline asset exactly matches normalized generator',()=>{const c={};runInNewContext(readFileSync('catalog-provider-demo-v772.js','utf8'),c);assert.equal(JSON.stringify(c.RaveMapProviderDemo772),JSON.stringify(data));});
+test('V772 preserves original identities, 12 unique drafts, 10 mapped and two in review',()=>{assert.equal(data.events.length,12);assert.equal(new Set(data.events.map(e=>e.id)).size,12);assert.equal(data.events.filter(e=>e.venues.latitude!==null&&e.venues.longitude!==null).length,10);assert.equal(data.reviewCount,2);for(const original of generateProviderDemo771().events){const e=data.events.find(x=>x.id===original.id);assert.deepEqual(e.sourceIdentity,original.sourceIdentity);assert.equal(e.start_at,original.start_at);}assert.equal(data.providerAdmission,false);assert.equal(data.publicationAllowed,false);assert.ok(data.events.every(e=>e.synthetic&&e.admission==='review-only'&&!e.publicationAllowed&&!e.photoRights&&!e.ticket_url));});
+test('V772 practical metadata distinguishes unknown, free and paid; schedules vary',()=>{assert.equal(data.events.filter(e=>e.price_min===null&&e.price_max===null).length,3);assert.ok(data.events.some(e=>e.price_min===0&&e.price_max===0));assert.ok(data.events.some(e=>e.price_min>0&&e.price_max>=e.price_min));assert.ok(data.events.some(e=>Date.parse(e.end_at)-Date.parse(e.start_at)>=86400000));assert.ok(new Set(data.events.map(e=>new Date(e.start_at).getUTCHours())).size>=6);assert.ok(data.events.every(e=>e.fixtureMetadata772&&e.venues.country_code==='FR'&&['oui','non','à confirmer'].includes(e.fixturePractical.pets)&&['oui','non','à confirmer'].includes(e.fixturePractical.accessibility)));});
