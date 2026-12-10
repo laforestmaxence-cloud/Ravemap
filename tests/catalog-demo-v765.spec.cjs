@@ -46,3 +46,50 @@ test('V768 guided user trial is opt-in and report remains local',async({page,bas
  await expect(page.locator('#rmTestResult768')).toBeHidden();
  await expect(page.locator('#rmTestNote768')).toHaveValue('');
 });
+
+test('V769 hour buckets partition visible demo events and reset restores results',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-enriched=1');
+ await page.locator('#rmWelcomeSkip471').click();
+ await expect(page.locator('#catalogReview760')).toContainText('96 événements fictifs');
+ const outcome=await page.evaluate(()=>{
+  const hours=document.getElementById('rmHours767'),duration=document.getElementById('rmDuration767');
+  const ids=()=>visibleEvents.map(e=>e.id).sort(),baseline=ids(),parts=[],valid=[];
+  const set=(el,value)=>{el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));};
+  for(const [period,lo,hi] of [['night',0,6],['morning',6,12],['afternoon',12,18],['evening',18,24]]){
+   set(hours,period);parts.push(...ids());
+   valid.push(visibleEvents.every(e=>{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:e.venues.timezone}).format(new Date(e.start_at)));return h>=lo&&h<hi;}));
+  }
+  set(hours,'all');set(duration,'long');const long=ids();
+  set(hours,'evening');const intersection=ids();const intersectionValid=visibleEvents.every(e=>long.includes(e.id)&&Date.parse(e.end_at)-Date.parse(e.start_at)>=86400000);
+  document.getElementById('resetButton').click();
+  return {baseline,union:parts.sort(),valid,intersection,intersectionValid,reset:ids(),hour:hours.value,duration:duration.value};
+ });
+ expect(outcome.baseline.length).toBeGreaterThan(0);
+ expect(outcome.valid).toEqual([true,true,true,true]);
+ expect(outcome.union).toEqual(outcome.baseline);
+ expect(outcome.intersectionValid).toBe(true);
+ expect(outcome.hour).toBe('all');expect(outcome.duration).toBe('all');
+ expect(outcome.reset).toEqual(outcome.baseline);
+});
+test('V769 test mode stays gated and report is discarded on reload',async({page,baseURL})=>{
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&user-test=1');
+ await expect(page.locator('#rmTestOpen768')).toBeHidden();
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-enriched=1&user-test=1');
+ const skip=page.locator('#rmWelcomeSkip471');if(await skip.isVisible())await skip.click();
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V76.9');
+ await page.locator('#rmTestOpen768').click();
+ await page.locator('#rmTest_map768').selectOption('Bloqué');
+ await page.locator('#rmTestNote768').fill('Remarque fictive V769');
+ await page.locator('#rmTestGenerate768').click();
+ await expect(page.locator('#rmTestReport768')).toHaveValue(/Remarque fictive V769/);
+ await page.locator('#rmTest_map768').selectOption('Réussi');
+ await expect(page.locator('#rmTestResult768')).toBeHidden();
+ await expect(page.locator('#rmTestReport768')).toHaveValue('');
+ await page.reload();if(await skip.isVisible())await skip.click();
+ await page.locator('#rmTestOpen768').click();
+ await expect(page.locator('#rmTestProgress768')).toHaveText('0 / 5 parcours essayés');
+ await expect(page.locator('#rmTestNote768')).toHaveValue('');
+ await expect(page.locator('#rmTestResult768')).toBeHidden();
+});
