@@ -1016,7 +1016,7 @@ function formatDateWithoutTime(event){
   return dateOnly || wholeDay441(event) ? day(localDay)+' · Horaire non communiqué' : null;
 }
 function formatEventDate(event){
-  return window.RaveMap775?.inactive(event)?RaveMap775.label(event):formatDateWithoutTime(event) || formatDate(event.start_at,event.venues?.timezone);
+  return globalThis.RaveMap775?.inactive(event)?RaveMap775.label(event):formatDateWithoutTime(event) || formatDate(event.start_at,event.venues?.timezone);
 }
 function formatDate(value,timezone){return RaveMap760.dateLabel(value,timezone,RaveMap743.formatters);}
 
@@ -1084,7 +1084,7 @@ function lifecycle(event,now=Date.now()){
  if(!event||!Number.isFinite(now))return 'review';
  const start=Date.parse(event.start_at),end=Date.parse(event.end_at);
  if(event.event_status==='cancelled')return 'cancelled';
- if(window.RaveMap775?.inactive(event))return 'review';
+ if(globalThis.RaveMap775?.inactive(event))return 'review';
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return 'review';
  if(now>=end)return 'archived';
  return now<start?'upcoming':'ongoing';
