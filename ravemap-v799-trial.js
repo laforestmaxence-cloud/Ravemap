@@ -47,7 +47,7 @@ function readiness(values={},proof=null){
 }
 function report(values={},proof=null){
  const r=readiness(values,proof);
- return ['RaveMap V79.9 — préparation au lancement','Périmètre fictif uniquement ; aucun test physique certifié.','Contrôles techniques locaux : '+r.technicalState,'Parcours déclarés : '+r.trial.attempted+' / '+r.trial.total,...outcomes.map(o=>o+' : '+r.trial.counts[o]),'',...r.trial.rows.map(t=>t.title+' : '+t.outcome),'','Conditions de lancement non validées :',...r.gates.map(g=>'- '+g.label),'','Lancement officiel : NON AUTORISÉ.','Aucun fournisseur réel, aucune transmission automatique, aucune admission.'].join('\n');
+ return ['RaveMap V79.9 — préparation au lancement','Périmètre fictif uniquement ; aucun test physique certifié.','Contrôles techniques locaux : '+r.technicalState,'Parcours déclarés : '+r.trial.attempted+' / '+r.trial.total+' parcours essayés',...outcomes.map(o=>o+' : '+r.trial.counts[o]),'',...r.trial.rows.map(t=>t.title+' : '+t.outcome),'','Conditions de lancement non validées :',...r.gates.map(g=>'- '+g.label),'','Lancement officiel : NON AUTORISÉ.','Aucun fournisseur réel, aucune transmission automatique, aucune admission.'].join('\n');
 }
 return Object.freeze({tasks,outcomes,gates,enabled,summarize,technical,readiness,report});
 })(national,registry);if(typeof module==='object'&&module.exports)module.exports=api;else{root.RaveMap799=api;document.addEventListener('DOMContentLoaded',function mount(){
