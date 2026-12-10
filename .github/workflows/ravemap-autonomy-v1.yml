@@ -126,6 +126,7 @@ jobs:
             ravemap-v789-scale.js
             ravemap-v791-provider-registry.js
             ravemap-v793-pilot-demo.js
+            ravemap-v797-national.js
             assets/**
             ravemap-v*.css
             ravemap-v*.js
