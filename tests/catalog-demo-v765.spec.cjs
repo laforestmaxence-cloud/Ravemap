@@ -244,3 +244,13 @@ test('V776 local favorite alerts can be acknowledged without removing history or
  await expect(page.locator('#favoritesList .rmUnread776')).toHaveCount(0);
  expect(await page.evaluate(ids=>ids.every(id=>favoriteIds.has(id)),ids)).toBe(true);
 });
+
+test('V776 alert mode initializes without uncaught startup errors',async({page,baseURL})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(url=>url.origin!==new URL(baseURL).origin,r=>r.abort());
+ await page.goto('/demo-v475.html?offline=1&catalog-demo=1&catalog-provider=1&catalog-provider-enriched=1&catalog-provider-series=1&catalog-provider-changes=1&catalog-provider-alerts=1');
+ await expect(page.locator('#rmPreviewVersion769')).toContainText('V77.6');
+ await expect(page.locator('#rmHistoryOpen776')).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>authKnown)).toBe(true);
+ expect(errors).toEqual([]);
+});
