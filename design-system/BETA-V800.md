@@ -1,0 +1,5 @@
+# V80 — essai local du fondateur
+
+Point d’entrée : beta-v800.html dans l’archive hors ligne vérifiée. Le servir depuis un ordinateur sur un réseau de confiance accessible à l’iPhone 11, sans ouvrir de port vers Internet. Exemple : extraire l’archive, démarrer python3 -m http.server 4173 depuis le dossier extrait, ouvrir http://ADRESSE-LAN:4173/beta-v800.html dans Safari. Arrêter le serveur après l’essai. Ce mode n'est pas une bêta distante authentifiée ; ne pas le rendre public. Le navigateur travaille sur les données fictives et aucune transmission de retours n’est implémentée.
+
+V80.1 : huit parcours déclaratifs, dimensions CSS 414 × 896 en automatisation ; seule une utilisation physique peut valider l’iPhone 11. V80.2 : les retours bloqués sont classés P1 et difficiles P2, à confirmer après reproduction ; aucune correction issue de retours inexistants n’est revendiquée. V80.3 : accès opt-in simple, carte et navigation historiques préservées, panneau replié par défaut, rapport manuel. Aucun changement de design principal. Aucune activation ni communication publique autorisée.

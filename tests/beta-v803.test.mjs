@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import api from '../ravemap-v803-beta.js';
+import trial from '../ravemap-v799-trial.js';
+test('V800 local entry matches guarded demo route and retains fictional-only context',()=>{const h=fs.readFileSync(new URL('../beta-v800.html',import.meta.url),'utf8');assert.ok(h.includes(api.path.replaceAll('&','&amp;')));assert.equal(api.enabled('?beta-local=1'),false);assert.equal(api.enabled('?'+api.path.split('?')[1]),true);assert.equal(api.feedback().launchAllowed,false);});
+test('V801 declared iPhone 11 results remain self reports, never a certified physical test',()=>{const r=api.feedback({map:'Réussi',mobile:'Bloqué'},{mobile:'Carte ne répond pas'},'iPhone 11');assert.equal(r.attempted,2);assert.equal(r.device,'iPhone 11');assert.equal(r.physicalTestVerified,false);assert.equal(r.transmissionAllowed,false);assert.equal(r.providerAdmission,false);assert.equal(r.issues[0].priority,'P1');});
+test('V802 triage records blocked before difficult and refuses arbitrary notes or task IDs',()=>{const r=api.feedback({map:'Difficile',region:'Bloqué'},{map:'Observé',region:'À reproduire'});assert.deepEqual(r.issues.map(x=>x.id),['region','map']);assert.throws(()=>api.feedback({}, {unknown:'x'}));assert.throws(()=>api.feedback({}, {map:'x'.repeat(301)}));assert.throws(()=>api.feedback({}, {},'inventé'));assert.throws(()=>api.feedback({unknown:'Réussi'}));});
+test('V803 manual report is deterministic, no inferred success or authorization even after all positive declarations',()=>{const v=Object.fromEntries(trial.tasks.map(t=>[t.id,'Réussi']));const r=api.feedback(v);assert.equal(r.attempted,8);assert.equal(r.launchAllowed,false);assert.equal(r.physicalTestVerified,false);assert.equal(api.report(v),api.report(v));assert.match(api.report(v),/Aucun lancement public/);assert.match(api.report(),/0 \/ 8 parcours essayés/);});
