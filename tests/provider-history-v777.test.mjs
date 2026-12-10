@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateProviderDemo774} from '../catalog-provider-demo-v774.mjs';
+import transitions from '../ravemap-v775-provider-transitions.js';
+import alerts from '../ravemap-v776-provider-alerts.js';
+import presentation from '../ravemap-v777-history.js';
+const rows=alerts.entries(transitions.apply(generateProviderDemo774().events),transitions);
+test('V777 unread favorites first, then unavailable before changed schedules; input order unchanged',()=>{const before=rows.map(e=>e.id);const r=rows.find(e=>e.kind==='rescheduled'),c=rows.find(e=>e.kind==='cancelled');const selected=presentation.select(rows,{favorites:new Set([r.id]),unread:new Set([r.revision])});assert.equal(selected[0].id,r.id);assert.equal(selected[1].id,c.id);assert.deepEqual(rows.map(e=>e.id),before);});
+test('V777 combines exact type, favorites and unread filters without changing history',()=>{const favorites=new Set(rows.slice(0,2).map(e=>e.id)),unread=new Set(rows.map(e=>e.revision));assert.equal(presentation.select(rows,{favorites,unread,onlyUnread:true}).length,2);assert.equal(presentation.select(rows,{favorites,unread,onlyFavorites:true,kind:'cancelled'}).length,1);assert.equal(presentation.select(rows,{favorites,unread:new Set(),onlyUnread:true}).length,0);assert.equal(rows.length,4);});
+test('V777 counts filtered history, ignores read state for nonfavorites when selecting unread',()=>{const r=rows.find(e=>e.kind==='postponed');assert.deepEqual(presentation.counts(rows,new Set([r.revision])),{total:4,unread:1,unavailable:2});assert.deepEqual(presentation.select(rows,{unread:new Set([r.revision]),onlyUnread:true}),[]);assert.deepEqual(presentation.counts([],new Set()),{total:0,unread:0,unavailable:0});});
+test('V777 unsupported filter rejected, chronological tie-break deterministic',()=>{assert.throws(()=>presentation.select(rows,{kind:'unknown'}));assert.deepEqual(presentation.select(rows).map(e=>e.id),presentation.select([...rows].reverse()).map(e=>e.id));});

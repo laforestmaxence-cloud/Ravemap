@@ -22,6 +22,8 @@
 <script src="ravemap-v774-provider-series.js"></script>
 <script src="ravemap-v775-provider-transitions.js"></script>
 <script src="ravemap-v776-provider-alerts.js"></script>
+<script src="ravemap-v777-history.js"></script>
+<link rel="stylesheet" href="ravemap-v777-history.css">
 <script src="demo-v475.js"></script>
 
 <style>
@@ -1145,6 +1147,8 @@ const demoProviderEnriched772=demoProvider771&&new URLSearchParams(location.sear
 const demoProviderSeries774=demoProviderEnriched772&&new URLSearchParams(location.search).get('catalog-provider-series')==='1';
 const demoProviderChanges775=demoProviderSeries774&&new URLSearchParams(location.search).get('catalog-provider-changes')==='1';
 const demoProviderAlerts776=demoProviderChanges775&&new URLSearchParams(location.search).get('catalog-provider-alerts')==='1';
+const demoProviderMobile777=demoProviderAlerts776&&new URLSearchParams(location.search).get('catalog-provider-mobile')==='1';
+if(demoProviderMobile777)document.body.setAttribute('data-rm-history777','');
 const rmAlertState776=RaveMap776.create();let rmHistoryOpener776=null;
 let rmChangesApplied775=false;
 const rmChangesButton775=$('rmApplyChanges775');rmChangesButton775.hidden=!demoProviderChanges775;
@@ -2049,7 +2053,7 @@ if(demoProvider771){
  const sourceRows=demoProviderChanges775&&rmChangesApplied775?RaveMap775.apply(f.events):f.events;
  events=sourceRows.map(e=>RaveMap775.shift(e,shift));if(demoProviderGeo773)events=events.map(RaveMap773.enrich);activeSearchResults=null;catalogComplete=true;
  if(demoProviderChanges775){rmChangesButton775.disabled=rmChangesApplied775;rmChangesButton775.textContent=rmChangesApplied775?'Mises à jour simulées appliquées':'Simuler les mises à jour';}
- $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderAlerts776?'V77.6':demoProviderChanges775?'V77.5':demoProviderSeries774?'V77.4':demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
+ $('rmPreviewVersion769').textContent='APERÇU '+(demoProviderMobile777?'V77.7':demoProviderAlerts776?'V77.6':demoProviderChanges775?'V77.5':demoProviderSeries774?'V77.4':demoProviderGeo773?'V77.3':demoProviderEnriched772?'V77.2':'V77.1')+' · DONNÉES FICTIVES';
  $('catalogReview760').textContent='DÉMONSTRATION FOURNISSEURS · '+events.length+' brouillons fictifs · '+f.reviewCount+' en revue · aucune publication'+(demoProviderChanges775&&rmChangesApplied775?' · 4 mises à jour simulées':'');
  return;
 }
@@ -3125,7 +3129,7 @@ loadEvents();
 
 if(typeof accountUser!=='undefined')rmSwitchMemories543(accountUser);
 </script>
-<dialog id="rmHistory776" aria-labelledby="rmHistoryTitle776" style="width:min(92vw,540px);max-height:85dvh;overflow:auto;background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border);border-radius:16px;padding:16px"><h2 id="rmHistoryTitle776">Historique des changements simulés</h2><p>Uniquement dans cet aperçu. Aucune notification envoyée. L’état de lecture est effacé au rechargement.</p><label><input id="rmHistoryOnlyFavorites776" type="checkbox"> Uniquement mes favoris</label><p id="rmHistoryCount776" role="status"></p><div id="rmHistoryRows776"></div><button type="button" id="rmHistoryReadAll776" style="min-height:44px">Marquer les alertes affichées comme lues</button><button type="button" id="rmHistoryClose776" style="min-height:44px">Fermer</button></dialog>
+<dialog id="rmHistory776" aria-labelledby="rmHistoryTitle776" style="width:min(92vw,540px);max-height:85dvh;overflow:auto;background:var(--rm-card);color:var(--rm-text);border:1px solid var(--rm-border);border-radius:16px;padding:16px"><div class="rmHistoryHeader777"><h2 id="rmHistoryTitle776">Historique des changements simulés</h2><p>Uniquement dans cet aperçu. Aucune notification envoyée. L’état de lecture est effacé au rechargement.</p><div class="rmHistoryControls777"><label><input id="rmHistoryOnlyFavorites776" type="checkbox"> Uniquement mes favoris</label><label id="rmHistoryUnreadLabel777" hidden><input id="rmHistoryOnlyUnread777" type="checkbox"> Non lues</label><label id="rmHistoryKindLabel777" hidden>Type <select id="rmHistoryKind777"><option value="all">Tous les changements</option><option value="cancelled">Annulations</option><option value="postponed">Reports sans date</option><option value="rescheduled">Nouvelles dates</option><option value="time-changed">Horaires modifiés</option></select></label></div><p id="rmHistoryCount776" role="status"></p></div><div id="rmHistoryRows776"></div><div class="rmHistoryFooter777"><button type="button" id="rmHistoryReadAll776" style="min-height:44px">Marquer les alertes affichées comme lues</button><button type="button" id="rmHistoryClose776" style="min-height:44px">Fermer</button></div></dialog>
 <dialog id="rmTest768" aria-labelledby="rmTestTitle768">
 <h2 id="rmTestTitle768">Essai utilisateur · V76.9</h2>
 <p>Explorez les événements fictifs, puis revenez ici pour noter votre expérience. Aucun compte réel nécessaire.</p>
@@ -3166,15 +3170,16 @@ function rmRenderAlerts776(){
  panel.hidden=false;$('rmFavoriteAlertCount776').textContent=count?count+' changement(s) non lu(s) dans tes favoris':'Aucun nouveau changement dans tes favoris';
  if($('rmHistory776').open)rmRenderHistory776();
 }
-function rmHistoryVisible776(){const rows=rmHistoryEntries776();return $('rmHistoryOnlyFavorites776').checked?rows.filter(row=>favoriteIds.has(row.id)):rows;}
+function rmHistoryVisible776(){const rows=rmHistoryEntries776();if(demoProviderMobile777)return RaveMap777.select(rows,{favorites:favoriteIds,unread:new Set(rmUnread776().map(e=>e.revision)),onlyFavorites:$('rmHistoryOnlyFavorites776').checked,onlyUnread:$('rmHistoryOnlyUnread777').checked,kind:$('rmHistoryKind777').value});return $('rmHistoryOnlyFavorites776').checked?rows.filter(row=>favoriteIds.has(row.id)):rows;}
 function rmRenderHistory776(){
  const root=$('rmHistoryRows776'),rows=rmHistoryVisible776(),unread=new Set(rmUnread776().map(e=>e.revision));root.replaceChildren();
- $('rmHistoryCount776').textContent=rows.length+' changement(s) simulé(s)';
+ const totals777=demoProviderMobile777?RaveMap777.counts(rows,unread):null;
+ $('rmHistoryCount776').textContent=rows.length+' changement(s) simulé(s)'+(totals777?' · '+totals777.unread+' non lu(s) · '+totals777.unavailable+' indisponible(s)':'');
  $('rmHistoryReadAll776').disabled=!rows.some(e=>unread.has(e.revision));
  const add=(parent,tag,value)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;};
  if(!rows.length)add(root,'p','Aucun changement correspondant.');
  for(const row of rows){
-  const section=document.createElement('section');section.dataset.historyId=row.id;section.style.cssText='padding:12px 0;border-top:1px solid var(--rm-border)';
+  const section=document.createElement('section');section.dataset.historyId=row.id;section.style.cssText='padding:12px 0;border-top:1px solid var(--rm-border)';if(demoProviderMobile777){section.dataset.severity=['cancelled','postponed'].includes(row.kind)?'unavailable':'changed';section.dataset.unread=String(unread.has(row.revision));}
   add(section,'strong',row.title);add(section,'p',row.label+' · '+row.city);
   add(section,'p','Avant : '+formatDate(row.previousStart,row.timezone)+' — '+formatDate(row.previousEnd,row.timezone));
   add(section,'p','Après : '+(row.start?formatDate(row.start,row.timezone)+' — '+formatDate(row.end,row.timezone):'Aucune nouvelle date confirmée'));
@@ -3186,9 +3191,10 @@ function rmAfterRead776(){rmRenderAlerts776();if(currentView==='favorites')rende
 (function(){
  if(!demoProviderAlerts776)return;
  const d=$('rmHistory776'),open=$('rmHistoryOpen776'),fav=$('rmFavoriteHistory776');
- const show=(opener,only)=>{rmHistoryOpener776=opener;$('rmHistoryOnlyFavorites776').checked=only;rmRenderHistory776();if(!d.open)d.showModal();};
+ const show=(opener,only)=>{rmHistoryOpener776=opener;$('rmHistoryOnlyFavorites776').checked=only;if(demoProviderMobile777){$('rmHistoryOnlyUnread777').checked=false;$('rmHistoryKind777').value='all';$('rmHistoryRows776').scrollTop=0;}rmRenderHistory776();if(!d.open)d.showModal();};
  open.onclick=()=>show(open,false);fav.onclick=()=>show(fav,true);
  $('rmHistoryOnlyFavorites776').onchange=rmRenderHistory776;
+ if(demoProviderMobile777){$('rmHistoryUnreadLabel777').hidden=false;$('rmHistoryKindLabel777').hidden=false;for(const id of ['rmHistoryOnlyUnread777','rmHistoryKind777'])$(id).onchange=()=>{rmRenderHistory776();$('rmHistoryRows776').scrollTop=0;};}
  $('rmHistoryReadAll776').onclick=()=>{if(!authKnown||accountUser&&!accountReady)return;rmAlertState776.acknowledge(rmHistoryScope776(),rmHistoryVisible776(),favoriteIds);rmAfterRead776();$('rmHistoryClose776').focus();};
  $('rmHistoryClose776').onclick=()=>d.close();
  d.addEventListener('close',()=>rmHistoryOpener776?.focus({preventScroll:true}));
