@@ -130,6 +130,7 @@ jobs:
             ravemap-v799-trial.js
             ravemap-v803-beta.js
             ravemap-v806-onboarding.js
+            ravemap-v809-launch.js
             beta-v800.html
             assets/**
             ravemap-v*.css
