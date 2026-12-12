@@ -1,7 +1,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { validCursor813, checkPage813, runBounds813 } from "./page-policy.mjs";
 
-const VERSION = "35.3";
+const VERSION = "81.3";
 
 const SUPABASE_URL =
   Deno.env.get("SUPABASE_URL") || "";
@@ -317,7 +318,7 @@ function convert(raw: any) {
     return reject("dates_invalides");
   }
 
-  if (end.getTime() < Date.now()) {
+  if (end.getTime() <= Date.now()) {
     return reject("evenement_termine");
   }
 
@@ -456,21 +457,7 @@ function convert(raw: any) {
   };
 }
 
-function validCursor(cursor: any): boolean {
-
-  return Array.isArray(cursor) &&
-    cursor.length > 0 &&
-    cursor.length <= 10 &&
-    cursor.every(value =>
-
-      (
-        typeof value === "string" ||
-        typeof value === "number"
-      ) &&
-
-      String(value).length <= 300
-    );
-}
+function validCursor(cursor: any): boolean { return validCursor813(cursor); }
 
 async function getPage(
   agenda: string,
@@ -519,14 +506,7 @@ async function getPage(
 
   const data = await result.json();
 
-  if (!Array.isArray(data.events)) {
-
-    throw new Error(
-      "Reponse OpenAgenda invalide."
-    );
-  }
-
-  return data;
+  return checkPage813(data, size);
 }
 
 function increment(
@@ -812,35 +792,7 @@ Deno.serve(async request => {
     pages: 0
   };
 
-  const maxEvents = Math.max(
-
-    1,
-
-    Math.min(
-      300,
-      Number(job.max_events || 20)
-    )
-  );
-
-  const pageSize = Math.max(
-
-    1,
-
-    Math.min(
-      100,
-      Number(source.page_size || 20)
-    )
-  );
-
-  const maxPages = Math.max(
-
-    1,
-
-    Math.min(
-      3,
-      Number(source.max_pages_per_run || 1)
-    )
-  );
+  const { maxEvents, pageSize, maxPages } = runBounds813(job, source);
 
   const seen = new Set<string>();
 

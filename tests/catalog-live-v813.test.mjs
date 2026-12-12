@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {checkPage813,runBounds813,validCursor813} from '../supabase/functions/auto-sync-v353/page-policy.mjs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const i=html.indexOf('function catalogActive813('),j=html.indexOf('function matchesDate(',i);
+const active=vm.runInNewContext(html.slice(i,j)+';catalogActive813',{validEventPeriod:e=>/^\\d{4}-\\d{2}-\\d{2}$/.test(e.period_start)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.period_end)&&e.period_start<e.period_end});
+const now=Date.parse('2026-12-12T10:00:00Z');
+test('V813 strict expiry preserves ongoing multi-day events and rejects invalid dates',()=>{assert.equal(active({start_at:'2026-12-11T00:00:00Z',end_at:'2026-12-12T10:00:00Z'},now),false);assert.equal(active({start_at:'2026-12-11T00:00:00Z',end_at:'2026-12-14T00:00:00Z'},now),true);assert.equal(active({start_at:'2026-12-13T00:00:00Z',end_at:null},now),true);assert.equal(active({start_at:'2026-12-13T00:00:00Z',end_at:'2026-12-12T12:00:00Z'},now),false);assert.equal(active({start_at:null},now),false);assert.equal(active({start_at:'2026-12-13T00:00:00Z',event_status:'cancelled'},now),false);assert.equal(active({period_start:'2026-12-10',period_end:'2026-12-12'},now),true);});
+test('V813 actual loader raises occurrence cap separately and keeps filtering cached/search results',()=>{assert.match(html,/const maxEvents = 60000/);assert.match(html,/const maxPeriods = 25000/);assert.match(html,/if\(!catalogActive813\(event\)\)return false/);assert.ok(html.includes(".or('end_at.gt.'+now+',and(end_at.is.null,start_at.gt.'+now+')')"));});
+test('V813 historical robot rejects invalid/oversized pages rather than silently dropping cursor',()=>{assert.equal(checkPage813({events:[{}],after:[123,'a']},1).events.length,1);assert.equal(validCursor813([Infinity]),false);for(const p of [{events:[{}]},{events:[{},{}],after:null},{events:[],after:['next']},{events:[{}],after:'next'}])assert.throws(()=>checkPage813(p,1));assert.doesNotThrow(()=>checkPage813({events:[],after:null},1));});
+test('V813 historical robot bounds invalid and excessive configurations',()=>{assert.deepEqual(runBounds813({max_events:150},{page_size:100,max_pages_per_run:3}),{maxEvents:150,pageSize:100,maxPages:3});assert.deepEqual(runBounds813({max_events:NaN},{page_size:'100',max_pages_per_run:0}),{maxEvents:20,pageSize:20,maxPages:1});assert.deepEqual(runBounds813({max_events:1000},{page_size:1000,max_pages_per_run:1000}),{maxEvents:300,pageSize:100,maxPages:3});});

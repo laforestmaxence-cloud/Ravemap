@@ -1009,19 +1009,20 @@ end:end.getTime()
 
 }
 
-function matchesDate(event){
-
-const start = new Date(event.start_at).getTime();
-
-const end = event.end_at
-? new Date(event.end_at).getTime()
-: start;
-
-if(!Number.isFinite(start) ||
-!Number.isFinite(end) ||
-end<Date.now()){
-return false;
+function catalogActive813(event,now=Date.now()){
+ if(!Number.isFinite(now)||!event)return false;
+ if(event.period_start||event.period_end){
+  if(!validEventPeriod(event))return false;
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
+  return event.period_end>=today;
+ }
+ if(typeof event.start_at!=='string')return false;
+ const start=Date.parse(event.start_at),end=event.end_at==null?start:typeof event.end_at==='string'?Date.parse(event.end_at):NaN;
+ return Number.isFinite(start)&&Number.isFinite(end)&&end>=start&&end>now&&(!event.event_status||event.event_status==='scheduled');
 }
+function matchesDate(event){
+ if(!catalogActive813(event))return false;
+ const start=Date.parse(event.start_at),end=event.end_at==null?start:Date.parse(event.end_at);
 
 const range = dateRange();
 
@@ -1915,7 +1916,8 @@ try{
 const all = [];
 const seenEventIds=new Set();
 const pageSize = 500;
-const maxEvents = 25000;
+const maxEvents = 60000; // V81.3: catalogue occurrences, separate from tourist periods
+const maxPeriods = 25000;
 
 const now = new Date().toISOString();
 
@@ -1938,7 +1940,7 @@ venues(name,city,address,latitude,longitude,country_code,timezone)
 .eq('visibility','public')
 .eq('event_status','scheduled')
 
-.or('start_at.gte.'+now+',end_at.gte.'+now)
+.or('end_at.gt.'+now+',and(end_at.is.null,start_at.gt.'+now+')')
 
 .order('start_at',{ascending:true})
 .order('id',{ascending:true})
@@ -1957,7 +1959,7 @@ if(batch.length){
  cursor389={start_at:last.start_at,id:last.id};
 }
 
-for(const e of batch){if(!catalogEvent488(e))continue;const key=String(e.id);if(!seenEventIds.has(key)){seenEventIds.add(key);all.push(e);}}
+for(const e of batch){if(!catalogEvent488(e)||!catalogActive813(e,Date.parse(now)))continue;const key=String(e.id);if(!seenEventIds.has(key)){seenEventIds.add(key);all.push(e);}}
 if(!wasComplete&&batch.length&&(offset===0||(offset+pageSize)%2500===0)){
  events=all.slice();applyFilters();await new Promise(resolve=>setTimeout(resolve,0));
 }
@@ -1972,13 +1974,13 @@ capped = true;
 
 catalogStage='periods';
 const periods=[];
-for(let offset=0;offset<maxEvents;offset+=pageSize){
+for(let offset=0;offset<maxPeriods;offset+=pageSize){
  const {data,error}=await retryRead(signal=>db.from('ravemap_v275_periods').select('source_uri,period_start,period_end,title,producer,city,latitude,longitude,publication_status').eq('publication_status','published').gte('period_end',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).order('period_start').order('source_uri').order('period_end').range(offset,offset+pageSize-1).abortSignal(signal));
  if(error)throw error;
  if(!Array.isArray(data))throw Error('Périodes : réponse invalide');
  for(const p of data){if(!p||!p.source_uri||!validEventPeriod(p))continue;periods.push({id:p.source_uri+'#'+p.period_start+'#'+p.period_end,title:p.title,description:'Période annoncée par '+p.producer+'. Jours et horaires à confirmer auprès de la source.',category_id:'other',start_at:p.period_start+'T00:00:00Z',end_at:p.period_end+'T23:59:59Z',period_start:p.period_start,period_end:p.period_end,ticket_url:p.source_uri,venues:{name:p.city,city:p.city,latitude:p.latitude,longitude:p.longitude}});}
  if(data.length<pageSize)break;
- if(offset+pageSize>=maxEvents)capped=true;
+ if(offset+pageSize>=maxPeriods)capped=true;
 }
 events = [...all,...periods];catalogComplete=true;
 
