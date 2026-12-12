@@ -1,0 +1,9 @@
+# V81.5 — accélération du robot existant, non déployée
+
+Le 12 décembre 2026, lecture seule : Supabase auto-sync version déployée 10, source index.ts VERSION 38.6 identique octet pour octet à supabase/functions/auto-sync/v38.6.ts. Ne pas remplacer par le plus ancien v353 qui ne possède pas le traitement des URLs DATAtourisme régionales.
+
+Candidat v81.5.ts dérivé de v38.6, mêmes RPC, capture, classification et verrou. Contrôles de pagination stricts V813, temps HTTP borné par budget de passage de 45 s, refus du curseur répété avant écritures, préservation du curseur tant que la page n'a pas été traitée, fin exactement maintenant rejetée. Aucun déploiement. Le fichier candidat dépend de page-policy.mjs ; vérifier bundle Deno complet avant toute mise en service.
+
+Mesures 7 jours : 168 passages, 3284 imports déclarés, 5657 doublons, 9408 détectés, 0 échec, p95 15,82 s ; 73 agendas automatiques, 51 dus, 26 avec curseur, 0 verrou actif, 0 échec consécutif. Le cron actuel est 5 * * * *, un agenda par passage. Le module cadencePlan815 accepte une première cadence à 30 min seulement si ≥24 passages observés, aucun échec, p95 ≤30 s, ≥24 agendas dus et quota gratuit confirmé. Cela double les possibilités de passage (24 à 48/jour), sans promettre un doublement d'événements. Pas de modification SQL réelle.
+
+Avant exécution : vérifier quotas cumulés de toutes fonctions, statut de plan, capacité DB et quotas OpenAgenda ; vérifier la durée des verrous et absence de chevauchement. À défaut, conserver cadence actuelle. Après déploiement contrôlé et réversible, observer 24h minimum, comparer imports nets, expirés, erreurs, p95, quota et backlog. Revenir au cron 5 * * * * ou code V38.6 si dégradation. Le plan est une proposition technique conditionnelle, aucune dépense ni modification Supabase/Renders.
