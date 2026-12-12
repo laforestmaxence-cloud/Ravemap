@@ -14,6 +14,7 @@ run(){ docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$db" "$
 run -f /repo/design-system/transverse-content-v817.setup.sql
 # Execute the actual historical queue table/trigger definitions, not the unrelated publishing function.
 sed '/^CREATE OR REPLACE FUNCTION ravemap_quality_private.publish_transverse_occurrences_v404()/,$d' sql/ravemap_v420_persistent_publish_queue.sql | run
+sed '/^CREATE OR REPLACE FUNCTION ravemap_quality_private.publish_transverse_occurrences_v404()/,$d' sql/ravemap_v424_reversible_queue_quarantine.sql | run
 run -f /repo/design-system/transverse-content-v817.sql
 run -f /repo/design-system/transverse-content-v817.adapters.sql
 run -f /repo/design-system/transverse-content-v817.test.sql
@@ -26,7 +27,7 @@ docker exec "$name" pg_dump -U postgres -d "$db" -Fc -n ravemap_content_v817 -f 
 docker exec "$name" createdb -U postgres "$restore"
 docker exec "$name" pg_restore -U postgres -d "$restore" --exit-on-error /tmp/v817.dump
 # Independent restored database: compare every projected row, metadata and immutable payload, not just counts.
-query="SELECT encode(sha256(convert_to(coalesce(string_agg(line,E'\\n' ORDER BY line),''),'UTF8')),'hex') FROM (SELECT 'raw:'||row_to_json(r)::text line FROM ravemap_content_v817.transverse_raw_v400 r UNION ALL SELECT 'review:'||row_to_json(r)::text FROM ravemap_content_v817.transverse_review_v402 r UNION ALL SELECT 'payload:'||row_to_json(p)::text FROM ravemap_content_v817.payloads p) x"
+query="SELECT encode(sha256(convert_to(coalesce(string_agg(line,E'\\n' ORDER BY line),''),'UTF8')),'hex') FROM (SELECT 'raw:'||row_to_json(r)::text line FROM ravemap_content_v817.transverse_raw_v400 r UNION ALL SELECT 'review:'||row_to_json(r)::text FROM ravemap_content_v817.transverse_review_v402 r UNION ALL SELECT 'payload:'||row_to_json(p)::text FROM ravemap_content_v817.payloads p UNION ALL SELECT 'history:'||row_to_json(h)::text FROM ravemap_content_v817.version_links h) x"
 before=$(run -Atc "$query")
 after=$(docker exec "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d "$restore" -c "$query")
 test -n "$before"; test "$before" = "$after"
