@@ -127,3 +127,14 @@ jobs:
           bash design-system/classification-history.integration.sh
       - name: Verify B05 observation registry in disposable PostgreSQL
         run: bash design-system/catalog-registry-v701.integration.sh
+
+  transverse-content-v817:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.repository == 'laforestmaxence-cloud/Ravemap' && github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: docker pull postgres:17-alpine
+      - run: bash design-system/transverse-content-v817.integration.sh
