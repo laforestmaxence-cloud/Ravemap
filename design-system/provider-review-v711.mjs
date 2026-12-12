@@ -9,8 +9,12 @@ function instant(s,zone){
  try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(n).map(x=>[x.type,x.value]));if(p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute+':'+p.second!==s.slice(0,19))return null;return new Date(n).toISOString();}catch{return null;}
 }
 export function reviewOpenAgenda711(input){
- if(input?.fixture!==true||!['event','removed-record'].includes(input.kind))return result('FIXTURE_REQUIRED');const e=input.record;
+ if(input?.fixture!==true||!['event','removed-record'].includes(input.kind))return result('FIXTURE_REQUIRED');
  if(input.kind==='removed-record')return result('WITHDRAWAL_NOT_CANCELLATION');
+ return inspectOpenAgendaShape711(input.record);
+}
+// Pure shape inspection only. Never certifies rights, provider admission or publication.
+export function inspectOpenAgendaShape711(e){
  if(!uid(e?.uid)||!uid(e.originAgenda?.uid)||e.state!==2)return result('ORIGIN_OR_VISIBILITY');
  if(e.rights?.license?.id!=='etalab-2.0'||!text(e.rights?.licensor?.name)||!uid(e.rights?.publisher?.agendaUid))return result('RIGHTS_UNCONFIRMED');
  if(![1,2,3,4,5,6].includes(e.status))return result('STATUS_UNKNOWN');
