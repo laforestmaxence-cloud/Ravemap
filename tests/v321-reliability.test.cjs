@@ -8,7 +8,7 @@ const extract=(start,end)=>{const a=html.indexOf(start),b=html.indexOf(end,a);as
 const retry=extract('async function retryRead','async function loadEvents');
 const lock=html.match(/let profileWriteBusy=false;/);assert.ok(lock);const save=lock[0]+'\n'+extract('async function saveAccountProfile','async function accountFavorite');
 const periodValidation=extract('function validCalendarDay','function formatEventDate');
-const catalog=periodValidation+extract('let catalogInFlight=false','function showView(view)');
+const catalog=periodValidation+extract('function catalogActive813(','function matchesDate(')+extract('let catalogInFlight=false','function showView(view)');
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 function harness(code,extra={}){const timers=new Map();let serial=0;const ctx=vm.createContext({AbortController,console,navigator:{onLine:false},setTimeout:(f,ms)=>{const id=++serial;timers.set(id,{f,ms});if(ms<15000)queueMicrotask(()=>{if(timers.has(id)){timers.delete(id);f();}});return id;},clearTimeout:id=>timers.delete(id),...extra});vm.runInContext(code,ctx);return {ctx,timers,run:s=>vm.runInContext(s,ctx)};}
 test('temporary network failure recovers on third attempt',async()=>{let n=0;const {ctx}=harness(retry);const r=await ctx.retryRead(async()=>{n++;if(n<3)throw Error('network');return {data:[1],error:null};});assert.equal(n,3);assert.deepEqual(r.data,[1]);});
