@@ -46,7 +46,7 @@ CREATE FUNCTION ravemap_content_v817.immutable_payload() RETURNS trigger LANGUAG
 BEGIN RAISE EXCEPTION 'immutable payload'; END $$;
 CREATE TRIGGER immutable_payload BEFORE UPDATE OR DELETE ON ravemap_content_v817.payloads FOR EACH ROW EXECUTE FUNCTION ravemap_content_v817.immutable_payload();
 CREATE TRIGGER immutable_version BEFORE UPDATE OR DELETE ON ravemap_content_v817.version_links FOR EACH ROW EXECUTE FUNCTION ravemap_content_v817.immutable_payload();
-CREATE FUNCTION ravemap_content_v817.archive_prior() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+CREATE FUNCTION ravemap_content_v817.archive_prior() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 BEGIN
  IF TG_TABLE_NAME='raw_links' THEN
   IF OLD.hash IS DISTINCT FROM NEW.hash OR OLD.source_updated IS DISTINCT FROM NEW.source_updated THEN
@@ -58,18 +58,18 @@ BEGIN
   END IF;
  END IF;
  RETURN NEW;
-END $;
+END $$;
 CREATE TRIGGER archive_raw BEFORE UPDATE ON ravemap_content_v817.raw_links FOR EACH ROW EXECUTE FUNCTION ravemap_content_v817.archive_prior();
 CREATE TRIGGER archive_review BEFORE UPDATE ON ravemap_content_v817.review_links FOR EACH ROW EXECUTE FUNCTION ravemap_content_v817.archive_prior();
 -- Actual V424 live semantics, not older V420 queue semantics.
-CREATE FUNCTION ravemap_content_v817.enqueue_v424(p_uid text,p_changed boolean) RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+CREATE FUNCTION ravemap_content_v817.enqueue_v424(p_uid text,p_changed boolean) RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 BEGIN
  IF p_changed THEN
   INSERT INTO ravemap_quality_private.publish_queue_v420(uid) VALUES(p_uid) ON CONFLICT(uid) DO UPDATE SET stagnant_runs=0,next_attempt_at=now(),quarantined_at=NULL;
  ELSE
   INSERT INTO ravemap_quality_private.publish_queue_v420(uid) VALUES(p_uid) ON CONFLICT(uid) DO NOTHING;
  END IF;
-END $;
+END $$;
 CREATE FUNCTION ravemap_content_v817.intern(p jsonb) RETURNS bytea LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE h bytea; stored jsonb;
 BEGIN

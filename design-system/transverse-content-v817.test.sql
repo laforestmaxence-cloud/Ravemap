@@ -24,15 +24,15 @@ DO $$ DECLARE n jsonb; BEGIN
 END $$;
 -- Same timestamp transaction; replay equivalent old and candidate operations then compare both projections.
 UPDATE ravemap_quality_private.publish_queue_v420 SET stagnant_runs=3,quarantined_at=now(),next_attempt_at=now()+interval '10 minutes' WHERE uid='101';
-DO $ DECLARE x record; BEGIN
+DO $$ DECLARE x record; BEGIN
  SELECT * INTO STRICT x FROM ravemap_content_v817.transverse_raw_v400 WHERE uid='101';
  PERFORM ravemap_content_v817.put_raw(x.uid,x.source_updated,x.payload,now());
  IF NOT EXISTS(SELECT 1 FROM ravemap_quality_private.publish_queue_v420 WHERE uid='101' AND quarantined_at IS NOT NULL AND stagnant_runs=3) THEN RAISE EXCEPTION 'unchanged raw cleared quarantine'; END IF;
  PERFORM ravemap_content_v817.put_review(x.uid,x.payload,now());
  IF NOT EXISTS(SELECT 1 FROM ravemap_quality_private.publish_queue_v420 WHERE uid='101' AND quarantined_at IS NOT NULL AND stagnant_runs=3) THEN RAISE EXCEPTION 'unchanged review cleared quarantine'; END IF;
  IF EXISTS(SELECT 1 FROM ravemap_content_v817.version_links) THEN RAISE EXCEPTION 'unchanged replay inflated history'; END IF;
-END $;
-DO $ DECLARE t uuid; r jsonb; e jsonb:='[{"uid":"101","updatedAt":"2026-01-03T00:00:00Z","rights":{"license":{"id":"etalab-2.0"}},"title":{"fr":"Revised"}}]'; oldhash bytea; BEGIN
+END $$;
+DO $$ DECLARE t uuid; r jsonb; e jsonb:='[{"uid":"101","updatedAt":"2026-01-03T00:00:00Z","rights":{"license":{"id":"etalab-2.0"}},"title":{"fr":"Revised"}}]'; oldhash bytea; BEGIN
  SELECT hash INTO oldhash FROM ravemap_content_v817.raw_links WHERE uid='101';
  t:=(public.ravemap_transverse_claim_v400()->>'token')::uuid;
  r:=ravemap_content_v817.finish_v400(t,200,1,e,NULL);
